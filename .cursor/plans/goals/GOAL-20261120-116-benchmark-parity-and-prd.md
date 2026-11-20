@@ -70,7 +70,7 @@ exit_criteria:
       （离线、不触网：用一个假 harness 目录断言「导出到 report/report.md」
       与「未产出时非 0 退出」两条）；`tests/loaders/test_free_model_only_policy.py`
       仍全绿（judge 凭据未污染 `models.yaml`）。
-    status: PENDING
+    status: PASS
   - id: EC-03
     criterion: >-
       **一阶：基线读数**（现有能力下）。跑 **1 个** RCB 任务（选数据小的 Math 或
@@ -236,6 +236,7 @@ cycle」声明占用；并发风险与处置见残余 `W-4`。
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | （建档，无子 PLAN） | 见「CI 台账」 | 治理 `validate.py` 绿；记录面判据绿 | 见「CI 台账」 | — | EC-01…07 全 PENDING | cycle 1 = EC-01（PRD + 防漂移判据） |
 | 1 | `PLAN-20261120-119`（WP-A） | `b36031ce`（并发窗口的会话工作区默认根，**非本 GOAL**）/ `a07f814b`（PRD v1.0 + 防漂移判据）/ `049892db`（记账）/ `252ec38c`（判据链封口）/ `b417a44c`（台账）/ `a995fa8a`（见证） | 判据 **39 passed**（20 个条号各配反证臂，双向按压真红）；邻接面 **1494 passed**；`docs_consistency_check` PASS；ruff format/check + mypy（4 个新文件）全绿；**全量 m0 第一次红**（`python/tests=1`：记账提交带 `tests/` 改动 ⇒ 内容非 record-only ⇒ 欠归属），修后重跑 **`PASS: profile=m0; 23 deterministic checks`**、`tree changed: False` | [`44706487751`](https://github.com/Eswink/research-system-new/actions/runs/44706487751) ⇒ **success（8/8 job）** | 阈值/断言未动；按树的事实改正 PRD 三处漂移（后端 108/133→**109/134**；能力「13 被协议使用」→**14**；R-08 裸文件名、R-14「全仓无」口径）；判据链按**内容**分类的缺口以有界豁免表登记（两条，理由非空，两向判据仍绿） | **EC-01 PASS**（本地 verify + m0 + CI 全绿）；EC-02…07 仍 PENDING | cycle 2 = EC-02（`tools/rcb_agent.py` + 离线契约判据） |
+| 2 | `PLAN-20261120-119`（WP-B） | `cfcd343b`（cycle-1 CI 读数）/ `868a3144`（见证重绑）/ 本行 commit（EC-02） | 判据 `tests/benchmarks/test_rcb_agent_contract.py` **8 passed**：导出到 `<workspace>/report/report.md`、未产出 ⇒ 退出 **2** 且**不写文件**、空白报告同 2、缺/空指令 ⇒ **3**、制品名与产品常量同源、真实路径经 `assemble(ApiSettings(...))` 的 AST 判、judge 凭据**零读取**；`test_tooling_scripts_meet_product_gates` + `test_free_model_only_policy` **20 passed, 1 skipped**（skip = 既有 live 开关未开）；ruff/format/mypy（含 IN_SCOPE 四道门）全绿 | 见「CI 台账」 | 无 | **EC-02 PASS**；EC-03 起需要真实凭据与端点（`LLM_MAIN_KEY` + 目录声明的端点） | cycle 3 = EC-03（1 个 RCB 任务的零基线；零分是合法读数） |
 
 ## 状态历史
 
@@ -258,6 +259,11 @@ cycle」声明占用；并发风险与处置见残余 `W-4`。
   = **success（8/8 job）**；本地见证 `PASS: profile=m0; 23 deterministic checks`、
   `tree changed: False`。**EC-01 收口读数齐备**（本地判据 39 passed + 邻接 1494 passed
   + 全量 m0 + CI 八 job 终态）。
+- 2026-11-20（cycle 2）：**EC-02 PASS**。`tools/rcb_agent.py` 落地：`--workspace` /
+  `--prompt-file` → 走 `assemble(ApiSettings(...))` 的真实路径 → 报告导出到
+  `<workspace>/report/report.md`；未产出 ⇒ 退出 **2** 且**不写空报告**；缺/空指令 ⇒ **3**；
+  judge 凭据**零读取**（AST 判）。离线判据 `tests/benchmarks/test_rcb_agent_contract.py`
+  **8 passed**；适配器登记进 `tools/` 射程（IN_SCOPE 四道门全绿）。EC-03 起进入真实读数。
 
 ## 残余与未覆盖范围
 
@@ -292,3 +298,5 @@ cycle」声明占用；并发风险与处置见残余 `W-4`。
 | 提交 | run | 结论 | 说明 |
 | --- | --- | --- | --- |
 | `b36031ce` + `a07f814b` + `049892db` + `252ec38c` + `b417a44c` + `a995fa8a`（同一批 push，tip = `a995fa8a`） | [`44706487751`](https://github.com/Eswink/research-system-new/actions/runs/44706487751) | **success（8/8 job）**：quality-windows / quality-ubuntu / collector-quality / container-quality / console-frontend / eval-gate / observability-overhead ×2 | 建档 + PRD v1.0 + 防漂移判据 + 并发窗口的会话工作区默认根 + 记账与判据链封口 + 本地 m0 见证（`PASS: profile=m0; 23 deterministic checks`，`tree changed: False`） |
+| `cfcd343b` + `868a3144`（同一批 push，tip = `868a3144`） | 轮询中（run `44714418982`；读数回填后按「同批 tip」并入） | 待终态 | cycle-1 CI 读数 + 见证重绑（只改 `.cursor/`；见证覆盖 `cfcd343b` 的内容） |
+| EC-02 本批（适配器 + 判据 + IN_SCOPE 登记 + 记录） | 待回填（本批 tip 的读数为准） | 待回填 | `tools/rcb_agent.py` + `tests/benchmarks/test_rcb_agent_contract.py`（8 passed） |

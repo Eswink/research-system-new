@@ -253,6 +253,9 @@ IN_SCOPE: tuple[str, ...] = (
     # ZCode 侧门禁：技能正文只经 Skill 工具加载（纯收紧 ⇒ 只增不删）。
     "tools/zcode-hooks/skill_invocation_guard.py",
     "tools/zcode-hooks/skill_index_context.py",
+    # GOAL-20261120-116 EC-02：外部基准（ResearchClawBench）适配器 —— 交付面脚本，
+    # 离线契约由 `tests/benchmarks/test_rcb_agent_contract.py` 钉住。
+    "tools/rcb_agent.py",
 )
 
 

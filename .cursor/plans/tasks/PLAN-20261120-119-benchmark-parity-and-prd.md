@@ -32,7 +32,7 @@ memory_entries: []
 
 - [x] EC-01 `docs/product/PRD.md` v1.0（九节）+ `tests/tooling/test_prd_claims_match_the_tree.py`
       + `docs/INDEX.md` 登记 + 旧两份文档指针
-- [ ] EC-02 `tools/rcb_agent.py`（走 `assemble()`，导出 `report/report.md`，
+- [x] EC-02 `tools/rcb_agent.py`（走 `assemble()`，导出 `report/report.md`，
       未产出非 0 退出）+ `tests/benchmarks/test_rcb_agent_contract.py`
 - [ ] EC-03 一阶基线：1 个任务、证据 JSON（`run_kind == "baseline"`）
 - [ ] EC-04 二阶能力：`research-os-analysis` 镜像（digest pin）+ AUTHORED profile 放行
@@ -147,7 +147,7 @@ uv run --frozen --no-sync python -B tools/verify_goal116_closeout.py
 | EV-00 | 建档 | survey | 本轮调研（PRD §4 来源） | RCB 40/10、榜首 34.89、`apevon.ai` 更正 |
 | EV-01 | EC-01 | doc | `docs/product/PRD.md` + `docs/benchmarks/RESEARCHCLAWBENCH.md` | 本窗口已落 |
 | EV-02 | EC-01 | test | `tests/tooling/test_prd_claims_match_the_tree.py` | **39 passed**（20 条号 × 双类反证臂，2026-11-20） |
-| EV-03 | EC-02 | test | `tests/benchmarks/test_rcb_agent_contract.py` | 待填 |
+| EV-03 | EC-02 | test | `tests/benchmarks/test_rcb_agent_contract.py` | **8 passed**（导出路径 / 退出 2 且不写文件 / 空白即缺席 / 退出 3 / 名字同源 / 组合根 AST / judge 零读取） |
 | EV-04 | EC-03 | live | `.cursor/plans/goals/evidence/GOAL-20261120-116-rcb-baseline.json` | 待填 |
 | EV-05 | EC-04 | image | `adapters/execution/sandbox/Dockerfile.analysis`（digest） | 待填 |
 | EV-06 | EC-05 | live | `…-rcb-after-capability.json` | 待填 |
@@ -169,6 +169,10 @@ uv run --frozen --no-sync python -B tools/verify_goal116_closeout.py
 - 2026-11-20（cycle 1）：**WP-A 完成**，`EC-01 PASS`。判据三件套落地；PRD 三处漂移
   按树的事实改正；邻接面 1494 passed、`docs_consistency_check` PASS、ruff/mypy 全绿。
   子 PLAN 仍未收口（EC-02…07 未做），下一 cycle 起从 WP-B 推进。
+- 2026-11-20（cycle 2）：**WP-B 完成**，`EC-02 PASS`。`tools/rcb_agent.py` 走产品组合根
+  `assemble(ApiSettings(...))`，报告导出到 `<workspace>/report/report.md`；未产出 ⇒ 退出 2
+  且不写空报告；缺/空指令 ⇒ 3；judge 凭据零读取。离线判据 8 passed；适配器已进
+  `tools/` 射程（IN_SCOPE 四道门）。下一 cycle = WP-C（真实零基线）。
 
 ## 影响报告
 
