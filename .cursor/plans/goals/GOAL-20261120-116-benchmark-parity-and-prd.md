@@ -298,5 +298,5 @@ cycle」声明占用；并发风险与处置见残余 `W-4`。
 | 提交 | run | 结论 | 说明 |
 | --- | --- | --- | --- |
 | `b36031ce` + `a07f814b` + `049892db` + `252ec38c` + `b417a44c` + `a995fa8a`（同一批 push，tip = `a995fa8a`） | [`44706487751`](https://github.com/Eswink/research-system-new/actions/runs/44706487751) | **success（8/8 job）**：quality-windows / quality-ubuntu / collector-quality / container-quality / console-frontend / eval-gate / observability-overhead ×2 | 建档 + PRD v1.0 + 防漂移判据 + 并发窗口的会话工作区默认根 + 记账与判据链封口 + 本地 m0 见证（`PASS: profile=m0; 23 deterministic checks`，`tree changed: False`） |
-| `cfcd343b` + `868a3144`（同一批 push，tip = `868a3144`） | 轮询中（run `44714418982`；读数回填后按「同批 tip」并入） | 待终态 | cycle-1 CI 读数 + 见证重绑（只改 `.cursor/`；见证覆盖 `cfcd343b` 的内容） |
+| `cfcd343b` + `868a3144`（同一批 push，tip = `868a3144`） | [`44714418982`](https://github.com/Eswink/research-system-new/actions/runs/44714418982) | **success（8/8 job）** | cycle-1 CI 读数 + 见证重绑（只改 `.cursor/`；见证覆盖 `cfcd343b` 的内容） |
 | EC-02 本批（适配器 + 判据 + IN_SCOPE 登记 + 记录） | 待回填（本批 tip 的读数为准） | 待回填 | `tools/rcb_agent.py` + `tests/benchmarks/test_rcb_agent_contract.py`（8 passed） |
