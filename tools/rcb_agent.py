@@ -28,6 +28,7 @@ import argparse
 import os
 import sys
 import tempfile
+import time
 import uuid
 from collections.abc import Callable, Sequence
 from pathlib import Path
@@ -39,12 +40,22 @@ REPORT_RELATIVE_PATH = Path("report") / "report.md"
 #: 由判据对拍，避免两处各写一份）。
 REPORT_ARTIFACT_NAME = "research_report.md"
 #: 缺省协议：方向 → 报告（报告相是**确定性汇编**，不额外烧模型）。
-PROTOCOL_PATH = "examples/protocols/direction_to_report_v1.yaml"
+#:
+#: **GOAL-20261120-116 EC-03 实测**：`POST /projects/{id}/runs` 的 `protocol_path`
+#: 只收**受控目录内的文件名**（`services/api/catalog.load_protocol_definition` 先把入参
+#: 拼到 `examples/protocols/` 再判「必须在目录内」）。旧值传整段相对路径 ⇒ 拼成
+#: `examples/protocols/examples/protocols/…` ⇒ 422 `protocol file not found`。
+PROTOCOL_PATH = "direction_to_report_v1.yaml"
+#: 受控目录（判据用它定位协议文件；运行时**不**拼进 `protocol_path`）。
+PROTOCOLS_DIR = Path("examples") / "protocols"
 #: 默认项目（出厂 fixture 项目；真实方向由 `PUT /projects/{id}/direction` 写入）。
 PROJECT_ID = "example-project"
 EXIT_OK = 0
 EXIT_NO_REPORT = 2
 EXIT_BAD_INPUT = 3
+#: 轮询间隔与总等待（RCB 的 agent 时限是 3600s ⇒ 留 300s 给结算与导出）。
+POLL_INTERVAL_SECONDS = 10.0
+RUN_WAIT_SECONDS = 3300.0
 #: 只用于**断言不读**：适配器不消费评分侧凭据。
 JUDGE_ENV_NAMES: tuple[str, ...] = ("JUDGE_API_KEY", "JUDGE_API_BASE", "JUDGE_MODEL_NAME")
 
@@ -93,6 +104,38 @@ def _artifact_ids(client: Any, run_id: str) -> list[str]:
     return [str(row.get("id")) for row in rows or [] if isinstance(row, dict)]
 
 
+def _run_state(client: Any, run_id: str) -> str:
+    payload = client.get(f"/runs/{run_id}").json()
+    return str(payload.get("state") or "") if isinstance(payload, dict) else ""
+
+
+def wait_for_terminal(
+    client: Any,
+    run_id: str,
+    *,
+    timeout_seconds: float = RUN_WAIT_SECONDS,
+    poll_seconds: float = POLL_INTERVAL_SECONDS,
+    sleep: Callable[[float], None] = time.sleep,
+) -> str:
+    """等 run 进入终止态，返回**最后读到的** state（超时也返回最后那个，不猜）。
+
+    **GOAL-20261120-116 EC-03 实测的缺陷**：旧实现对 `POST /runs` 立刻读制品 ——
+    真实 run 是异步的（一次六相 run 以分钟计），于是**每次真实跑都读成「没产出」**，
+    而离线判据全绿（它们注入 `produce=`，从不走这条路）。终止态集合取自产品自己的
+    状态机（`ResearchRunState.terminal()`），不在这里另抄一份。
+    """
+
+    from packages.domain.run_state import ResearchRunState
+
+    terminal = ResearchRunState.terminal()
+    deadline = time.monotonic() + timeout_seconds
+    state = _run_state(client, run_id)
+    while state not in terminal and time.monotonic() < deadline:
+        sleep(poll_seconds)
+        state = _run_state(client, run_id)
+    return state
+
+
 def _report_text(client: Any, run_id: str) -> str | None:
     """按产物名后缀取**内容字节**（产品读面不在场 ⇒ `None`，不猜）。"""
     for artifact_id in _artifact_ids(client, run_id):
@@ -112,6 +155,38 @@ def _register_credential(deps: Any) -> None:
     register = getattr(deps.credentials, "register", None)
     if callable(register):
         register("LLM_MAIN_KEY", value)
+
+
+def install_deployment_preflight(deps: Any) -> None:
+    """显式运维上下文（产品的**既有路径**，非缝）：声明本部署看到的能力面与健康。
+
+    **为什么必须有**（GOAL-20261120-116 EC-03 实测）：出厂探测面对 REST provider 诚实
+    `UNKNOWN` ⇒ `TOOL_HEALTH_UNPROVEN` 是 WARNING 且**没有接受通道** ⇒
+    `freeze_manifest` 拒冻，run 立刻 `FAILED`（事件正文点名 europe_pmc / ncbi_eutils）。
+    这条缺口在 `examples/protocols/real_retrieval_research_v1.yaml:11-19` 与本函数的
+    同源注释里都有登记；六相 live 支持件走的也是这一条（`manuscript_chain_live_support
+    .preflight_override`）。
+
+    **声明不是免疫**：这里说的是「部署方直连这两个检索面，建 run 前不看探针」。
+    检索真失败时运行链会以真实错误收口 —— 本函数**不**改任何门禁、不放宽任何风险类别。
+    """
+
+    from packages.application.ports.resource_catalog import PreflightContext
+    from packages.domain.enums import EndpointHealth
+    from services.api.catalog_merge import merged_catalog_snapshot, merged_project_settings
+
+    catalog = merged_catalog_snapshot(deps)
+    deps.preflight_override = PreflightContext(
+        catalog=catalog,
+        project=merged_project_settings(deps, PROJECT_ID),
+        # 凭据解析面必须与产品根**同一个实例**（否则 `CREDENTIAL_MISSING`）。
+        credentials=deps.credentials,
+        policy_evaluator=deps.policy_evaluator,
+        endpoint_health={endpoint_id: EndpointHealth.HEALTHY for endpoint_id in catalog.endpoints},
+        provider_health={
+            provider_id: EndpointHealth.HEALTHY for provider_id in catalog.tool_providers
+        },
+    )
 
 
 def produce_with_product_root(prompt: str, db_path: str) -> str | None:
@@ -138,6 +213,8 @@ def produce_with_product_root(prompt: str, db_path: str) -> str | None:
         )
     )
     _register_credential(deps)
+    # 必须在**建 run 之前**：冻结在启动请求内发生，override 晚了就还是原缺口。
+    install_deployment_preflight(deps)
     # `TestClient` 在**本脚本**里只是「同步驱动 ASGI 应用」的入口（不是判据）：
     # 需要 contextvar 保真的判据不得用它，但本适配器读的是 HTTP 面读数，上下文由产品
     # 自己的会话/工作流线程持有。
@@ -163,7 +240,14 @@ def produce_with_product_root(prompt: str, db_path: str) -> str | None:
         if not run_id:
             print(f"run not started: {started.status_code} {started.text[:400]}", file=sys.stderr)
             return None
-        return _report_text(client, run_id)
+        state = wait_for_terminal(client, run_id)
+        report = _report_text(client, run_id)
+        if report is None:
+            print(
+                f"run {run_id} ended in state {state or 'UNKNOWN'} with no report",
+                file=sys.stderr,
+            )
+        return report
 
 
 def run_cli(

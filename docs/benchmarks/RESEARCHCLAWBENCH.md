@@ -84,6 +84,41 @@ python3 -m evaluation.cli_eval eval_configs/<your>.yaml
 | Docker/容器 | 仓库本身是 Flask + vanilla JS，**不含**容器定义；沙盒由 agent 自带 |
 | Agent 超时（OpenClaw 预设） | **3600s** |
 | 批量依赖的环境变量 | `SERPER_KEY` / `JINA_KEY` / `MINERU_TOKEN`（ResearchHarness 批量用） |
+
+### 5.1 实测跑法（2026-11-21，GOAL-116 EC-03；三条都是**跑出来的**事实）
+
+上面那三行是 README 口径。真正把本仓接进去时实测到三件与 README 不同的事：
+
+1. **仓库 1.13 GB**（GitHub API `size=1134387`），`git clone --depth 1` 在本机会
+   `curl 56 / early EOF`。可用稀疏克隆只要两段：
+   ```bash
+   git clone --depth 1 --filter=blob:none --sparse https://github.com/InternScience/ResearchClawBench
+   cd ResearchClawBench && git sparse-checkout set evaluation
+   git sparse-checkout add tasks/<TASK_ID>     # 例：Math_003 = 9.0 MB
+   ```
+2. **`agents.json` 的真实形态不是数组命令**：它是
+   `{key: {label, icon, logo, cmd}}`，`cmd` 是**一条字符串**（`shell=True`、`cwd=<workspace>`）。
+   `<PROMPT>` 被替换成 `"$(cat '<workspace>/INSTRUCTIONS.md')"`（**指令正文内联**，
+   不是文件路径），`<WORKSPACE>` 被替换成**带引号**的绝对路径。因此
+   `--prompt-file <PROMPT>` 这种写法会拿到正文而不是路径 —— 本仓适配器改为读
+   `<workspace>/INSTRUCTIONS.md`。
+3. **`cli_eval.py` 不走 `agents.json`**：它用 `agent_cmd="ResearchHarness Python API"`
+   走 `researchharness` 包（`SERPER_KEY` / `JINA_KEY` / `MINERU_TOKEN` 三件套）。
+   `agents.json` 只被 web 服务（`server.py`）与 `TaskRunner` 使用。所以本仓的跑法是
+   **直接驱动基准自己的两个件**：
+   `evaluation.run_task.TaskRunner`（workspace 装配 + 子进程执行）→
+   `evaluation.score.score_workspace`（rubric 判分）；驱动脚本
+   `scratch/verify_goal116_ec03.py`（一次性取证件，逐次写证据 JSON）。
+
+**judge 的一个环境事实**：`score.py` 用 `structai.LLMAgent(api_key, api_base,
+model_version, …)`，凭据/模型名只从 `JUDGE_API_KEY` / `JUDGE_API_BASE` /
+`JUDGE_MODEL_NAME` 读。本机中转站（opencode Go）的推理面**要求 `x-opencode-session`**
+（缺则 400 `MissingSessionID`），而 `structai` 支持 `headers=` 而 `score.py` 不传 ——
+驱动在调用 `score_workspace` 之前把 `evaluation.score.LLMAgent` 包成带该头的可调用体。
+**基准源码、rubric、评分逻辑一处未改**；这一处适配必须写进证据（换 judge 分数不可比）。
+
+**任务陈述的长度**（实测 40 任务）：`INSTRUCTIONS.md` = **4629–8551 字符**
+（模板本身 4059）。它必须整段进产品 —— 产品方向字段旧界 2000 ⇒ 422，已按实测提到 20000。
 | 结果落点 | `workspaces/cli_runs/cli_<ts>_<rand>/eval_report_<batch>.md` |
 
 ## 6. 接入契约（本仓要满足的）

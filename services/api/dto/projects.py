@@ -6,6 +6,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from packages.domain.projects import MAX_PROJECT_DIRECTION_LENGTH
 from services.api.dto.common import StrictRequestDto
 
 
@@ -24,7 +25,7 @@ class ProjectCreateDto(StrictRequestDto):
     """创建项目：命名 + 可选研究方向；id 服务端生成，默认设置自动落行。"""
 
     name: str = Field(min_length=1, max_length=200)
-    direction: str | None = Field(default=None, max_length=2000)
+    direction: str | None = Field(default=None, max_length=MAX_PROJECT_DIRECTION_LENGTH)
 
 
 class ProjectUpdateDto(StrictRequestDto):
@@ -36,7 +37,7 @@ class ProjectUpdateDto(StrictRequestDto):
 
     name: str | None = Field(default=None, min_length=1, max_length=200)
     status: Literal["ACTIVE", "ARCHIVED"] | None = None
-    direction: str | None = Field(default=None, max_length=2000)
+    direction: str | None = Field(default=None, max_length=MAX_PROJECT_DIRECTION_LENGTH)
 
 
 class ProjectDirectionUpdateDto(StrictRequestDto):
@@ -46,4 +47,4 @@ class ProjectDirectionUpdateDto(StrictRequestDto):
     调用方（尤其是程序推进链）可以只声明方向而**不可能**顺手改名。
     """
 
-    direction: str | None = Field(default=None, max_length=2000)
+    direction: str | None = Field(default=None, max_length=MAX_PROJECT_DIRECTION_LENGTH)

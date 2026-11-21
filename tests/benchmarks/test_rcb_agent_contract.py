@@ -26,6 +26,7 @@ import io
 import sys
 from pathlib import Path
 from types import ModuleType
+from typing import Any
 
 import pytest
 
@@ -132,11 +133,108 @@ def test_an_empty_prompt_is_bad_input(tool: ModuleType, tmp_path: Path, workspac
     assert code == tool.EXIT_BAD_INPUT
 
 
+class _FakeRunClient:
+    """只实现适配器会调的那两个读面；状态按队列推进（RUNNING → … → 终止态）。"""
+
+    def __init__(self, states: list[str]) -> None:
+        self.states = states
+        self.reads: list[str] = []
+        self.state_calls = 0
+
+    def get(self, path: str) -> "_FakeResponse":
+        self.reads.append(path)
+        if path.startswith("/runs/") and path.count("/") == 2:
+            state = self.states[min(self.state_calls, len(self.states) - 1)]
+            self.state_calls += 1
+            return _FakeResponse(200, {"id": "r-1", "state": state})
+        if path.endswith("/artifacts"):
+            return _FakeResponse(200, {"items": [{"id": "r-1:research_report.md"}]})
+        return _FakeResponse(200, b"# Report\n\nfrom a terminal run")
+
+
+class _FakeResponse:
+    def __init__(self, status_code: int, body: Any) -> None:
+        self.status_code = status_code
+        self._body = body
+
+    def json(self) -> Any:
+        return self._body
+
+    @property
+    def content(self) -> bytes:
+        return self._body if isinstance(self._body, bytes) else b""
+
+
+def test_the_adapter_waits_for_a_terminal_state_before_reading_artifacts(
+    tool: ModuleType,
+) -> None:
+    """**EC-03 实测缺陷**：`POST /runs` 之后立刻读制品 ⇒ 真实（异步、以分钟计）run
+    每次都被读成「没产出」。本判据钉住顺序：**先等终止态，再读制品**。
+
+    反证臂：把 `wait_for_terminal` 去掉（或改成只读一次状态）⇒ `states_read` 停在
+    `RUNNING`、制品读发生在非终止态 ⇒ 下面两条断言至少一条判红。
+    """
+    client = _FakeRunClient(["RUNNING", "RUNNING", "SUCCEEDED"])
+    state = tool.wait_for_terminal(client, "r-1", poll_seconds=0, sleep=lambda _s: None)
+    assert state == "SUCCEEDED", "必须等到终止态（RUNNING 不是终止态）"
+    assert client.state_calls == 3, "读到 RUNNING 就返回 = 没有等"
+    report = tool._report_text(client, "r-1")
+    assert "from a terminal run" in report
+
+
+def _function(tool_tree: ast.AST, name: str) -> ast.FunctionDef:
+    for node in ast.walk(tool_tree):
+        if isinstance(node, ast.FunctionDef) and node.name == name:
+            return node
+    raise AssertionError(f"函数不在适配器里：{name}")
+
+
+def test_the_deployment_context_is_declared_before_the_run_starts() -> None:
+    """**EC-03 实测缺陷**：`TOOL_HEALTH_UNPROVEN` 无接受通道 ⇒ 冻结拒 ⇒ run 立刻 FAILED。
+
+    处置是走产品的**既有**显式运维路径（`deps.preflight_override`），所以判据要钉两件事：
+    ① 该路径真的被用到（赋值 `preflight_override`，不是只 import）；
+    ② 它发生在 `POST …/runs` **之前**（冻结在启动请求内发生，晚了等于没做）。
+    """
+    tree = ast.parse(TOOL.read_text(encoding="utf-8"))
+    install = _function(tree, "install_deployment_preflight")
+    assigned = {
+        node.targets[0].attr
+        for node in ast.walk(install)
+        if isinstance(node, ast.Assign)
+        and isinstance(node.targets[0], ast.Attribute)
+        and isinstance(node.targets[0].value, ast.Name)
+        and node.targets[0].value.id == "deps"
+    }
+    assert "preflight_override" in assigned, f"没有声明运维上下文：{assigned}"
+
+    produce = _function(tree, "produce_with_product_root")
+    install_lines = [
+        node.lineno
+        for node in ast.walk(produce)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id == "install_deployment_preflight"
+    ]
+    start_lines = [
+        node.lineno
+        for node in ast.walk(produce)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and node.func.attr == "post"
+    ]
+    assert install_lines and start_lines, "两处调用都必须在本函数里（不许挪到别处）"
+    assert min(install_lines) < min(start_lines), "运维上下文晚于建 run ⇒ 冻结仍走原缺口"
+
+
 def test_the_names_come_from_the_product(tool: ModuleType) -> None:
     from packages.application.deliverable.research_report import REPORT_ARTIFACT_NAME
 
     assert tool.REPORT_ARTIFACT_NAME == REPORT_ARTIFACT_NAME
-    assert (ROOT / tool.PROTOCOL_PATH).is_file(), f"协议不在树：{tool.PROTOCOL_PATH}"
+    #: EC-03 实测：`protocol_path` 只收**受控目录内的文件名**（API 自己拼目录），
+    #: 所以判据要拼回受控目录来找文件 —— 常量本身保持裸名，才与运行路径一致。
+    protocol_file = ROOT / tool.PROTOCOLS_DIR / tool.PROTOCOL_PATH
+    assert protocol_file.is_file(), f"协议不在树：{protocol_file}"
 
 
 def _function_source(name: str) -> str:

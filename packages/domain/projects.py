@@ -16,8 +16,14 @@ from packages.domain.core import Timestamp
 
 MAX_PROJECT_ID_LENGTH = 128
 MAX_PROJECT_NAME_LENGTH = 200
-#: GOAL-20261019-089 EC-02：研究方向的长度界（与 name 同量级；空串视为未声明）。
-MAX_PROJECT_DIRECTION_LENGTH = 2000
+#: GOAL-20261019-089 EC-02：研究方向的长度界（空串视为未声明）。
+#:
+#: **GOAL-20261120-116 EC-03 从 2000 提到 20000**：方向字段也是**外部任务陈述**的
+#: 入口（基准适配器把任务指令整段作为方向）。2000 的实测后果是整段指令被
+#: `PUT /projects/{id}/direction` 以 422 拒绝（RCB 的 `INSTRUCTIONS.md` = 4629–8551
+#: 字符），基准因而**连一次 run 都起不来**——那是接缝断，不是能力读数。新界按
+#: 实测最大值（8551）留 2 倍余量，仍是有界的（超过即点名拒绝，不做无界输入面）。
+MAX_PROJECT_DIRECTION_LENGTH = 20000
 
 
 class ProjectStatus(StrEnum):

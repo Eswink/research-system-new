@@ -91,6 +91,25 @@ def test_direction_is_stripped_when_declared() -> None:
     assert _project(direction="  spaced  ").direction == "spaced"
 
 
+def test_a_benchmark_sized_task_statement_is_an_accepted_direction(client: TestClient) -> None:
+    """**GOAL-20261120-116 EC-03 的实测缺陷**：方向字段也是外部任务陈述的入口。
+
+    实测（2026-11-21，RCB Math_003 真跑）：基准的 `INSTRUCTIONS.md` = 4741 字符，而本
+    字段旧界 2000 ⇒ `PUT /projects/{id}/direction` 回 422 ⇒ 适配器拿不到任何产物 ——
+    那是**接缝断**，不是能力读数。本判据钉住「基准量级的陈述可声明且原样读回」；上界
+    仍由 `test_blank_and_overlong_directions_are_refused` 钉住（有界输入面，非无界）。
+    """
+    statement = "## Research Task\n" + "x" * 8551  # RCB 40 任务实测最长 8551 字符
+    created = _created(client, name="Benchmark task")
+    response = client.put(
+        f"/projects/{created['id']}/direction",
+        json={"direction": statement},
+        headers=_idem(),
+    )
+    assert response.status_code == 200, response.text
+    assert response.json()["direction"] == statement
+
+
 # ---------------------------------------------------------------- (2) 落库往返
 
 

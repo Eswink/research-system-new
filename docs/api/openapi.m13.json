@@ -5671,7 +5671,7 @@
           "direction": {
             "anyOf": [
               {
-                "maxLength": 2000,
+                "maxLength": 20000,
                 "type": "string"
               },
               {
@@ -5700,7 +5700,7 @@
           "direction": {
             "anyOf": [
               {
-                "maxLength": 2000,
+                "maxLength": 20000,
                 "type": "string"
               },
               {
@@ -6069,7 +6069,7 @@
           "direction": {
             "anyOf": [
               {
-                "maxLength": 2000,
+                "maxLength": 20000,
                 "type": "string"
               },
               {
