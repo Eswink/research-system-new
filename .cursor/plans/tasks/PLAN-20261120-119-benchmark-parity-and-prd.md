@@ -104,7 +104,7 @@ argv: --workspace <dir> --prompt-file <file>
 `.cursor/plans/goals/evidence/GOAL-20261120-116-rcb-baseline.json`（`run_kind=baseline`、
 `report_produced=false`、`score=0`、`score_source=harness_refused`、
 `judge_model=gpt-6-luna`、`failure_class=no_report_produced`、`data_digest` 逐文件）。
-九次尝试各自留证（`…-attempt{1,2,5,6,7,8,9}-*.json`），失败形态全部点名：
+九次尝试中 7 次留证（`…-attempt{1,2,5,6,7,8,9}-*.json`；attempt 3/4 被后续覆盖，缺陷见 `e71c0adf`），失败形态全部点名：
 方向 422 / 协议路径 422 / 异步未等 / 冻结被 `TOOL_HEALTH_UNPROVEN` 拒 / EPMC 上游 500
 与超时（环境）/ 工具名点号被 400 / 评审相工具参数 schema 为空 / `workspace.read` 要
 `run_id` / stuck 守卫判死且失败消息为空。后三条登记为 GOAL 残余 `W-5` —— 它们让 report
