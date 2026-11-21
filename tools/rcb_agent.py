@@ -220,34 +220,34 @@ def produce_with_product_root(prompt: str, db_path: str) -> str | None:
     # 自己的会话/工作流线程持有。
     client = TestClient(create_app(deps), base_url="http://rcb-agent")
     with client:
-        declared = client.put(
-            f"/projects/{PROJECT_ID}/direction",
-            json={"direction": prompt},
-            headers={"Idempotency-Key": f"rcb-direction-{uuid.uuid4().hex}"},
-        )
-        if declared.status_code != 200:
-            print(
-                f"direction rejected: {declared.status_code} {declared.text[:400]}", file=sys.stderr
-            )
-            return None
-        started = client.post(
-            f"/projects/{PROJECT_ID}/runs",
-            json={"protocol_path": PROTOCOL_PATH},
-            headers={"Idempotency-Key": f"rcb-run-{uuid.uuid4().hex}"},
-        )
-        payload = started.json() if started.status_code == 200 else {}
-        run_id = str(payload.get("id") or "") if isinstance(payload, dict) else ""
-        if not run_id:
-            print(f"run not started: {started.status_code} {started.text[:400]}", file=sys.stderr)
-            return None
-        state = wait_for_terminal(client, run_id)
-        report = _report_text(client, run_id)
-        if report is None:
-            print(
-                f"run {run_id} ended in state {state or 'UNKNOWN'} with no report",
-                file=sys.stderr,
-            )
-        return report
+        return drive_one_run(client, prompt)
+
+
+def drive_one_run(client: Any, prompt: str, *, stderr: Any = sys.stderr) -> str | None:
+    """声明方向 → 建 run → 等终止态 → 读报告字节（每步失败都点名，不猜）。"""
+    declared = client.put(
+        f"/projects/{PROJECT_ID}/direction",
+        json={"direction": prompt},
+        headers={"Idempotency-Key": f"rcb-direction-{uuid.uuid4().hex}"},
+    )
+    if declared.status_code != 200:
+        print(f"direction rejected: {declared.status_code} {declared.text[:400]}", file=stderr)
+        return None
+    started = client.post(
+        f"/projects/{PROJECT_ID}/runs",
+        json={"protocol_path": PROTOCOL_PATH},
+        headers={"Idempotency-Key": f"rcb-run-{uuid.uuid4().hex}"},
+    )
+    payload = started.json() if started.status_code == 200 else {}
+    run_id = str(payload.get("id") or "") if isinstance(payload, dict) else ""
+    if not run_id:
+        print(f"run not started: {started.status_code} {started.text[:400]}", file=stderr)
+        return None
+    state = wait_for_terminal(client, run_id)
+    report = _report_text(client, run_id)
+    if report is None:
+        print(f"run {run_id} ended in state {state or 'UNKNOWN'} with no report", file=stderr)
+    return report
 
 
 def run_cli(

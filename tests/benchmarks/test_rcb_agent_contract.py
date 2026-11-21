@@ -209,22 +209,26 @@ def test_the_deployment_context_is_declared_before_the_run_starts() -> None:
     assert "preflight_override" in assigned, f"没有声明运维上下文：{assigned}"
 
     produce = _function(tree, "produce_with_product_root")
-    install_lines = [
-        node.lineno
+    produce_calls = [
+        (node.func.id, node.lineno)
         for node in ast.walk(produce)
-        if isinstance(node, ast.Call)
-        and isinstance(node.func, ast.Name)
-        and node.func.id == "install_deployment_preflight"
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
     ]
-    start_lines = [
+    names = [name for name, _ in produce_calls]
+    assert "install_deployment_preflight" in names and "drive_one_run" in names, names
+    install_lines = [line for name, line in produce_calls if name == "install_deployment_preflight"]
+    drive_lines = [line for name, line in produce_calls if name == "drive_one_run"]
+    assert min(install_lines) < min(drive_lines), "运维上下文晚于建 run ⇒ 冻结仍走原缺口"
+
+    drive = _function(tree, "drive_one_run")
+    starts = [
         node.lineno
-        for node in ast.walk(produce)
+        for node in ast.walk(drive)
         if isinstance(node, ast.Call)
         and isinstance(node.func, ast.Attribute)
         and node.func.attr == "post"
     ]
-    assert install_lines and start_lines, "两处调用都必须在本函数里（不许挪到别处）"
-    assert min(install_lines) < min(start_lines), "运维上下文晚于建 run ⇒ 冻结仍走原缺口"
+    assert starts, "建 run 的 POST 必须在被调度的执行体里"
 
 
 def test_the_names_come_from_the_product(tool: ModuleType) -> None:
