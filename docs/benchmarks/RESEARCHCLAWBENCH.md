@@ -127,13 +127,20 @@ model_version, …)`，凭据/模型名只从 `JUDGE_API_KEY` / `JUDGE_API_BASE`
 
 ```json
 {
-  "name": "research-os",
-  "command": ["python", "-m", "tools.rcb_agent", "--workspace", "<WORKSPACE>", "--prompt-file", "<PROMPT>"]
+  "research_os": {
+    "label": "Research OS",
+    "icon": "RO",
+    "logo": "",
+    "cmd": "cd /d \"<repo>\" && \"<repo>/.venv/Scripts/python.exe\" -B -m tools.rcb_agent --workspace \"<WORKSPACE>\" --prompt-file \"<WORKSPACE>/INSTRUCTIONS.md\""
+  }
 }
 ```
 
-（占位符字面量是 `<PROMPT>` 与 `<WORKSPACE>`；以上形态以仓库 `agents.json` 为准，
-接入时**必须**先读该文件确认字段名。）
+（**实测更正**：`agents.json` 是 `{key: {label, icon, logo, cmd}}` 的**字典**，`cmd` 是
+**一条字符串**；`<PROMPT>` 会被替换成 `"$(cat '<workspace>/INSTRUCTIONS.md')"`（指令
+**正文**内联，不是路径），`<WORKSPACE>` 被替换成**带引号**的绝对路径，子进程
+`shell=True` 且 `cwd=<workspace>`。所以 `--prompt-file <PROMPT>` 拿到的是正文而不是
+路径 —— 本仓改为读 `<workspace>/INSTRUCTIONS.md`。**接入时仍必须先读该文件确认字段名**。）
 
 ### 6.1 本仓的适配器设计（GOAL-116 EC-02）
 
@@ -158,6 +165,7 @@ model_version, …)`，凭据/模型名只从 `JUDGE_API_KEY` / `JUDGE_API_BASE`
 | 容器网络 | `network none` | **无法运行期 pip install** ⇒ 依赖必须烘进镜像 |
 | 视觉 | `models.yaml` 零 `VISION` 声明 | 判分侧要图，但**我们的模型不需要看图**（图由脚本产出） |
 | 运行时长 | 十一相真实 run 约 **29 分钟** | 3600s 够单任务，但没有余量 |
+| **会话工具名** | 产品的能力名带点号（`artifact.read`）；推理面要求 `^[a-zA-Z0-9_-]+$` | 评审相**第一次模型调用**就被 400 拒（实测 `beam-free`）；已按「模型可见名 / 能力名」两套名字空间分离（`adapters/openhands/tool_names.py`） |
 
 ## 8. 数据与成本纪律
 

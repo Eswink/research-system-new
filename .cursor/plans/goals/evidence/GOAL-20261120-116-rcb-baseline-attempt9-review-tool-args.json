@@ -1,0 +1,65 @@
+{
+  "goal": "GOAL-20261120-116",
+  "run_kind": "baseline",
+  "task_id": "Math_003",
+  "domain": "Math",
+  "started_at": "2026-11-21T02:21:08+00:00",
+  "finished_at": "2026-11-21T02:23:26+00:00",
+  "duration_seconds": {
+    "agent": 138,
+    "judge": 0.0
+  },
+  "agent": {
+    "name": "research-os",
+    "cmd": "cd /d \"D:\\research-system\" && \"D:\\research-system\\.venv\\Scripts\\python.exe\" -B -m tools.rcb_agent --workspace \"D:\\rcb-bench\\ResearchClawBench\\workspaces\\Math_003_20261121_102108\" --prompt-file \"D:\\rcb-bench\\ResearchClawBench\\workspaces\\Math_003_20261121_102108\\INSTRUCTIONS.md\"",
+    "harness_status": "failed",
+    "exit_code": 2,
+    "watchdog_fired": false,
+    "output_tail": "nvalidInputError: workspace_read requires a non-empty run_id\nD:\\research-system\\.venv\\Lib\\site-packages\\openhands\\sdk\\llm\\utils\\telemetry.py:291: UserWarning: Cost calculation failed: This model isn't mapped yet. model=beam-free, custom_llm_provider=openai. Add it here - https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json.\n  warnings.warn(f\"Cost calculation failed: {e}\")\nAgent Action ──────────────────────────────────────────────────────────────────\nSummary: Read workspace run Math_003\nReasoning:\n…. Let me look at the result.\nAction: SessionToolAction\nArguments:\n  kind: \"SessionToolAction\"\nTokens: ↑ input 7.22K (total 102.97K) • cache hit 92.23% (total 79.81%) •  \nreasoning 11 (total 2.28K) • ↓ output 78 (total 3.08K) • $ (total 0.00)\nAgent Action ──────────────────────────────────────────────────────────────────\nSummary: Read workspace run Math_003\nAction: SessionToolAction\nArguments:\n  kind: \"SessionToolAction\"\nTokens: ↑ input (total 102.97K) • cache hit (total 79.81%) •  reasoning (total \n2.28K) • ↓ output (total 3.08K) • $ (total 0.00)\nObservation ───────────────────────────────────────────────────────────────────\nTool: workspace_read\nResult:\n❌ [An error occurred during execution.]\n[An error occurred during execution.]\nInvalidInputError: workspace_read requires a non-empty run_id\nObservation ───────────────────────────────────────────────────────────────────\nTool: workspace_read\nResult:\n❌ [An error occurred during execution.]\n[An error occurred during execution.]\nInvalidInputError: workspace_read requires a non-empty run_id\nD:\\research-system\\.venv\\Lib\\site-packages\\openhands\\sdk\\llm\\utils\\telemetry.py:291: UserWarning: Cost calculation failed: This model isn't mapped yet. model=beam-free, custom_llm_provider=openai. Add it here - https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json.\n  warnings.warn(f\"Cost calculation failed: {e}\")\nAgent Action ──────────────────────────────────────────────────────────────────\nSummary: Read workspace run Math_003\nReasoning:\n…. Let me look at the result.\nAction: SessionToolAction\nArguments:\n  kind: \"SessionToolAction\"\nTokens: ↑ input 7.36K (total 110.32K) • cache hit 97.46% (total 80.98%) •  \nreasoning 11 (total 2.29K) • ↓ output 45 (total 3.12K) • $ (total 0.00)\nObservation ───────────────────────────────────────────────────────────────────\nTool: workspace_read\nResult:\n❌ [An error occurred during execution.]\n[An error occurred during execution.]\nInvalidInputError: workspace_read requires a non-empty run_id\n[11/21/26 10:23:24] WARNING  Action, Observation loop     stuck_detector.py:182\n                             detected                                          \n[11/21/26 10:23:24] WARNING  Stuck pattern detected.  local_conversation.py:679\nrun 8a1d9263-d2ea-4afd-831f-57acbe321de9 ended in state FAILED with no report\nno research_report.md produced; nothing written to D:\\rcb-bench\\ResearchClawBench\\workspaces\\Math_003_20261121_102108\\report\\report.md\n"
+  },
+  "workspace": "D:\\rcb-bench\\ResearchClawBench\\workspaces\\Math_003_20261121_102108",
+  "report_produced": false,
+  "report": null,
+  "score": 0,
+  "score_source": "harness_refused",
+  "judge_error": "No report found in workspace",
+  "judge_model": "gpt-6-luna",
+  "judge_api_base": "https://opencode.ai/inference/go/openai/v1",
+  "rubric": {
+    "path": "D:\\rcb-bench\\ResearchClawBench\\tasks\\Math_003\\target_study\\checklist.json",
+    "sha256": "80b8936b437b4b6c3e2fc7c682a7b7938ab1f9788acda571064978ed9a1f0a42",
+    "items": 0
+  },
+  "items": [],
+  "failure_class": "no_report_produced",
+  "data_files": [
+    {
+      "path": "defs.txt",
+      "bytes": 8563,
+      "sha256": "0df58b4bf79215e9b1e5f8b66648484bdebc1c9544deaf64ab35acad5e3aa481"
+    },
+    {
+      "path": "imo_ag_30.txt",
+      "bytes": 8832,
+      "sha256": "a6802f9a5724415348b31f9de802bbae9efa94f133316fda5859823fc387722a"
+    },
+    {
+      "path": "rules.txt",
+      "bytes": 2828,
+      "sha256": "8c9f4deb4d03f2d93ed4d07b082cc8902622b94a1cac64e86ab2c4944a05f932"
+    }
+  ],
+  "data_digest": "6d8305f770a8c7e82d1e30a5352352feb884e5d3ad683f8ac8e228cf81b20048",
+  "benchmark": {
+    "repo": "D:\\rcb-bench\\ResearchClawBench",
+    "commit": "c19a320d3d3d40e370e59001cc219794c4261055",
+    "score_module_sha256": "3ec695bba17e1c6385d3b48422fab805b129434b5044304339b9b39793c1ae0b"
+  },
+  "driver_sha256": "6071b27c1d1049ec4789f0daada2ce587ebc8116648214f0b680261814b52ec9",
+  "notes": [
+    "judge 是 LLM，不是人工评审；分数不等于录用结果。",
+    "judge 模型与论文所用不同 ⇒ 分数不可与公开榜并列。",
+    "零分是合法读数：未产出报告与产出但得分低是两件事，本文件用 report_produced / failure_class 区分。",
+    "judge 侧唯一的适配是补 x-opencode-session 路由头（本机中转站要求）；rubric 与评分逻辑未改。"
+  ]
+}

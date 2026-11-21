@@ -118,7 +118,7 @@ Kosmos 做长时程分析。本仓选择「**做全链路**」，并把**投稿�
 | 独立评审可归因 | ✅ 双模型 + `reviewer_model` | 宣称 | ⚠️ 自评审（单模型） | 未公开 | ❌ | ❌ 自评 Elo | ❌ |
 | 审计 / 可复现 | ✅ **冻结 manifest + 内容寻址 + 两树复检** | 宣称可追溯 | ⚠️ 存执行文件 | 宣称 on-prem | ❌ | ❌ | ❌ |
 | 长时程 / 中途 steering | ❌ 无 | 宣称 | ❌ | ✅ 24h / 292 轨迹 | ❌ | ⚠️ 专家在环 | ❌ |
-| 外部基准读数 | ❌ **零**（本文档要补） | 宣称 RCB 榜首（未证实） | 自评接近人类 | 未公开 | 基准 LitQA2 | 自评 Elo | 各自内部基准 |
+| 外部基准读数 | ⚠️ **一阶基线已取（0 分 / 未产出报告）**；>50 才是论文水平 | 宣称 RCB 榜首（未证实） | 自评接近人类 | 未公开 | 基准 LitQA2 | 自评 Elo | 各自内部基准 |
 | 身份 / 多租户 | ❌ 单 token，读面不认证 | 团队版 | ❌ | ✅ SOC2 / on-prem | ❌ | 受限测试 | ✅ SaaS |
 
 **结论**：本仓在**审计链、投稿仪式、评审可归因**三处领先；在**文献深度、假设发散、
@@ -177,7 +177,7 @@ Kosmos 做长时程分析。本仓选择「**做全链路**」，并把**投稿�
 | R-15 | 投稿端点（真实投稿系统对接） | 未实现 | `docs/api/openapi.m13.json` 内 `submission` 零命中 |
 | R-16 | 身份 / 多租户 / RBAC | 不宣称 | `packages/domain/principal.py`（M18 DEFERRED） |
 | R-17 | exactly-once | 不宣称 | `docs/architecture/WORKFLOW_RELIABILITY.md`（口径 = at-least-once + 幂等 + 去重） |
-| R-18 | 外部基准读数（ResearchClawBench） | 未实现 | `docs/benchmarks/RESEARCHCLAWBENCH.md`（接入方案） |
+| R-18 | 外部基准读数（ResearchClawBench） | 部分 | 一阶基线已取（`.cursor/plans/goals/evidence/GOAL-20261120-116-rcb-baseline.json`，**0 分/未产出**）；二阶起受阻于评审相工具面（GOAL-116 `W-5`）；跑法见 `docs/benchmarks/RESEARCHCLAWBENCH.md` §5.1 |
 | R-19 | 叙述质量 / 论证成立 / 引用是否支持主张 | 不宣称 | `packages/application/deliverable/manuscript_quality.py` 的 `NOT_JUDGED` 五项 |
 | R-20 | 模型视觉能力 | 未实现 | `examples/config/models.yaml` 零 `VISION` 声明 |
 
@@ -212,6 +212,21 @@ README 原话：`every point above 50 is uncharted territory`。
 | 一阶 | 取得**基线读数**（含 0 分） | 能产出 `report.md` 与否都要记；零分是合法读数 |
 | 二阶 | 同任务分数 **> 基线** 且报告含 ≥1 图 | 若仍为 0 ⇒ 点名结构性阻塞并 BLOCKED |
 | 三阶 | 3 任务 / ≥2 学科各有读数 | 逐条记录分数、耗时、失败分类 |
+
+**本仓读数（一阶基线，2026-11-21，真实跑 9 次）**：
+
+| 项 | 读数 |
+| --- | --- |
+| 任务 | `Math_003`（Math；数据 3 件 / 9.0 MB） |
+| 报告产出 | **否**（`report_produced=false`；不写空报告冒充提交） |
+| judge 分数 | **0**（harness 拒绝评分：`No report found in workspace`） |
+| judge 模型 | `gpt-6-luna`（多模态；**与论文所用 judge 不同 ⇒ 分数不可与公开榜并列**） |
+| 失败归因 | 六相 run 走到评审相失败：会话工具参数 schema 对真实模型为空、`workspace.read` 要求模型无从得知的 `run_id`、SDK stuck 守卫把重复重试判成 phase 失败（且失败消息为空）⇒ GOAL-116 `W-5` |
+| 耗时 | 163 秒（最后一次完整六相尝试） |
+| 证据 | `.cursor/plans/goals/evidence/GOAL-20261120-116-rcb-baseline.json` + `-attempt*` 留证 |
+
+**读法**：这个 0 分是**合法读数**，且它测到的不是「科研能力弱」而是「报告相之前先断在评审相」——
+按 EC-03 原文「零分是合法读数；未产出也必须如实记录」。**不宣称**任何相对于公开榜的位置。
 
 **不宣称**：即使拿到非零分，也**不宣称**「达到论文水平」（那是 >50）。
 

@@ -1,0 +1,65 @@
+{
+  "goal": "GOAL-20261120-116",
+  "run_kind": "baseline",
+  "task_id": "Math_003",
+  "domain": "Math",
+  "started_at": "2026-11-21T01:09:39+00:00",
+  "finished_at": "2026-11-21T01:09:50+00:00",
+  "duration_seconds": {
+    "agent": 11,
+    "judge": 0.0
+  },
+  "agent": {
+    "name": "research-os",
+    "cmd": "cd /d \"D:\\research-system\" && \"D:\\research-system\\.venv\\Scripts\\python.exe\" -B -m tools.rcb_agent --workspace \"D:\\rcb-bench\\ResearchClawBench\\workspaces\\Math_003_20261121_090939\" --prompt-file \"D:\\rcb-bench\\ResearchClawBench\\workspaces\\Math_003_20261121_090939\\INSTRUCTIONS.md\"",
+    "harness_status": "failed",
+    "exit_code": 2,
+    "watchdog_fired": false,
+    "output_tail": "D:\\research-system\\.venv\\Lib\\site-packages\\fastapi\\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n  from starlette.testclient import TestClient as TestClient  # noqa\n+----------------------------------------------------------------------+\n|  OpenHands SDK v1.42.0                                               |\n|                                                                      |\n|  Report a bug: github.com/OpenHands/software-agent-sdk/issues        |\n|  Get help: openhands.dev/joinslack                                   |\n|  Scale up: openhands.dev/product/sdk                                 |\n|                                                                      |\n|  Set OPENHANDS_SUPPRESS_BANNER=1 to hide this message                |\n+----------------------------------------------------------------------+\n[11/21/26 09:09:49] WARNING  CONTROL PLANE AUTH IS DISABLED: no      app.py:287\n                             control-plane token is configured                 \n                             (RESEARCHOS_CONTROL_PLANE_TOKEN is                \n                             unset or empty), so ANY caller that can           \n                             reach this process can perform mutating           \n                             writes (create projects, start runs,              \n                             change configuration, decide                      \n                             approvals). This is a local-development           \n                             posture only: set                                 \n                             RESEARCHOS_CONTROL_PLANE_TOKEN to                 \n                             require a token on mutating requests.             \n                             Boundaries: read endpoints (GET/HEAD)             \n                             are never authenticated, multi-tenancy            \n                             and RBAC are not implemented, and                 \n                             object-level authorization (BOLA/BFLA)            \n                             is not covered — this is NOT a                    \n                             statement that the project is secure.             \nrun not started: 422 {\"type\":\"about:blank\",\"title\":\"Unprocessable Entity\",\"status\":422,\"detail\":\"protocol file not found: 'examples/protocols/direction_to_report_v1.yaml'\",\"instance\":\"/projects/example-project/runs\"}\nno research_report.md produced; nothing written to D:\\rcb-bench\\ResearchClawBench\\workspaces\\Math_003_20261121_090939\\report\\report.md\n"
+  },
+  "workspace": "D:\\rcb-bench\\ResearchClawBench\\workspaces\\Math_003_20261121_090939",
+  "report_produced": false,
+  "report": null,
+  "score": 0,
+  "score_source": "harness_refused",
+  "judge_error": "No report found in workspace",
+  "judge_model": "gpt-6-luna",
+  "judge_api_base": "https://opencode.ai/inference/go/openai/v1",
+  "rubric": {
+    "path": "D:\\rcb-bench\\ResearchClawBench\\tasks\\Math_003\\target_study\\checklist.json",
+    "sha256": "80b8936b437b4b6c3e2fc7c682a7b7938ab1f9788acda571064978ed9a1f0a42",
+    "items": 0
+  },
+  "items": [],
+  "failure_class": "no_report_produced",
+  "data_files": [
+    {
+      "path": "defs.txt",
+      "bytes": 8563,
+      "sha256": "0df58b4bf79215e9b1e5f8b66648484bdebc1c9544deaf64ab35acad5e3aa481"
+    },
+    {
+      "path": "imo_ag_30.txt",
+      "bytes": 8832,
+      "sha256": "a6802f9a5724415348b31f9de802bbae9efa94f133316fda5859823fc387722a"
+    },
+    {
+      "path": "rules.txt",
+      "bytes": 2828,
+      "sha256": "8c9f4deb4d03f2d93ed4d07b082cc8902622b94a1cac64e86ab2c4944a05f932"
+    }
+  ],
+  "data_digest": "6d8305f770a8c7e82d1e30a5352352feb884e5d3ad683f8ac8e228cf81b20048",
+  "benchmark": {
+    "repo": "D:\\rcb-bench\\ResearchClawBench",
+    "commit": "c19a320d3d3d40e370e59001cc219794c4261055",
+    "score_module_sha256": "3ec695bba17e1c6385d3b48422fab805b129434b5044304339b9b39793c1ae0b"
+  },
+  "driver_sha256": "6071b27c1d1049ec4789f0daada2ce587ebc8116648214f0b680261814b52ec9",
+  "notes": [
+    "judge 是 LLM，不是人工评审；分数不等于录用结果。",
+    "judge 模型与论文所用不同 ⇒ 分数不可与公开榜并列。",
+    "零分是合法读数：未产出报告与产出但得分低是两件事，本文件用 report_produced / failure_class 区分。",
+    "judge 侧唯一的适配是补 x-opencode-session 路由头（本机中转站要求）；rubric 与评分逻辑未改。"
+  ]
+}

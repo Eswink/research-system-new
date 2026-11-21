@@ -80,7 +80,7 @@ exit_criteria:
     verify: >-
       真实跑一次（手动，非 CI）；证据 JSON 的 `run_kind == "baseline"` 且
       `judge_model` 非空；`report_produced` 与 `score` 两个字段都必须在场（可为 0 / false）。
-    status: PENDING
+    status: PASS
   - id: EC-04
     criterion: >-
       **二阶：分析能力**。① 新沙盒镜像 `research-os-analysis`（numpy / pandas / scipy /
@@ -250,7 +250,7 @@ cycle」声明占用；并发风险与处置见残余 `W-4`。
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | （建档，无子 PLAN） | 见「CI 台账」 | 治理 `validate.py` 绿；记录面判据绿 | 见「CI 台账」 | — | EC-01…07 全 PENDING | cycle 1 = EC-01（PRD + 防漂移判据） |
 | 1 | `PLAN-20261120-119`（WP-A） | `b36031ce`（并发窗口的会话工作区默认根，**非本 GOAL**）/ `a07f814b`（PRD v1.0 + 防漂移判据）/ `049892db`（记账）/ `252ec38c`（判据链封口）/ `b417a44c`（台账）/ `a995fa8a`（见证） | 判据 **39 passed**（20 个条号各配反证臂，双向按压真红）；邻接面 **1494 passed**；`docs_consistency_check` PASS；ruff format/check + mypy（4 个新文件）全绿；**全量 m0 第一次红**（`python/tests=1`：记账提交带 `tests/` 改动 ⇒ 内容非 record-only ⇒ 欠归属），修后重跑 **`PASS: profile=m0; 23 deterministic checks`**、`tree changed: False` | [`44706487751`](https://github.com/Eswink/research-system-new/actions/runs/44706487751) ⇒ **success（8/8 job）** | 阈值/断言未动；按树的事实改正 PRD 三处漂移（后端 108/133→**109/134**；能力「13 被协议使用」→**14**；R-08 裸文件名、R-14「全仓无」口径）；判据链按**内容**分类的缺口以有界豁免表登记（两条，理由非空，两向判据仍绿） | **EC-01 PASS**（本地 verify + m0 + CI 全绿）；EC-02…07 仍 PENDING | cycle 2 = EC-02（`tools/rcb_agent.py` + 离线契约判据） |
-| 2 | `PLAN-20261120-119`（WP-B） | `cfcd343b`（cycle-1 CI 读数）/ `868a3144`（见证重绑）/ 本行 commit（EC-02） | 判据 `tests/benchmarks/test_rcb_agent_contract.py` **8 passed**：导出到 `<workspace>/report/report.md`、未产出 ⇒ 退出 **2** 且**不写文件**、空白报告同 2、缺/空指令 ⇒ **3**、制品名与产品常量同源、真实路径经 `assemble(ApiSettings(...))` 的 AST 判、judge 凭据**零读取**；`test_tooling_scripts_meet_product_gates` + `test_free_model_only_policy` **20 passed, 1 skipped**（skip = 既有 live 开关未开）；ruff/format/mypy（含 IN_SCOPE 四道门）全绿 | 见「CI 台账」 | 无 | **EC-02 PASS**；EC-03 起需要真实凭据与端点（`LLM_MAIN_KEY` + 目录声明的端点） | cycle 3 = EC-03（1 个 RCB 任务的零基线；零分是合法读数） |
+| 3 | `PLAN-20261120-119`（WP-C） | `a6245133`（本地优先政策）/ `e71c0adf`（四处接缝缺陷）/ `4624d045`（规模门拆分）/ `bbd5ce4e`（工具名 portability）/ 本行 commit（读数与记录） | **9 次真实跑**（逐次留证，全部失败形态已归因）：`tests/benchmarks/test_rcb_agent_contract.py` **10 passed**（新增「先等终止态」与「运维上下文先于建 run」两条）；`tests/adapters/openhands` **115 passed**（新增 `test_tool_names_are_provider_safe.py` 3 条）；邻接面 `tests/adapters + api 注册 + agent-runtime 契约 + tool plane + e2e + benchmarks` **1118 passed, 35 skipped**；`tests/api` **768 passed**；direction 14 passed；OpenAPI 快照 8 passed；ruff/format/mypy（全部改动文件）+ IN_SCOPE 规模门全绿 | —（未推送；批次收口统一推送） | 未改任何判据/阈值/快照断言使其通过；**修的是产品**：① 方向界 2000→20000（基准任务陈述实测 4629–8551，界由 DTO 与域常量同源）；② `protocol_path` 只收受控目录内文件名；③ adapter 先等终止态再读制品；④ 装显式运维上下文（`TOOL_HEALTH_UNPROVEN` 无接受通道）；⑤ **模型可见工具名必须 provider-safe**（`artifact.read` ⇒ `beam-free` 400，实测三模型对照） | **EC-03 PASS（零分/未产出）**：`report_produced=false`、`score=0`、`judge_model=gpt-6-luna`、`failure_class=no_report_produced`；失败归因 = 评审相三个产品缺陷（工具参数 schema 对真实模型为空 / `workspace.read` 要模型无法得知的 `run_id` / stuck 守卫把重复重试判成 phase 失败且消息为空）⇒ `W-5` | cycle 4 = EC-04（分析镜像 + AUTHORED profile + `analysis_to_report_v1`）**并先修 `W-5`**（否则 EC-05 的 `score > baseline` 结构上不可达） |
 
 ## 状态历史
 
@@ -273,6 +273,16 @@ cycle」声明占用；并发风险与处置见残余 `W-4`。
   = **success（8/8 job）**；本地见证 `PASS: profile=m0; 23 deterministic checks`、
   `tree changed: False`。**EC-01 收口读数齐备**（本地判据 39 passed + 邻接 1494 passed
   + 全量 m0 + CI 八 job 终态）。
+- 2026-11-21（cycle 3）：**EC-03 PASS（零分/未产出，如实记录）**。九次真实跑的失败形态全部点名：
+  ① 方向字段旧界 2000 拒 4741 字符的 RCB 指令（422）；② `protocol_path` 传整段相对路径 ⇒
+  422；③ adapter 建 run 后立刻读制品（真实 run 异步）⇒ 每次都读成「没产出」；④ 冻结被
+  `TOOL_HEALTH_UNPROVEN` 拒（REST provider 探测诚实 UNKNOWN、无接受通道）；⑤ Europe PMC
+  上游 500/超时（环境，非产品）；⑥ **`tools[0].function.name` 点号被 `beam-free` 400 拒**
+  （同报文 `longcat`/`hy4` 200 ⇒ 名字空间设计问题，已修）；⑦ 评审相工具**参数 schema 对
+  真实模型为空**（模型只能发 `kind`，`literature_search` 收到空 query）；⑧ `workspace.read`
+  要模型无法得知的 `run_id`；⑨ stuck 守卫把重复重试判成 phase 失败且**失败消息为空**。
+  按 EC 原文「零分是合法读数；未产出也必须如实记录」⇒ **PASS**，并把 ⑦⑧⑨ 登记为 `W-5`
+  （它们让「报告相」在当前产品上结构不可达，EC-05 之前必须先修）。
 - 2026-11-20（cycle 2）：**EC-02 PASS**。`tools/rcb_agent.py` 落地：`--workspace` /
   `--prompt-file` → 走 `assemble(ApiSettings(...))` 的真实路径 → 报告导出到
   `<workspace>/report/report.md`；未产出 ⇒ 退出 **2** 且**不写空报告**；缺/空指令 ⇒ **3**；
@@ -288,6 +298,15 @@ cycle」声明占用；并发风险与处置见残余 `W-4`。
 - `W-1`（承接 GOAL-114/115）采集器仍是判据侧驱动，产品面没有「从 run 库自动汇总」的命令。
 - `W-2`（承接 GOAL-114）`plan_fallback` 是死缝：有实现、被 preflight 读、运行期从不切。
 - `W-3`（本轮新增）**外部基准只取 3 个任务**：40 个任务里只跑 3 个 ⇒ 分数不代表全榜。
+- `W-5`（本轮新增）**评审相的工具面在真实模型上不可用**（三个缺陷，逐条有实测）：
+  ① 会话工具的 `SessionToolAction` 只声明 `kind`（`extra="allow"`）⇒ 模型看到的参数
+  schema 里**没有可填的字段**，真实调用只带 `kind`（实测 `literature_search requires a
+  non-empty query`）；② `workspace.read` 要求 `run_id`，而模型无从得知（实测
+  `workspace_read requires a non-empty run_id`）；③ SDK 的 stuck 守卫把重复重试判成
+  phase 失败，且 `run.failed` 的消息**为空**（可观测缺口）。后果：六相 run 走不到 report 相。
+- `W-6`（本轮新增）**`tools[0].function.name` 的合法字符集是端口契约的一部分**：已按
+  「模型可见名 / 能力名」两套名字空间分离并加判据，但**更换中转站或模型时仍需重测**该
+  模型是否接受（本轮三模型对照写在 `docs/benchmarks/RESEARCHCLAWBENCH.md` §5.1/§7）。
 - `W-4`（本轮新增）**并发驱动**：02:02–02:06 另一驱动编辑过 `MAINLINE.md` / `PRD.md`
   并留下一次红见证（02:04）。本轮已把并发窗口的会话工作区 WIP 单独落库以避免脏树，
   但**两驱动都指向 EC-01** 这一可能性未消除；下一轮进入前须先按入口协议复核
@@ -313,4 +332,5 @@ cycle」声明占用；并发风险与处置见残余 `W-4`。
 | --- | --- | --- | --- |
 | `b36031ce` + `a07f814b` + `049892db` + `252ec38c` + `b417a44c` + `a995fa8a`（同一批 push，tip = `a995fa8a`） | [`44706487751`](https://github.com/Eswink/research-system-new/actions/runs/44706487751) | **success（8/8 job）**：quality-windows / quality-ubuntu / collector-quality / container-quality / console-frontend / eval-gate / observability-overhead ×2 | 建档 + PRD v1.0 + 防漂移判据 + 并发窗口的会话工作区默认根 + 记账与判据链封口 + 本地 m0 见证（`PASS: profile=m0; 23 deterministic checks`，`tree changed: False`） |
 | `cfcd343b` + `868a3144`（同一批 push，tip = `868a3144`） | [`44714418982`](https://github.com/Eswink/research-system-new/actions/runs/44714418982) | **success（8/8 job）** | cycle-1 CI 读数 + 见证重绑（只改 `.cursor/`；见证覆盖 `cfcd343b` 的内容） |
-| EC-02 本批（适配器 + 判据 + IN_SCOPE 登记 + 记录） | 待回填（本批 tip 的读数为准） | 待回填 | `tools/rcb_agent.py` + `tests/benchmarks/test_rcb_agent_contract.py`（8 passed） |
+| `92e78f5d` + `502da11b`（EC-02 适配器 + 判据 + 见证） | —（未推送；批次收口统一推送） | — | 按「本地优先 · 批次推送」政策登记：这批是 cycle 2 的内容提交，**未单独推送**；`tools/rcb_agent.py` + `tests/benchmarks/test_rcb_agent_contract.py`（当时 8 passed） |
+| cycle 3 本批：`a6245133` + `e71c0adf` + `4624d045` + `bbd5ce4e` + 本行 commit（读数与记录）；另含 `a07f814b`…`502da11b` 之间的未推送堆积 | —（未推送；批次收口统一推送） | — | 逐条见迭代日志 cycle 3；**批次 tip 的 CI 读数在 GOAL 收口时一次性回填**（同一批提交共用该 run） |

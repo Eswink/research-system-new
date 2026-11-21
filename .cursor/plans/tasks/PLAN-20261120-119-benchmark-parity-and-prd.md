@@ -34,7 +34,7 @@ memory_entries: []
       + `docs/INDEX.md` 登记 + 旧两份文档指针
 - [x] EC-02 `tools/rcb_agent.py`（走 `assemble()`，导出 `report/report.md`，
       未产出非 0 退出）+ `tests/benchmarks/test_rcb_agent_contract.py`
-- [ ] EC-03 一阶基线：1 个任务、证据 JSON（`run_kind == "baseline"`）
+- [x] EC-03 一阶基线：1 个任务、证据 JSON（`run_kind == "baseline"`）——**读数 = 未产出 / 0 分**
 - [ ] EC-04 二阶能力：`research-os-analysis` 镜像（digest pin）+ AUTHORED profile 放行
       + `analysis_to_report_v1` 协议
 - [ ] EC-05 二阶读数：同任务重跑 `score > baseline`
@@ -90,7 +90,7 @@ argv: --workspace <dir> --prompt-file <file>
 判据（离线）：用假 workspace + 假 deps 断言 ① 导出路径正确 ② 未产出时非 0 退出
 （**不得写空报告**）③ judge 相关环境变量**不被读取**（评分由 harness 做，适配器不碰）。
 
-### WP-C：一阶基线（EC-03）
+### WP-C：一阶基线（EC-03）——**DONE（2026-11-21 cycle 3）**
 
 1. 选一个数据小的任务（Math 或 Information 学科）。
 2. 按 `docs/benchmarks/RESEARCHCLAWBENCH.md` §5 跑 harness，agent 指向 `tools/rcb_agent.py`。
@@ -98,6 +98,17 @@ argv: --workspace <dir> --prompt-file <file>
    失败归因 / 数据文件 digest → `evidence/GOAL-20261120-116-rcb-baseline.json`。
 
 **预期**：近乎必然零分或未产出。**这个零分是本轮最重要的读数**，如实记录即可。
+
+**实测（2026-11-21，9 次真实跑，逐次留证）**：任务 `Math_003`（Math；数据 3 件、
+9.0 MB，是 Math/Information 里最小的）。证据主文件
+`.cursor/plans/goals/evidence/GOAL-20261120-116-rcb-baseline.json`（`run_kind=baseline`、
+`report_produced=false`、`score=0`、`score_source=harness_refused`、
+`judge_model=gpt-6-luna`、`failure_class=no_report_produced`、`data_digest` 逐文件）。
+九次尝试各自留证（`…-attempt{1,2,5,6,7,8,9}-*.json`），失败形态全部点名：
+方向 422 / 协议路径 422 / 异步未等 / 冻结被 `TOOL_HEALTH_UNPROVEN` 拒 / EPMC 上游 500
+与超时（环境）/ 工具名点号被 400 / 评审相工具参数 schema 为空 / `workspace.read` 要
+`run_id` / stuck 守卫判死且失败消息为空。后三条登记为 GOAL 残余 `W-5` —— 它们让 report
+相在当前产品上**结构不可达**，EC-05 之前必须先修。
 
 ### WP-D：二阶能力（EC-04）
 
@@ -148,7 +159,7 @@ uv run --frozen --no-sync python -B tools/verify_goal116_closeout.py
 | EV-01 | EC-01 | doc | `docs/product/PRD.md` + `docs/benchmarks/RESEARCHCLAWBENCH.md` | 本窗口已落 |
 | EV-02 | EC-01 | test | `tests/tooling/test_prd_claims_match_the_tree.py` | **39 passed**（20 条号 × 双类反证臂，2026-11-20） |
 | EV-03 | EC-02 | test | `tests/benchmarks/test_rcb_agent_contract.py` | **8 passed**（导出路径 / 退出 2 且不写文件 / 空白即缺席 / 退出 3 / 名字同源 / 组合根 AST / judge 零读取） |
-| EV-04 | EC-03 | live | `.cursor/plans/goals/evidence/GOAL-20261120-116-rcb-baseline.json` | 待填 |
+| EV-04 | EC-03 | live | `.cursor/plans/goals/evidence/GOAL-20261120-116-rcb-baseline.json` + 7 个 `-attempt*` 留证 | **未产出 / 0 分**（9 次真实跑；`gpt-6-luna`；失败归因逐条点名；`W-5` 三条结构性缺陷） |
 | EV-05 | EC-04 | image | `adapters/execution/sandbox/Dockerfile.analysis`（digest） | 待填 |
 | EV-06 | EC-05 | live | `…-rcb-after-capability.json` | 待填 |
 | EV-07 | EC-06 | live | `…-rcb-scale.json` | 待填 |
@@ -169,6 +180,11 @@ uv run --frozen --no-sync python -B tools/verify_goal116_closeout.py
 - 2026-11-20（cycle 1）：**WP-A 完成**，`EC-01 PASS`。判据三件套落地；PRD 三处漂移
   按树的事实改正；邻接面 1494 passed、`docs_consistency_check` PASS、ruff/mypy 全绿。
   子 PLAN 仍未收口（EC-02…07 未做），下一 cycle 起从 WP-B 推进。
+- 2026-11-21（cycle 3）：**WP-C 完成**，`EC-03 PASS`（**零分/未产出是合法读数**）。九次真实跑
+  把接缝缺陷逐个逼出来并修掉五个（方向界 2000→20000 且 DTO 与域常量同源、`protocol_path`
+  只收文件名、adapter 先等终止态、显式运维上下文、**模型可见工具名 provider-safe**）；
+  评审相仍有三条结构性缺陷（`W-5`）⇒ report 相不可达。判据面新增/更新：适配器契约 10 条、
+  工具名 3 条、邻接 1118 passed。
 - 2026-11-20（cycle 2）：**WP-B 完成**，`EC-02 PASS`。`tools/rcb_agent.py` 走产品组合根
   `assemble(ApiSettings(...))`，报告导出到 `<workspace>/report/report.md`；未产出 ⇒ 退出 2
   且不写空报告；缺/空指令 ⇒ 3；judge 凭据零读取。离线判据 8 passed；适配器已进
