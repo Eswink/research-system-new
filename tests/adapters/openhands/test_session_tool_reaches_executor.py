@@ -40,6 +40,7 @@ from openhands.sdk.tool.tool import ToolDefinition, ToolExecutor
 from adapters.fakes import FakeCredentialResolver
 from adapters.openhands.runtime_adapter import OpenHandsRuntimeAdapter
 from adapters.openhands.session_types import AdapterDependencies
+from adapters.openhands.tool_names import model_tool_name
 from packages.application.policy.native import NativePolicyEvaluator
 from packages.application.ports.agent_runtime import AgentSessionSpec
 from packages.domain.enums import PolicyDecision
@@ -102,7 +103,8 @@ def _make_tool(name: str) -> Any:
         {
             "__module__": __name__,
             "__qualname__": class_name,
-            "name": name,
+            # 定义名 = 模型可见名（SDK 用定义名匹配模型调用；GOAL-116 EC-03）。
+            "name": model_tool_name(name),
             "create": classmethod(
                 lambda cls, conv_state=None, **params: [
                     cls(
@@ -150,6 +152,9 @@ def _run_tool(tmp_path: Path, tool_name: str, *, evaluator: Any | None = None) -
     from openhands.sdk.tool.registry import register_tool
     from openhands.sdk.workspace.local import LocalWorkspace
 
+    # 模型可见名 / registry 名 = `model_tool_name(能力名)`（GOAL-116 EC-03：推理面不允许
+    # 点号）；冻结集与策略面仍是能力名。模型调用的是它在 schema 里**看到**的那个名字。
+    from adapters.openhands.tool_names import model_tool_name
     from tests.contracts.fixtures import (
         agent_spec,
         research_task,
@@ -158,10 +163,11 @@ def _run_tool(tmp_path: Path, tool_name: str, *, evaluator: Any | None = None) -
     )
 
     _REACHED.clear()
-    register_tool(tool_name, _make_tool(tool_name))
+    model_name = model_tool_name(tool_name)
+    register_tool(model_name, _make_tool(tool_name))
     workspace_root = tmp_path / "ws"
     workspace_root.mkdir(exist_ok=True)
-    llm = _tool_call_llm(tool_name)
+    llm = _tool_call_llm(model_name)
     deps = AdapterDependencies(
         credential_resolver=FakeCredentialResolver({"LLM_KEY": "sk-test"}),
         policy_evaluator=evaluator or _real_evaluator(),

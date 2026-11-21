@@ -35,6 +35,7 @@ from fastapi.testclient import TestClient
 
 from adapters.contracts.protocol_loaders import load_protocol
 from adapters.openhands.session_tools import build_session_tools
+from adapters.openhands.tool_names import model_tool_name
 from packages.application.protocol_compile import compile_protocol
 from packages.application.run_orchestration.session_resolution import (
     flatten_tool_providers,
@@ -258,10 +259,13 @@ class TestTheDefaultAssemblyActuallyRuns:
             reads = _read_chain(client, run)
 
         assert reads.run["state"] == "FAILED", (reads.run, reads.failures)
+        # SDK 点的是**它解析时用的名字**——模型可见名（GOAL-116 EC-03：点号在推理面非法，
+        # registry 键 = `model_tool_name(声明名)`）。断言仍钉「点名一个工具名，而非
+        # provider id」，并把「声明名 → 可见名」这条映射一起判进来。
+        unwired = model_tool_name("workspace.read.unwired")
         assert any(
-            "ToolDefinition 'workspace.read.unwired' is not registered" in message
-            for message in reads.failures
-        ), reads.failures
+            f"ToolDefinition '{unwired}' is not registered" in message for message in reads.failures
+        ), (unwired, reads.failures)
         assert relay_requests == [], "失败必须发生在任何 LLM 调用之前"
 
 

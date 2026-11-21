@@ -88,7 +88,18 @@ def inert_tool_class_for(registry_name: str) -> Any:
     existing = globals().get(class_name)
     if existing is not None:
         return existing
-    created = type(class_name, (InertTool,), {"__module__": __name__, "__qualname__": class_name})
+    from adapters.openhands.tool_names import model_tool_name
+
+    created = type(
+        class_name,
+        (InertTool,),
+        {
+            "__module__": __name__,
+            "__qualname__": class_name,
+            # 定义名 = 模型可见名（与注册键、`Tool(name=…)` 同源；GOAL-116 EC-03）。
+            "name": model_tool_name(registry_name),
+        },
+    )
     globals()[class_name] = created
     return created
 
@@ -97,8 +108,11 @@ def register_inert_tools(frozen: tuple[str, ...]) -> None:
     """把冻结 Tool Set 按名注册为惰性工具（测试侧替代 EC-05 的 provider→SDK 映射）。"""
     from openhands.sdk.tool.registry import register_tool
 
+    # 模型解析 registry 时用的是**模型可见名**（点号 → 下划线；GOAL-116 EC-03）。
+    from adapters.openhands.tool_names import model_tool_name
+
     for name in frozen:
-        register_tool(name, inert_tool_class_for(name))
+        register_tool(model_tool_name(name), inert_tool_class_for(name))
 
 
 def point_catalog_at(deps: Any, base_url: str) -> None:

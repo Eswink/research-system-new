@@ -134,8 +134,10 @@ class TestTheImplementationTableBitesBothWays:
     """
 
     #: 专属名字（别处从不使用）⇒ 断言与用例执行顺序无关。
-    _OWN_NAME = "goal029.probe.present"
-    _ABSENT_NAME = "goal029.probe.absent"
+    #: **模型可见名**（GOAL-116 EC-03）：registry 的键空间是 `model_tool_name(能力名)`，
+    #: 点号在推理面上非法（`beam-free` 实测 400）⇒ 这里直接用下划线形态的专属名。
+    _OWN_NAME = "goal029_probe_present"
+    _ABSENT_NAME = "goal029_probe_absent"
 
     def test_a_name_with_an_implementation_resolves(self) -> None:
         from openhands.sdk.tool import registry
@@ -240,7 +242,8 @@ class TestTheFactoryRefusesToInventBackends:
             policy=_allow_all(),
         )
         register(["artifact.read", "goal029.not.in.the.table"])
-        assert "artifact.read" in registry._REG
+        # 注册键是模型可见名（能力名 `artifact.read` → `artifact_read`）。
+        assert "artifact_read" in registry._REG
         assert "goal029.not.in.the.table" not in registry._REG
 
 

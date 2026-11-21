@@ -26,6 +26,8 @@ from openhands.sdk.tool.schema import Action, Observation
 from openhands.sdk.tool.tool import ToolDefinition, ToolExecutor
 from pydantic import ConfigDict
 
+from adapters.openhands.tool_names import model_tool_name
+
 #: 调用桥：`(工具参数, 会话上下文) → 结果文本`。抛错即视为工具失败（observation 带
 #: `is_error`）。`conversation` 由 SDK 在执行点传入（可能是 None），桥用它取
 #: **会话级**标识——同一会话内的两次调用因此共享同一命名空间，不同会话互不串台。
@@ -117,13 +119,17 @@ def bound_tool_class(tool_name: str, invoker: SessionToolInvoker) -> type[BoundS
     类名与 `__qualname__` 都显式给（SDK 会枚举 `Action` 的具体子类构建判别联合，
     `<locals>` 限定名会毒化同进程后续事件 round-trip —— 见 `tests/e2e/live_run_support.py`
     记录的同族教训）。
+
+    **模型可见名 = `model_tool_name(能力名)`**（GOAL-116 EC-03 实测）：推理面要求函数名
+    匹配 `^[a-zA-Z0-9_-]+$`，带点号的能力名在**会话第一次模型调用**就被 400 拒。
+    registry 名必须与模型看到的名字**同一个**（SDK 按名解析），所以这里与注册处同源。
     """
     class_name = "Bound" + "".join(part.title() for part in tool_name.replace(".", "_").split("_"))
     return type(
         class_name,
         (BoundSessionTool,),
         {
-            "name": tool_name,
+            "name": model_tool_name(tool_name),
             "invoker": invoker,
             "__module__": __name__,
             "__qualname__": class_name,
@@ -152,7 +158,8 @@ def build_session_tools(
             factory = impls.get(tool_id)
             if factory is None:
                 continue
-            register_tool(tool_id, factory)
+            # registry 名与 `Tool(name=…)`/模型看到的名字同源（见 `bound_tool_class`）。
+            register_tool(model_tool_name(tool_id), factory)
 
     return _register
 

@@ -14,14 +14,17 @@ from openhands.sdk.tool.registry import register_tool
 from openhands.sdk.tool.spec import Tool
 from openhands.sdk.tool.tool import ToolDefinition
 
+from adapters.openhands.tool_names import model_tool_name
+
 
 def tools_for_frozen_set(frozen_tool_set: Sequence[str]) -> list[Tool]:
     """冻结工具名 → OpenHands Tool spec 列表（装配面）。
 
-    每个名字映射为一个 Tool(name=...)；未注册的工具由 agent 侧
-    resolver 在 init 时解析（未知名由 SDK 报错，属装配期失败）。
+    每个名字映射为一个 Tool(name=...)：**名字是模型可见名**（`model_tool_name`）。
+    未注册的工具由 agent 侧 resolver 在 init 时解析（未知名由 SDK 报错，属装配期失败）。
+    推理面要求函数名匹配 `^[a-zA-Z0-9_-]+$` ⇒ 带点号的能力名在这里翻译（GOAL-116 EC-03）。
     """
-    return [Tool(name=name) for name in frozen_tool_set]
+    return [Tool(name=model_tool_name(name)) for name in frozen_tool_set]
 
 
 def session_tool_ids(

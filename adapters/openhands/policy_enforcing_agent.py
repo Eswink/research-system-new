@@ -40,6 +40,7 @@ from openhands.sdk.event.llm_convertible import ActionEvent
 from openhands.sdk.event.llm_convertible.observation import AgentErrorEvent
 from pydantic import Field, PrivateAttr
 
+from adapters.openhands.tool_names import capability_name
 from packages.application.ports.agent_runtime import RuntimeEvent, RuntimeEventKind
 from packages.application.ports.policy_evaluator import PolicyEvaluator, PolicyRequest
 from packages.application.preflight.policy_check import policy_scope_for
@@ -138,16 +139,17 @@ class PolicyEnforcingAgent(OpenHandsAgent):
         逐条写明理由与实测后果）⇒ 不进入能力策略求值。**其余动词一律照旧裁决**
         —— 本分支是**名字相等**的白名单，不是「放过某类工具」的规则。
         """
-        if action_event.tool_name in LOOP_CONTROL_VERBS:
+        # 模型可见名 → 能力名（GOAL-116 EC-03：推理面不允许点号，策略面认点号）。
+        # 事件里的 `tool_name` 保持模型名交给 SDK 关联，裁决/审批/文本用能力名。
+        capability = capability_name(action_event.tool_name)
+        if capability in LOOP_CONTROL_VERBS:
             return super()._execute_action_event(conversation, action_event)
-        decision = self._evaluate(action_event.tool_name)
+        decision = self._evaluate(capability)
         if decision is PolicyDecision.DENY:
             return [self._denied_event(action_event, "denied by Research OS policy")]
         if decision is PolicyDecision.REQUIRE_APPROVAL:
-            self._queue_approval(action_event.tool_name)
-            return [
-                self._denied_event(action_event, f"approval required ({action_event.tool_name})")
-            ]
+            self._queue_approval(capability)
+            return [self._denied_event(action_event, f"approval required ({capability})")]
         return super()._execute_action_event(conversation, action_event)
 
 

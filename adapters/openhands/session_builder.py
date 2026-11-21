@@ -21,6 +21,7 @@ from adapters.openhands.policy_enforcing_agent import (
 )
 from adapters.openhands.session_types import _SessionEntry
 from adapters.openhands.tool_mapping import bind_session_tools, session_tool_ids
+from adapters.openhands.tool_names import model_tool_name
 from adapters.openhands.usage_mapping import (
     UsageContext,
     observed_model_names,
@@ -127,13 +128,13 @@ class SessionBuilder:
         if self._use_default_agent:
             return PolicyEnforcingAgent(
                 llm=llm,
-                tools=[Tool(name=name) for name in session_tools],
+                tools=[Tool(name=model_tool_name(name)) for name in session_tools],
                 condenser=_context_guardrail(llm),
                 policy_context_id=context_id,
                 policy_actor=spec.agent.id,
                 policy_scope=session_id,
             )
-        agent = self._build_agent(llm, list(session_tools))
+        agent = self._build_agent(llm, [model_tool_name(name) for name in session_tools])
         if isinstance(agent, OpenHandsAgent) and not isinstance(agent, PolicyEnforcingAgent):
             tools = list(getattr(agent, "tools", None) or session_tools)
             return PolicyEnforcingAgent(

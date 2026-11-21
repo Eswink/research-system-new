@@ -32,6 +32,7 @@ from openhands.sdk.event.llm_convertible import (
 from openhands.sdk.event.llm_convertible.observation import AgentErrorEvent
 from openhands.sdk.event.user_action import InterruptEvent, PauseEvent
 
+from adapters.openhands.tool_names import capability_name
 from packages.application.ports.agent_runtime import RuntimeEvent, RuntimeEventKind
 from packages.domain.redaction import redact_exception_message
 
@@ -128,7 +129,8 @@ def _finish_message(event: ActionEvent) -> str | None:
 
 
 def _tool_call_requested(event: ActionEvent, session_id: str) -> RuntimeEvent:
-    tool_name = getattr(event, "tool_name", "") or "unknown_tool"
+    # canonical 事件统一用**能力名**（模型看到的是 `model_tool_name`，GOAL-116 EC-03）。
+    tool_name = capability_name(getattr(event, "tool_name", "")) or "unknown_tool"
     tool_call_id = str(getattr(event, "tool_call_id", "") or "")
     return RuntimeEvent(
         session_id=session_id,
@@ -174,7 +176,7 @@ def map_event(event: Event, session_id: str) -> tuple[RuntimeEvent, ...]:
         )
         return (answered, call)
     if isinstance(event, AgentErrorEvent):
-        tool_name = getattr(event, "tool_name", "") or "unknown_tool"
+        tool_name = capability_name(getattr(event, "tool_name", "")) or "unknown_tool"
         return (
             _step_completed(
                 session_id,
@@ -184,7 +186,7 @@ def map_event(event: Event, session_id: str) -> tuple[RuntimeEvent, ...]:
             ),
         )
     if isinstance(event, ObservationEvent):
-        tool_name = getattr(event, "tool_name", "") or "unknown_tool"
+        tool_name = capability_name(getattr(event, "tool_name", "")) or "unknown_tool"
         return (
             _step_completed(
                 session_id,

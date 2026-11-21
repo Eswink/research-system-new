@@ -40,6 +40,7 @@ from adapters.fakes import FakeCredentialResolver
 from adapters.openhands.runtime_adapter import OpenHandsRuntimeAdapter
 from adapters.openhands.session_tools import build_session_tools
 from adapters.openhands.session_types import AdapterDependencies
+from adapters.openhands.tool_names import model_tool_name
 from packages.application.model_relay.endpoint_policy import EndpointUrlPolicy
 from packages.application.ports.agent_runtime import AgentSessionSpec
 from packages.application.preflight.policy_check import policy_scope_for
@@ -98,7 +99,9 @@ class _ToolCallingRelay(BaseHTTPRequestHandler):
                         "id": "call-goal029",
                         "type": "function",
                         "function": {
-                            "name": _ToolCallingRelay.tool_name,
+                            # 模型发出的名字必须是**它看到的**那个（= `model_tool_name`）：
+                            # 带点号的能力名在推理面非法，registry 键也是无点号形态。
+                            "name": model_tool_name(_ToolCallingRelay.tool_name),
                             "arguments": json.dumps(_FLAT_ARGUMENTS),
                         },
                     }
@@ -290,7 +293,7 @@ def _resolved_action_schema() -> dict[str, Any]:
     from openhands.sdk.tool.spec import Tool
 
     build_session_tools({_CALLED_TOOL: _invoker_returning({"ok": True})})([_CALLED_TOOL])
-    resolved = registry.resolve_tool(Tool(name=_CALLED_TOOL), None)  # type: ignore[arg-type]
+    resolved = registry.resolve_tool(Tool(name=model_tool_name(_CALLED_TOOL)), None)  # type: ignore[arg-type]
     assert len(resolved) == 1, resolved
     schema: dict[str, Any] = resolved[0].action_type.model_json_schema()
     return schema
@@ -308,11 +311,11 @@ class TestBothRefutationsRunInOneProcess:
         from openhands.sdk.tool import registry
         from openhands.sdk.tool.spec import Tool
 
-        with _explicitly_unregistered(_CALLED_TOOL):
+        with _explicitly_unregistered(model_tool_name(_CALLED_TOOL)):
             build_session_tools({_CALLED_TOOL: _invoker_returning({"ok": True})})([_CALLED_TOOL])
-            resolved = registry.resolve_tool(Tool(name=_CALLED_TOOL), None)  # type: ignore[arg-type]
+            resolved = registry.resolve_tool(Tool(name=model_tool_name(_CALLED_TOOL)), None)  # type: ignore[arg-type]
             assert len(resolved) == 1, resolved
-            assert resolved[0].name == _CALLED_TOOL, resolved[0].name
+            assert resolved[0].name == model_tool_name(_CALLED_TOOL), resolved[0].name
 
     def test_a_name_without_an_implementation_is_named(self) -> None:
         from openhands.sdk.tool import registry
@@ -334,7 +337,7 @@ class TestBothRefutationsRunInOneProcess:
         """
         from openhands.sdk.tool import registry
 
-        assert _CALLED_TOOL in registry._REG, (
+        assert model_tool_name(_CALLED_TOOL) in registry._REG, (
             "前一条注册的名字不见了 ⇒ 两条反证不在同一进程（本判据的确定性前提）"
         )
 
