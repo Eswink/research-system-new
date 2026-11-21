@@ -2,8 +2,9 @@
 
 本目录存放 **GOAL 记录**：位于 `PLAN-*` 之上的一层编排文件。一个 GOAL 承载一个
 用户批准的终极目标，以「cycle」为单位反复迭代：每个 cycle 派生一个标准子
-PLAN → 执行 → 本地验证 → commit → push → 检查 GitHub Actions → 纠错 → 回写
-GOAL → 决定下一 cycle 或终止。GOAL 只做编排与记账；工程事实、验收与复检仍由
+PLAN → 执行 → **本地验证** → commit → 回写 GOAL → 决定下一 cycle 或终止。
+**推送与 CI 是收口动作，不是 cycle 动作**（见「本地优先 · 批次推送」一节）。
+GOAL 只做编排与记账；工程事实、验收与复检仍由
 PLAN/RECHECK/MEM 体系承载（单一流程权威，见 `.cursor/rules/20-plan-memory-recheck.mdc`）。
 
 - 命名：`GOAL-YYYYMMDD-NNN-<kebab-topic>.md`（NNN 为 GOAL 独立计数序列，从 001 起）。
@@ -67,14 +68,15 @@ memory_entries: []               # 收口时沉淀的工程记忆
 
 ## 循环入口协议（幂等重入）
 
-驱动方（会话或定时自动化）进入时，按迭代日志最后一行 + 工作树/远端实况判定续点：
+驱动方（会话或定时自动化）进入时，按迭代日志最后一行 + 工作树实况判定续点。
+**远端只在批次推送时看**（未推送的堆积不阻断任何本地 cycle）：
 
 1. 最后一 cycle 无记录 → 开 cycle 1：执行 ①。
 2. 有子 PLAN 但仍在 IN_PROGRESS → 继续该 PLAN 的执行（②）。
-3. 本地验证已过、有未推送 commit → 执行 ④⑤（push + CI）。
-4. CI 在跑或未记录结论 → 执行 ⑤（等待/判定），禁止猜测绿。
-5. CI 有失败且修复次数未达上限 → 执行 ⑥（纠错）。
-6. 最后一 cycle 的 commit+CI 全绿且 EC 未满足 → 执行 ①（生成下一子 PLAN）。
+3. 本地验证已过、有未提交改动 → 执行 ④（本地 commit）；**不 push**。
+4. 有未推送 commit → **不阻断**：继续 ①（下一个 cycle）。推送留给收口批次。
+5. EC 已全满足但尚未批次推送 → 执行收口批次（本地全量门 + witness → 一次 push → 一次 CI 读数）。
+6. 最后一 cycle 的本地门全绿且 EC 未满足 → 执行 ①（生成下一子 PLAN）。
 7. 判定条件按「终止与收口」：ACHIEVED / BLOCKED / 超预算。
 
 任何一步完成后立即回写本文件（状态历史/迭代日志），保证任意时刻崩溃后重入可续。
@@ -107,16 +109,21 @@ GOAL 的契约是**文件驱动、驱动无关**：驱动只决定"谁把循环�
   用 Plan Mode 流程写子 PLAN（`.cursor/plans/tasks/PLAN-…`，frontmatter 增加
   `parent_goal: GOAL-…` 并投影 ALL_PLAN）。GOAL 迭代日志登记子 PLAN 路径。
 - **② 执行**：子 PLAN 按自身 WP 提交纪律推进（每 WP 独立 commit，显式路径）。
-- **③ 本地验证**：m0 按组（python 6 / typescript 9 / framework 8，DSN 固化配方）
-  + 受影响定向套件 + web 门（tsc/eslint/unit/build/stub/live e2e）。本地不绿不得 push。
+- **③ 本地验证（cycle 门，分钟级）**：受影响定向套件 + 静态三门
+  （`ruff check` / `ruff format --check` / `mypy`）+ 规模门（50 行函数 / 450 行文件）
+  + **触及时**的快照门（OpenAPI / 设计基线 / web 门）。
+  全量 m0 **不要求每 cycle 跑**：按里程碑跑（建议每 3–4 个 EC 一次），
+  并在**批次推送前**必跑一次 + 封 witness。
 - **④ commit**：子 PLAN 收口（RECHECK 完成后 DONE），GOAL 记录 commit 列表。
-- **⑤ push + CI**：`git push origin main`（仅限 main；授权见 frontmatter）→
-  `gh run list --branch main --workflow m0-quality.yml --limit 1` → 轮询至完成；
-  失败时 `gh run view --log-failed <run-id>` 取证据。记录 run URL + 结论。
-- **⑥ 纠错**：按「CI 失败分类与纠错」处置；修复以独立 commit 落 main 并回到 ⑤。
-  超过 fix_policy 上限或命中 escalation_triggers → status=BLOCKED。
-- **⑦ 记录 + 下一轮**：更新 EC 状态、迭代日志、child_plans、状态历史；
+  **只 commit，不 push。**
+- **⑤ 本地收口**：更新 EC 状态 / 迭代日志 / child_plans / 状态历史；
   未达终态 → 回到 ①（cycle+1）；触顶预算 → BLOCKED。
+- **⑥ 批次推送（只在 GOAL 收口时做一次）**：记录定稿 → 全量 m0 + witness →
+  `git pull --ff-only origin main` → `git push origin main`（仅 main；授权见 frontmatter）
+  → 轮询该批 tip 的 run 至终态 → 回填台账。
+- **⑦ CI 纠错**：按「CI 失败分类与纠错」处置；修复以独立 commit 落本地，
+  与后续提交合成**同一批次**再推。超过 fix_policy 上限或命中 escalation_triggers
+  → status=BLOCKED。
 
 ## 记账的自我指涉边界（必须明写并封闭）
 
@@ -139,11 +146,37 @@ GOAL 的契约是**文件驱动、驱动无关**：驱动只决定"谁把循环�
 台账提交互相触发，多跑约 8 次全量 m0（每次约 20 分钟）。31 个链提交里 11 个是
 record-only —— 它们本不该产生任何台账义务。
 
+## 本地优先 · 批次推送（默认工作形态）
+
+**没有任何机器门要求推送。** 实测：全仓读 `origin` / `ahead/behind` / `git fetch` /
+`ls-remote` 的判据**零个**；读 GitHub CI run id 的判据**全部不在 m0**；台账判据只认
+哈希、只读本地 git；两树复检用 `git worktree add --detach HEAD`；m0 见证是内容指纹、
+**不比 HEAD、不比 push 状态**。所以「每轮 push + 轮询」是流程选择，不是技术必需。
+
+**分层（照此执行）**：
+
+| 时点 | 必跑 | 性质 |
+| --- | --- | --- |
+| 每个 cycle | 定向套件 + 静态三门 + 规模门（+ 触及时的快照门） | 分钟级；本地绿即收口 |
+| 里程碑（建议每 3–4 个 EC） | 全量 m0 | 抓「定向绿、全量红」那类判据自身缺陷 |
+| **批次推送前（一次）** | 全量 m0 + witness | **未推送树的权威证书** |
+| **批次推送后（一次）** | 该批 tip 的 CI 八 job 至终态 | **批次证书**；两种证书不得互相顶替 |
+
+**台账写法**：未推送时 `run` 列写 **`—（未推送；批次收口统一推送）`**。
+**不要写 `待回填`** —— `tools/charter_parse.py` 把 `待回填` 归为 `unknown`
+（判词「未能判定」），而 `—` 归为 `no_run`（合法）。批次 push 后**一次性回填**：
+每行写该批 tip 的 run + `covered_by: <tip>`（同一 run 覆盖整批）。
+
+**如实登记的代价**：CI 会抓到本地抓不到的缺陷（跨平台 CRLF、Windows-only 假绿、
+`collector-quality`、`requires_docker`、浅克隆下的 `fetch-depth` 类判据）⇒
+**批次推送后预留一轮修复**是政策的一部分，不是意外。一次大批次红了难二分，
+按 job 分类定位，必要时 `rerun-failed-jobs`，**绝不动阈值**。
+
 ## CI 失败分类与纠错
 
 | 类别 | 识别 | 处置 |
 | --- | --- | --- |
-| lint/format/typecheck | job 报 ruff/eslint/tsc/mypy | 直接修复 → fix commit → 重推 |
+| lint/format/typecheck | job 报 ruff/eslint/tsc/mypy | 直接修复 → fix commit（**并入下一批次**，不单独重推） |
 | 产品测试失败 | pytest/playwright 断言 | 读失败输出定位缺陷（产品或测试各半）；修产品优先，禁改断言迁就 |
 | flake/env | 已知签名（observability OTLP 端口、teardown race、DSN 注入、compose 环境） | 按 `docs`/记忆中的既有配方重跑；配方不覆盖 → 归类下一行 |
 | 基础设施 | runner 挂/网络/依赖源不可达 | 等窗口重跑 1 次；仍败 → BLOCKED（infra 非代码缺陷） |
@@ -155,6 +188,12 @@ record-only —— 它们本不该产生任何台账义务。
 | # | 子 PLAN | commits | 本地验证 | CI run/结论 | 修复 | 剩余差距 | 下一轮输入 |
 ```
 
-`CI run/结论` 必须含 run 链接与真实终态；本机无法验证时记 `PENDING` 并停止推进
-（不伪造 PASS）。`ACHIEVED` 前置：所有 EC=PASS 且有证据 + 独立 RECHECK
-PASS/PASS_WITH_WARNINGS + 本文件收口。
+`CI run/结论` 三态：
+
+- **未推送** ⇒ 写 `—（未推送；批次收口统一推送）`，**不停止推进**（本地门已是 cycle 的证据）；
+- **已推送** ⇒ 必须含 run 链接与真实终态（不伪造绿）；
+- **推送后仍无法判定** ⇒ 记 `PENDING` 并停止推进（这一条不变）。
+
+`ACHIEVED` 前置：所有 EC=PASS 且有证据 + 独立 RECHECK PASS/PASS_WITH_WARNINGS
++ **本地全量 m0 witness 覆盖当前树** + 本文件收口。批次 push 的 CI 读数在收口
+之后的记账提交里回填；若该记账提交留在本地，由下一轮 prep 登记（GOAL-115 先例）。

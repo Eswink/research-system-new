@@ -116,10 +116,12 @@ exit_criteria:
     criterion: >-
       **收口**：as-is m0 = `PASS: profile=m0; 23 deterministic checks`（`PASS [` 24 行、
       0 FAILED、`tree changed: False`）；`tools/verify_goal116_closeout.py` 断言集 0 FAIL；
-      两树复检判词 `sha256` 相同；每提交 CI 八 job 至终态。
+      两树复检判词 `sha256` 相同；**收口批次 push 的 tip run 八 job 至终态**
+      （同一批提交共用该 run；不要求每个提交各触发一次 CI）。
     verify: >-
       `uv run ... python -B tools/run_m0_with_witness.py`；
-      `uv run ... python -B tools/verify_goal116_closeout.py`；两树复检脚本。
+      `uv run ... python -B tools/verify_goal116_closeout.py`；两树复检脚本；
+      收口批次 push 后一轮 CI 读数（八 job）。
     status: PENDING
 fix_policy:
   same_signature_retries: 3
@@ -179,18 +181,29 @@ EC 表见 frontmatter `exit_criteria`。
 ## 循环入口协议
 
 按 `.cursor/plans/goals/README.md` 的幂等恢复六条，以「迭代日志最后一行 +
-工作树实况 + 远端实况」判定续点。任何一步完成**立即**回写本文件。
+工作树实况」判定续点；**远端只在批次推送时看**（未推送的堆积不阻断本地 cycle）。
+任何一步完成**立即**回写本文件。
 
 **记账的自我指涉边界**（`goals/README.md` 新增节，GOAL-115 立）：只改 `.cursor/`
 的 record-only 提交**不进台账义务**；记账提交主题**不带** `goal116`。
 
+**本地优先 · 批次推送**（`goals/README.md` 同节，2026-11-20 用户拍板）：
+每个 cycle 只跑**定向套件 + 静态三门 + 规模门**（触及时加快照门），本地绿即收口；
+全量 m0 按里程碑跑、并在**批次推送前**必跑一次；推送只在 GOAL 收口时做**一次**。
+未推送行的台账 `run` 列写 `—（未推送；批次收口统一推送）`，**不写 `待回填`**
+（后者会被 `charter_parse` 归为 `unknown`）。
+
 ## 单 cycle SOP
 
 ① derive：从剩余 EC + 上一轮「剩余差距」圈定最小可独立验收主题 → 写子 PLAN →
-② 执行（每 WP 独立 commit，**只加显式路径**）→ ③ 本地验证（先自查规模门禁
-50 行/450 行与快照类门禁，再跑全量 m0 + 定向套件 + web 门）→ ④ commit →
-⑤ push + CI（`git pull --ff-only`；只推 main；轮询至终态）→ ⑥ 失败分类纠错 →
-⑦ 回写（EC 状态 / 迭代日志 / `child_plans` / `latest_recheck` / 状态历史）。
+② 执行（每 WP 独立 commit，**只加显式路径**）→ ③ **本地验证（cycle 门，分钟级）**：
+定向套件 + `ruff check` / `ruff format --check` / `mypy` + 规模门（50 行/450 行）
++ 触及时的快照门（OpenAPI / 设计基线 / web 门）→ ④ 本地 commit（**不 push**）→
+⑤ 本地收口：回写 EC 状态 / 迭代日志 / `child_plans` / `latest_recheck` / 状态历史 →
+⑥ 未达终态则回到 ①（cycle+1）；**GOAL 收口时**才做**一次**批次：
+记录定稿 → 全量 m0 + witness → `git pull --ff-only` → `git push origin main`
+（只推 main）→ 轮询该批 tip 的 run 至终态 → 回填台账 →
+⑦ CI 纠错：修复落本地 commit，与后续提交合成**同一批次**再推。
 
 **记录顺序纪律**：写记录 → 记录面判据 → **最后**跑 `tools/run_m0_with_witness.py`
 → 之后不改树。
@@ -208,7 +221,8 @@ EC 表见 frontmatter `exit_criteria`。
 ## 终止与收口
 
 - **ACHIEVED**：七条 EC 全 PASS + 独立 RECHECK `PASS`/`PASS_WITH_WARNINGS` +
-  全量 m0 witness 绿 + 两树 `sha256` 相同 + CI 八 job 终态 + 本文件收口。
+  **本地全量 m0 witness 覆盖当前树** + 两树 `sha256` 相同 + **收口批次 push 的 tip run
+  八 job 至终态** + 本文件收口。
 - **BLOCKED**：连续 2 轮零 EC 推进；或命中 `escalation_triggers`；
   或 EC-05 重跑仍为 0（那是**结构性阻塞**，要留原因不留假绿）。
 - **ABORTED**：用户叫停。
