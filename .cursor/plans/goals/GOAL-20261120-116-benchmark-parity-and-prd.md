@@ -283,6 +283,10 @@ cycle」声明占用；并发风险与处置见残余 `W-4`。
   要模型无法得知的 `run_id`；⑨ stuck 守卫把重复重试判成 phase 失败且**失败消息为空**。
   按 EC 原文「零分是合法读数；未产出也必须如实记录」⇒ **PASS**，并把 ⑦⑧⑨ 登记为 `W-5`
   （它们让「报告相」在当前产品上结构不可达，EC-05 之前必须先修）。
+- 2026-11-21（cycle 3，见证状态）：本 cycle **未重封**全量 m0 见证（政策：见证属里程碑与
+  批次推送前的动作）。`M0-WITNESS.json` 覆盖的是 `502da11b` 的树 ⇒
+  `tests/tooling/test_m0_witness_matches_the_tree.py` 在 cycle 3 结束后**应为红**，这是预期，
+  不是隐藏的失败；下一次里程碑 m0（cycle 4 或收口批次）会把它重封到当时的树。
 - 2026-11-20（cycle 2）：**EC-02 PASS**。`tools/rcb_agent.py` 落地：`--workspace` /
   `--prompt-file` → 走 `assemble(ApiSettings(...))` 的真实路径 → 报告导出到
   `<workspace>/report/report.md`；未产出 ⇒ 退出 **2** 且**不写空报告**；缺/空指令 ⇒ **3**；
