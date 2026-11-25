@@ -222,9 +222,22 @@ def _map_state_update(
     if status_name in {"PAUSED", "PAUSE"}:
         return (RuntimeEvent(session_id=session_id, kind=RuntimeEventKind.SESSION_PAUSED),)
     if status_name == "STUCK":
-        return (RuntimeEvent(session_id=session_id, kind=RuntimeEventKind.SESSION_STUCK),)
+        # GOAL-20261125-117 EC-02：**终态事件必须点名自己**（此前 message 为空 ⇒ 失败不可归因）。
+        return (
+            RuntimeEvent(
+                session_id=session_id,
+                kind=RuntimeEventKind.SESSION_STUCK,
+                message="conversation execution status STUCK",
+            ),
+        )
     if status_name in {"ERROR", "FAILED"}:
-        return (RuntimeEvent(session_id=session_id, kind=RuntimeEventKind.SESSION_FAILED),)
+        return (
+            RuntimeEvent(
+                session_id=session_id,
+                kind=RuntimeEventKind.SESSION_FAILED,
+                message=f"conversation execution status {status_name}"[:500],
+            ),
+        )
     return ()
 
 

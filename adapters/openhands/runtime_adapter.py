@@ -129,6 +129,18 @@ def _deliverable(entry: _SessionEntry, terminal: str) -> dict[str, object]:
     }
 
 
+def _terminal_message(entry: _SessionEntry, kind: RuntimeEventKind) -> str:
+    """会话终态的**可归因文本**：优先取终态事件自己的消息，否则点名终态本身。
+
+    GOAL-20261125-117 EC-02 实测：会话正常返回但终态不是 `SUCCEEDED` 时，这里曾恒为
+    空串 ⇒ 上层拼出 `task <id> failed: `（冒号后没有内容）⇒ 失败不可归因。
+    """
+    for event in reversed(entry.events):
+        if event.kind is kind and event.message:
+            return event.message
+    return f"session ended with {kind.value}"
+
+
 class OpenHandsRuntimeAdapter:
     """AgentRuntime Port 实现（OpenHands Software Agent SDK）。"""
 
@@ -302,6 +314,8 @@ class OpenHandsRuntimeAdapter:
         result = AgentSessionResult(
             session_id=entry.session_id,
             status=terminal,
+            # GOAL-20261125-117 EC-02：终态消息必须往上传（此前恒为空串 ⇒ 失败不可归因）。
+            message=_terminal_message(entry, kind),
             structured_output=_deliverable(entry, terminal),
             # GOAL-010 EC-04：会话终态时把 provider 侧报告的 model 名一并带回
             # （来源与 usage 记账同一个 ConversationStats；读不到 ⇒ 空元组，缺项）

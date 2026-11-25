@@ -279,10 +279,8 @@ def _attempt_once(
         outcome = "SUCCEEDED" if result.status == "SUCCEEDED" else "FAILED"
         engine.complete(live, TaskCompletion(task_id=task.id.value, outcome=outcome))
         return TaskExecutionResult(
-            task=task,
-            outcome=outcome,
-            session_result=result,
-            attempts=task.attempt,
+            task=task, outcome=outcome, session_result=result, attempts=task.attempt,
+            message=result.message or "",  # EC-02（117）：会话消息必须往上传，否则失败不可归因
         )
     except TransientPortError as error:
         record_attempt_usage(

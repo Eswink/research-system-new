@@ -119,9 +119,25 @@ def failure_or_deferred(deps: Any, tctx: Any, execution: Any) -> PhaseStep:
     return failure_step(
         deps,
         tctx,
-        f"task {tctx.task.id.value} failed: {execution.message}",
+        f"task {tctx.task.id.value} failed: {failure_text(execution)}",
         execution.failure_category is not None,
     )
+
+
+def failure_text(execution: Any) -> str:
+    """失败的**可归因文本**；消息为空时点名会话终态与类别，绝不返回空串。
+
+    为什么要有兜底（GOAL-20261125-117 EC-02 实测）：会话**正常返回**但终态不是
+    `SUCCEEDED` 时，`TaskExecutionResult.message` 曾一路为空 ⇒ run 级事件正文是
+    `task <id> failed: `（冒号后面什么都没有）⇒ 失败不可归因。兜底只填空，不覆盖
+    真消息（有消息时逐字返回）。
+    """
+    message = str(getattr(execution, "message", "") or "").strip()
+    if message:
+        return message
+    session = getattr(execution, "session_result", None)
+    status = getattr(session, "status", None)
+    return f"no failure message (session ended with status={status!r})"
 
 
 def registration_from_experiment(
