@@ -321,6 +321,12 @@ EC-01 完成率基线（只取读数）→ EC-02 完成率 ≥70% → EC-03 审�
 - `W-7`（本轮实测）**SDK 会话可以「无事件的 FAILED」**：1/15 的重跑里会话终态是 FAILED
   而事件流里没有任何错误事件 ⇒ 兜底文本只能是 `session ended with session.failed`，
   根因不可归因（本轮已保证**不为空**，但没有更多信息）。
+- `W-8`（本轮实测，**既有**）：`services/api/dto/projects.py` import 了
+  `packages.domain.projects.MAX_PROJECT_DIRECTION_LENGTH` ⇒ `importlinter.api` 的
+  「API DTO must not import packages」**判负**。git 证据：该 import 来自
+  `c806691f`（GOAL-089），**早于本轮**，本轮首次让全量 m0 把它照出来。
+  修法要动 DTO 的校验位置（DTO 层的 `max_length` 移进域层，或本地重复一个带判据的
+  字面量），属下一轮的边界修复，本轮不改（改 DTO 会牵动 OpenAPI 快照与 422 语义）。
 
 ### 未覆盖范围
 

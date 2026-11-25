@@ -99,7 +99,11 @@ def test_the_model_visible_schema_names_the_tool_parameters() -> None:
 
 def test_declared_arguments_are_carried_and_extras_still_pass() -> None:
     """正向：声明字段（非空）与额外字段都被传下去。"""
-    action = SessionToolAction(query="alpha", retmax=3, extra_field="kept")
+    action = SessionToolAction.model_validate({
+        "query": "alpha",
+        "retmax": 3,
+        "extra_field": "kept",
+    })
     assert action.arguments() == {"query": "alpha", "retmax": 3, "extra_field": "kept"}
 
 

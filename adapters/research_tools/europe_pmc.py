@@ -229,9 +229,7 @@ class EuropePmcProvider:
             except (TransientPortError, httpx.HTTPError, OSError):
                 if attempt >= config.max_attempts:
                     raise
-                delay = min(
-                    config.backoff_seconds * 2 ** (attempt - 1), config.max_backoff_seconds
-                )
+                delay = min(config.backoff_seconds * 2 ** (attempt - 1), config.max_backoff_seconds)
                 self._sleep(delay)
                 attempt += 1
 

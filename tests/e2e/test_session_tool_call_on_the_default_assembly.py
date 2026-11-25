@@ -274,7 +274,7 @@ class TestTheModelFacingSchemaTakesFlatArguments:
         """平铺参数**必须**能构造出 action（模型发什么就能进什么）。"""
         from adapters.openhands.session_tools import SessionToolAction
 
-        action = SessionToolAction(**_FLAT_ARGUMENTS)
+        action = SessionToolAction.model_validate(_FLAT_ARGUMENTS)
         assert action.arguments() == _FLAT_ARGUMENTS, action.arguments()
 
     def test_the_bridge_receives_them_unwrapped(self, tool_calling_relay: str) -> None:

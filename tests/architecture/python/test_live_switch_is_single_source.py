@@ -76,6 +76,9 @@ LITERAL_MENTIONS: dict[str, str] = {
     "tests/e2e/test_ec03_real_runtime_offline_chain.py": "模块 docstring 的操作者口令",
     "tests/e2e/test_live_model_absence.py": "模块 docstring 的操作者口令（两道门并列）",
     "tests/e2e/test_m12_usage_real_relay.py": "模块 docstring 的操作者口令",
+    # GOAL-20261125-117 EC-01：完成率基线工具 docstring 里的操作者口令（跑法一行；
+    # 该文件**不读**这个变量，开关值经 `live_e2e_switch_enabled()` 取一次）。
+    "tools/goal117_completion_baseline.py": "模块 docstring 的操作者口令",
     "tests/e2e/test_run_chain_retrieval_live.py": "模块 docstring 的操作者口令",
     # GOAL-20261014-077 EC-04：本模块 docstring 里的操作者口令（跑法一行）。
     "tests/e2e/test_research_report_chain_live.py": "模块 docstring 的操作者口令",

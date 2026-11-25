@@ -19,7 +19,11 @@ from tests.e2e.inert_tools import (  # noqa: F401 - re-export（导入面不变�
     InertTool,
     inert_tool_class,
     inert_tool_class_for,
-    register_inert_tools,
+)
+from tests.e2e.inert_tools import (
+    # 显式 re-export（`as` 同形）：mypy strict 只认这个形态，否则下游 `from
+    # tests.e2e.live_run_support import register_inert_tools` 报 attr-defined。
+    register_inert_tools as register_inert_tools,
 )
 
 _PROTOCOL = "console_demo_research_v1.yaml"

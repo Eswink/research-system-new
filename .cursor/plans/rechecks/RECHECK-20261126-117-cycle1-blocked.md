@@ -63,6 +63,11 @@ verify_paths:
   15 次重跑墙钟 4–5 小时，**远超** `per_cycle_minutes: 180`。如实登记，不抹平。
 - `W-2`：`EC-03…EC-05、EC-07、EC-08` **未开始**；本 GOAL 的 A 全栈只完成了第一节
   （完成率）与信誉面。
+- `W-4`：本轮首次跑全量 m0 时照出一条**既有**边界违规 —— `services/api/dto/projects.py`
+  import 了 `packages.domain.projects.MAX_PROJECT_DIRECTION_LENGTH`（`importlinter.api`
+  判负）。来源 `c806691f`（GOAL-089），早于本轮；本轮**没有**改它（改 DTO 的校验位置会
+  牵动 OpenAPI 快照与 422 语义），已登记为 GOAL 残余 `W-8`。本轮另外修掉一条**既有**
+  mypy 红（`tests/e2e/live_run_support.py` 的隐式 re-export），那是零语义的显式化。
 - `W-3`：`EC-02` 的读数虽未达标，但三条修复都是**机制性**的（重试分类 / 失败可归因 /
   工具面可用），它们的价值不依赖本读数是否过线。
 
