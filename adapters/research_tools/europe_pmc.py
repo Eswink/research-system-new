@@ -81,12 +81,27 @@ class EuropePmcConfig:
     timeout_seconds: float = 30.0
     #: Europe PMC 对匿名调用者的礼貌间隔（官方未硬性限速；取值与 NCBI 无 key 档同量级）。
     min_request_interval_seconds: float = 0.34
+    #: GOAL-20261125-117 EC-02：**瞬时失败的重试预算**（含首次尝试）。
+    #:
+    #: 依据是实测分布而不是调参：同一端点在本机三次探测为 1.6s / 14.3s / 39.5s
+    #: （2026-11-25），而一个检索相要发 `1 + retmax` 次请求 ⇒ 30s 上限下只有一次机会时，
+    #: **一次抖动**就变成整条链的终态失败（EC-01 基线 15 次里 14 次如此）。只重试
+    #: **瞬时**类（超时 / 429 / 5xx / 传输层），永久失败一次就抛。
+    max_attempts: int = 3
+    backoff_seconds: float = 1.0
+    max_backoff_seconds: float = 4.0
+
+    def __post_init__(self) -> None:
+        if self.max_attempts < 1:
+            raise ValueError("max_attempts must be >= 1")
+        if self.backoff_seconds < 0 or self.max_backoff_seconds < 0:
+            raise ValueError("backoff_seconds must not be negative")
 
 
 class EuropePmcProvider:
     """Europe PMC 学术检索：literature.search / literature.read。"""
 
-    def __init__(
+    def __init__(  # noqa: PLR0913 - 装配面：传输 / 策略 / 阈值 / 睡眠口各自独立可注入
         self,
         artifact_store: ArtifactStore,
         *,
@@ -94,6 +109,7 @@ class EuropePmcProvider:
         http_client: httpx.Client | None = None,
         url_policy: EndpointUrlPolicy | None = None,
         spill_threshold_bytes: int = 32 * 1024,
+        sleep: Callable[[float], None] | None = None,
     ) -> None:
         self._store = artifact_store
         self._config = config or EuropePmcConfig()
@@ -101,6 +117,8 @@ class EuropePmcProvider:
         self._url_policy = url_policy or EndpointUrlPolicy()
         self._last_request_at = 0.0
         self._spill_threshold = spill_threshold_bytes
+        #: 退避/节流的睡眠口（判据注入记录器，产品缺省 `time.sleep`）。
+        self._sleep = sleep or time.sleep
 
     def _call_tool(self, provider: ToolProviderSpec, call: ToolCallRecord) -> ToolResultRecord:
         """读参（防篡改）→ 分派 → 内容寻址落盘；异常按 transient/permanent 归类。"""
@@ -176,20 +194,52 @@ class EuropePmcProvider:
         term: str,
         extra: dict[str, str | int],
     ) -> dict[str, object]:
-        """先判 URL 策略（**触网之前**），再节流，再发请求。"""
+        """先判 URL 策略（**触网之前**），再按**瞬时失败重试**发请求。
+
+        URL 判定留在重试之外：被拒的地址必须**零请求**且不因重试变成多次判定。
+        """
         url = search_endpoint(self._config.base_url)
         assert_url_allowed(url, self._url_policy, tuple(provider.network_domains))
-        self._throttle()
         params = {**search_params(term), **extra}
-        document = request_document(self._client, url, params)
+
+        def attempt() -> dict[str, object]:
+            self._throttle()
+            return request_document(self._client, url, params)
+
+        document = self._with_retry(attempt)
         self._last_request_at = time.monotonic()
         return document
+
+    def _with_retry(self, action: Callable[[], dict[str, object]]) -> dict[str, object]:
+        """`AGENTS.md` §7 的 retry classification：**只**重试瞬时失败，且预算有界。
+
+        收哪些形态：域侧 `TransientPortError`（含它的超时子类）与传输层异常
+        （`httpx` 的 `HTTPError` 家族 / `OSError`）。它们最终仍由 `_call_tool` 归类
+        ⇒ **失败类别不因重试而漂移**。永久失败（`PermanentPortError` /
+        `InvalidInputError`）不在此列的捕获范围内 ⇒ 一次就抛。
+
+        为什么在**单请求**这一层重试（而不是整个工具调用）：`literature_read` 逐 id 发
+        请求（`retmax` 个），整调用重试会把已经成功的 id 全部重发。
+        """
+        config = self._config
+        attempt = 1
+        while True:
+            try:
+                return action()
+            except (TransientPortError, httpx.HTTPError, OSError):
+                if attempt >= config.max_attempts:
+                    raise
+                delay = min(
+                    config.backoff_seconds * 2 ** (attempt - 1), config.max_backoff_seconds
+                )
+                self._sleep(delay)
+                attempt += 1
 
     def _throttle(self) -> None:
         elapsed = time.monotonic() - self._last_request_at
         remaining = self._config.min_request_interval_seconds - elapsed
         if remaining > 0:
-            time.sleep(remaining)
+            self._sleep(remaining)
 
     def _search(self, provider: ToolProviderSpec, args: dict[str, object]) -> dict[str, object]:
         term = str(args.get("query", "")).strip()
