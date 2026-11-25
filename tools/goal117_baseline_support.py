@@ -139,6 +139,19 @@ def budget_reasons(db_path: Path) -> list[str]:
     return reasons[-12:]
 
 
+def classify_tool_face(haystack: str) -> tuple[str, list[str]] | None:
+    """工具面（能力步骤）的失败形态；不是工具面 ⇒ `None`。"""
+    if "capability step failed" not in haystack:
+        return None
+    for needle in ("timed out", "readtimeout", "deadline exceeded", "timeout"):
+        if needle in haystack:
+            return "TOOL_TIMEOUT", ["capability step failed", needle]
+    for needle in ("unavailable", "connection", "429", "502", "503", "504", "5xx"):
+        if needle in haystack:
+            return "TOOL_UNAVAILABLE", ["capability step failed", needle]
+    return None
+
+
 def classify(events: list[str], state: str | None) -> tuple[str, list[str]]:
     """把失败事件文本映射到域枚举；返回 `(category, 命中的证据串)`。
 
@@ -148,13 +161,9 @@ def classify(events: list[str], state: str | None) -> tuple[str, list[str]]:
     这个区分必须由证据串点名，不能靠猜 —— 所以命中串里会带上 `capability step failed`。
     """
     haystack = " || ".join(events).lower()
-    if "capability step failed" in haystack:
-        for needle in ("timed out", "readtimeout", "deadline exceeded", "timeout"):
-            if needle in haystack:
-                return "TOOL_TIMEOUT", ["capability step failed", needle]
-        for needle in ("unavailable", "connection", "429", "502", "503", "504", "5xx"):
-            if needle in haystack:
-                return "TOOL_UNAVAILABLE", ["capability step failed", needle]
+    tool_face = classify_tool_face(haystack)
+    if tool_face is not None:
+        return tool_face
     # 交付物**结构校验**被拒（手稿汇编的点名拒绝）：不是上游坏，也不是判负，
     # 而是「产物不符合它自己的形状」⇒ 域枚举里最近的类是 `VALIDATION_FAILURE`。
     for needle in ("report assembly", "is unusable", "carries no", "structur"):
@@ -239,6 +248,7 @@ __all__ = [
     "assemble_product",
     "budget_reasons",
     "classify",
+    "classify_tool_face",
     "collect_readings",
     "finish",
     "now_iso",

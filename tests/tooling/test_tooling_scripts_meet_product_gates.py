@@ -260,6 +260,9 @@ IN_SCOPE: tuple[str, ...] = (
     # 读数本身是证据文件；这两件是**交付型工具**：跑真模型、逐次落盘、可续跑。
     "tools/goal117_baseline_support.py",
     "tools/goal117_completion_baseline.py",
+    # GOAL-20261125-117 EC-09：收口验证器 + 它复用的断言集（纯收紧 ⇒ 只增不删）。
+    "tools/goal117_closeout_assertions.py",
+    "tools/verify_goal117_closeout.py",
 )
 
 
