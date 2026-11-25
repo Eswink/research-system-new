@@ -1,0 +1,300 @@
+---
+id: GOAL-20261125-117
+slug: full-stack-catch-up
+title: 全栈追赶——完成率先行 + 可复现审计接线 + 文献深度 + 假设发散 + 对外信誉面
+status: ACTIVE
+created_at: 2026-11-25
+updated_at: 2026-11-25
+owners:
+  - root-agent
+latest_recheck: null
+budget:
+  max_cycles: 30
+  per_cycle_minutes: 180
+  no_progress_stop_cycles: 2
+authorization:
+  source: user-request
+  ref: >-
+    序 85（GOAL 号 117）。用户 2026-11-25 六项拍板，依据是
+    `docs/research/market-landscape-2026-11-21.md`（23 个系统的竞品对比）：
+    ① **战略 = A 全栈**（报告原推荐是 B+C；用户明确选全栈，本 GOAL 按
+    「完成率 → 分析 → 文献 → 假设」逐节编排，且要求每节可独立验收）；
+    ② **首轮靶子 = 完成率 + 审计员接线**；
+    ③ **本轮补 LICENSE + 仓库描述**（对外信誉面）；
+    ④ **承接 GOAL-116 的剩余 EC**（其 EC-04…EC-07 未完成）；
+    ⑤ **LICENSE = AGPL-3.0**（强 copyleft，禁止闭源白嫖；后果须写进 README）；
+    ⑥ **授权 `HypothesisSet` 含 migration** —— 按 `fix_policy` 属 escalation
+    （改 Canonical State 边界），本条即为该授权。
+    沿用用户 2026-10-29 全权限预授权；**本地优先 · 批次推送**：每 cycle 只跑本地门，
+    push 与 CI 只在收口时做**一次**批次（`goals/README.md` 同节）。
+    push-to-main-for-CI：只推 main、不 force、不重写历史、不推旁支。
+  prior_goal: GOAL-20261120-116
+  benchmark: ResearchClawBench（Math_003 起，扩到 3 任务 / ≥2 学科）
+objective: >-
+  把「能不能跑完」从历史混合读数（4/36）变成**可复核的完成率读数**，把「可复现审计」
+  从声明面搬进旗舰链，并按全栈顺序补上分析能力、文献深度与假设发散；同一轮补齐
+  对外信誉面（AGPL-3.0 + 仓库描述）。
+exit_criteria:
+  - id: EC-01
+    criterion: >-
+      **完成率基线（读数，不设目标）**：**3 个固定研究方向 × 5 次 = 15 次**
+      旗舰十一相 run（协议 `direction_to_manuscript_v1`、同一模型档、方向与顺序
+      **预先声明**、失败不补跑）。每次记录 `run_id` / 方向 id / `reached_phase` /
+      `failed_phase` / `failure_category` / `reached_report` / `duration_seconds`；
+      证据 JSON `.cursor/plans/goals/evidence/GOAL-20261125-117-completion-baseline.json`，
+      `arrival_rate` 由该文件现算（不手写）。
+    verify: >-
+      真实跑 15 次（手动，非 CI）；证据 JSON 的 `runs` 长度 == 15 且每条字段齐全；
+      `arrival_rate` 与 `sum(reached_report)/15` 逐字相等。
+    status: PENDING
+  - id: EC-02
+    criterion: >-
+      **完成率 ≥ 70%**：从 EC-01 的失败分类取 top-N 类，**逐类修复**（每类一条判据
+      + 一条反证臂）；用**同一 3 个方向 × 5 次、同一顺序**重跑，`reached_report / 15
+      ≥ 0.70`（≥ 11/15）。分子分母都写进证据 JSON。
+      **不换任务、不换协议、不改 `reached_report` 的判定口径**。
+    verify: >-
+      证据 JSON 的 `arrival_rate >= 0.70`；每类修复有独立 commit 与判据文件；
+      反证臂逐条按压为红并复原。
+    status: PENDING
+  - id: EC-03
+    criterion: >-
+      **审计员接线（反直觉那一刀）**：`reproducibility_auditor` 进旗舰协议（新增相
+      `audit`），产出 `reproducibility_audit` 制品，至少含：`manifest_digest` /
+      证据 id 集 / **可执行的复检命令** / `runtime_fingerprint.status`。
+      真实旗舰 run 中该制品在场且字段可复核。
+      **判的是「审计被激活」，不是「复现成功」**；`NOT_VERIFIED` 必须如实写。
+    verify: >-
+      一次真实旗舰 run 后 `reproducibility_audit` 制品在 canonical 且可从读面取回；
+      制品里的复检命令可执行（dry-run 级）；反证：摘掉该相 ⇒ 制品缺 ⇒ 判据红。
+    status: PENDING
+  - id: EC-04
+    criterion: >-
+      **分析能力（承接 GOAL-116 EC-04）**：新沙盒镜像 `research-os-analysis`
+      （numpy / pandas / scipy / matplotlib / h5py，基础镜像与依赖 **digest pin**，
+      `network none` 与「非 root」不变）；`AUTHORED` **只经具名 profile
+      `authored-experiments-v1`** 放行；新协议 `analysis_to_report_v1`
+      （数据勘察 → 分析计划 → AUTHORED 脚本执行 → 校验 → 报告）。
+    verify: >-
+      无 profile ⇒ `AUTHORED` 仍被拒（`AUTHORED_ALLOWED_BY_DEFAULT is False` 逐字不变）；
+      镜像内容扫描断言科学栈在场且无运行期安装途径；
+      `tests/application/experiments` 既有回归全绿。
+    status: PENDING
+  - id: EC-05
+    criterion: >-
+      **外部读数非零 + 扩量（承接 GOAL-116 EC-05/06）**：`Math_003` 重跑，
+      `score > 0` **或** `figures >= 1`；然后 **3 个任务 / ≥ 2 个学科**，逐条记录
+      分数、耗时、judge 模型名、失败分类。若重跑仍为 0 ⇒ 点名结构性阻塞并 **BLOCKED**，
+      不得改判据、不得换任务凑分。
+    verify: >-
+      支付 judge 一次/任务（手动、非 CI）；证据 JSON 的 `runs` 长度 == 3、
+      `domains` 去重 ≥ 2、每条 `judge_model` 非空；反证：两次读数对调 ⇒ 判据红。
+    status: PENDING
+  - id: EC-06
+    criterion: >-
+      **对外信誉面**：根目录 `LICENSE` = **AGPL-3.0 全文**；`README.md` 顶部新增
+      「定位 / 许可 / 边界」一节（含 AGPL 的网络服务化后果与 PRD §8 声称边界）；
+      仓库 description 文本落进 README 并注明需在 GitHub 设置。
+    verify: >-
+      判据钉住「就是 AGPL-3.0」（首行与关键条款逐字；换成 MIT/Apache ⇒ 红）；
+      README 该节存在且与 `docs/product/PRD.md` §8 不冲突。
+    status: PENDING
+  - id: EC-07
+    criterion: >-
+      **文献深度（全栈·文献面）**：`DEFAULT_RETMAX` **3 → 20**（四级回落与
+      `MAX_RETMAX = 100` 不动）；新增 PMC OA 全文抓取**开关**（缺省关，开了才抓）。
+      真实 run 的 References ≥ 10；同时给出「默认 20 的一次真实 run 耗时与调用数」读数。
+    verify: >-
+      `retrieval_wiring.DEFAULT_RETMAX == 20`；同一问题默认检索 ≥ 20 条（证据在场）；
+      反证：默认改回 3 ⇒ 红；把断言写成「≥3」⇒ 红。
+    status: PENDING
+  - id: EC-08
+    criterion: >-
+      **假设发散（全栈·构思面，已授权含 migration）**：新域实体 `HypothesisSet` +
+      `Hypothesis`（**N ≥ 8** 候选、每候选 **≥ 1 条证据链接**、排序/票可读、
+      落选候选保留）+ SQLite 与 PostgreSQL **migration** + 协议相
+      `ideate → score → select`。判据**只判结构**（N、链接、排序可读），
+      **不判哪个假设更好**。
+    verify: >-
+      新域实体两库往返；判据断言 N ≥ 8、每候选证据链接非空、排序可读、落选保留；
+      反证：N<8 ⇒ 红；候选无链接 ⇒ 红；排序缺失 ⇒ 红。
+    status: PENDING
+  - id: EC-09
+    criterion: >-
+      **收口**：GOAL-116 **承接登记**（保持其 ACTIVE + 只追加一行承接理由；两 GOAL 在同一
+      收口批次闭合，并为它建立 `tools/verify_goal116_closeout.py` 后置终态）；
+      **收口批次 push 一次** → 该批 tip 的 CI 八 job 至终态 → 回填台账；
+      本地全量 m0 + witness；两树复检 `sha256` 相同；
+      `tools/verify_goal117_closeout.py` 0 FAIL。
+    verify: >-
+      `uv run ... python -B tools/run_m0_with_witness.py` ⇒
+      `PASS: profile=m0; 23 deterministic checks`；`verify_goal117_closeout.py` 0 FAIL；
+      两树复检脚本两路同 `sha256`。
+    status: PENDING
+fix_policy:
+  same_signature_retries: 3
+  cycle_fix_retries: 10
+  forbidden:
+    - 修改 validator/门禁/快照/测试断言使其通过
+    - skip/删除测试或降低断言强度
+    - git push --force / 重写历史 / 推非 main 分支触发 CI
+    - 伪造或夸大验证证据（未实跑不得记 PASS）
+    - git add -A（并发工作树；只加显式路径）
+    - 改 `arrival_rate` 的分母（15），或把未产出记成产出
+    - 换更简单的任务/方向以凑完成率
+    - 把 AGPL-3.0 换成更宽松的许可
+    - 把 `NOT_VERIFIED` 的运行时指纹写成已验证
+    - 把 `AUTHORED_ALLOWED_BY_DEFAULT` 改成 `True`
+    - 宣称「达到论文水平」（RCB > 50 才是）
+escalation_triggers:
+  - 需要修改 Accepted ADR / 核心安全策略（本 GOAL 已显式授权的 HypothesisSet
+    Canonical State 扩展除外）
+  - 破坏性数据迁移或不可逆动作（migration 导致旧库不可读 ⇒ 立即 BLOCKED）
+  - 新依赖/上游版本 pin 变更（含 `research-os-analysis` 的依赖集合）
+  - 同一失败签名超过 fix_policy 上限
+  - 完成率重跑仍 < 0.70（留失败分类并 BLOCKED，不得改分母）
+  - RCB 三次扩量仍全部为 0 且无法归因
+child_plans:
+  - .cursor/plans/tasks/PLAN-20261125-120-full-stack-catch-up.md
+memory_entries: []
+---
+
+# GOAL-20261125-117 — 全栈追赶
+
+## 目标与退出标准
+
+EC 表见 frontmatter `exit_criteria`。**执行顺序**（前两步是用户指定的首轮靶子）：
+
+```text
+EC-01 完成率基线（只取读数）→ EC-02 完成率 ≥70% → EC-03 审计员接线
+→ EC-04 分析能力 → EC-05 外部读数非零 + 扩量
+→ EC-06 LICENSE（与任一步并行）→ EC-07 文献深度 → EC-08 HypothesisSet
+→ EC-09 收口
+```
+
+**建档依据（`docs/research/market-landscape-2026-11-21.md`，2026-11-21 tree-read）**
+
+| 维度 | 读数 |
+| --- | --- |
+| 角色 / Agent / 协议 / 合约 | 27 / 11 / 29 / 34 |
+| 能力词表 / 有 provider / 被协议点名 | 47 / 22 / **14** |
+| 旗舰十一相激活的角色 | **8 / 27** |
+| 历史十一相产出率 | **4 SUCCEEDED / 31 FAILED / 1 PAUSED（36 次）** |
+| 外部基准 | RCB **0 分 / 未产出**（`score_source=harness_refused`） |
+| 公开仓 | public，0 star，无 LICENSE，无 description |
+
+**如实登记（不得读成已完成）**：
+
+- **A 全栈 = 每一节都浅**（报告的原文判断）。本轮把「完成率」放最前：
+  没有产出，其余六项都是零。EC-07/EC-08 排在完成率与审计之后；预算不够就
+  BLOCKED 并交给下一 GOAL，不伪装成做完。
+- **0 分不是能力读数**：RCB 的 0 是「报告未产出、judge 拒绝评分」。EC-05 判的是
+  「有没有非零外部读数」，不是「科研能力几分」。
+- **4/36 不能被抹平**：EC-01 要重新取一份**同一协议、同一模型档、固定任务、N 次重复**
+  的读数，替代历史混合口径。
+- **AGPL-3.0 的后果**：任何网络服务化必须提供源码；企业闭源白嫖被禁止。
+  这是有意的选择，但必须写进 README，不能只放一个 LICENSE 文件。
+- **HypothesisSet 改 Canonical State**：已获授权（`authorization.ref` 第 ⑥ 项），
+  但仍需 migration + 两库往返判据；旧库不可读 ⇒ 立即 BLOCKED。
+
+## 循环入口协议
+
+按 `.cursor/plans/goals/README.md` 的幂等恢复六条，以「迭代日志最后一行 +
+工作树实况」判定续点；**远端只在批次推送时看**。任何一步完成**立即**回写本文件。
+
+**记账的自我指涉边界**：只改 `.cursor/` 的 record-only 提交不进台账义务；
+记账提交主题**不带** `goal117`。
+
+**本地优先 · 批次推送**：每 cycle 只跑定向套件 + 静态三门 + 规模门（触及时加快照门）；
+全量 m0 按里程碑跑、并在**批次推送前**必跑一次；推送只在 GOAL 收口时做**一次**。
+未推送行的台账 `run` 列写 `—（未推送；批次收口统一推送）`，**不写 `待回填`**。
+
+## 单 cycle SOP
+
+① derive：从剩余 EC + 上一轮「剩余差距」圈定最小可独立验收主题 → 写子 PLAN →
+② 执行（每 WP 独立 commit，**只加显式路径**）→ ③ **本地验证（cycle 门，分钟级）**：
+定向套件 + `ruff check` / `ruff format --check` / `mypy` + 规模门（50 行/450 行）
++ 触及时的快照门 → ④ 本地 commit（**不 push**）→
+⑤ 本地收口：回写 EC 状态 / 迭代日志 / `child_plans` / `latest_recheck` / 状态历史 →
+⑥ 未达终态则回到 ①（cycle+1）；**GOAL 收口时**才做**一次**批次：
+记录定稿 → 全量 m0 + witness → `git pull --ff-only` → `git push origin main`
+（只推 main）→ 轮询该批 tip 的 run 至终态 → 回填台账 →
+⑦ CI 纠错：修复落本地 commit，与后续提交合成**同一批次**再推。
+
+**记录顺序纪律**：写记录 → 记录面判据 → **最后**跑 `tools/run_m0_with_witness.py`
+→ 之后不改树。
+
+## CI 失败分类与纠错
+
+| 分类 | 处置 |
+| --- | --- |
+| (i) 判据实现缺陷 | 改判据并在迭代日志点名；**不改产品迁就判据** |
+| (ii) 环境资源型（超时 / flake / RSS 阈值） | `rerun-failed-jobs`；**绝不动阈值** |
+| (iii) 产品真缺陷 | 修复 + 反向按压；新 commit 点名 `goal117` |
+| (iv) 基础设施 | 等窗口重跑 1 次；仍败 ⇒ BLOCKED |
+| (v) 治理/安全门禁 | 按处置文档修或登记误报；不得绕过；不得宣称安全 |
+
+## 终止与收口
+
+- **ACHIEVED**：九条 EC 全 PASS + 独立 RECHECK `PASS`/`PASS_WITH_WARNINGS` +
+  **本地全量 m0 witness 覆盖当前树** + 两树 `sha256` 相同 +
+  **收口批次 push 的 tip run 八 job 至终态** + 本文件收口。
+- **BLOCKED**：连续 2 轮零 EC 推进；或命中 `escalation_triggers`；
+  或 EC-02 重跑仍 < 0.70；或 EC-05 扩量仍全为 0（专项留原因，不留假绿）。
+- **ABORTED**：用户叫停。
+
+## 不进入循环 / 需人工拍板
+
+| # | 事项 | 为什么不能自动做 |
+| --- | --- | --- |
+| 1 | 引用支持判定（NLI / 蕴含 + 阈值标定） | 需 50 条人工标注与阈值拍板；属 GOAL-118 候选 |
+| 2 | 投稿面产品化（PDF/DOCX/ZIP + 期刊模板） | 外部世界互动与格式承诺 |
+| 3 | 审计护照对外 API / 人类可读 PDF | 产品边界 + 对外承诺 |
+| 4 | 多 Runtime（Codex / Claude Code / Devin） | 新依赖与供应链 pin |
+| 5 | 长时程 / 分支 / 中途 steering | 重写编排语义（报告建议暂缓） |
+| 6 | 26 Agent 群聊、通用 IDE / shell agent | 报告列明的「不要做」 |
+
+## 迭代日志
+
+| # | 子 PLAN | commits | 本地验证 | CI run/结论 | 修复 | 剩余差距 | 下一轮输入 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | （建档，无子 PLAN） | 见「CI 台账」 | 治理 `validate.py` 绿；记录面判据绿 | 见「CI 台账」 | — | EC-01…09 全 PENDING | cycle 1 = EC-01（完成率基线，只取读数） |
+
+## 状态历史
+
+- 2026-11-25：建档（序 85）。承接 GOAL-116 的 EC-04…EC-07；六项拍板写进
+  `authorization.ref`（A 全栈 / 完成率先行 / 补 LICENSE / 承接 116 /
+  AGPL-3.0 / 授权 HypothesisSet 含 migration）。
+
+## 残余与未覆盖范围
+
+（每轮收口时追加。`tools/next_round_charter.py` 从这里读出下一轮 charter。）
+
+### 残余
+
+- `W-1`（承接 GOAL-114/115）采集器仍是判据侧驱动，产品面没有「从 run 库自动汇总」的命令。
+- `W-2`（承接 GOAL-114）`plan_fallback` 是死缝：有实现、被 preflight 读、运行期从不切。
+- `W-3`（承接 GOAL-116）外部基准只取 3 个任务：40 个里只跑 3 个 ⇒ 分数不代表全榜。
+- `W-4`（承接 GOAL-116）评审相的工具面缺陷（参数 schema / `workspace.read` 的 `run_id` /
+  stuck 守卫吞消息）—— EC-04/EC-05 的前置，必须先修。
+
+### 未覆盖范围
+
+- `U-1` judge 是 LLM 且换模型不可比 ⇒ 分数不能与公开榜并列展示。
+- `U-2` 引用支持判定、投稿面产品化、审计护照对外 API 均在本轮之外（见上表）。
+- `U-3` 长时程 / 分支探索未触及（报告建议 H3 暂缓）。
+
+### 声称边界
+
+- `R-1` **不宣称达到论文水平**（RCB > 50 才是）。
+- `R-2` **不宣称项目安全**（`R-M1` 未收口）。
+- `R-3` **不宣称完全模型可复现**（`runtime_fingerprint.status = NOT_VERIFIED`）。
+- `R-4` **不宣称假设质量**：EC-08 只判结构（N / 链接 / 排序），不判哪个更好。
+
+## CI 台账
+
+（逐提交逐 job。**零 run ≠ cancelled**；判红也如实登记。）
+
+| 提交 | run | 结论 | 说明 |
+| --- | --- | --- | --- |
+| （建档提交） | —（未推送；批次收口统一推送） | — | GOAL-117 建档 + 子 PLAN + MAINLINE 序 85 |

@@ -4,7 +4,7 @@ slug: benchmark-parity-and-prd
 title: 第一次外部读数——PRD 合并为单一权威 + ResearchClawBench 三阶对标
 status: ACTIVE
 created_at: 2026-11-20
-updated_at: 2026-11-20
+updated_at: 2026-11-25
 owners:
   - root-agent
 latest_recheck: null
@@ -292,6 +292,13 @@ cycle」声明占用；并发风险与处置见残余 `W-4`。
   `<workspace>/report/report.md`；未产出 ⇒ 退出 **2** 且**不写空报告**；缺/空指令 ⇒ **3**；
   judge 凭据**零读取**（AST 判）。离线判据 `tests/benchmarks/test_rcb_agent_contract.py`
   **8 passed**；适配器登记进 `tools/` 射程（IN_SCOPE 四道门全绿）。EC-03 起进入真实读数。
+- 2026-11-25（**承接**）：**保持 ACTIVE，但剩余 EC-04…EC-07 由 `GOAL-20261125-117`
+  执行**（用户 2026-11-25 拍板）。理由：同一时刻只允许一个驱动持有 ACTIVE cycle，
+  而本 GOAL 的被承接项需要新域概念与镜像工作，已并入 117 的执行顺序。
+  **本文件不改 EC 状态、不改正文**；两 GOAL 在同一收口批次闭合 —— 117 的 EC-04/EC-05
+  交付即对应本 GOAL 的 EC-04/05/06，本 GOAL 的 EC-07 由 117 的 EC-09 代行并在其台账点名。
+  不置终态的原因：终态 GOAL 受「必须有收口验证器 + 可读残余」两道门约束，
+  而 `tools/verify_goal116_closeout.py` 尚未建立 —— 不伪造终态。
 
 ## 残余与未覆盖范围
 

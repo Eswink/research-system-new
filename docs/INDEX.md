@@ -58,6 +58,8 @@ M8-M11 为 M7 后并行组 1；M12 PASS 判定曾经 M12-R1 独立复审证伪�
 - `benchmarks/RESEARCHCLAWBENCH.md` — 外部基准接入说明（40 任务 / 10 学科；>50 = 达论文水平）
 - `product/END_TO_END_USER_JOURNEY.md`
 - `product/CONSOLE_INFORMATION_ARCHITECTURE.md`
+- [research/market-landscape-2026-11-21.md](research/market-landscape-2026-11-21.md) — 科研 Agent 市场全景与本仓定位（2026-11-21；23 个系统的系统级/能力级/角色级对照、证据等级、源漂移、12 个赌注与 90 天路线图；外部事实未经实测）
+- [research/market-landscape-2026-11-21.html](research/market-landscape-2026-11-21.html) — 同一分析的离线可视化面板（定位图、基准条形图、能力热力图、可筛选完整表）
 - `product/PRD_GAP_ANALYSIS.md` — 与市面科研 agent 的对照 + 作为科研 agent 的不足（GOAL-20261119-115 建档轮调研交付物；只写差在哪）
 - `frontend/UI_DESIGN_PROMPTS.md` — Console 页面/组件设计约束（M13；含 UI 验收条件）
 - `frontend/CONSOLE_REBUILD.md` — Console 全站重建设计说明 v2（八域；PLAN-20260908-034；页面清单、设计控件→真实契约映射、主题/布局/状态/验收基准；v1 历史保留）
