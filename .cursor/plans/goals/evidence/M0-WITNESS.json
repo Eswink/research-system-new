@@ -1,5 +1,5 @@
 {
-  "exit_code": 0,
+  "exit_code": 1,
   "fingerprint_after": {
     "files": [
       {
@@ -1400,7 +1400,7 @@
       },
       {
         "path": ".cursor/plans/ALL_PLAN.md",
-        "sha256": "beb028c0a959441bacfe7d409852829c57e799f5"
+        "sha256": "6fd4ce0f23545f94c816a2d984801037f42d5924"
       },
       {
         "path": ".cursor/plans/archive/PLAN-20260810-001-cursor-governance-bootstrap.md",
@@ -1896,15 +1896,19 @@
       },
       {
         "path": ".cursor/plans/goals/GOAL-20261120-116-benchmark-parity-and-prd.md",
-        "sha256": "2ef8281864c33a92b2eb120e86d10e2e3dcbc45b"
+        "sha256": "310f0175772089b0d11b1ec1107f8aea9cd0775b"
+      },
+      {
+        "path": ".cursor/plans/goals/GOAL-20261125-117-full-stack-catch-up.md",
+        "sha256": "437b98cfb1a334f5a21ff1d9442cf9a985b92ff3"
       },
       {
         "path": ".cursor/plans/goals/MAINLINE.md",
-        "sha256": "f45548ba68c02536f185c52d936173631227eb10"
+        "sha256": "16ca30c88f474541898cb08ce065c3ef2749b43c"
       },
       {
         "path": ".cursor/plans/goals/README.md",
-        "sha256": "a8306c920c68ac6d48771ee86e038e364ff7825e"
+        "sha256": "740d662d077ff414df00b558c84b88eeaa04e6b6"
       },
       {
         "path": ".cursor/plans/goals/archive/MAINLINE-2026-10-12-24-through-29.md",
@@ -2181,6 +2185,14 @@
       {
         "path": ".cursor/plans/goals/archive/MAINLINE-2026-11-20-revisions-81-only.md",
         "sha256": "8d70e529a6812bb8a2339fab310018ae24e22979"
+      },
+      {
+        "path": ".cursor/plans/goals/archive/MAINLINE-2026-11-25-progress-112-only.md",
+        "sha256": "a645c8088713a0837e77ef745ff99f90794eeca2"
+      },
+      {
+        "path": ".cursor/plans/goals/archive/MAINLINE-2026-11-25-revisions-82-only.md",
+        "sha256": "03a27683c01fcc79165e4e796c356cef206d9ca2"
       },
       {
         "path": ".cursor/plans/goals/archive/SHORT-REVISION-ROWS.md",
@@ -3053,6 +3065,46 @@
       {
         "path": ".cursor/plans/goals/evidence/GOAL-20261119-115-dual-review-k3.json",
         "sha256": "67dcda9ce9dda790bb8cb2c0e40a72ddcf49b4fd"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261120-116-rcb-baseline-attempt1-direction-422.json",
+        "sha256": "2d9f067374b49e376d94d95f51962c4ca4e5d54f"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261120-116-rcb-baseline-attempt2-protocol-path-422.json",
+        "sha256": "4d3c1eeb72ed2391a665db54ce5ac43cff6de378"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261120-116-rcb-baseline-attempt5-upstream-outage.json",
+        "sha256": "b62ec6488f33728179a7e8e47d88b3be2317b9ca"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261120-116-rcb-baseline-attempt6-epmc-timeout.json",
+        "sha256": "5acd5a651c0f6abaa972d9499d8e1f9e741ef9c2"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261120-116-rcb-baseline-attempt7-tool-name-400.json",
+        "sha256": "27686301133e14c15d61da20d5ca20e9b81609be"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261120-116-rcb-baseline-attempt8-review-tool-stuck.json",
+        "sha256": "dafc91ccfb9154dab70b011e4f30e2507f72002a"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261120-116-rcb-baseline-attempt9-review-tool-args.json",
+        "sha256": "6646a2d0c926fe9b447ee56ad3e009afa5b35930"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261120-116-rcb-baseline.json",
+        "sha256": "6646a2d0c926fe9b447ee56ad3e009afa5b35930"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261125-117-completion-baseline.json",
+        "sha256": "3e0a1a1435a2b5b2c05c16f2b351020486a15638"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261125-117-completion-rerun.json",
+        "sha256": "6fbb0f7de32b9db9ee759b0bfae59ae35a818d3a"
       },
       {
         "path": ".cursor/plans/m12-r1_remediation_plan_aaca9616.plan.md",
@@ -4599,6 +4651,10 @@
         "sha256": "7ab44e8a8fd951b0fb1137d0c5b003b14787fe53"
       },
       {
+        "path": ".cursor/plans/rechecks/RECHECK-20261126-117-cycle1-blocked.md",
+        "sha256": "6fdb48bb805a542e9e25328a8c3ca6c42ecbba40"
+      },
+      {
         "path": ".cursor/plans/research_console_全站重建_9c821507.plan.md",
         "sha256": "19ad4a08c9b0062e24bf71781b2edd7591062bd7"
       },
@@ -6072,7 +6128,11 @@
       },
       {
         "path": ".cursor/plans/tasks/PLAN-20261120-119-benchmark-parity-and-prd.md",
-        "sha256": "6c0d9ea445180f3e2e1d51da8b615c7b3b35735e"
+        "sha256": "c454ac29add2891c3481c0b8ded7e70a889f2f47"
+      },
+      {
+        "path": ".cursor/plans/tasks/PLAN-20261125-120-full-stack-catch-up.md",
+        "sha256": "3c62e6a3290c3afb7bcf000d6f6a50e3c336e607"
       },
       {
         "path": ".cursor/plans/控制台高保真重建_9be64bbc.plan.md",
@@ -6096,7 +6156,7 @@
       },
       {
         "path": ".cursor/rules/20-plan-memory-recheck.mdc",
-        "sha256": "0fb2abfb7cc631bf966f1bc497bd898d308f7fde"
+        "sha256": "ff7fb1f50b103da2c4444e811d463b94547a1add"
       },
       {
         "path": ".cursor/rules/21-cursor-framework-governance.mdc",
@@ -6608,7 +6668,7 @@
       },
       {
         "path": "adapters/openhands/event_mapping.py",
-        "sha256": "a2567c34e62063302a43abfbbc600afc85e58355"
+        "sha256": "7543df118a577a0e8185f6118148873bd8c45153"
       },
       {
         "path": "adapters/openhands/llm_factory.py",
@@ -6616,7 +6676,7 @@
       },
       {
         "path": "adapters/openhands/policy_enforcing_agent.py",
-        "sha256": "f388870fc15374dcd68b5682f83d04463a138715"
+        "sha256": "7a2093ce5634520de111bcc6a2918cff3f984c81"
       },
       {
         "path": "adapters/openhands/policy_wrapper.py",
@@ -6624,19 +6684,19 @@
       },
       {
         "path": "adapters/openhands/runtime_adapter.py",
-        "sha256": "9127730794f2103f64d480f261c20aae9b12444a"
+        "sha256": "273d4a40e973962f6b741b21763af1caadfc8743"
       },
       {
         "path": "adapters/openhands/session_builder.py",
-        "sha256": "9ff69cfcd2bd5a83a54dde29d5c5d098108df9df"
+        "sha256": "5620280f17199c30e9a98c10c765d52f669c7792"
       },
       {
         "path": "adapters/openhands/session_tool_invocation.py",
-        "sha256": "a6c2167457a600a6aafecf91c3f463354e41ff73"
+        "sha256": "255cfe39f9d042e6aa469d5def748552216f16c5"
       },
       {
         "path": "adapters/openhands/session_tools.py",
-        "sha256": "d3decce8267a3d74bc07d5673b94b719352abadf"
+        "sha256": "7946d96d643075c045c60ff3ad3554aedbaf2d39"
       },
       {
         "path": "adapters/openhands/session_types.py",
@@ -6644,7 +6704,11 @@
       },
       {
         "path": "adapters/openhands/tool_mapping.py",
-        "sha256": "d6c98524dba9937b2cf62c82574abd14eeccc82d"
+        "sha256": "b8f0f8fb52a78fdcdec2370f99ffd89797658af4"
+      },
+      {
+        "path": "adapters/openhands/tool_names.py",
+        "sha256": "c3293669bab4a4fe3ee243eafb9bf8a05a2e32e7"
       },
       {
         "path": "adapters/openhands/usage_mapping.py",
@@ -7008,7 +7072,7 @@
       },
       {
         "path": "adapters/research_tools/europe_pmc.py",
-        "sha256": "1825ff05abc8d99b813bbd90d3f542063b0a13f6"
+        "sha256": "705d1e3d70fd340c3b232c7fdd29c090f844e6a6"
       },
       {
         "path": "adapters/research_tools/europe_pmc_parsing.py",
@@ -12608,7 +12672,7 @@
       },
       {
         "path": "docs/INDEX.md",
-        "sha256": "8eca319181e330b63f38df4309ba7248d706e92c"
+        "sha256": "a7ffb2cb8006d83357f90ccead90ba2d301f1161"
       },
       {
         "path": "docs/PRODUCT.md",
@@ -12756,7 +12820,7 @@
       },
       {
         "path": "docs/api/openapi.m13.json",
-        "sha256": "d60323999a9478fbd6f492118b85d2ccd469d36b"
+        "sha256": "65bb6a4decfe9a88639bef336bb58ffe87aa08a2"
       },
       {
         "path": "docs/architecture/AGENT_BACKENDS.md",
@@ -12804,7 +12868,7 @@
       },
       {
         "path": "docs/architecture/LOCAL_GATE_PROTOCOL.md",
-        "sha256": "297e10d1f02e2f09dbff8660b6223b38bc5e1910"
+        "sha256": "69bc9493ff59cf246bdd44f7169235025259b77f"
       },
       {
         "path": "docs/architecture/MANUSCRIPT_QUALITY.md",
@@ -12896,7 +12960,7 @@
       },
       {
         "path": "docs/benchmarks/RESEARCHCLAWBENCH.md",
-        "sha256": "dcdc49816f01a8779d254893a608770e97d37464"
+        "sha256": "b833ac8e353be5a36e44531a6c5a3570f96a6521"
       },
       {
         "path": "docs/catalog/SYSTEM_ROLES.md",
@@ -13048,7 +13112,7 @@
       },
       {
         "path": "docs/product/PRD.md",
-        "sha256": "c9bbddb6c2282177c0a581624c68531ab1a629ad"
+        "sha256": "e65ddd2a1a0b07cf893edeeb4b911197d7259092"
       },
       {
         "path": "docs/product/PRD_GAP_ANALYSIS.md",
@@ -13973,6 +14037,14 @@
       {
         "path": "docs/research/M12_REFERENCE_RESEARCH_REPORT.md",
         "sha256": "008146694724008d682851710d89e2405a5a545e"
+      },
+      {
+        "path": "docs/research/market-landscape-2026-11-21.html",
+        "sha256": "bffa8f3f6e7be70aa191a1e4a3ae83c86dec3d78"
+      },
+      {
+        "path": "docs/research/market-landscape-2026-11-21.md",
+        "sha256": "2f5ec3fe4361d37c6665bb4fff25f5413e09d86e"
       },
       {
         "path": "docs/roadmap/COMPLETION_MATRIX_M0_M11.md",
@@ -15408,11 +15480,11 @@
       },
       {
         "path": "packages/application/run_orchestration/task_executor.py",
-        "sha256": "2ea064cd13f3e49c2962874309364121b13037eb"
+        "sha256": "59a6d9040771a5a80a7af4f2da5640bab70998d8"
       },
       {
         "path": "packages/application/run_orchestration/task_phase_helpers.py",
-        "sha256": "79dfcc43eba86a044ead36e01b2701f9f7ccd9cb"
+        "sha256": "f282f201d3131598eb0855020714fe134164d897"
       },
       {
         "path": "packages/application/run_orchestration/usage_recording.py",
@@ -15588,7 +15660,7 @@
       },
       {
         "path": "packages/domain/projects.py",
-        "sha256": "59aaa9de4914e2e4cd0c27b8a4961c2b2419ac59"
+        "sha256": "ade6dbdf2ef2618401a641c8619331c5c6949850"
       },
       {
         "path": "packages/domain/protocol_source.py",
@@ -15932,7 +16004,7 @@
       },
       {
         "path": "services/api/dto/projects.py",
-        "sha256": "0949ae48af433d557dd6c00268e74c6d5a76dfa7"
+        "sha256": "eeb52c56829051fd7128dc5a9bd3f013317ad14d"
       },
       {
         "path": "services/api/dto/protocol_drafts.py",
@@ -16503,12 +16575,20 @@
         "sha256": "6b9a34241695778742ec71ce884857928c0d8a62"
       },
       {
+        "path": "tests/adapters/openhands/test_session_tool_face_is_usable.py",
+        "sha256": "2309b5f0d2a1148ccf5f3cdb3f13b22e27d5d3b0"
+      },
+      {
         "path": "tests/adapters/openhands/test_session_tool_reaches_executor.py",
-        "sha256": "2524fc9758fa183aa438f4fe7326b4375194b7c6"
+        "sha256": "aeba77e0fbf325abefb808affd040bc1ac77813b"
       },
       {
         "path": "tests/adapters/openhands/test_spike_e2e.py",
         "sha256": "f8d33e583308b2aab5ceb2955771ff7278c6b6c6"
+      },
+      {
+        "path": "tests/adapters/openhands/test_tool_names_are_provider_safe.py",
+        "sha256": "e684367afee92c691bfb2a68ca031eb4ca6f2801"
       },
       {
         "path": "tests/adapters/openhands/test_tool_policy.py",
@@ -16928,7 +17008,7 @@
       },
       {
         "path": "tests/api/test_production_session_tool_registration.py",
-        "sha256": "b63d8b423b524777839b532fb17f66e8d5b922f5"
+        "sha256": "b116aa3bd72a0bee8d585ad293150444192fe4c1"
       },
       {
         "path": "tests/api/test_project_cost_forecast_api.py",
@@ -16936,7 +17016,7 @@
       },
       {
         "path": "tests/api/test_project_direction.py",
-        "sha256": "c9186dbf9f2694efb60a419c68a4f05347e39d59"
+        "sha256": "85f1dc833655b7e9b632ba355e06b2abfbab7cda"
       },
       {
         "path": "tests/api/test_project_lineage_api.py",
@@ -17449,6 +17529,10 @@
       {
         "path": "tests/application/run_orchestration/test_experiment_task.py",
         "sha256": "414a188e7979901ddfee5712d41dc2604432578e"
+      },
+      {
+        "path": "tests/application/run_orchestration/test_failure_message_is_attributable.py",
+        "sha256": "9779667df08a86ac732d29e4a6e05c9dca088ed7"
       },
       {
         "path": "tests/application/run_orchestration/test_failure_policy_consumer.py",
@@ -18044,7 +18128,7 @@
       },
       {
         "path": "tests/architecture/python/test_live_switch_is_single_source.py",
-        "sha256": "8e09a91a6aa66bbe45b465755a7d4c21aa8ed52f"
+        "sha256": "3b2bf60e9080e5d6decbe7e4004bf23b1f9efa55"
       },
       {
         "path": "tests/architecture/python/test_model_config_face_wiring.py",
@@ -18117,6 +18201,10 @@
       {
         "path": "tests/architecture/test_gpu_no_fallback_static.py",
         "sha256": "28d805028d734c03c7df0874397a1514a5a74693"
+      },
+      {
+        "path": "tests/architecture/test_license_is_agpl.py",
+        "sha256": "48a65664206a6fbfe12a016d66bde97479ab89b7"
       },
       {
         "path": "tests/architecture/test_module_file_naming.py",
@@ -18196,7 +18284,7 @@
       },
       {
         "path": "tests/benchmarks/test_rcb_agent_contract.py",
-        "sha256": "5527ab71b48d612a65084caf60fae6bf0970318d"
+        "sha256": "fb463a38fcc0afd9036a6c4a0195cc9444e632c2"
       },
       {
         "path": "tests/conftest.py",
@@ -18285,6 +18373,10 @@
       {
         "path": "tests/contracts/test_europe_pmc_provider_contract.py",
         "sha256": "03394b5e5725cc4b51c19790dfaf48cb1ab3480a"
+      },
+      {
+        "path": "tests/contracts/test_europe_pmc_retry.py",
+        "sha256": "30b0771fa5b5989fa88eed83c4a9b996bdba8097"
       },
       {
         "path": "tests/contracts/test_europe_pmc_url_policy.py",
@@ -18611,6 +18703,10 @@
         "sha256": "fb73ec224d0a93f41090437ab50a1848d8836dd3"
       },
       {
+        "path": "tests/e2e/inert_tools.py",
+        "sha256": "44e9745e863a4a1e88648f3946a750ae3c48c8ba"
+      },
+      {
         "path": "tests/e2e/literature_chain_support.py",
         "sha256": "2e09370844b46a397f7802a41eb2ea8fc67cd04f"
       },
@@ -18620,7 +18716,7 @@
       },
       {
         "path": "tests/e2e/live_run_support.py",
-        "sha256": "3aec65c3f769fd200e6151e1ac7835495f3d2eb9"
+        "sha256": "d980d82a19aab0e52f6558057d46886f25c24adf"
       },
       {
         "path": "tests/e2e/live_switch_support.py",
@@ -18988,7 +19084,7 @@
       },
       {
         "path": "tests/e2e/test_session_tool_call_on_the_default_assembly.py",
-        "sha256": "386d53067afe695f6c2990561d719ae2bc7b514e"
+        "sha256": "84ea808220d6109d3908fe8e9da893a45aef8418"
       },
       {
         "path": "tests/e2e/test_the_manuscript_chain_runs_live.py",
@@ -19004,7 +19100,7 @@
       },
       {
         "path": "tests/e2e/test_tool_binding_on_the_default_assembly.py",
-        "sha256": "5990574253d63544de9c69beceef38dc46b90cdb"
+        "sha256": "aa03e1611f8b3089d93c560ea69964ae5a85e937"
       },
       {
         "path": "tests/e2e/test_two_arm_experiment_offline.py",
@@ -19492,7 +19588,7 @@
       },
       {
         "path": "tests/tooling/test_closeout_verifiers_run_their_own_assertions.py",
-        "sha256": "5deaaa8acb4377173c97663386d303b056036225"
+        "sha256": "0ce0b1507dd2523030286a2f004cf4c4107c4fd2"
       },
       {
         "path": "tests/tooling/test_console_stub_idempotency_parity.py",
@@ -19544,7 +19640,7 @@
       },
       {
         "path": "tests/tooling/test_goal_commit_chain_reaches_the_ledger.py",
-        "sha256": "a05bd53daec76dc3f8fb0f359c55633ace1026af"
+        "sha256": "3eb4a60afecfc012fa6cdd1b0c168863fb219b80"
       },
       {
         "path": "tests/tooling/test_goal_ledger_covers_every_commit.py",
@@ -19664,7 +19760,7 @@
       },
       {
         "path": "tests/tooling/test_tooling_scripts_meet_product_gates.py",
-        "sha256": "a589bcce19ccb15aab4f79a49d2326ffe64658eb"
+        "sha256": "a44b4d9af1b3e79f03f4ee559cc492c603c14bf8"
       },
       {
         "path": "tests/tooling/test_toolpack_capability_policy_pending.py",
@@ -20323,6 +20419,18 @@
         "sha256": "8066f3aee22b8d8c3f4b4e1968c03be740ffb961"
       },
       {
+        "path": "tools/goal117_baseline_support.py",
+        "sha256": "d700e2182e8a56e1084c4db3556255e063ab960c"
+      },
+      {
+        "path": "tools/goal117_closeout_assertions.py",
+        "sha256": "f35773a814b45ae6ca9abec2885868cf42897494"
+      },
+      {
+        "path": "tools/goal117_completion_baseline.py",
+        "sha256": "a470f124909dbbf665af673fd4b9fc44c669c484"
+      },
+      {
         "path": "tools/m12_ncbi_smoke.py",
         "sha256": "44c8ccdd3b83960486ebb0487f1e3364a676e0c7"
       },
@@ -20396,7 +20504,7 @@
       },
       {
         "path": "tools/rcb_agent.py",
-        "sha256": "e44b0e4bb2b5bea8986a784e1844367a4a5d2b7f"
+        "sha256": "5fb52aa0fd74ac14baa3abf772a8df0fff6405e3"
       },
       {
         "path": "tools/research_mcp_live.py",
@@ -20827,6 +20935,10 @@
         "sha256": "e6ffc98d34ff2c74a41b066a0d82447eb29e4290"
       },
       {
+        "path": "tools/verify_goal117_closeout.py",
+        "sha256": "83bde07d2f997b283bfde5cb0df17b314440b17f"
+      },
+      {
         "path": "tools/zcode-hooks/skill_index_context.py",
         "sha256": "3eb6b7291ba98e2b0715b152b3a1108e66e9aca4"
       },
@@ -20839,7 +20951,7 @@
         "sha256": "73d257d05a4ece925392ad6652f96bcbe0ed9152"
       }
     ],
-    "head": "502da11b1ba98f17b7f58d1cfd18b821ce107e36"
+    "head": "6cb9643ea3279961df1f69cd99bd11283aeae341"
   },
   "fingerprint_before": {
     "files": [
@@ -22241,7 +22353,7 @@
       },
       {
         "path": ".cursor/plans/ALL_PLAN.md",
-        "sha256": "beb028c0a959441bacfe7d409852829c57e799f5"
+        "sha256": "6fd4ce0f23545f94c816a2d984801037f42d5924"
       },
       {
         "path": ".cursor/plans/archive/PLAN-20260810-001-cursor-governance-bootstrap.md",
@@ -22737,15 +22849,19 @@
       },
       {
         "path": ".cursor/plans/goals/GOAL-20261120-116-benchmark-parity-and-prd.md",
-        "sha256": "2ef8281864c33a92b2eb120e86d10e2e3dcbc45b"
+        "sha256": "310f0175772089b0d11b1ec1107f8aea9cd0775b"
+      },
+      {
+        "path": ".cursor/plans/goals/GOAL-20261125-117-full-stack-catch-up.md",
+        "sha256": "437b98cfb1a334f5a21ff1d9442cf9a985b92ff3"
       },
       {
         "path": ".cursor/plans/goals/MAINLINE.md",
-        "sha256": "f45548ba68c02536f185c52d936173631227eb10"
+        "sha256": "16ca30c88f474541898cb08ce065c3ef2749b43c"
       },
       {
         "path": ".cursor/plans/goals/README.md",
-        "sha256": "a8306c920c68ac6d48771ee86e038e364ff7825e"
+        "sha256": "740d662d077ff414df00b558c84b88eeaa04e6b6"
       },
       {
         "path": ".cursor/plans/goals/archive/MAINLINE-2026-10-12-24-through-29.md",
@@ -23022,6 +23138,14 @@
       {
         "path": ".cursor/plans/goals/archive/MAINLINE-2026-11-20-revisions-81-only.md",
         "sha256": "8d70e529a6812bb8a2339fab310018ae24e22979"
+      },
+      {
+        "path": ".cursor/plans/goals/archive/MAINLINE-2026-11-25-progress-112-only.md",
+        "sha256": "a645c8088713a0837e77ef745ff99f90794eeca2"
+      },
+      {
+        "path": ".cursor/plans/goals/archive/MAINLINE-2026-11-25-revisions-82-only.md",
+        "sha256": "03a27683c01fcc79165e4e796c356cef206d9ca2"
       },
       {
         "path": ".cursor/plans/goals/archive/SHORT-REVISION-ROWS.md",
@@ -23894,6 +24018,46 @@
       {
         "path": ".cursor/plans/goals/evidence/GOAL-20261119-115-dual-review-k3.json",
         "sha256": "67dcda9ce9dda790bb8cb2c0e40a72ddcf49b4fd"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261120-116-rcb-baseline-attempt1-direction-422.json",
+        "sha256": "2d9f067374b49e376d94d95f51962c4ca4e5d54f"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261120-116-rcb-baseline-attempt2-protocol-path-422.json",
+        "sha256": "4d3c1eeb72ed2391a665db54ce5ac43cff6de378"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261120-116-rcb-baseline-attempt5-upstream-outage.json",
+        "sha256": "b62ec6488f33728179a7e8e47d88b3be2317b9ca"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261120-116-rcb-baseline-attempt6-epmc-timeout.json",
+        "sha256": "5acd5a651c0f6abaa972d9499d8e1f9e741ef9c2"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261120-116-rcb-baseline-attempt7-tool-name-400.json",
+        "sha256": "27686301133e14c15d61da20d5ca20e9b81609be"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261120-116-rcb-baseline-attempt8-review-tool-stuck.json",
+        "sha256": "dafc91ccfb9154dab70b011e4f30e2507f72002a"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261120-116-rcb-baseline-attempt9-review-tool-args.json",
+        "sha256": "6646a2d0c926fe9b447ee56ad3e009afa5b35930"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261120-116-rcb-baseline.json",
+        "sha256": "6646a2d0c926fe9b447ee56ad3e009afa5b35930"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261125-117-completion-baseline.json",
+        "sha256": "3e0a1a1435a2b5b2c05c16f2b351020486a15638"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261125-117-completion-rerun.json",
+        "sha256": "6fbb0f7de32b9db9ee759b0bfae59ae35a818d3a"
       },
       {
         "path": ".cursor/plans/m12-r1_remediation_plan_aaca9616.plan.md",
@@ -25440,6 +25604,10 @@
         "sha256": "7ab44e8a8fd951b0fb1137d0c5b003b14787fe53"
       },
       {
+        "path": ".cursor/plans/rechecks/RECHECK-20261126-117-cycle1-blocked.md",
+        "sha256": "6fdb48bb805a542e9e25328a8c3ca6c42ecbba40"
+      },
+      {
         "path": ".cursor/plans/research_console_全站重建_9c821507.plan.md",
         "sha256": "19ad4a08c9b0062e24bf71781b2edd7591062bd7"
       },
@@ -26913,7 +27081,11 @@
       },
       {
         "path": ".cursor/plans/tasks/PLAN-20261120-119-benchmark-parity-and-prd.md",
-        "sha256": "6c0d9ea445180f3e2e1d51da8b615c7b3b35735e"
+        "sha256": "c454ac29add2891c3481c0b8ded7e70a889f2f47"
+      },
+      {
+        "path": ".cursor/plans/tasks/PLAN-20261125-120-full-stack-catch-up.md",
+        "sha256": "3c62e6a3290c3afb7bcf000d6f6a50e3c336e607"
       },
       {
         "path": ".cursor/plans/控制台高保真重建_9be64bbc.plan.md",
@@ -26937,7 +27109,7 @@
       },
       {
         "path": ".cursor/rules/20-plan-memory-recheck.mdc",
-        "sha256": "0fb2abfb7cc631bf966f1bc497bd898d308f7fde"
+        "sha256": "ff7fb1f50b103da2c4444e811d463b94547a1add"
       },
       {
         "path": ".cursor/rules/21-cursor-framework-governance.mdc",
@@ -27449,7 +27621,7 @@
       },
       {
         "path": "adapters/openhands/event_mapping.py",
-        "sha256": "a2567c34e62063302a43abfbbc600afc85e58355"
+        "sha256": "7543df118a577a0e8185f6118148873bd8c45153"
       },
       {
         "path": "adapters/openhands/llm_factory.py",
@@ -27457,7 +27629,7 @@
       },
       {
         "path": "adapters/openhands/policy_enforcing_agent.py",
-        "sha256": "f388870fc15374dcd68b5682f83d04463a138715"
+        "sha256": "7a2093ce5634520de111bcc6a2918cff3f984c81"
       },
       {
         "path": "adapters/openhands/policy_wrapper.py",
@@ -27465,19 +27637,19 @@
       },
       {
         "path": "adapters/openhands/runtime_adapter.py",
-        "sha256": "9127730794f2103f64d480f261c20aae9b12444a"
+        "sha256": "273d4a40e973962f6b741b21763af1caadfc8743"
       },
       {
         "path": "adapters/openhands/session_builder.py",
-        "sha256": "9ff69cfcd2bd5a83a54dde29d5c5d098108df9df"
+        "sha256": "5620280f17199c30e9a98c10c765d52f669c7792"
       },
       {
         "path": "adapters/openhands/session_tool_invocation.py",
-        "sha256": "a6c2167457a600a6aafecf91c3f463354e41ff73"
+        "sha256": "255cfe39f9d042e6aa469d5def748552216f16c5"
       },
       {
         "path": "adapters/openhands/session_tools.py",
-        "sha256": "d3decce8267a3d74bc07d5673b94b719352abadf"
+        "sha256": "7946d96d643075c045c60ff3ad3554aedbaf2d39"
       },
       {
         "path": "adapters/openhands/session_types.py",
@@ -27485,7 +27657,11 @@
       },
       {
         "path": "adapters/openhands/tool_mapping.py",
-        "sha256": "d6c98524dba9937b2cf62c82574abd14eeccc82d"
+        "sha256": "b8f0f8fb52a78fdcdec2370f99ffd89797658af4"
+      },
+      {
+        "path": "adapters/openhands/tool_names.py",
+        "sha256": "c3293669bab4a4fe3ee243eafb9bf8a05a2e32e7"
       },
       {
         "path": "adapters/openhands/usage_mapping.py",
@@ -27849,7 +28025,7 @@
       },
       {
         "path": "adapters/research_tools/europe_pmc.py",
-        "sha256": "1825ff05abc8d99b813bbd90d3f542063b0a13f6"
+        "sha256": "705d1e3d70fd340c3b232c7fdd29c090f844e6a6"
       },
       {
         "path": "adapters/research_tools/europe_pmc_parsing.py",
@@ -33449,7 +33625,7 @@
       },
       {
         "path": "docs/INDEX.md",
-        "sha256": "8eca319181e330b63f38df4309ba7248d706e92c"
+        "sha256": "a7ffb2cb8006d83357f90ccead90ba2d301f1161"
       },
       {
         "path": "docs/PRODUCT.md",
@@ -33597,7 +33773,7 @@
       },
       {
         "path": "docs/api/openapi.m13.json",
-        "sha256": "d60323999a9478fbd6f492118b85d2ccd469d36b"
+        "sha256": "65bb6a4decfe9a88639bef336bb58ffe87aa08a2"
       },
       {
         "path": "docs/architecture/AGENT_BACKENDS.md",
@@ -33645,7 +33821,7 @@
       },
       {
         "path": "docs/architecture/LOCAL_GATE_PROTOCOL.md",
-        "sha256": "297e10d1f02e2f09dbff8660b6223b38bc5e1910"
+        "sha256": "69bc9493ff59cf246bdd44f7169235025259b77f"
       },
       {
         "path": "docs/architecture/MANUSCRIPT_QUALITY.md",
@@ -33737,7 +33913,7 @@
       },
       {
         "path": "docs/benchmarks/RESEARCHCLAWBENCH.md",
-        "sha256": "dcdc49816f01a8779d254893a608770e97d37464"
+        "sha256": "b833ac8e353be5a36e44531a6c5a3570f96a6521"
       },
       {
         "path": "docs/catalog/SYSTEM_ROLES.md",
@@ -33889,7 +34065,7 @@
       },
       {
         "path": "docs/product/PRD.md",
-        "sha256": "c9bbddb6c2282177c0a581624c68531ab1a629ad"
+        "sha256": "e65ddd2a1a0b07cf893edeeb4b911197d7259092"
       },
       {
         "path": "docs/product/PRD_GAP_ANALYSIS.md",
@@ -34814,6 +34990,14 @@
       {
         "path": "docs/research/M12_REFERENCE_RESEARCH_REPORT.md",
         "sha256": "008146694724008d682851710d89e2405a5a545e"
+      },
+      {
+        "path": "docs/research/market-landscape-2026-11-21.html",
+        "sha256": "bffa8f3f6e7be70aa191a1e4a3ae83c86dec3d78"
+      },
+      {
+        "path": "docs/research/market-landscape-2026-11-21.md",
+        "sha256": "2f5ec3fe4361d37c6665bb4fff25f5413e09d86e"
       },
       {
         "path": "docs/roadmap/COMPLETION_MATRIX_M0_M11.md",
@@ -36249,11 +36433,11 @@
       },
       {
         "path": "packages/application/run_orchestration/task_executor.py",
-        "sha256": "2ea064cd13f3e49c2962874309364121b13037eb"
+        "sha256": "59a6d9040771a5a80a7af4f2da5640bab70998d8"
       },
       {
         "path": "packages/application/run_orchestration/task_phase_helpers.py",
-        "sha256": "79dfcc43eba86a044ead36e01b2701f9f7ccd9cb"
+        "sha256": "f282f201d3131598eb0855020714fe134164d897"
       },
       {
         "path": "packages/application/run_orchestration/usage_recording.py",
@@ -36429,7 +36613,7 @@
       },
       {
         "path": "packages/domain/projects.py",
-        "sha256": "59aaa9de4914e2e4cd0c27b8a4961c2b2419ac59"
+        "sha256": "ade6dbdf2ef2618401a641c8619331c5c6949850"
       },
       {
         "path": "packages/domain/protocol_source.py",
@@ -36773,7 +36957,7 @@
       },
       {
         "path": "services/api/dto/projects.py",
-        "sha256": "0949ae48af433d557dd6c00268e74c6d5a76dfa7"
+        "sha256": "eeb52c56829051fd7128dc5a9bd3f013317ad14d"
       },
       {
         "path": "services/api/dto/protocol_drafts.py",
@@ -37344,12 +37528,20 @@
         "sha256": "6b9a34241695778742ec71ce884857928c0d8a62"
       },
       {
+        "path": "tests/adapters/openhands/test_session_tool_face_is_usable.py",
+        "sha256": "2309b5f0d2a1148ccf5f3cdb3f13b22e27d5d3b0"
+      },
+      {
         "path": "tests/adapters/openhands/test_session_tool_reaches_executor.py",
-        "sha256": "2524fc9758fa183aa438f4fe7326b4375194b7c6"
+        "sha256": "aeba77e0fbf325abefb808affd040bc1ac77813b"
       },
       {
         "path": "tests/adapters/openhands/test_spike_e2e.py",
         "sha256": "f8d33e583308b2aab5ceb2955771ff7278c6b6c6"
+      },
+      {
+        "path": "tests/adapters/openhands/test_tool_names_are_provider_safe.py",
+        "sha256": "e684367afee92c691bfb2a68ca031eb4ca6f2801"
       },
       {
         "path": "tests/adapters/openhands/test_tool_policy.py",
@@ -37769,7 +37961,7 @@
       },
       {
         "path": "tests/api/test_production_session_tool_registration.py",
-        "sha256": "b63d8b423b524777839b532fb17f66e8d5b922f5"
+        "sha256": "b116aa3bd72a0bee8d585ad293150444192fe4c1"
       },
       {
         "path": "tests/api/test_project_cost_forecast_api.py",
@@ -37777,7 +37969,7 @@
       },
       {
         "path": "tests/api/test_project_direction.py",
-        "sha256": "c9186dbf9f2694efb60a419c68a4f05347e39d59"
+        "sha256": "85f1dc833655b7e9b632ba355e06b2abfbab7cda"
       },
       {
         "path": "tests/api/test_project_lineage_api.py",
@@ -38290,6 +38482,10 @@
       {
         "path": "tests/application/run_orchestration/test_experiment_task.py",
         "sha256": "414a188e7979901ddfee5712d41dc2604432578e"
+      },
+      {
+        "path": "tests/application/run_orchestration/test_failure_message_is_attributable.py",
+        "sha256": "9779667df08a86ac732d29e4a6e05c9dca088ed7"
       },
       {
         "path": "tests/application/run_orchestration/test_failure_policy_consumer.py",
@@ -38885,7 +39081,7 @@
       },
       {
         "path": "tests/architecture/python/test_live_switch_is_single_source.py",
-        "sha256": "8e09a91a6aa66bbe45b465755a7d4c21aa8ed52f"
+        "sha256": "3b2bf60e9080e5d6decbe7e4004bf23b1f9efa55"
       },
       {
         "path": "tests/architecture/python/test_model_config_face_wiring.py",
@@ -38958,6 +39154,10 @@
       {
         "path": "tests/architecture/test_gpu_no_fallback_static.py",
         "sha256": "28d805028d734c03c7df0874397a1514a5a74693"
+      },
+      {
+        "path": "tests/architecture/test_license_is_agpl.py",
+        "sha256": "48a65664206a6fbfe12a016d66bde97479ab89b7"
       },
       {
         "path": "tests/architecture/test_module_file_naming.py",
@@ -39037,7 +39237,7 @@
       },
       {
         "path": "tests/benchmarks/test_rcb_agent_contract.py",
-        "sha256": "5527ab71b48d612a65084caf60fae6bf0970318d"
+        "sha256": "fb463a38fcc0afd9036a6c4a0195cc9444e632c2"
       },
       {
         "path": "tests/conftest.py",
@@ -39126,6 +39326,10 @@
       {
         "path": "tests/contracts/test_europe_pmc_provider_contract.py",
         "sha256": "03394b5e5725cc4b51c19790dfaf48cb1ab3480a"
+      },
+      {
+        "path": "tests/contracts/test_europe_pmc_retry.py",
+        "sha256": "30b0771fa5b5989fa88eed83c4a9b996bdba8097"
       },
       {
         "path": "tests/contracts/test_europe_pmc_url_policy.py",
@@ -39452,6 +39656,10 @@
         "sha256": "fb73ec224d0a93f41090437ab50a1848d8836dd3"
       },
       {
+        "path": "tests/e2e/inert_tools.py",
+        "sha256": "44e9745e863a4a1e88648f3946a750ae3c48c8ba"
+      },
+      {
         "path": "tests/e2e/literature_chain_support.py",
         "sha256": "2e09370844b46a397f7802a41eb2ea8fc67cd04f"
       },
@@ -39461,7 +39669,7 @@
       },
       {
         "path": "tests/e2e/live_run_support.py",
-        "sha256": "3aec65c3f769fd200e6151e1ac7835495f3d2eb9"
+        "sha256": "d980d82a19aab0e52f6558057d46886f25c24adf"
       },
       {
         "path": "tests/e2e/live_switch_support.py",
@@ -39829,7 +40037,7 @@
       },
       {
         "path": "tests/e2e/test_session_tool_call_on_the_default_assembly.py",
-        "sha256": "386d53067afe695f6c2990561d719ae2bc7b514e"
+        "sha256": "84ea808220d6109d3908fe8e9da893a45aef8418"
       },
       {
         "path": "tests/e2e/test_the_manuscript_chain_runs_live.py",
@@ -39845,7 +40053,7 @@
       },
       {
         "path": "tests/e2e/test_tool_binding_on_the_default_assembly.py",
-        "sha256": "5990574253d63544de9c69beceef38dc46b90cdb"
+        "sha256": "aa03e1611f8b3089d93c560ea69964ae5a85e937"
       },
       {
         "path": "tests/e2e/test_two_arm_experiment_offline.py",
@@ -40333,7 +40541,7 @@
       },
       {
         "path": "tests/tooling/test_closeout_verifiers_run_their_own_assertions.py",
-        "sha256": "5deaaa8acb4377173c97663386d303b056036225"
+        "sha256": "0ce0b1507dd2523030286a2f004cf4c4107c4fd2"
       },
       {
         "path": "tests/tooling/test_console_stub_idempotency_parity.py",
@@ -40385,7 +40593,7 @@
       },
       {
         "path": "tests/tooling/test_goal_commit_chain_reaches_the_ledger.py",
-        "sha256": "a05bd53daec76dc3f8fb0f359c55633ace1026af"
+        "sha256": "3eb4a60afecfc012fa6cdd1b0c168863fb219b80"
       },
       {
         "path": "tests/tooling/test_goal_ledger_covers_every_commit.py",
@@ -40505,7 +40713,7 @@
       },
       {
         "path": "tests/tooling/test_tooling_scripts_meet_product_gates.py",
-        "sha256": "a589bcce19ccb15aab4f79a49d2326ffe64658eb"
+        "sha256": "a44b4d9af1b3e79f03f4ee559cc492c603c14bf8"
       },
       {
         "path": "tests/tooling/test_toolpack_capability_policy_pending.py",
@@ -41164,6 +41372,18 @@
         "sha256": "8066f3aee22b8d8c3f4b4e1968c03be740ffb961"
       },
       {
+        "path": "tools/goal117_baseline_support.py",
+        "sha256": "d700e2182e8a56e1084c4db3556255e063ab960c"
+      },
+      {
+        "path": "tools/goal117_closeout_assertions.py",
+        "sha256": "f35773a814b45ae6ca9abec2885868cf42897494"
+      },
+      {
+        "path": "tools/goal117_completion_baseline.py",
+        "sha256": "a470f124909dbbf665af673fd4b9fc44c669c484"
+      },
+      {
         "path": "tools/m12_ncbi_smoke.py",
         "sha256": "44c8ccdd3b83960486ebb0487f1e3364a676e0c7"
       },
@@ -41237,7 +41457,7 @@
       },
       {
         "path": "tools/rcb_agent.py",
-        "sha256": "e44b0e4bb2b5bea8986a784e1844367a4a5d2b7f"
+        "sha256": "5fb52aa0fd74ac14baa3abf772a8df0fff6405e3"
       },
       {
         "path": "tools/research_mcp_live.py",
@@ -41668,6 +41888,10 @@
         "sha256": "e6ffc98d34ff2c74a41b066a0d82447eb29e4290"
       },
       {
+        "path": "tools/verify_goal117_closeout.py",
+        "sha256": "83bde07d2f997b283bfde5cb0df17b314440b17f"
+      },
+      {
         "path": "tools/zcode-hooks/skill_index_context.py",
         "sha256": "3eb6b7291ba98e2b0715b152b3a1108e66e9aca4"
       },
@@ -41680,11 +41904,11 @@
         "sha256": "73d257d05a4ece925392ad6652f96bcbe0ed9152"
       }
     ],
-    "head": "502da11b1ba98f17b7f58d1cfd18b821ce107e36"
+    "head": "6cb9643ea3279961df1f69cd99bd11283aeae341"
   },
-  "green": true,
+  "green": false,
   "note": "见证绑定的是**跑门那一刻**的树。之后任何受判文件改动都会让 tests/tooling/test_m0_witness_matches_the_tree.py 判红（除非重跑本入口）。",
-  "ran_at_head": "502da11b1ba98f17b7f58d1cfd18b821ce107e36",
-  "terminal_line": "PASS: profile=m0; 23 deterministic checks",
+  "ran_at_head": "6cb9643ea3279961df1f69cd99bd11283aeae341",
+  "terminal_line": "FAILED: 1 check(s): python/tests=1",
   "tree_changed_during_the_run": false
 }
