@@ -64,7 +64,7 @@ def test_license_is_not_a_permissive_license() -> None:
     """反证：换成宽松许可（MIT / Apache-2.0 / BSD）必须判红。"""
     text = _normalized(LICENSE)
     permissive_markers = (
-        'Permission is hereby granted, free of charge, to any person obtaining a copy',
+        "Permission is hereby granted, free of charge, to any person obtaining a copy",
         "Apache License\n                                 Version 2.0",
         "Redistribution and use in source and binary forms",
     )
