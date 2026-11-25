@@ -282,7 +282,7 @@ EC-01 完成率基线（只取读数）→ EC-02 完成率 ≥70% → EC-03 审�
 | # | 子 PLAN | commits | 本地验证 | CI run/结论 | 修复 | 剩余差距 | 下一轮输入 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | （建档，无子 PLAN） | 见「CI 台账」 | 治理 `validate.py` 绿；记录面判据绿 | 见「CI 台账」 | — | EC-01…09 全 PENDING | cycle 1 = EC-01（完成率基线，只取读数） |
-| 1 | PLAN-20261125-120（WP-A / WP-B / WP-F） | `9448ee0c`(EC-06) / `24b94e22`(EC-02 A) / `c0a22cbb`(EC-02 B) / `f7a44020`(EC-01 工具+基线) / `84c920fe`(style) / `10a0c842`(EC-02 C) / `872d171d`(EC-02 读数+BLOCKED) / `a2c859b4`(台账行) / `7f05b95b`(收口验证器+RECHECK) | 定向套件 3147 passed / 76 skipped（adapters+contracts+application）；`ruff check`/`ruff format --check`/`mypy` 全绿；`tools/` 四道门 8 passed；判据 5+9+3+6 条，按压各恰红；两次真实读数各 15 条 | —（未推送；批次收口统一推送） | EC-02 三类：A 检索瞬时失败重试 / B 失败消息可归因 / C 会话工具面（零参数 schema + 同名第二次调用） | **EC-01 PASS（0/15）；EC-02 BLOCKED（重跑 10/15 = 0.6667 < 0.70）**；EC-03…09 未起 | 无（GOAL 终止：**BLOCKED**，交下一轮） |
+| 1 | PLAN-20261125-120（WP-A / WP-B / WP-F） | `9448ee0c`(EC-06) / `24b94e22`(EC-02 A) / `c0a22cbb`(EC-02 B) / `f7a44020`(EC-01 工具+基线) / `84c920fe`(style) / `10a0c842`(EC-02 C) / `872d171d`(EC-02 读数+BLOCKED) / `a2c859b4`(台账行) / `7f05b95b`(收口验证器+RECHECK) / `1d6a0045`(门禁红收口) | 定向套件 3147 passed / 76 skipped（adapters+contracts+application）；`ruff check`/`ruff format --check`/`mypy` 全绿；`tools/` 四道门 8 passed；判据 5+9+3+6 条，按压各恰红；两次真实读数各 15 条 | —（未推送；批次收口统一推送） | EC-02 三类：A 检索瞬时失败重试 / B 失败消息可归因 / C 会话工具面（零参数 schema + 同名第二次调用） | **EC-01 PASS（0/15）；EC-02 BLOCKED（重跑 10/15 = 0.6667 < 0.70）**；EC-03…09 未起 | 无（GOAL 终止：**BLOCKED**，交下一轮） |
 
 ## 状态历史
 
