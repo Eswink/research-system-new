@@ -256,6 +256,10 @@ IN_SCOPE: tuple[str, ...] = (
     # GOAL-20261120-116 EC-02：外部基准（ResearchClawBench）适配器 —— 交付面脚本，
     # 离线契约由 `tests/benchmarks/test_rcb_agent_contract.py` 钉住。
     "tools/rcb_agent.py",
+    # GOAL-20261125-117 EC-01：完成率基线读数（驱动 + 它复用的装配/取数支持件）。
+    # 读数本身是证据文件；这两件是**交付型工具**：跑真模型、逐次落盘、可续跑。
+    "tools/goal117_baseline_support.py",
+    "tools/goal117_completion_baseline.py",
 )
 
 
