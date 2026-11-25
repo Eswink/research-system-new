@@ -2,9 +2,9 @@
 id: PLAN-20261125-120
 slug: full-stack-catch-up
 title: GOAL-117 子计划 —— 全栈追赶（完成率 → 分析 → 文献 → 假设 → 信誉面）
-status: IN_PROGRESS
+status: BLOCKED
 created_at: 2026-11-25
-updated_at: 2026-11-25
+updated_at: 2026-11-26
 parent_goal: GOAL-20261125-117
 owners:
   - root-agent
@@ -32,12 +32,12 @@ memory_entries: []
 
 ## 交付面（checkbox）
 
-- [ ] EC-01 完成率基线：3 方向 × 5 次 = 15 次旗舰 run，逐相失败分类，`arrival_rate` 现算
-- [ ] EC-02 完成率 ≥ 70%：top-N 失败类逐类修复 + 同一 15 次重跑
+- [x] EC-01 完成率基线：3 方向 × 5 次 = 15 次旗舰 run，逐相失败分类，`arrival_rate` 现算（读数 **0/15**）
+- [ ] EC-02 完成率 ≥ 70%：top-N 失败类逐类修复 + 同一 15 次重跑（A/B/C 三类已修；重跑 **10/15 = 0.6667 < 0.70 ⇒ BLOCKED**）
 - [ ] EC-03 审计员接线：`reproducibility_auditor` 进旗舰协议，产出 `reproducibility_audit`
 - [ ] EC-04 分析能力：`research-os-analysis` 镜像 + `authored-experiments-v1` + `analysis_to_report_v1`
 - [ ] EC-05 外部读数：`Math_003` 非零 + 3 任务 / ≥2 学科
-- [ ] EC-06 信誉面：AGPL-3.0 + README「定位/许可/边界」+ 仓库描述
+- [x] EC-06 信誉面：AGPL-3.0 + README「定位/许可/边界」+ 仓库描述
 - [ ] EC-07 文献深度：`DEFAULT_RETMAX` 3→20 + PMC OA 全文开关 + References ≥ 10
 - [ ] EC-08 假设发散：`HypothesisSet` + migration + `ideate/score/select`
 - [ ] EC-09 收口：GOAL-116 承接登记 + 批次 push + m0 + witness + 两树 + 验证器
@@ -140,12 +140,12 @@ uv run --frozen --no-sync python -B tools/verify_goal117_closeout.py
 | ID | 对应项 | 类型 | 引用或命令 | 结果 |
 | --- | --- | --- | --- | --- |
 | EV-00 | 建档 | survey | `docs/research/market-landscape-2026-11-21.md` | 23 系统；三项关键判断 |
-| EV-01 | EC-01 | live | `.cursor/plans/goals/evidence/GOAL-20261125-117-completion-baseline.json` | 待填 |
-| EV-02 | EC-02 | live | 同上（重跑段） | 待填 |
+| EV-01 | EC-01 | live | `.cursor/plans/goals/evidence/GOAL-20261125-117-completion-baseline.json` | **0/15**（11 TOOL_TIMEOUT + 3 TOOL_UNAVAILABLE @retrieval，1 UNKNOWN @review） |
+| EV-02 | EC-02 | live | `.cursor/plans/goals/evidence/GOAL-20261125-117-completion-rerun.json` | **10/15 = 0.6667**（3 VALIDATION_FAILURE@report + 1 TOOL_TIMEOUT@retrieval + 1 UNKNOWN@review） |
 | EV-03 | EC-03 | test | 旗舰 run + `reproducibility_audit` 制品 | 待填 |
 | EV-04 | EC-04 | image | `adapters/execution/sandbox/Dockerfile.analysis` | 待填 |
 | EV-05 | EC-05 | live | `.cursor/plans/goals/evidence/GOAL-20261125-117-rcb-scale.json` | 待填 |
-| EV-06 | EC-06 | doc | `LICENSE` + `README.md` | 待填 |
+| EV-06 | EC-06 | doc | `LICENSE` + `README.md` + `tests/architecture/test_license_is_agpl.py` | 5 passed；三条按压各恰好红 |
 | EV-07 | EC-07 | live | 默认检索读数 | 待填 |
 | EV-08 | EC-08 | test | `HypothesisSet` 结构判据 | 待填 |
 | EV-09 | EC-09 | verifier | `tools/verify_goal117_closeout.py` | 待填 |
@@ -170,3 +170,12 @@ uv run --frozen --no-sync python -B tools/verify_goal117_closeout.py
 - **兼容性/迁移**：migration 必须两库可往返；旧库不可读 ⇒ BLOCKED。
 - **上游版本影响**：`research-os-analysis` 的依赖集合需登记；`retmax` 默认值变更影响
   成本与延迟，需给出实测读数。
+
+## 阻塞记录（2026-11-26）
+
+EC-02 未达 0.70（10/15 = 0.6667）。按 GOAL 硬约束 2 与「终止与收口」条款停在此处：
+
+- **不改分母**（仍是 15）、**不换任务/方向**、**不改 `reached_report` 口径**；
+- 残余五条失败分三类，逐条写在 GOAL「残余」的 `W-5`/`W-6`/`W-7`；
+- EC-03…EC-09 **未开始**；下一轮可直接从 `W-6`（交付物结构违约的有界重问）与
+  `W-5`（制品发现）继续 —— 这两条是最可能把读数推过 0.70 的候选。

@@ -2,9 +2,9 @@
 id: GOAL-20261125-117
 slug: full-stack-catch-up
 title: 全栈追赶——完成率先行 + 可复现审计接线 + 文献深度 + 假设发散 + 对外信誉面
-status: ACTIVE
+status: BLOCKED
 created_at: 2026-11-25
-updated_at: 2026-11-25
+updated_at: 2026-11-26
 owners:
   - root-agent
 latest_recheck: null
@@ -46,7 +46,12 @@ exit_criteria:
     verify: >-
       真实跑 15 次（手动，非 CI）；证据 JSON 的 `runs` 长度 == 15 且每条字段齐全；
       `arrival_rate` 与 `sum(reached_report)/15` 逐字相等。
-    status: PENDING
+    status: PASS
+    evidence: >-
+      `.cursor/plans/goals/evidence/GOAL-20261125-117-completion-baseline.json`
+      （`runs` 15 条；`arrival_rate` 0.0 = 0/15；分母 15 由 `definition` 固定）。
+      读数构成：11 × `TOOL_TIMEOUT`@retrieval + 3 × `TOOL_UNAVAILABLE`@retrieval +
+      1 × `UNKNOWN`@review（该条 run 级消息为空 ⇒ EC-02 class B）。**基线不做任何修复**。
   - id: EC-02
     criterion: >-
       **完成率 ≥ 70%**：从 EC-01 的失败分类取 top-N 类，**逐类修复**（每类一条判据
@@ -56,7 +61,19 @@ exit_criteria:
     verify: >-
       证据 JSON 的 `arrival_rate >= 0.70`；每类修复有独立 commit 与判据文件；
       反证臂逐条按压为红并复原。
-    status: PENDING
+    status: BLOCKED
+    evidence: >-
+      `.cursor/plans/goals/evidence/GOAL-20261125-117-completion-rerun.json`
+      （`runs` 15 条，`arrival_rate` **0.666667 = 10/15** ⇒ 未达 0.70）。
+      三类修复均已落地且各有判据 + 反证按压（A 检索瞬时失败重试 9 条 / B 失败消息
+      可归因 3 条 / C 会话工具面 6 条）；**读数如实**：基线 0/15 → 重跑 10/15。
+      残余五条失败分三类：3 × `VALIDATION_FAILURE`@report（手稿汇编点名拒绝：
+      2 次「Results 无引用标记」、1 次「author_responses 块缺失」——合约 HARD RULE 3
+      与机器可读块要求**已逐字写明**，属模型未遵守合约，不是判据被放宽的空间）、
+      1 × `TOOL_TIMEOUT`@retrieval（question 相；3 次尝试全部超时）、
+      1 × `UNKNOWN`@review（SDK 会话 FAILED 且无任何终态事件消息 ⇒ 只有兜底文本）。
+      按硬约束 2 与「终止与收口」条款：重跑仍 < 0.70 ⇒ 停 BLOCKED，**不改分母、
+      不换任务、不把未产出记成产出**。
   - id: EC-03
     criterion: >-
       **审计员接线（反直觉那一刀）**：`reproducibility_auditor` 进旗舰协议（新增相
@@ -98,7 +115,13 @@ exit_criteria:
     verify: >-
       判据钉住「就是 AGPL-3.0」（首行与关键条款逐字；换成 MIT/Apache ⇒ 红）；
       README 该节存在且与 `docs/product/PRD.md` §8 不冲突。
-    status: PENDING
+    status: PASS
+    evidence: >-
+      根 `LICENSE` = agpl-3.0.txt 全文（按 `\n` 归一化后 sha256
+      `0d96a4ff…abcb0`）；`README.md` 顶部新增「定位 / 许可 / 边界」节（含 AGPL §13
+      网络服务化后果 + PRD §8 九条摘要 + 仓库 description 文本与「需在 GitHub 设置」说明）。
+      判据 `tests/architecture/test_license_is_agpl.py` 5 条；三条按压各自**恰好**变红
+      （MIT 正文 ⇒ 2 条；删一条边界摘要 ⇒ 1 条；删 §13 后果 ⇒ 1 条），复原后 sha256 核过。
   - id: EC-07
     criterion: >-
       **文献深度（全栈·文献面）**：`DEFAULT_RETMAX` **3 → 20**（四级回落与
@@ -259,12 +282,20 @@ EC-01 完成率基线（只取读数）→ EC-02 完成率 ≥70% → EC-03 审�
 | # | 子 PLAN | commits | 本地验证 | CI run/结论 | 修复 | 剩余差距 | 下一轮输入 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | （建档，无子 PLAN） | 见「CI 台账」 | 治理 `validate.py` 绿；记录面判据绿 | 见「CI 台账」 | — | EC-01…09 全 PENDING | cycle 1 = EC-01（完成率基线，只取读数） |
+| 1 | PLAN-20261125-120（WP-A / WP-B / WP-F） | `9448ee0c`(EC-06) / `24b94e22`(EC-02 A) / `c0a22cbb`(EC-02 B) / `f7a44020`(EC-01 工具+基线) / `84c920fe`(style) / `10a0c842`(EC-02 C) | 定向套件 3147 passed / 76 skipped（adapters+contracts+application）；`ruff check`/`ruff format --check`/`mypy` 全绿；`tools/` 四道门 8 passed；判据 5+9+3+6 条，按压各恰红；两次真实读数各 15 条 | —（未推送；批次收口统一推送） | EC-02 三类：A 检索瞬时失败重试 / B 失败消息可归因 / C 会话工具面（零参数 schema + 同名第二次调用） | **EC-01 PASS（0/15）；EC-02 BLOCKED（重跑 10/15 = 0.6667 < 0.70）**；EC-03…09 未起 | 无（GOAL 终止：**BLOCKED**，交下一轮） |
 
 ## 状态历史
 
 - 2026-11-25：建档（序 85）。承接 GOAL-116 的 EC-04…EC-07；六项拍板写进
   `authorization.ref`（A 全栈 / 完成率先行 / 补 LICENSE / 承接 116 /
   AGPL-3.0 / 授权 HypothesisSet 含 migration）。
+- 2026-11-25 → 11-26：cycle 1（WP-A / WP-B / WP-F）。EC-01 基线取到 **0/15**；
+  EC-02 三类修复落地（检索瞬时失败重试 / 失败消息可归因 / 会话工具面），
+  同一 15 次重跑得 **10/15 = 0.6667** ⇒ 未达 0.70 ⇒ 按硬约束 2 **BLOCKED**。
+  EC-06 完成（AGPL-3.0 全文 + README 定位/许可/边界 + 仓库描述 + 判据 5 条）。
+  **如实登记**：单次重跑约 10–20 分钟（模型在会话里逐条猜制品 id，见 `W-5`），
+  本 cycle 的墙钟远超声明的 `per_cycle_minutes: 180`；两条读数都是**手动真跑**，
+  CI 零消耗。
 
 ## 残余与未覆盖范围
 
@@ -276,7 +307,20 @@ EC-01 完成率基线（只取读数）→ EC-02 完成率 ≥70% → EC-03 审�
 - `W-2`（承接 GOAL-114）`plan_fallback` 是死缝：有实现、被 preflight 读、运行期从不切。
 - `W-3`（承接 GOAL-116）外部基准只取 3 个任务：40 个里只跑 3 个 ⇒ 分数不代表全榜。
 - `W-4`（承接 GOAL-116）评审相的工具面缺陷（参数 schema / `workspace.read` 的 `run_id` /
-  stuck 守卫吞消息）—— EC-04/EC-05 的前置，必须先修。
+  stuck 守卫吞消息）—— EC-04/EC-05 的前置，必须先修。**本轮已修两项**（零参数 schema、
+  失败消息为空）；`workspace.read` 的 `run_id` 仍要求模型提供一个它**无从得知**的值
+  （重跑里 28 次 `workspace_read` 大多拿到空结果）—— 见 `W-5`。
+- `W-5`（本轮实测）**会话工具面没有「制品发现」**：模型看不到本 run 的 artifact id 清单，
+  只能猜（`"research_plan"` / `"review"` / `"critique"` 各被猜一次），每次猜错是一个往返
+  ⇒ 单次 run 10–20 分钟、15 次重跑 4–5 小时。候选修法：把本相声明输入的 id 渲染进提示词，
+  或提供一个受策略约束的「列制品」读工具。
+- `W-6`（本轮实测）**合约违约没有重问机制**：三次 `VALIDATION_FAILURE` 全是模型没遵守
+  **已逐字写明**的硬规则（手稿 Results 必须有引用标记 ×2；`author_responses` 机器可读块
+  缺失 ×1）。现有重试只覆盖 `TransientPortError`，结构校验失败直接判 run 失败。
+  候选修法：对「交付物结构违约」做一次有界的重问（**不放宽**汇编器的拒绝）。
+- `W-7`（本轮实测）**SDK 会话可以「无事件的 FAILED」**：1/15 的重跑里会话终态是 FAILED
+  而事件流里没有任何错误事件 ⇒ 兜底文本只能是 `session ended with session.failed`，
+  根因不可归因（本轮已保证**不为空**，但没有更多信息）。
 
 ### 未覆盖范围
 
@@ -297,4 +341,10 @@ EC-01 完成率基线（只取读数）→ EC-02 完成率 ≥70% → EC-03 审�
 
 | 提交 | run | 结论 | 说明 |
 | --- | --- | --- | --- |
-| （建档提交） | —（未推送；批次收口统一推送） | — | GOAL-117 建档 + 子 PLAN + MAINLINE 序 85 |
+| `8b4f8845` | —（未推送；批次收口统一推送） | — | 建档批次：market-landscape 两份依据 + GOAL/子 PLAN/MAINLINE 序 85/116 承接行（主题不带编号 ⇒ 簿记提交，不进链） |
+| `9448ee0c` | —（未推送；批次收口统一推送） | — | EC-06：AGPL-3.0 LICENSE + README「定位/许可/边界」+ 许可判据 5 条 |
+| `24b94e22` | —（未推送；批次收口统一推送） | — | EC-02 class A：Europe PMC 瞬时失败重试（判据 9 条） |
+| `c0a22cbb` | —（未推送；批次收口统一推送） | — | EC-02 class B：失败必须点名自己（判据 3 条） |
+| `f7a44020` | —（未推送；批次收口统一推送） | — | EC-01：基线驱动 + 证据 JSON（0/15）+ `IN_SCOPE` 登记 |
+| `84c920fe` | —（未推送；批次收口统一推送） | — | 许可判据的格式化修正（行为不变） |
+| `10a0c842` | —（未推送；批次收口统一推送） | — | EC-02 class C：会话工具面（零参数 schema + 同名第二次调用，判据 6 条） |

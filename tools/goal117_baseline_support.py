@@ -155,6 +155,11 @@ def classify(events: list[str], state: str | None) -> tuple[str, list[str]]:
         for needle in ("unavailable", "connection", "429", "502", "503", "504", "5xx"):
             if needle in haystack:
                 return "TOOL_UNAVAILABLE", ["capability step failed", needle]
+    # 交付物**结构校验**被拒（手稿汇编的点名拒绝）：不是上游坏，也不是判负，
+    # 而是「产物不符合它自己的形状」⇒ 域枚举里最近的类是 `VALIDATION_FAILURE`。
+    for needle in ("report assembly", "is unusable", "carries no", "structur"):
+        if needle in haystack:
+            return "VALIDATION_FAILURE", [needle]
     for category, needles in _SIGNALS:
         hits = [needle for needle in needles if needle in haystack]
         if hits:
