@@ -24,7 +24,7 @@ from typing import Any, ClassVar
 from openhands.sdk.tool.registry import register_tool
 from openhands.sdk.tool.schema import Action, Observation
 from openhands.sdk.tool.tool import ToolDefinition, ToolExecutor
-from pydantic import ConfigDict
+from pydantic import ConfigDict, Field
 
 from adapters.openhands.tool_names import model_tool_name
 
@@ -50,13 +50,56 @@ class SessionToolAction(Action):
 
     参数经 `model_extra` 读回（`extra="allow"` 把非声明字段收在那里），桥侧仍是
     `dict[str, object]`，与既有 `SessionToolInvoker` 契约逐字一致。
+
+    **声明出来的可选字段（GOAL-20261125-117 EC-02 实测的缺陷）**：此前这个 action **一个
+    字段都没有** ⇒ 模型看到的参数 schema 是空的 ⇒ 它只能**不带任何参数**去调
+    （重跑日志逐字：`Arguments:` 之后只有 `kind: "SessionToolAction"`），于是
+    `workspace_read` / `literature_search` / `artifact_read` 连续返回 `requires a non-empty …`
+    ⇒ 触发 SDK 的 stuck 检测 ⇒ 会话终态 FAILED ⇒ 整条链失败。
+    这里把**各 provider 真正认识的参数名**声明成可选字段（描述即契约），模型因此看得见
+    `query` / `ids` / `artifact_id` 这些名字；`extra="allow"` 保留 —— provider 的新参数
+    仍可平铺传入，不因本表缺席而拒收。
     """
 
     model_config = ConfigDict(extra="allow", frozen=True)
 
+    query: str | None = Field(
+        default=None, description="literature search terms (Europe PMC literature.search)."
+    )
+    retmax: int | None = Field(
+        default=None, description="how many search hits to return (literature.search)."
+    )
+    ids: list[str] | None = Field(
+        default=None, description="record identifiers to fetch (literature.read)."
+    )
+    artifact_id: str | None = Field(
+        default=None, description="artifact id to read (artifact.read)."
+    )
+    run_id: str | None = Field(
+        default=None, description="run id whose workspace facts to read (workspace.read)."
+    )
+    path: str | None = Field(default=None, description="workspace-relative path.")
+    content: str | None = Field(default=None, description="text to write into the workspace.")
+
+    #: 声明字段的固定顺序（`arguments()` 只回传**非 None** 的那些）。
+    _DECLARED: ClassVar[tuple[str, ...]] = (
+        "query",
+        "retmax",
+        "ids",
+        "artifact_id",
+        "run_id",
+        "path",
+        "content",
+    )
+
     def arguments(self) -> dict[str, Any]:
-        """本次调用的真实参数（平铺在顶层的那些，不含判别键 `kind`）。"""
-        return dict(self.model_extra or {})
+        """本次调用的真实参数（声明字段里非 None 的那些 + 平铺的额外字段）。"""
+        declared = {
+            name: value
+            for name in self._DECLARED
+            if (value := getattr(self, name, None)) is not None
+        }
+        return {**declared, **dict(self.model_extra or {})}
 
 
 class SessionToolObservation(Observation):

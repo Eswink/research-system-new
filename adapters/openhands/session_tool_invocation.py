@@ -22,6 +22,7 @@ from __future__ import annotations
 import json
 from collections.abc import Mapping
 from dataclasses import dataclass
+from itertools import count
 
 from adapters.openhands.session_tools import SessionToolInvoker
 from packages.application.ports.artifact_store import ArtifactStore
@@ -37,6 +38,9 @@ from packages.domain.enums import ToolCallStatus
 from packages.domain.tools import ToolCallRecord, ToolProviderSpec
 
 ARGS_ARTIFACT_PREFIX = "tool-args:"
+
+#: 进程内自增序号：同一会话里同名工具的多次调用各有自己的参数制品（见 `_tool_call`）。
+_CALL_SEQUENCE = count(1)
 
 
 @dataclass(frozen=True, slots=True)
@@ -115,23 +119,29 @@ def _tool_call(
     arguments: Mapping[str, object],
     actor: str,
 ) -> ToolCallRecord:
-    """参数经 ArtifactStore 传递（provider 按 `argument_digest` 重算校验）。"""
+    """参数经 ArtifactStore 传递（provider 按 `argument_digest` 重算校验）。
+
+    **每次调用一个唯一 key（GOAL-20261125-117 EC-02 实测的缺陷）**：此前 key 是
+    `session:{tool_id}` ⇒ 同一会话里**第二次**调用同名工具时，参数制品已存在、不覆盖，
+    而 `argument_digest` 按**新**参数算 ⇒ provider 侧 `tool args digest mismatch`
+    ⇒ 模型永远无法在同一个会话里用不同参数调第二次（搜索一次、再细化一次就死）。
+    现在 key 带进程内自增序号：每次调用都有自己的制品，digest 与内容必然一致。
+    """
     content = json.dumps(dict(arguments), ensure_ascii=False, sort_keys=True).encode("utf-8")
-    operation_key = f"session:{tool.tool_id}"
+    operation_key = f"session:{tool.tool_id}:{next(_CALL_SEQUENCE)}"
     artifact_id = f"{ARGS_ARTIFACT_PREFIX}{task_id}:{operation_key}"
-    if artifacts.meta(artifact_id) is None:
-        artifacts.put(
-            Artifact(
-                id=artifact_id,
-                digest=Digest.of_bytes(content),
-                size_bytes=len(content),
-                media_type="application/json",
-                created_by=actor,
-                source_refs=[f"task:{task_id}"],
-                classification="tool-args",
-            ),
-            content,
-        )
+    artifacts.put(
+        Artifact(
+            id=artifact_id,
+            digest=Digest.of_bytes(content),
+            size_bytes=len(content),
+            media_type="application/json",
+            created_by=actor,
+            source_refs=[f"task:{task_id}"],
+            classification="tool-args",
+        ),
+        content,
+    )
     return ToolCallRecord(
         task_id=task_id,
         attempt=1,
