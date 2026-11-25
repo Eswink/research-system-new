@@ -26,6 +26,19 @@ verify_paths:
 
 # RECHECK-20261126-117
 
+## 检查结果
+
+| 检查 | 命令 | 结果 |
+| --- | --- | --- |
+| 收口验证器 | `tools/verify_goal117_closeout.py --root .` | 49 判词 **0 失败** |
+| EC-01 读数 | 证据 JSON 现算 | `runs=15` / `arrival_rate=0.0` / `numerator=0` |
+| EC-02 读数 | 证据 JSON 现算 | `runs=15` / `arrival_rate=0.666667` / `numerator=10` |
+| 三类修复判据 | 见下「复检路径」 | 9 + 3 + 6 条全绿；三条按压各**恰好**变红并复原 |
+| 许可判据 | `tests/architecture/test_license_is_agpl.py` | 5 条全绿；三条按压各**恰好**变红并复原 |
+| 定向套件 | `tests/adapters` + `tests/contracts` + `tests/application` | 3147 passed / 76 skipped |
+| 静态门 | `ruff check` / `ruff format --check` / `mypy` | 全绿（1472 源文件） |
+| 全量 m0 + witness | `tools/run_m0_with_witness.py` | **红 1 条**：`python/tests` 的 `importlinter.api`（既有 `W-8`，非本轮引入）；其余 check 绿 |
+
 ## 结论
 
 **PASS_WITH_WARNINGS**（对「本 cycle 的取证与记录是否如实」而言；**GOAL 本身是 BLOCKED**，
