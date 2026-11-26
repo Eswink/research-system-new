@@ -1,0 +1,121 @@
+"""会话执行面：**建会话 → run →（交付物形状违约时）一次有界重问**（从 task_executor 拆出）。
+
+**为什么单列**：`task_executor.py` 贴着 450 行硬上限，而「会话怎么起、提示词几段怎么拼、
+冻结 manifest 怎么核、交付物不规则时怎么再问一次」是可独立读的一段装配 —— 与
+`task_phase_helpers` / `session_prompts` 同一手法。本模块**不含**执行策略（谁该跑、
+重试几次、失败怎么落地），只负责**一次会话**本身。
+
+**W-6 的机制**（GOAL-20261125-117 EC-02）：汇编器对交付物形状的**点名拒绝一字未改**；
+本模块只在拒绝**之前**多给模型一次机会 —— 把汇编器会说的话交给它，再交一版。第二次仍
+违约 ⇒ 原样返回，下游照旧失败并点名（所以这里**不**吞掉任何失败事实）。
+"""
+
+from __future__ import annotations
+
+from dataclasses import replace
+from typing import TYPE_CHECKING, cast
+
+from packages.application.ports.agent_runtime import (
+    AgentRuntime,
+    AgentSessionResult,
+    AgentSessionSpec,
+)
+from packages.application.run_orchestration import session_prompts
+from packages.application.run_orchestration.deliverable_reask import structural_violation
+from packages.domain.memory import ContextSnapshot
+from packages.domain.tasks import ResearchTask, TaskContract
+
+if TYPE_CHECKING:  # 只借类型：`SessionSpecContext` 定义在 task_executor（本模块的调用方）
+    from packages.application.run_orchestration.task_executor import SessionSpecContext
+
+
+class ResumeManifestMismatchError(Exception):
+    """resume 会话的 manifest 与冻结 snapshot 不一致（AGENTS.md §5）。"""
+
+
+def run_session(
+    runtime: AgentRuntime,
+    task: ResearchTask,
+    contract: TaskContract,
+    spec_context: SessionSpecContext,
+    trace_id: str,
+) -> AgentSessionResult:
+    """create_session（携带冻结 manifest 引用）+ run；resume 校验冻结语义。"""
+    spec = AgentSessionSpec(
+        task_id=task.id,
+        task_contract=contract,
+        role=spec_context.role,
+        agent=spec_context.agent,
+        frozen_tool_set=spec_context.frozen_tool_set,
+        run_chain_tool_ids=spec_context.run_chain_tool_ids,
+        session_tool_bindings=spec_context.session_tool_bindings,
+        manifest_ref=spec_context.frozen_manifest_digest,
+        # GOAL-20261014-078 EC-01：检索内容进会话上下文（缺省 None ⇒ 逐字节不变）。
+        context_snapshot=_context_snapshot(spec_context),
+        # GOAL-20261016-081 EC-01：同一份摘录**进提示词**（缺省 None ⇒ 提示词逐字不变）。
+        retrieval_prompt=session_prompts.retrieval_prompt(spec_context),
+        # GOAL-20261018-082 EC-01：**前序知识那一段**（缺省 None ⇒ 提示词逐字不变）。
+        prior_knowledge_prompt=session_prompts.prior_knowledge_prompt(spec_context),
+        # GOAL-20261020-091 EC-02：**被评对象**那一段（缺省 None ⇒ 提示词逐字不变）。
+        review_material_prompt=session_prompts.review_material_prompt(spec_context),
+        # GOAL-20261022-093：**上一轮评审结论**那一段（缺省 None ⇒ 提示词逐字不变）。
+        review_outcome_prompt=session_prompts.review_outcome_prompt(spec_context),
+        # GOAL-20261029-100 EC-03：**本次评审的逐条点表**那一段（缺省 None ⇒ 逐字不变）。
+        review_points_prompt=session_prompts.review_points_prompt(spec_context),
+        # GOAL-20261019-089 EC-02：**研究方向那一段**（缺省 None ⇒ 提示词逐字不变）。
+        direction_prompt=session_prompts.direction_prompt(spec_context),
+        endpoint=spec_context.endpoint,
+        model=spec_context.model,
+        # GOAL-20261125-117 EC-02 / W-6：一次有界重问的修正说明（缺省 None ⇒ 逐字不变）。
+        correction_prompt=spec_context.correction_prompt,
+    )
+    handle = runtime.create_session(spec)
+    _assert_frozen_manifest(spec, spec_context)
+    return runtime.run(handle.session_id)
+
+
+def reask_if_unusable(  # noqa: PLR0913 - 与 run_session 同参 + 上一版结果（6 个是对的）
+    runtime: AgentRuntime,
+    task: ResearchTask,
+    contract: TaskContract,
+    spec_context: SessionSpecContext,
+    trace_id: str,
+    first: AgentSessionResult,
+) -> AgentSessionResult:
+    """交付物**违反它自己声明的形状** ⇒ 再问**一次**（W-6；不循环、不改判据）。
+
+    上限**恰为一次**：「重问」不是重试策略（那由 `retry_policy` 管，且只覆盖瞬时失败），
+    它只把「上一版为什么会被汇编器拒绝」交给同一个任务、同一个角色/模型，让模型自己修
+    形状。第二次仍违约 ⇒ 返回第二次的结果，下游照旧失败并点名。
+    """
+    if first.status != "SUCCEEDED":
+        return first
+    violation = structural_violation(contract.id, first.structured_output)
+    if violation is None:
+        return first
+    corrected = replace(spec_context, correction_prompt=violation)
+    return run_session(runtime, task, contract, corrected, trace_id)
+
+
+def _context_snapshot(spec_context: SessionSpecContext) -> ContextSnapshot | None:
+    """会话上下文快照（GOAL-20261014-078 EC-01）。
+
+    `retrieval_context` 是 `retrieval_context.RetrievalContextView`（装配结果：快照 +
+    逐条读数 + 空集合的理由）；**缺省 `None` ⇒ 返回 `None`**（不带上下文）。
+    """
+    view = spec_context.retrieval_context
+    if view is None:
+        return None
+    return cast(ContextSnapshot | None, view.snapshot)
+
+
+def _assert_frozen_manifest(spec: AgentSessionSpec, context: SessionSpecContext) -> None:
+    """resume/会话必须基于冻结 snapshot：manifest 引用与 digest 不一致即拒绝。"""
+    if spec.manifest_ref != context.frozen_manifest_digest:
+        raise ResumeManifestMismatchError(
+            f"session manifest ref {spec.manifest_ref!r} does not match frozen "
+            f"{context.frozen_manifest_digest!r}"
+        )
+
+
+__all__ = ["ResumeManifestMismatchError", "reask_if_unusable", "run_session"]

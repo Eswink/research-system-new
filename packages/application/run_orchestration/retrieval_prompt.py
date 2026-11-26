@@ -342,7 +342,7 @@ def prompt_with_review_outcome(purpose: str, view: Any) -> str:
     return f"{purpose}\n\n{section}"
 
 
-def compose_prompt(  # noqa: PLR0913 - 提示词六段并列：少一个形参就得让所有调用点先拼对象
+def compose_prompt(  # noqa: PLR0913 - 提示词多段并列：少一个形参就得让所有调用点先拼对象
     purpose: str,
     *,
     direction: str | None = None,
@@ -351,6 +351,7 @@ def compose_prompt(  # noqa: PLR0913 - 提示词六段并列：少一个形参�
     review_material: Any = None,
     review_outcome: Any = None,
     review_points: Any = None,
+    correction: str | None = None,
 ) -> str:
     """合约 purpose + [方向] + [前序知识] + [检索摘录] + [上一轮评审] + [评审点表] + [被评对象]。
 
@@ -380,7 +381,24 @@ def compose_prompt(  # noqa: PLR0913 - 提示词六段并列：少一个形参�
     ):
         if view is not None:
             text = render(text, view)
+    # 修正段**永远最后**（GOAL-20261125-117 EC-02 / W-6）：它是「上一版为什么被拒」，
+    # 必须紧贴模型即将重新交付的那一件东西；放在别的段之前会被后面的长材料冲淡。
+    if correction:
+        text = prompt_with_correction(text, correction)
     return text
+
+
+def prompt_with_correction(purpose: str, correction: str) -> str:
+    """合约 purpose + **上一次交付被拒的原因**（空串 ⇒ 逐字返回 purpose）。"""
+    reason = correction.strip()
+    if not reason:
+        return purpose
+    return f"""{purpose}
+
+YOUR PREVIOUS REPLY WAS REJECTED BY THE ASSEMBLER:
+{reason}
+Reply again with the complete answer, obeying every hard rule above. Nothing else changed:
+the task, the material and the required blocks are the same."""
 
 
 __all__ = [
@@ -394,6 +412,7 @@ __all__ = [
     "REVIEW_POINTS_SECTION_TITLE",
     "TRUNCATED_MARK",
     "compose_prompt",
+    "prompt_with_correction",
     "prompt_with_direction",
     "prompt_with_prior_knowledge",
     "prompt_with_retrieval",

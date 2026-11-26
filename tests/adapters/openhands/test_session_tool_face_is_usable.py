@@ -182,7 +182,10 @@ def test_the_bound_tool_carries_the_specific_description() -> None:
     """正向（W-5）：注册出来的工具实例带的是**该工具**的说明（不是兜底那句）。"""
     from adapters.openhands.session_tools import _TOOL_DESCRIPTIONS, bound_tool_class
 
-    tool_class = bound_tool_class("literature.search", lambda _args, _conversation=None: "ok")
+    def _echo(_args: dict[str, object], _conversation: object = None) -> str:
+        return "ok"
+
+    tool_class = bound_tool_class("literature.search", _echo)
     created = tool_class.create()
     description = created[0].description
     assert description == _TOOL_DESCRIPTIONS["literature.search"], description

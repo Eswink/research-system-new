@@ -13,14 +13,13 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
 from datetime import timedelta
-from typing import Any, cast
+from typing import Any
 
 from packages.application.experiments.evidence_admission import ExperimentEvidenceResult
 from packages.application.experiments.types import ExperimentExecutionOutcome
 from packages.application.ports.agent_runtime import (
     AgentRuntime,
     AgentSessionResult,
-    AgentSessionSpec,
 )
 from packages.application.ports.budget_ledger import BudgetLedger
 from packages.application.ports.errors import (
@@ -34,10 +33,16 @@ from packages.application.ports.workflow_engine import (
     TaskLease,
     WorkflowEngine,
 )
-from packages.application.run_orchestration import session_prompts
+from packages.application.run_orchestration.session_run import (
+    # `as` 同形 = 显式 re-export（mypy strict 只认这个形态；下游从本模块取这个名字）。
+    ResumeManifestMismatchError as ResumeManifestMismatchError,
+)
+from packages.application.run_orchestration.session_run import (
+    reask_if_unusable,
+    run_session,
+)
 from packages.application.run_orchestration.usage_recording import record_attempt_usage
 from packages.domain.enums import FailureCategory, TrustLabel
-from packages.domain.memory import ContextSnapshot
 from packages.domain.models import LLMEndpoint, ModelDefinition
 from packages.domain.roles import AgentSpec, RoleDefinition
 from packages.domain.run import ResearchRun
@@ -67,10 +72,6 @@ class TaskExecutionResult:
     @property
     def succeeded(self) -> bool:
         return self.outcome == "SUCCEEDED"
-
-
-class ResumeManifestMismatchError(Exception):
-    """resume 会话的 manifest 与冻结 snapshot 不一致（AGENTS.md §5）。"""
 
 
 @dataclass(frozen=True, slots=True)
@@ -104,6 +105,10 @@ class SessionSpecContext:
     # （这是如实的失败，不是缺陷）。命名空间与模型产出**不相交**：模型产出恒为
     # `{task_id}:{name}`，工具结果是 `tool-result:...`，本处由组合根以独立前缀种入。
     declared_input_artifacts: tuple[str, ...] = field(default_factory=tuple)
+    #: GOAL-20261125-117 EC-02 / W-6：**一次有界重问**的修正说明（缺省 None ⇒ 提示词
+    #: 逐字节不变）。它随 spec 走，所以重问只是 `replace(spec_context, ...)` ——
+    #: `run_session` 的形参个数不变。
+    correction_prompt: str | None = None
     # GOAL-20261016-081 EC-04：本 phase 从**上游 phase 的产物**读输入（编译期已校验：
     # 产出方是自己的上游、该产物在它的 `outputs` 里、产出方唯一）。每项
     # `(产出方, 产物名, 性质)`；运行期由编排把产出方的**真实任务**解析出来，再拼成
@@ -273,8 +278,11 @@ def _attempt_once(
     live = lease
     try:
         live = engine.heartbeat(lease)
-        result = _run_session(
+        result = run_session(
             inputs.deps.runtime, task, inputs.contract, inputs.spec_context, inputs.trace_id
+        )
+        result = reask_if_unusable(
+            inputs.deps.runtime, task, inputs.contract, inputs.spec_context, inputs.trace_id, result
         )
         outcome = "SUCCEEDED" if result.status == "SUCCEEDED" else "FAILED"
         engine.complete(live, TaskCompletion(task_id=task.id.value, outcome=outcome))
@@ -383,68 +391,3 @@ def _task_failed(
 
 def _with_attempt(task: ResearchTask, attempt: int, lease_id: str) -> ResearchTask:
     return replace(task, attempt=attempt, lease_id=lease_id)
-
-
-def _run_session(
-    runtime: AgentRuntime,
-    task: ResearchTask,
-    contract: TaskContract,
-    spec_context: SessionSpecContext,
-    trace_id: str,
-) -> AgentSessionResult:
-    """create_session（携带冻结 manifest 引用）+ run；resume 校验冻结语义。"""
-    spec = AgentSessionSpec(
-        task_id=task.id,
-        task_contract=contract,
-        role=spec_context.role,
-        agent=spec_context.agent,
-        frozen_tool_set=spec_context.frozen_tool_set,
-        run_chain_tool_ids=spec_context.run_chain_tool_ids,
-        session_tool_bindings=spec_context.session_tool_bindings,
-        manifest_ref=spec_context.frozen_manifest_digest,
-        # GOAL-20261014-078 EC-01：检索内容进会话上下文（缺省 None ⇒ 逐字节不变）。
-        context_snapshot=_context_snapshot(spec_context),
-        # GOAL-20261016-081 EC-01：同一份摘录**进提示词**（缺省 None ⇒ 提示词逐字不变）。
-        # 渲染是**确定性纯函数**（有界 / 截断可见 / 同一份 `entry.shown`）；
-        # 取值点与快照**同一处** —— 两者消费同一个视图，不各自去查一次。
-        retrieval_prompt=session_prompts.retrieval_prompt(spec_context),
-        # GOAL-20261018-082 EC-01：**前序知识那一段**（缺省 None ⇒ 提示词逐字不变）。
-        # 与检索段**并列**：两段语义不同（前几轮已知 vs 这一轮取回），不合并、不互相替代。
-        prior_knowledge_prompt=session_prompts.prior_knowledge_prompt(spec_context),
-        # GOAL-20261020-091 EC-02：**被评对象**那一段（缺省 None ⇒ 提示词逐字不变）。
-        review_material_prompt=session_prompts.review_material_prompt(spec_context),
-        # GOAL-20261022-093：**上一轮评审结论**那一段（缺省 None ⇒ 提示词逐字不变）。
-        review_outcome_prompt=session_prompts.review_outcome_prompt(spec_context),
-        # GOAL-20261029-100 EC-03：**本次评审的逐条点表**那一段（缺省 None ⇒ 提示词逐字不变）。
-        review_points_prompt=session_prompts.review_points_prompt(spec_context),
-        # GOAL-20261019-089 EC-02：**研究方向那一段**（缺省 None ⇒ 提示词逐字不变）。
-        direction_prompt=session_prompts.direction_prompt(spec_context),
-        endpoint=spec_context.endpoint,
-        model=spec_context.model,
-    )
-    handle = runtime.create_session(spec)
-    _assert_frozen_manifest(spec, spec_context)
-    return runtime.run(handle.session_id)
-
-
-def _context_snapshot(spec_context: SessionSpecContext) -> ContextSnapshot | None:
-    """会话上下文快照（GOAL-20261014-078 EC-01）。
-
-    `retrieval_context` 是 `retrieval_context.RetrievalContextView`（装配结果：快照 +
-    逐条读数 + 空集合的理由）；**缺省 `None` ⇒ 返回 `None`**（不带上下文 —— 与这个槽位
-    出现之前**逐字节相同**）。本处只**取值**、不构造：构造发生在编排层的装配点
-    （那里才有 ledger / artifacts 与 run 标识）。
-    """
-    view = spec_context.retrieval_context
-    if view is None:
-        return None
-    return cast(ContextSnapshot | None, view.snapshot)
-
-
-def _assert_frozen_manifest(spec: AgentSessionSpec, context: SessionSpecContext) -> None:
-    """resume/会话必须基于冻结 snapshot：manifest 引用与 digest 不一致即拒绝。"""
-    if spec.manifest_ref != context.frozen_manifest_digest:
-        raise ResumeManifestMismatchError(
-            f"session manifest ref {spec.manifest_ref!r} does not match frozen "
-            f"{context.frozen_manifest_digest!r}"
-        )
