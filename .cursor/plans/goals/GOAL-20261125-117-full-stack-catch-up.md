@@ -61,7 +61,6 @@ exit_criteria:
     verify: >-
       证据 JSON 的 `arrival_rate >= 0.70`；每类修复有独立 commit 与判据文件；
       反证臂逐条按压为红并复原。
-    status: PENDING
     evidence: >-
       `.cursor/plans/goals/evidence/GOAL-20261125-117-completion-rerun.json`
       （`runs` 15 条，`arrival_rate` **0.666667 = 10/15** ⇒ 未达 0.70）。
@@ -77,6 +76,14 @@ exit_criteria:
       **2026-11-26 用户拍板解除 BLOCKED**：先把 `W-5`（会话工具面的制品发现）与 `W-6`
       （交付物结构违约）两处修掉，再用**同一 3 方向 × 5 次、同一顺序、同一口径**重跑；
       读数写进 `GOAL-20261125-117-completion-rerun2.json`（前两轮读数原样保留）。
+      **最终读数（rerun2）：`arrival_rate` 0.933333 = 14/15 ≥ 0.70 ⇒ EC-02 PASS。**
+      三轮读数连成一条因果链：基线 `0/15` → 三类修复后 `10/15`（BLOCKED）→ 修
+      `W-5`/`W-6` 后 `14/15`。同类集、同方向、同顺序、同口径，分母始终 15。
+      残留 1 条 `VALIDATION_FAILURE`@report：`revised_manuscript.results` 仍无引用标记，
+      而**一次**重问只给了**首个**违约的说明（该 run 第一次违约是「缺块」），第二次的另一个
+      违约没被覆盖 ⇒ 记为 `W-9`。
+      `W-5` 的收益同时可读：单次 run 从 10–20 分钟降到 7–12 分钟。
+    status: PASS
   - id: EC-03
     criterion: >-
       **审计员接线（反直觉那一刀）**：`reproducibility_auditor` 进旗舰协议（新增相
@@ -285,7 +292,8 @@ EC-01 完成率基线（只取读数）→ EC-02 完成率 ≥70% → EC-03 审�
 | # | 子 PLAN | commits | 本地验证 | CI run/结论 | 修复 | 剩余差距 | 下一轮输入 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | （建档，无子 PLAN） | 见「CI 台账」 | 治理 `validate.py` 绿；记录面判据绿 | 见「CI 台账」 | — | EC-01…09 全 PENDING | cycle 1 = EC-01（完成率基线，只取读数） |
-| 1 | PLAN-20261125-120（WP-A / WP-B / WP-F） | `9448ee0c`(EC-06) / `24b94e22`(EC-02 A) / `c0a22cbb`(EC-02 B) / `f7a44020`(EC-01 工具+基线) / `84c920fe`(style) / `10a0c842`(EC-02 C) / `872d171d`(EC-02 读数+BLOCKED) / `a2c859b4`(台账行) / `7f05b95b`(收口验证器+RECHECK) / `1d6a0045`(门禁红收口) | 定向套件 3147 passed / 76 skipped（adapters+contracts+application）；`ruff check`/`ruff format --check`/`mypy` 全绿；`tools/` 四道门 8 passed；判据 5+9+3+6 条，按压各恰红；两次真实读数各 15 条 | —（未推送；批次收口统一推送） | EC-02 三类：A 检索瞬时失败重试 / B 失败消息可归因 / C 会话工具面（零参数 schema + 同名第二次调用） | **EC-01 PASS（0/15）；EC-02 BLOCKED（重跑 10/15 = 0.6667 < 0.70）**；EC-03…09 未起 | 无（GOAL 终止：**BLOCKED**，交下一轮） |
+| 1 | PLAN-20261125-120（WP-A / WP-B / WP-F） | `9448ee0c`(EC-06) / `24b94e22`(EC-02 A) / `c0a22cbb`(EC-02 B) / `f7a44020`(EC-01 工具+基线) / `84c920fe`(style) / `10a0c842`(EC-02 C) / `872d171d`(EC-02 读数+BLOCKED) / `a2c859b4`(台账行) / `7f05b95b`(收口验证器+RECHECK) / `1d6a0045`(门禁红收口) / `f029e682`(W-5) / `08e85b19`(W-6) | 定向套件 3147 passed / 76 skipped（adapters+contracts+application）；`ruff check`/`ruff format --check`/`mypy` 全绿；`tools/` 四道门 8 passed；判据 5+9+3+6 条，按压各恰红；两次真实读数各 15 条 | —（未推送；批次收口统一推送） | EC-02 三类：A 检索瞬时失败重试 / B 失败消息可归因 / C 会话工具面（零参数 schema + 同名第二次调用） | **EC-01 PASS（0/15）；EC-02 BLOCKED（重跑 10/15 = 0.6667 < 0.70）**；EC-03…09 未起 | 无（GOAL 终止：**BLOCKED**，交下一轮） |
+| 2 | PLAN-20261125-120（W-5 / W-6） | `f029e682`(W-5) / `b0a4e6d0`(W-6) | 定向套件 1208 passed / 72 skipped（orchestration+adapters+contracts）；e2e 会话面 32 passed；`ruff`/`format`/`mypy` 全绿（1475 源文件）；W-5 判据 2 条、W-6 判据 8 条，按压各恰红 | —（未推送；批次收口统一推送） | W-5 工具说明 / W-6 交付物形状违约的一次有界重问（会话机件拆到 `session_run.py`） | **EC-02 PASS（14/15 = 0.9333）**；EC-03…05、07、08 未起 | cycle 3 = EC-03（审计员接线） |
 
 ## 状态历史
 
@@ -324,6 +332,10 @@ EC-01 完成率基线（只取读数）→ EC-02 完成率 ≥70% → EC-03 审�
 - `W-7`（本轮实测）**SDK 会话可以「无事件的 FAILED」**：1/15 的重跑里会话终态是 FAILED
   而事件流里没有任何错误事件 ⇒ 兜底文本只能是 `session ended with session.failed`，
   根因不可归因（本轮已保证**不为空**，但没有更多信息）。
+- `W-9`（cycle 2 实测）**一次重问只说首个违约**：`author_response` 第一版缺
+  `author_responses` 块 ⇒ 重问把「缺块」交给它；第二版带上了块，却在
+  `revised_manuscript.results` 漏了引用标记 ⇒ 汇编器照旧拒绝（14/15 里那 1 条）。
+  候选修法：重问说明**枚举该契约的全部形状要求**（块在场 + Results 带标记），一次说清。
 - `W-8`（本轮实测，**既有**）：`services/api/dto/projects.py` import 了
   `packages.domain.projects.MAX_PROJECT_DIRECTION_LENGTH` ⇒ `importlinter.api` 的
   「API DTO must not import packages」**判负**。git 证据：该 import 来自
@@ -357,6 +369,8 @@ EC-01 完成率基线（只取读数）→ EC-02 完成率 ≥70% → EC-03 审�
 | `84c920fe` | —（未推送；批次收口统一推送） | — | 许可判据的格式化修正（行为不变） |
 | `10a0c842` | —（未推送；批次收口统一推送） | — | EC-02 class C：会话工具面（零参数 schema + 同名第二次调用，判据 6 条） |
 | `872d171d` | —（未推送；批次收口统一推送） | — | EC-02 读数与 BLOCKED 记录：重跑 10/15 = 0.6667 + 残余三类失败分类（`W-5`/`W-6`/`W-7`） |
+| `f029e682` | —（未推送；批次收口统一推送） | — | W-5：每个会话工具一条模型可见说明（判据 2 条 + 按压） |
+| `08e85b19` | —（未推送；批次收口统一推送） | — | W-6：交付物形状违约的一次有界重问 + 会话机件拆到 `session_run.py`（判据 8 条 + 按压） |
 | `7f05b95b` | —（未推送；批次收口统一推送） | — | 终态收口：收口验证器 + 断言集 + RECHECK（49 判词 0 失败）+ 阶梯依据登记 |
 | `1d6a0045` | —（未推送；批次收口统一推送） | — | m0 红收口：本轮引入的三处（format/mypy/单读点清单）+ 一条既有 mypy 显式化；既有 `importlinter.api` 违规登记为 `W-8` |
 
@@ -365,3 +379,7 @@ EC-01 完成率基线（只取读数）→ EC-02 完成率 ≥70% → EC-03 审�
 - 2026-11-26（**用户拍板**）：解除 BLOCKED 回 ACTIVE。理由：`W-5`/`W-6` 两处修复是
   「完成率」的直接杠杆（本轮 5 条残余里 3 条属 `W-6` 一类），先修再重跑比直接转交更有信息量。
   硬约束 2 的分母与任务集**仍未动**；若重跑仍 < 0.70，回到 BLOCKED 并交下一轮。
+- 2026-11-26（cycle 2）：修 `W-5`（每个会话工具一条模型可见说明）与 `W-6`（交付物违反
+  声明形状时**一次**有界重问），同一 15 次重跑得 **14/15 = 0.9333** ⇒ **EC-02 PASS**。
+  三轮读数连成因果链（0/15 → 10/15 → 14/15），分母始终 15、方向与任务一个没换。
+  **如实登记**：残留 1 条仍是手稿形状违约（一次重问只说了首个违约 ⇒ `W-9`）。

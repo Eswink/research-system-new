@@ -33,7 +33,7 @@ memory_entries: []
 ## 交付面（checkbox）
 
 - [x] EC-01 完成率基线：3 方向 × 5 次 = 15 次旗舰 run，逐相失败分类，`arrival_rate` 现算（读数 **0/15**）
-- [ ] EC-02 完成率 ≥ 70%：top-N 失败类逐类修复 + 同一 15 次重跑（A/B/C 三类已修；重跑 **10/15 = 0.6667 < 0.70 ⇒ BLOCKED**）
+- [x] EC-02 完成率 ≥ 70%：A/B/C 三类 + W-5/W-6 修复后，同一 15 次重跑 **14/15 = 0.9333 ⇒ PASS**
 - [ ] EC-03 审计员接线：`reproducibility_auditor` 进旗舰协议，产出 `reproducibility_audit`
 - [ ] EC-04 分析能力：`research-os-analysis` 镜像 + `authored-experiments-v1` + `analysis_to_report_v1`
 - [ ] EC-05 外部读数：`Math_003` 非零 + 3 任务 / ≥2 学科
@@ -141,7 +141,7 @@ uv run --frozen --no-sync python -B tools/verify_goal117_closeout.py
 | --- | --- | --- | --- | --- |
 | EV-00 | 建档 | survey | `docs/research/market-landscape-2026-11-21.md` | 23 系统；三项关键判断 |
 | EV-01 | EC-01 | live | `.cursor/plans/goals/evidence/GOAL-20261125-117-completion-baseline.json` | **0/15**（11 TOOL_TIMEOUT + 3 TOOL_UNAVAILABLE @retrieval，1 UNKNOWN @review） |
-| EV-02 | EC-02 | live | `.cursor/plans/goals/evidence/GOAL-20261125-117-completion-rerun.json` | **10/15 = 0.6667**（3 VALIDATION_FAILURE@report + 1 TOOL_TIMEOUT@retrieval + 1 UNKNOWN@review） |
+| EV-02 | EC-02 | live | `.cursor/plans/goals/evidence/GOAL-20261125-117-completion-rerun2.json` | **14/15 = 0.9333**（残留 1 条 VALIDATION_FAILURE@report）；前两轮 0/15、10/15 原样保留 |
 | EV-03 | EC-03 | test | 旗舰 run + `reproducibility_audit` 制品 | 待填 |
 | EV-04 | EC-04 | image | `adapters/execution/sandbox/Dockerfile.analysis` | 待填 |
 | EV-05 | EC-05 | live | `.cursor/plans/goals/evidence/GOAL-20261125-117-rcb-scale.json` | 待填 |
@@ -171,7 +171,7 @@ uv run --frozen --no-sync python -B tools/verify_goal117_closeout.py
 - **上游版本影响**：`research-os-analysis` 的依赖集合需登记；`retmax` 默认值变更影响
   成本与延迟，需给出实测读数。
 
-## 阻塞记录（2026-11-26，已由用户解除）
+## 阻塞记录（2026-11-26，已由用户解除，cycle 2 达成 EC-02）
 
 EC-02 未达 0.70（10/15 = 0.6667）。按 GOAL 硬约束 2 与「终止与收口」条款停在此处：
 

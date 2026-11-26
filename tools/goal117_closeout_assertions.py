@@ -23,6 +23,7 @@ from typing import Any
 
 BASELINE = ".cursor/plans/goals/evidence/GOAL-20261125-117-completion-baseline.json"
 RERUN = ".cursor/plans/goals/evidence/GOAL-20261125-117-completion-rerun.json"
+RERUN2 = ".cursor/plans/goals/evidence/GOAL-20261125-117-completion-rerun2.json"
 GOAL = ".cursor/plans/goals/GOAL-20261125-117-full-stack-catch-up.md"
 LICENSE = "LICENSE"
 README = "README.md"
@@ -88,14 +89,16 @@ def _rate_verdicts(toolbox: Any, root: Path, relative: str, name: str, expected:
 def _definition_verdict(toolbox: Any, root: Path) -> Any:
     """两次读数的定义必须逐字相同（改口径 = 改判据的对象）。"""
     try:
-        baseline = _document(root, BASELINE).get("definition")
-        rerun = _document(root, RERUN).get("definition")
+        definitions = [
+            _document(root, relative).get("definition") for relative in (BASELINE, RERUN, RERUN2)
+        ]
     except (OSError, ValueError):
         return toolbox.verdict("reading-definition-is-stable", False, "证据文件缺失或不可解析")
+    first = definitions[0]
     return toolbox.verdict(
         "reading-definition-is-stable",
-        bool(baseline) and baseline == rerun,
-        "两次读数的 reached_report/failed_phase/arrival_rate 定义必须逐字相同",
+        bool(first) and all(item == first for item in definitions),
+        "三轮读数的 reached_report/failed_phase/arrival_rate 定义必须逐字相同",
     )
 
 
@@ -155,6 +158,7 @@ def assertion_verdicts(root: Path, toolbox: Any) -> list[Any]:
     verdicts: list[Any] = []
     verdicts.extend(_rate_verdicts(toolbox, root, BASELINE, "baseline", 0))
     verdicts.extend(_rate_verdicts(toolbox, root, RERUN, "rerun", 10))
+    verdicts.extend(_rate_verdicts(toolbox, root, RERUN2, "rerun2", 14))
     verdicts.append(_definition_verdict(toolbox, root))
     for name, relative in CRITERIA:
         verdicts.append(
