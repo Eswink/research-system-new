@@ -102,6 +102,39 @@ class SessionToolAction(Action):
         return {**declared, **dict(self.model_extra or {})}
 
 
+#: 每个会话工具的**模型可见说明**（按**能力名**索引）：它做什么，以及**什么时候不该调它**。
+#:
+#: 实测缺口（GOAL-20261125-117 EC-02 / `W-5`）：此前说明是一句通用话
+#: （`"Research OS session tool X (bridged to its provider)."`）⇒ 模型不知道每个工具要什么
+#: 参数、也不知道哪些材料已经在提示词里，只能在会话里逐个试：一次 run 62 次工具调用里
+#: 57 次无效（`workspace_read` 28 次、`artifact_read` 19 次），单次 run 因此 10–20 分钟。
+#: 说明写在这里而不是 provider 侧：模型看到的是**会话工具**，而「这一轮该不该用它」是
+#: 会话面的知识（provider 只知道自己的参数）。
+_TOOL_DESCRIPTIONS: dict[str, str] = {
+    "artifact.read": (
+        "Read one canonical artifact by id. Call it only when the task text names an artifact "
+        "id; if no id is named, the material you need is already in this prompt and calling "
+        "this only burns a turn."
+    ),
+    "workspace.read": (
+        "Return run-level workspace facts for one run id. The run id has to come from the task "
+        "text; without it this returns nothing useful."
+    ),
+    "literature.search": (
+        "Search the literature index. Requires `query` (free text) and accepts an optional "
+        "`retmax`. Use it only when the task asks you to find or widen literature."
+    ),
+    "literature.read": (
+        "Fetch records by identifier. Requires `ids` (a list of identifiers such as the ones a "
+        "previous literature.search returned)."
+    ),
+    "evidence.read": (
+        "Read the evidence items this run already registered. Call it only when the task text "
+        "refers to them by id."
+    ),
+}
+
+
 class SessionToolObservation(Observation):
     """会话工具的结果（`content` 是 SDK 既有的内容列表，经 `from_text` 构造）。"""
 
@@ -134,6 +167,9 @@ class BoundSessionTool(ToolDefinition[SessionToolAction, SessionToolObservation]
     #: （读它时 pydantic 的 `__getattr__` 抛 `AttributeError`）。
     invoker: ClassVar[Any] = None
 
+    #: 本类承载的**能力名**（`bound_tool_class()` 注入）：模型可见说明按它索引。
+    capability: ClassVar[str] = ""
+
     @classmethod
     def create(cls, conv_state: Any = None, **params: Any) -> Sequence[Any]:
         if params:
@@ -144,7 +180,10 @@ class BoundSessionTool(ToolDefinition[SessionToolAction, SessionToolObservation]
             raise ValueError(f"session tool {cls.name!r} has no invoker wired in this assembly")
         return [
             cls(
-                description=f"Research OS session tool {cls.name} (bridged to its provider).",
+                description=_TOOL_DESCRIPTIONS.get(
+                    cls.capability,
+                    f"Research OS session tool {cls.name} (bridged to its provider).",
+                ),
                 action_type=SessionToolAction,
                 observation_type=SessionToolObservation,
                 executor=_BridgeExecutor(invoker),
@@ -174,6 +213,7 @@ def bound_tool_class(tool_name: str, invoker: SessionToolInvoker) -> type[BoundS
         {
             "name": model_tool_name(tool_name),
             "invoker": invoker,
+            "capability": tool_name,
             "__module__": __name__,
             "__qualname__": class_name,
         },

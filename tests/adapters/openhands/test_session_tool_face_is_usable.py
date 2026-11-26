@@ -148,3 +148,42 @@ def test_a_missing_argument_is_still_refused_by_the_provider() -> None:
 
     with pytest.raises(InvalidInputError):
         invoker({}, None)
+
+
+def test_each_tool_description_states_its_purpose_and_parameters() -> None:
+    """正向（W-5）：模型看到的是**这个工具**的说明，不是一句通用话。
+
+    实测缺口：通用说明下模型只能逐个试（62 次调用里 57 次无效）。判据钉两件事：
+    说明里出现它**必需的参数名**，以及它**不该调**的条件（读面工具）。
+    """
+    from adapters.openhands.session_tools import _TOOL_DESCRIPTIONS
+
+    expected = {
+        "literature.search": ("query",),
+        "literature.read": ("ids",),
+        "artifact.read": ("id",),
+        "workspace.read": ("run id",),
+    }
+    for capability, needles in expected.items():
+        text = _TOOL_DESCRIPTIONS.get(capability, "")
+        missing = [needle for needle in needles if needle not in text]
+        assert not missing, (capability, "说明里缺少必需的参数/条件", missing, text)
+
+    for capability in ("artifact.read", "workspace.read"):
+        text = _TOOL_DESCRIPTIONS[capability].lower()
+        assert "only when" in text or "without it" in text, (
+            capability,
+            "读面工具必须说明**什么时候不该调**（否则模型会把轮次耗在猜 id 上）",
+            text,
+        )
+
+
+def test_the_bound_tool_carries_the_specific_description() -> None:
+    """正向（W-5）：注册出来的工具实例带的是**该工具**的说明（不是兜底那句）。"""
+    from adapters.openhands.session_tools import _TOOL_DESCRIPTIONS, bound_tool_class
+
+    tool_class = bound_tool_class("literature.search", lambda _args, _conversation=None: "ok")
+    created = tool_class.create()
+    description = created[0].description
+    assert description == _TOOL_DESCRIPTIONS["literature.search"], description
+    assert "bridged to its provider" not in description, description
