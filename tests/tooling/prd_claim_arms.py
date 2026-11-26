@@ -267,7 +267,9 @@ TEXT_ARMS: tuple[TextArm, ...] = (
     TextArm("C-CONSOLE", "prd", "14 full / 18 partial / 1 gap", "15 full / 18 partial / 1 gap"),
     TextArm("C-OPENAPI", "prd", "109 paths / 134 operations", "108 paths / 133 operations"),
     TextArm("C-CAPS", "prd", "47 条声明", "46 条声明"),
-    TextArm("C-PHASES", "prd", "11 相", "12 相"),
+    # GOAL-20261125-117 EC-03：旗舰链由十一相扩到十二相 ⇒ 臂改成把现值改错一格
+    # （臂的方向永远相反：文档写对的值 → 改成错的值，判据必须点名 C-PHASES）。
+    TextArm("C-PHASES", "prd", "12 相", "11 相"),
     TextArm("C-STR", "prd", "## 8. 声称边界", "## 8. 声称口径"),
     TextArm("C-STR", "prd", "| 部分 | 机制在", "| 进行中 | 机制在"),
     TextArm(

@@ -64,10 +64,12 @@ Kosmos 做长时程分析。本仓选择「**做全链路**」，并把**投稿�
 
 ## 3. 核心工作流
 
-### 3.1 十一相主链（旗舰）
+### 3.1 十二相主链（旗舰）
 
-`examples/protocols/direction_to_manuscript_v1.yaml` —— **11 相：9 个会话相（10 个
-角色实例，`review` 相 2 位评审）+ 2 个确定性相（`experiment` / `report`）**。
+`examples/protocols/direction_to_manuscript_v1.yaml` —— **12 相：9 个会话相（10 个
+角色实例，`review` 相 2 位评审）+ 3 个确定性相（`experiment` / `report` / `audit`）**。
+第十二相（`audit`）由 GOAL-20261125-117 EC-03 加入：复现性审计器按本 run 的持久事实
+写 `reproducibility_audit`（manifest digest / 证据 id / 可执行复检命令 / 指纹状态）。
 
 | # | 相 | 类型 | 角色 | 产出 |
 | --- | --- | --- | --- | --- |
@@ -82,6 +84,7 @@ Kosmos 做长时程分析。本仓选择「**做全链路**」，并把**投稿�
 | 9 | `revision` | 会话 | research_writer | `author_responses` |
 | 10 | `submission` | 会话 | research_writer | `submission_package` |
 | 11 | `report` | **确定性汇编** | — | 7 件 `.md`（见 §3.2） |
+| 12 | `audit` | **确定性审计** | reproducibility_auditor（声明） | `reproducibility_audit`（JSON：manifest digest / 证据 id / 复检命令 / 指纹状态） |
 
 ### 3.2 一次 run 的交付物
 

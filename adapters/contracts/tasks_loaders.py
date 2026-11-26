@@ -25,6 +25,7 @@ from packages.domain.tasks import (
     ExperimentExecutionSpec,
     HandoffBundle,
     MemoryExportSpec,
+    AuditSpec,
     ReportAssemblySpec,
     RetryPolicy,
     TaskContract,
@@ -117,6 +118,7 @@ def load_task_contracts(relative_path: str) -> dict[str, TaskContract]:
             idempotency_scope=raw.get("idempotency_scope", "task"),
             experiment=_load_experiment(raw.get("experiment")),
             report=_load_report(raw.get("report")),
+            audit=_load_audit(raw.get("audit")),
             memory_export=_load_memory_export(raw.get("memory_export")),
         )
     return collection
@@ -157,6 +159,25 @@ def _load_report(raw: object) -> ReportAssemblySpec | None:
     if unknown:
         raise ContractLoadError(f"unsupported report keys: {', '.join(unknown)}")
     return ReportAssemblySpec(
+        timeout_seconds=(
+            int(raw["timeout_seconds"]) if raw.get("timeout_seconds") is not None else None
+        )
+    )
+
+
+def _load_audit(raw: object) -> AuditSpec | None:
+    """GOAL-20261125-117 EC-03：`audit` 声明（缺省 `None` = 会话语义）。
+
+    与 `_load_report` 同一条纪律：只接受 schema 已限定的键，schema 与构造之间不留静默透传。
+    """
+    if raw is None:
+        return None
+    if not isinstance(raw, dict):
+        raise ContractLoadError(f"audit must be a mapping, got {raw!r}")
+    unknown = sorted(set(raw) - {"timeout_seconds"})
+    if unknown:
+        raise ContractLoadError(f"unsupported audit keys: {', '.join(unknown)}")
+    return AuditSpec(
         timeout_seconds=(
             int(raw["timeout_seconds"]) if raw.get("timeout_seconds") is not None else None
         )

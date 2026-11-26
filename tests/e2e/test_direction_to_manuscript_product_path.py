@@ -92,6 +92,8 @@ def _run_once(deps: Any, key: str) -> dict[str, Any]:
             "conflicts_of_interest.md",
             "data_availability.md",
             "supplementary.md",
+            # GOAL-20261125-117 EC-03：审计制品（判据要解它的字段，不是只看 id）。
+            "reproducibility_audit",
         ):
             run[f"body:{name}"] = _content_of(client, run["artifact_ids"], name)
     return run

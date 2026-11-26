@@ -54,7 +54,9 @@ NEW_JUDGE = "tests/e2e/test_research_report_arc_offline.py"
 
 #: 本轮引入的形态（**逐条点名**；缺一即判红）。
 DISPATCH_BY_DECLARATION = "if tctx.contract.report is not None:"
-MUTUAL_EXCLUSION = "must not declare both an experiment and a report assembly"
+# GOAL-20261125-117 EC-03：第三个执行体（`audit`）加进来后，拒绝文案改成「多于一个」。
+# 断言跟着**加强**（不是放宽）：它仍要求构造期点名拒绝，只是拒绝的是任意两两组合。
+MUTUAL_EXCLUSION = "must not declare more than one execution body"
 FAIL_CLOSED = "no report assembler is wired into this assembly"
 SAME_BYTES_METRICS = "RESULT_FILE"
 RUN_LEVEL_ARTIFACT = "def report_artifact_id("

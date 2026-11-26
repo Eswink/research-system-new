@@ -142,6 +142,31 @@ class ExperimentExecutionSpec:
 
 
 @dataclass(frozen=True, slots=True)
+class AuditSpec:
+    """契约声明：本任务的工作**不是一次会话**，而是由**复现性审计器**按持久事实产出审计。
+
+    GOAL-20261125-117 EC-03。与 `ReportAssemblySpec` **同形同层**（都是任务级的「这件工作
+    由谁执行」），但**另立一个类型**：报告汇编说的是「把本 run 的事实装成报告」，审计说的是
+    「为本 run 出一份**可复检**的复现性凭证（manifest digest / 证据 id / 复检命令 / 指纹
+    状态）」。两者产出不同、判定不同，共用类型会让读面分不清拿到了哪一种。
+
+    本类型刻意**不带输入字段**：审计的输入是本 run 已落库的事实，装配方无从在契约里写死。
+
+    声明是**承诺**：派发方读到它就**不得**把该任务交给模型会话；装配方没把审计器接进来时
+    该任务以**点名拒绝**收敛（fail-closed），不静默回退到会话。
+    """
+
+    declared: bool = True
+    timeout_seconds: int | None = None
+
+    def __post_init__(self) -> None:
+        if not self.declared:
+            raise ValueError("an audit declaration must be declared (empty mapping means 'audit')")
+        if self.timeout_seconds is not None and self.timeout_seconds < 1:
+            raise ValueError("audit timeout_seconds must be >= 1")
+
+
+@dataclass(frozen=True, slots=True)
 class ReportAssemblySpec:
     """契约声明：本任务的工作**不是一次会话**，而是由**报告汇编器**按持久事实汇出报告。
 
@@ -220,6 +245,10 @@ class TaskContract:
     #: 「谁执行」不可判（派发方只能猜一个）—— `__post_init__` 点名拒绝。
     #: 缺省 `None` ⇒ 会话语义（既有行为逐字不变）。
     report: ReportAssemblySpec | None = None
+    #: GOAL-20261125-117 EC-03：非空 ⇒ 本任务交给**复现性审计器**执行（`AuditSpec`）。
+    #: 与 `experiment` / `report` 三向互斥（见 `__post_init__`）：三个执行体同时在场会让
+    #: 「谁执行」不可判。缺省 `None` ⇒ 会话语义（既有行为逐字不变）。
+    audit: AuditSpec | None = None
     #: GOAL-20261114-113 EC-02：非空 ⇒ 本任务的产出可晋升进治理记忆档
     #: （`MemoryExportSpec`）。这是**授权声明**而非执行体：不参与 `experiment` /
     #: `report` 的排他校验；声明只给编排层「以 `curator_approved=True` 代表合约提交」
@@ -307,12 +336,21 @@ class TaskContract:
             raise ValueError("task contract must declare at least one acceptance criterion")
         if self.timeout_seconds is not None and self.timeout_seconds < 1:
             raise ValueError("timeout_seconds must be >= 1")
-        if self.experiment is not None and self.report is not None:
-            # 两个执行体声明同时在场 ⇒ 「谁执行」不可判。点名拒绝，不猜一个：
+        bodies = [
+            name
+            for name, present in (
+                ("experiment", self.experiment is not None),
+                ("report", self.report is not None),
+                ("audit", self.audit is not None),
+            )
+            if present
+        ]
+        if len(bodies) > 1:
+            # 多个执行体声明同时在场 ⇒ 「谁执行」不可判。点名拒绝，不猜一个：
             # 猜错的方向（挑实验去代表报告）会让 run「成功」而报告根本没被汇编。
             raise ValueError(
-                "task contract must not declare both an experiment and a report assembly: "
-                "'which body executes this work' would be undecidable"
+                "task contract must not declare more than one execution body "
+                f"({', '.join(bodies)}): 'which body executes this work' would be undecidable"
             )
 
 

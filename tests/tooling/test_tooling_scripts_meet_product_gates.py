@@ -263,6 +263,8 @@ IN_SCOPE: tuple[str, ...] = (
     # GOAL-20261125-117 EC-09：收口验证器 + 它复用的断言集（纯收紧 ⇒ 只增不删）。
     "tools/goal117_closeout_assertions.py",
     "tools/verify_goal117_closeout.py",
+    # GOAL-20261125-117 EC-03：审计制品的 `recheck_command` 指向的复检脚本。
+    "tools/verify_run_reproducibility.py",
 )
 
 

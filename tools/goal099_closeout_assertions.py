@@ -59,7 +59,6 @@ CONTRACTS = "examples/contracts/task_contracts.yaml"
 VERIFIER_REGISTRY = "tests/tooling/test_closeout_verifiers_run_their_own_assertions.py"
 GATE_SCOPE = "tests/tooling/test_tooling_scripts_meet_product_gates.py"
 EVIDENCE_DIR = ".cursor/plans/goals/evidence"
-#: 本轮的 `tools/` 交付件（**只有**这些要进四道门射程）。
 TOOL_SCRIPTS: tuple[str, ...] = (
     "tools/verify_goal099_closeout.py",
     "tools/goal099_closeout_assertions.py",
@@ -74,9 +73,10 @@ PROTOCOL_PHASES: tuple[str, ...] = (
     "review",
     "manuscript",
     "editorial",  # GOAL-20261029-100 EC-02：投稿决策相。
-    "revision",  # GOAL-20261029-100 EC-03：逐条应答相。
-    "submission",  # GOAL-20261031-102 EC-03：投稿包相（申报过的扩展并留归因；不是放宽）。
+    "revision",  # GOAL-20261029-100 EC-03：逐条应答。
+    "submission",  # GOAL-2026-102 EC-03：投稿包相（申报过的扩展并留归因；不是放宽）。
     "report",
+    "audit",  # GOAL-20261125-117 EC-03：第十二相（复现性审计）
 )
 #: 手稿相必须声明的跨相边（读取方 ← 产出方:产物名）。
 MANUSCRIPT_EDGES: tuple[str, ...] = (

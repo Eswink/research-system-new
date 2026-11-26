@@ -1,5 +1,8 @@
 id: direction_to_manuscript_v1_0_0
 version: 0.1.0
+# GOAL-20261125-117 EC-03：**相集**由十一相变成十二相（末尾新增 `audit`）；相 id 与
+# 其余十一相逐字未动。`version` 沿用 0.1.0 —— 与 099/100/102 三次加相同一条口径
+# （`id` 编码的是 v1 语义，加相不改语义）。EC-01/EC-02 的读数取自加入本相之前的树。
 
 # 一次 run 走完「方向 → 问题 → 检索 → 创新点 → 立题 → 实验 → 评审 → **手稿**」十相
 # （GOAL-20261028-099 八相；GOAL-20261029-100 加 `editorial` / `revision`；
@@ -338,3 +341,27 @@ phases:
       - data_availability.md
       - supplementary.md
     timeout_seconds: 300
+
+  # ── GOAL-20261125-117 EC-03：**复现性审计**（十二相） ─────────────────────────
+  #
+  # 建档读数：27 个角色里旗舰链只激活 8 个，`reproducibility_auditor` **一次都没被点名**；
+  # 而「manifest 冻结 + 证据链 + 双模型评审 + 编辑仪式」恰是本仓最强的差异面。本相把它接上。
+  #
+  # `strategy: deterministic`：审计是**事实**（锚在什么上 / 拿什么复检 / 指纹验没验），
+  # 由装配面按本 run 的持久事实写成一个制品（`reproducibility_audit`，JSON）。让模型来
+  # 写会引入不可核的散文 —— 一条模型编的复检命令比没有更糟。
+  #
+  # 放在 `report` **之后**：它要审的是整条 run 的终态事实（含报告与手稿的 digest）。
+  # **判的是「审计被激活」**，不是「复现成功」；`runtime_fingerprint.status` 缺观测时
+  # 如实写 `NOT_VERIFIED`。
+  - id: audit
+    name: Reproducibility Audit
+    strategy: deterministic
+    depends_on: [report]
+    required_roles:
+      - {role: reproducibility_auditor, min_instances: 1, max_instances: 1}
+    # 确定性相不消费声明输入（与 report / experiment 同一条豁免）。
+    task_contract: reproducibility_audit
+    outputs:
+      - reproducibility_audit
+    timeout_seconds: 120

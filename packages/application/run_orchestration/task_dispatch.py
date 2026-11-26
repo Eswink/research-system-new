@@ -17,6 +17,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from packages.application.run_orchestration.audit_task import dispatch_audit
 from packages.application.run_orchestration.experiment_task import dispatch_experiment
 from packages.application.run_orchestration.report_task import dispatch_report
 from packages.application.run_orchestration.task_executor import (
@@ -43,6 +44,8 @@ def dispatch_task_execution(deps: "PhaseRunnerDeps", tctx: "TaskContext") -> Tas
         return dispatch_report(deps, tctx)
     if tctx.contract.experiment is not None:
         return dispatch_experiment(deps, tctx)
+    if tctx.contract.audit is not None:
+        return dispatch_audit(deps, tctx)
     return execute_task(
         # budget 必须接进来:失败/重试路径的 attempt 记账在
         # `record_attempt_usage` 里以 `budget is None` 提前返回,原先这里

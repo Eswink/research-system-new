@@ -60,6 +60,10 @@ class TaskExecutionResult:
     #: 这里装它的产物（`report_task.ReportAdmission`；注解取 `Any` 以免 application 层
     #: 两个模块互相 import 成环）。缺省 `None` ⇒ 该任务不是报告汇编。
     report_outcome: Any | None = None
+    #: GOAL-20261125-117 EC-03：契约声明 `audit` 时，本任务由**复现性审计器**执行 ⇒
+    #: 这里装它的产物（`audit_task.AuditAdmission`；注解取 `Any` 避免 application
+    #: 层两模块互相 import 成环）。缺省 `None` ⇒ 该任务不是审计。
+    audit_outcome: Any | None = None
     attempts: int = 1
     failure_category: FailureCategory | None = None
     message: str = ""

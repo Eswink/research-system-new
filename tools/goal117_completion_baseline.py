@@ -71,7 +71,7 @@ SUPPORT = _load_support()
 EVIDENCE_DIR = ROOT / ".cursor/plans/goals/evidence"
 #: 两轮读数**必须**分开落盘：EC-01 的基线是修复前的读数，EC-02 的重跑是修复后的读数。
 #: 覆盖前者会让「基线 → 修复 → 重跑」这条因果链失去一端（判据也就无从对拍）。
-TAGS: tuple[str, ...] = ("baseline", "rerun", "rerun2")
+TAGS: tuple[str, ...] = ("baseline", "rerun", "rerun2", "audit")
 
 
 def evidence_path(tag: str) -> Path:
@@ -324,7 +324,9 @@ def write_evidence(runs: dict[int, dict[str, Any]], tag: str) -> dict[str, Any]:
     document: dict[str, Any] = {
         "schema": "goal117-completion-baseline-v1",
         "goal": "GOAL-20261125-117",
-        "criterion": {"baseline": "EC-01", "rerun": "EC-02", "rerun2": "EC-02"}[tag],
+        "criterion": {"baseline": "EC-01", "rerun": "EC-02", "rerun2": "EC-02", "audit": "EC-03"}[
+            tag
+        ],
         "tag": tag,
         "protocol": PROTOCOL,
         "protocol_id": PROTOCOL_ID,

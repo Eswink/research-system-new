@@ -77,6 +77,19 @@ agents:
     model_binding: {type: EXPLICIT_MODEL, value: novelty_author_model}
     workspace_policy: read_only
 
+  # GOAL-20261125-117 EC-03：`reproducibility_auditor` 的**绑定 agent**。该角色在
+  # `roles.yaml` 里早就在（`activation_default: REQUIRED_BY_PROTOCOL`）但**从未被任何
+  # 旗舰协议点名** —— 建档读数：27 个角色里旗舰十一相只激活 8 个。本 GOAL 新增的 `audit`
+  # 相点名它，因此必须有这条绑定，否则编译期就会报 `AGENT_MISSING`。
+  #
+  # **如实边界**：`audit` 相是**确定性**执行体（审计内容全是事实），这条模型绑定**不会**
+  # 被任何会话调用 —— 它存在的理由是「角色要有可用实例才能被协议点名」。因此本 agent
+  # 不参与任何「多模型独立性」的声称（那一面属评审面板，逐字未动）。
+  provenance_auditor:
+    role: reproducibility_auditor
+    model_binding: {type: MODEL_PROFILE, value: critic_independent}
+    workspace_policy: read_only
+
   writer:
     role: research_writer
     model_binding: {type: MODEL_PROFILE, value: research_strong}

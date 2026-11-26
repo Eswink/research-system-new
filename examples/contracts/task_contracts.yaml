@@ -726,6 +726,31 @@ task_contracts:
       retryable_categories: [MODEL_RELAY_UNAVAILABLE, MODEL_RATE_LIMIT, MODEL_TIMEOUT]
       backoff_seconds: 30
 
+  reproducibility_audit:
+    version: 1.0.0
+    purpose: >
+      GOAL-20261125-117 EC-03 的**审计** phase 交付物契约：本 run 的可复现性凭证
+      （`reproducibility_audit`，JSON）存在，且载明**锚在什么上**（冻结 manifest digest）、
+      **拿什么去复检**（可执行的命令）、**指纹到底验没验**（`NOT_VERIFIED` 如实写）。
+      判的是「审计被激活且如实」，不是「复现成功」。
+    required_capabilities:
+      - artifact.read
+      - evidence.read
+    output_schema: real_research_deliverable_v1
+    acceptance_criteria:
+      - type: ARTIFACT_EXISTS
+        artifact: reproducibility_audit
+    timeout_seconds: 120
+    # GOAL-20261125-117 EC-03：**谁执行这件工作**的声明 —— 与 `report: {}` 同形同层。
+    #
+    # 审计是**编排层派发的确定性装配**（`run_orchestration/audit_task.py`），**不是**一次
+    # 模型会话：审计的内容是事实（digest / 证据 id / 命令 / 指纹状态），让模型来写会引入
+    # 不可核的散文，而「可复检」正是这份制品的全部意义。
+    audit: {}
+    retry_policy:
+      max_attempts: 1
+      retryable_categories: []
+
   research_report_deliverable:
     version: 1.0.0
     purpose: >

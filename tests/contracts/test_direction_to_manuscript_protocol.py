@@ -61,6 +61,11 @@ _PHASES = (
     # 断言仍然「一相不多、一相不少、顺序即执行序」，只是钉的集合变大了。
     "submission",
     "report",
+    # GOAL-20261125-117 EC-03：新增第十二相（复现性审计）。它排在 `report` **之后** ——
+    # 审的是整条 run 的终态事实（含报告与手稿的 digest），所以报告必须先在场。
+    # **本判据的相集从十一相改为十二相是一次申报过的扩展**（不是放宽）：断言仍是
+    # 「一相不多、一相不少、顺序即执行序」，只是钉的集合变大了。
+    "audit",
 )
 #: 本协议必须声明的跨相边（读取方 ← 产出方:产物名）。
 _CROSS_PHASE_EDGES: tuple[tuple[str, str], ...] = (
@@ -88,7 +93,7 @@ _CROSS_PHASE_EDGES: tuple[tuple[str, str], ...] = (
     ("submission", "novelty:novelty_claim"),
 )
 #: C-1：不消费声明输入的两个执行体，它们的相位**不得**声明跨相 `inputs`。
-_NON_CONSUMING_PHASES = ("experiment", "report")
+_NON_CONSUMING_PHASES = ("experiment", "report", "audit")
 _MANUSCRIPT_CONTRACT = "research_manuscript"
 
 

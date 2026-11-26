@@ -26,6 +26,7 @@ from packages.application.ports.evidence_ledger import EvidenceLedger
 from packages.application.ports.telemetry_sink import TelemetrySink
 from packages.application.ports.workflow_engine import WorkflowEngine
 from packages.application.run_orchestration import phase_progress
+from packages.application.run_orchestration.audit_task import register_and_gate_assembly
 from packages.application.run_orchestration.commands import StartRunCommand
 from packages.application.run_orchestration.outcomes import RunOutcome, TaskOutcome, handoff_digests
 from packages.application.run_orchestration.phase_capabilities import execute_run_chain_capabilities
@@ -35,7 +36,6 @@ from packages.application.run_orchestration.phase_pause import (
     pause_if_requested,
 )
 from packages.application.run_orchestration.prior_knowledge import with_prior_knowledge
-from packages.application.run_orchestration.report_task import register_and_gate_report
 from packages.application.run_orchestration.retrieval_context import with_retrieval_context
 from packages.application.run_orchestration.review_material import with_review_material
 from packages.application.run_orchestration.review_outcome import with_review_outcome
@@ -102,6 +102,7 @@ class PhaseRunnerDeps:
     #: None（缺省）= 没接。此时契约里**声明了** `report` 的任务以**点名拒绝**收敛
     #: （fail-closed，不静默回退到会话 —— 否则「声明了汇编」与「真的汇编了」会分叉）。
     report_task: TaskExecutionFactory | None = None
+    audit_task: TaskExecutionFactory | None = None  # GOAL-117 EC-03：复现性审计执行缝
     #: GOAL-20261014-078 EC-01：检索内容 → 会话上下文的装配器（每任务求值；
     #: 理由与实现见 `retrieval_context.py`）。None ⇒ 不带检索上下文（逐字节不变）。
     retrieval_context: Callable[[str], Any] | None = None
@@ -430,8 +431,9 @@ def _execute_one_task(deps: PhaseRunnerDeps, tctx: TaskContext) -> PhaseStep:
         return failure_or_deferred(deps, tctx, execution)
     if execution.experiment_outcome is not None:
         return register_and_gate_experiment(deps, tctx, execution)
-    if execution.report_outcome is not None:
-        return register_and_gate_report(deps, tctx, execution)
+    if execution.report_outcome is not None or execution.audit_outcome is not None:
+        step: PhaseStep = register_and_gate_assembly(deps, tctx, execution)
+        return step
     assert execution.session_result is not None
     carry = session_carry(
         SessionCarryInputs(

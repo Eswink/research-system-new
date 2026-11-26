@@ -234,12 +234,11 @@ class OfflineEuropePmc:
 def deps_for(relay_url: str, pmids: tuple[str, ...], query: str, *, manuscript: bool = True) -> Any:
     """产品组合根 + 四段执行体缝 + 上下文/被评对象装配 + spec 记录器（只观察）。
 
-    `manuscript`（本轮的开关）：传给**产品装配面** `report_task_runner` —— 它是
-    「报告相要不要**同时**汇出手稿」的**唯一**装配决策点（GOAL-099 EC-04）。
-    关掉它 ⇒ 报告相只产 `research_report.md`（既有行为），手稿不落库。
+    `manuscript`（开关）：传给 `report_task_runner` —— 「报告相要不要同时汇出手稿」的
+    唯一装配决策点（GOAL-099 EC-04）；关掉 ⇒ 报告相只产 `research_report.md`。
     """
     from packages.application.run_orchestration.service import RunOrchestrationService
-    from services.api.report_support import report_task_runner
+    from services.api.report_support import audit_task_runner, report_task_runner  # noqa: E501
     from services.api.retrieval_context_support import retrieval_context_builder
     from services.api.review_material_support import review_material_builder
     from tests.e2e.direction_to_report_support import attach_session_tools
@@ -267,6 +266,7 @@ def deps_for(relay_url: str, pmids: tuple[str, ...], query: str, *, manuscript: 
                 review_findings=deps.review_findings,
                 manuscript=manuscript,
             ),
+            audit_task=audit_task_runner(artifacts=deps.artifacts, ledger=deps.ledger),  # EC-03
             retrieval_context=retrieval_context_builder(
                 artifacts=deps.artifacts, ledger=deps.ledger
             ),

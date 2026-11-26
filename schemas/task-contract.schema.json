@@ -14,50 +14,107 @@
     "retry_policy"
   ],
   "properties": {
-    "id": {"type": "string", "minLength": 1},
-    "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
-    "purpose": {"type": "string", "minLength": 1},
-    "input_schema": {"type": "string", "minLength": 1},
-    "output_schema": {"type": "string", "pattern": "^[a-z][a-z0-9_]*_v[0-9]+$"},
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "purpose": {
+      "type": "string",
+      "minLength": 1
+    },
+    "input_schema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "output_schema": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*_v[0-9]+$"
+    },
     "required_capabilities": {
       "type": "array",
       "uniqueItems": true,
-      "items": {"type": "string", "minLength": 1}
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
     },
     "required_artifacts": {
       "type": "array",
       "uniqueItems": true,
-      "items": {"type": "string", "minLength": 1}
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
     },
     "acceptance_criteria": {
       "type": "array",
       "minItems": 1,
-      "items": {"$ref": "#/$defs/acceptanceCriterion"}
+      "items": {
+        "$ref": "#/$defs/acceptanceCriterion"
+      }
     },
     "budget": {
       "type": "object",
       "additionalProperties": {
-        "type": ["number", "null"],
+        "type": [
+          "number",
+          "null"
+        ],
         "minimum": 0
       }
     },
-    "timeout_seconds": {"type": "integer", "minimum": 1},
-    "retry_policy": {"$ref": "#/$defs/retryPolicy"},
+    "timeout_seconds": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "retry_policy": {
+      "$ref": "#/$defs/retryPolicy"
+    },
     "failure_policy": {
       "type": "object",
       "additionalProperties": {
         "oneOf": [
-          {"type": "string", "minLength": 1},
-          {"type": "boolean"},
-          {"type": "integer", "minimum": 0},
-          {"type": "array", "items": {"type": "string", "minLength": 1}}
+          {
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "integer",
+            "minimum": 0
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
         ]
       }
     },
-    "idempotency_scope": {"type": "string", "minLength": 1},
-    "experiment": {"$ref": "#/$defs/experimentExecution"},
-    "report": {"$ref": "#/$defs/reportAssembly"},
-    "memory_export": {"$ref": "#/$defs/memoryExport"}
+    "idempotency_scope": {
+      "type": "string",
+      "minLength": 1
+    },
+    "experiment": {
+      "$ref": "#/$defs/experimentExecution"
+    },
+    "report": {
+      "$ref": "#/$defs/reportAssembly"
+    },
+    "memory_export": {
+      "$ref": "#/$defs/memoryExport"
+    },
+    "audit": {
+      "$ref": "#/$defs/auditExecution"
+    }
   },
   "$defs": {
     "experimentExecution": {
@@ -65,10 +122,22 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "script": {"type": "string", "minLength": 1},
-        "image": {"type": "string", "minLength": 1},
-        "command": {"type": "string", "minLength": 1},
-        "timeout_seconds": {"type": "integer", "minimum": 1}
+        "script": {
+          "type": "string",
+          "minLength": 1
+        },
+        "image": {
+          "type": "string",
+          "minLength": 1
+        },
+        "command": {
+          "type": "string",
+          "minLength": 1
+        },
+        "timeout_seconds": {
+          "type": "integer",
+          "minimum": 1
+        }
       }
     },
     "reportAssembly": {
@@ -76,7 +145,10 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "timeout_seconds": {"type": "integer", "minimum": 1}
+        "timeout_seconds": {
+          "type": "integer",
+          "minimum": 1
+        }
       }
     },
     "memoryExport": {
@@ -84,15 +156,38 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "tier": {"enum": ["SESSION", "RUN", "PROJECT", "ORGANIZATION"]},
-        "kind": {"enum": ["FACT", "DECISION", "NEGATIVE_RESULT", "LESSON", "PROCEDURE", "PREFERENCE", "OPEN_QUESTION"]},
-        "confidence": {"type": "number", "minimum": 0, "maximum": 1}
+        "tier": {
+          "enum": [
+            "SESSION",
+            "RUN",
+            "PROJECT",
+            "ORGANIZATION"
+          ]
+        },
+        "kind": {
+          "enum": [
+            "FACT",
+            "DECISION",
+            "NEGATIVE_RESULT",
+            "LESSON",
+            "PROCEDURE",
+            "PREFERENCE",
+            "OPEN_QUESTION"
+          ]
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
       }
     },
     "acceptanceCriterion": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["type"],
+      "required": [
+        "type"
+      ],
       "properties": {
         "type": {
           "enum": [
@@ -107,23 +202,60 @@
             "CUSTOM_EVALUATOR"
           ]
         },
-        "description": {"type": "string", "minLength": 1},
-        "artifact": {"type": "string", "minLength": 1},
-        "minimum_sources": {"type": "integer", "minimum": 0},
-        "minimum_retrieved_sources": {"type": "integer", "minimum": 0},
-        "minimum_tool_evidences": {"type": "integer", "minimum": 0},
-        "metric": {"type": "string", "minLength": 1},
-        "operator": {"enum": ["GT", "GTE", "EQ", "LTE", "LT"]},
-        "threshold": {"type": "number"},
-        "evaluator": {"type": "string", "minLength": 1}
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "artifact": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minimum_sources": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "minimum_retrieved_sources": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "minimum_tool_evidences": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "metric": {
+          "type": "string",
+          "minLength": 1
+        },
+        "operator": {
+          "enum": [
+            "GT",
+            "GTE",
+            "EQ",
+            "LTE",
+            "LT"
+          ]
+        },
+        "threshold": {
+          "type": "number"
+        },
+        "evaluator": {
+          "type": "string",
+          "minLength": 1
+        }
       }
     },
     "retryPolicy": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["max_attempts", "retryable_categories"],
+      "required": [
+        "max_attempts",
+        "retryable_categories"
+      ],
       "properties": {
-        "max_attempts": {"type": "integer", "minimum": 1},
+        "max_attempts": {
+          "type": "integer",
+          "minimum": 1
+        },
         "backoff_seconds": {
           "type": "integer",
           "minimum": 0,
@@ -163,6 +295,17 @@
               "SCIENTIFIC_NEGATIVE_RESULT"
             ]
           }
+        }
+      }
+    },
+    "auditExecution": {
+      "description": "GOAL-20261125-117 EC-03: the task runs the reproducibility auditor, which writes the run's reproducibility_audit artifact from persisted facts. Absent = session semantics. Mutually exclusive with experiment and report.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "timeout_seconds": {
+          "type": "integer",
+          "minimum": 1
         }
       }
     }

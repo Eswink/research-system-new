@@ -92,6 +92,13 @@ def report_task_for(
     )
 
 
+def audit_task_for(*, artifacts: Any, ledger: Any) -> Any:
+    """审计缝：契约声明了 `audit` 的任务由**复现性审计器**按持久事实产出（不建会话）。"""
+    from services.api.report_support import audit_task_runner
+
+    return audit_task_runner(artifacts=artifacts, ledger=ledger)
+
+
 def sqlite_executor_seams(faces: Any, ports: Any, providers: dict[str, Any]) -> dict[str, Any]:
     """SQLite 组合根的接缝（位置参数形态；`composition.py` 卡在 450 行，接缝收在这里）。
 
@@ -117,6 +124,7 @@ def sqlite_executor_seams(faces: Any, ports: Any, providers: dict[str, Any]) -> 
             ledger=ports.ledger,
             review_findings=ports.review_findings,
         ),
+        "audit_task": audit_task_for(artifacts=ports.artifacts, ledger=ports.ledger),
     }
 
 
@@ -148,6 +156,9 @@ def pg_executor_seams(  # noqa: PLR0913 - 装配面：三个输入对象
             artifacts=components["artifacts"],
             ledger=components["ledger"],
             review_findings=components["review_findings"],
+        ),
+        "audit_task": audit_task_for(
+            artifacts=components["artifacts"], ledger=components["ledger"]
         ),
     }
 

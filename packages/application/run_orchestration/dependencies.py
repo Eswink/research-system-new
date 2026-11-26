@@ -49,6 +49,9 @@ class OrchestrationDependencies:
     # None（缺省）= 没接。此时契约里**声明了** `report` 的任务以**点名拒绝**收敛
     # （fail-closed，不静默回退到会话——否则"声明了汇编"与"真的汇编了"会分叉）。
     report_task: Any | None = None
+    #: GOAL-20261125-117 EC-03：复现性审计的执行缝（缺省 None ⇒ 声明了 `audit` 的任务
+    #: 点名拒绝；既有装配语义逐字节不变）。
+    audit_task: Any | None = None
     # GOAL-20261014-078 EC-01：**检索内容 → 会话上下文**的装配器
     # （`(run_id) -> RetrievalContextView`）。None（缺省）⇒ 会话不带检索上下文
     # （既有语义逐字节不变）；接了 ⇒ 每个任务开始前按**此刻已取回**的内容装配。

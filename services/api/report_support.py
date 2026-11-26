@@ -76,6 +76,33 @@ def report_task_runner(
     return run
 
 
+def audit_task_runner(
+    *, artifacts: Any, ledger: Any
+) -> Callable[[ResearchTask, TaskContract, SessionSpecContext, str], TaskExecutionResult]:
+    """构造可直接放进 `PhaseRunnerDeps.audit_task` 的派发器（GOAL-117 EC-03）。
+
+    与 `report_task_runner` 同形同层：两件**既有** Port（制品店 / 证据账本）收成
+    `AuditTaskDeps`，调用转给 `execute_audit_task`。审计**不建会话**、不读凭据、
+    不触网 —— 它只把本 run 的持久事实写成可复检的制品。
+    """
+    from packages.application.run_orchestration.audit_task import (
+        AuditTaskDeps,
+        execute_audit_task,
+    )
+
+    deps = AuditTaskDeps(artifacts=artifacts, ledger=ledger)
+
+    def run(
+        task: ResearchTask,
+        contract: TaskContract,
+        spec_context: SessionSpecContext,
+        trace_id: str,
+    ) -> TaskExecutionResult:
+        return execute_audit_task(deps, task, contract, spec_context, trace_id)
+
+    return run
+
+
 def narrative_runner(
     *,
     gateway: Any,
