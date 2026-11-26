@@ -258,3 +258,4 @@
 - [MEM-20261101-237](entries/MEM-20261101-237-declared-but-never-constructed-judge-the-call-site.md) — 「声明了但从未构造」要判调用行：字段在树 ≠ 接线在
 - [MEM-20261103-238](entries/MEM-20261103-238-a-css-module-key-can-be-undefined.md) — CSS-module 的键可以不存在：styles.<key> 与 var(--x) 拼错都过 typecheck ⇒ 要有文本判据
 - [MEM-20261103-239](entries/MEM-20261103-239-a-field-default-is-not-a-declaration.md) — 字段缺省值不是声明：回落链里「未声明」要有自己的表示（`None`），否则缺省会把下面各级抹平
+- [MEM-20261126-245](entries/MEM-20261126-245-deterministic-phase-artifacts-need-a-claim.md) — 确定性相的制品要挂 claim 才被 run 读面看到（只登记 evidence 不够）

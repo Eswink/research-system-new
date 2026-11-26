@@ -94,7 +94,19 @@ exit_criteria:
     verify: >-
       一次真实旗舰 run 后 `reproducibility_audit` 制品在 canonical 且可从读面取回；
       制品里的复检命令可执行（dry-run 级）；反证：摘掉该相 ⇒ 制品缺 ⇒ 判据红。
-    status: PENDING
+    status: PASS
+    evidence: >-
+      **真实旗舰 run**（run `30af4419…`，十二相**全部 SUCCEEDED**，含 `audit`）；
+      制品 `{run_id}:reproducibility_audit` 在 canonical，`recheck_command` 对**该 run 的库**
+      跑出 **9/9 PASS**（digest 重算 / size 对拍 / 载荷四项 / 命令自指）。读数：
+      `manifest_digest` sha256:881444be…、44 条证据 id、`runtime_fingerprint.status =
+      NOT_VERIFIED`（如实：审计器只看得到配置侧）。证据
+      `.cursor/plans/goals/evidence/GOAL-20261125-117-ec03-audit-live.json`。
+      判据：`tests/application/run_orchestration/test_audit_task.py`（8 条）+
+      `tests/e2e/test_the_audit_phase_runs_on_the_product_path.py`（3 条）；
+      反证按压两条各恰红（把状态改成 VERIFIED ⇒ 2 条；从协议摘掉 `audit` 相 ⇒ 2 条）。
+      复用边界：审计是**确定性执行体**（不建会话），角色 `reproducibility_auditor`
+      因此"被点名且该相真的执行"，但**没有**模型参与 —— 这属「审计被激活」，不属「模型审计」。
   - id: EC-04
     criterion: >-
       **分析能力（承接 GOAL-116 EC-04）**：新沙盒镜像 `research-os-analysis`
@@ -189,6 +201,7 @@ escalation_triggers:
   - RCB 三次扩量仍全部为 0 且无法归因
 child_plans:
   - .cursor/plans/tasks/PLAN-20261125-120-full-stack-catch-up.md
+  - .cursor/plans/tasks/PLAN-20261126-121-audit-phase-and-reproducibility-audit.md
 memory_entries: []
 ---
 
@@ -294,6 +307,7 @@ EC-01 完成率基线（只取读数）→ EC-02 完成率 ≥70% → EC-03 审�
 | 0 | （建档，无子 PLAN） | 见「CI 台账」 | 治理 `validate.py` 绿；记录面判据绿 | 见「CI 台账」 | — | EC-01…09 全 PENDING | cycle 1 = EC-01（完成率基线，只取读数） |
 | 1 | PLAN-20261125-120（WP-A / WP-B / WP-F） | `9448ee0c`(EC-06) / `24b94e22`(EC-02 A) / `c0a22cbb`(EC-02 B) / `f7a44020`(EC-01 工具+基线) / `84c920fe`(style) / `10a0c842`(EC-02 C) / `872d171d`(EC-02 读数+BLOCKED) / `a2c859b4`(台账行) / `7f05b95b`(收口验证器+RECHECK) / `1d6a0045`(门禁红收口) / `f029e682`(W-5) / `08e85b19`(W-6) / `f874532f`(EC-02 PASS) | 定向套件 3147 passed / 76 skipped（adapters+contracts+application）；`ruff check`/`ruff format --check`/`mypy` 全绿；`tools/` 四道门 8 passed；判据 5+9+3+6 条，按压各恰红；两次真实读数各 15 条 | —（未推送；批次收口统一推送） | EC-02 三类：A 检索瞬时失败重试 / B 失败消息可归因 / C 会话工具面（零参数 schema + 同名第二次调用） | **EC-01 PASS（0/15）；EC-02 BLOCKED（重跑 10/15 = 0.6667 < 0.70）**；EC-03…09 未起 | 无（GOAL 终止：**BLOCKED**，交下一轮） |
 | 2 | PLAN-20261125-120（W-5 / W-6） | `f029e682`(W-5) / `b0a4e6d0`(W-6) | 定向套件 1208 passed / 72 skipped（orchestration+adapters+contracts）；e2e 会话面 32 passed；`ruff`/`format`/`mypy` 全绿（1475 源文件）；W-5 判据 2 条、W-6 判据 8 条，按压各恰红 | —（未推送；批次收口统一推送） | W-5 工具说明 / W-6 交付物形状违约的一次有界重问（会话机件拆到 `session_run.py`） | **EC-02 PASS（14/15 = 0.9333）**；EC-03…05、07、08 未起 | cycle 3 = EC-03（审计员接线） |
+| 3 | PLAN-20261126-121（EC-03 审计员接线） | 见台账 `audit` 行 | 定向套件 3080 passed / 73 skipped（tooling+contracts+orchestration+两条 e2e）；`ruff`/`format`/`mypy` 全绿（1489 文件）；审计判据 11 条 + 两条按压；真实旗舰 run 十二相全绿、复检 9/9 PASS | —（未推送；批次收口统一推送） | 新增 `audit` 相 + `TaskContract.audit` 声明位 + `audit_task.py` + `tools/verify_run_reproducibility.py` + `reproducibility_auditor` 的 agent 绑定 | **EC-03 PASS**；EC-04/05/07/08 未起 | cycle 4 = EC-04（分析能力） |
 
 ## 状态历史
 
@@ -384,3 +398,9 @@ EC-01 完成率基线（只取读数）→ EC-02 完成率 ≥70% → EC-03 审�
   声明形状时**一次**有界重问），同一 15 次重跑得 **14/15 = 0.9333** ⇒ **EC-02 PASS**。
   三轮读数连成因果链（0/15 → 10/15 → 14/15），分母始终 15、方向与任务一个没换。
   **如实登记**：残留 1 条仍是手稿形状违约（一次重问只说了首个违约 ⇒ `W-9`）。
+- 2026-11-26（cycle 3）：EC-03 审计员接线完成 —— 旗舰链由十一相扩到**十二相**（末尾新增
+  `audit`，确定性执行体，点名 `reproducibility_auditor`），产出 `reproducibility_audit`
+  （manifest digest / 44 条证据 id / **可执行**复检命令 / `NOT_VERIFIED` 指纹状态）。
+  **真实旗舰 run 十二相全 SUCCEEDED**，复检命令对该 run 的库 **9/9 PASS**。
+  **如实登记**：审计是确定性的 —— 角色被点名且该相真的执行，但**没有**模型参与；
+  PRD 的相表同步到 12 相 / 3 个确定性相（漂移判据逼的，不是顺手改）。

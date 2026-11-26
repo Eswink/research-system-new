@@ -1,0 +1,59 @@
+{
+  "schema": "goal117-ec03-audit-live-v1",
+  "goal": "GOAL-20261125-117",
+  "criterion": "EC-03",
+  "protocol": "direction_to_manuscript_v1.yaml",
+  "phase_count": 12,
+  "run_id": "30af4419-fd69-4896-b477-1981b34ed83a",
+  "run_state": "SUCCEEDED",
+  "phase_states": {
+    "question": "SUCCEEDED",
+    "retrieval": "SUCCEEDED",
+    "novelty": "SUCCEEDED",
+    "plan": "SUCCEEDED",
+    "experiment": "SUCCEEDED",
+    "review": "SUCCEEDED",
+    "manuscript": "SUCCEEDED",
+    "editorial": "SUCCEEDED",
+    "revision": "SUCCEEDED",
+    "submission": "SUCCEEDED",
+    "report": "SUCCEEDED",
+    "audit": "SUCCEEDED"
+  },
+  "duration_seconds": 620.344,
+  "artifact_id": "30af4419-fd69-4896-b477-1981b34ed83a:reproducibility_audit",
+  "artifact_digest": "sha256:19915ed7fcd276dcd5a6163fc233a368f927d9e9445db7e0203656b24ef24388",
+  "manifest_digest": "sha256:881444beee49c218139f24cf6c2ddb78e9b1dacd94890b2ad280caa46419f7b5",
+  "manifest_semantic_digest": "sha256:a63c9e98b6890da62e19c3daa970f3ac66ec95b9a1a050638ddff1556f26063c",
+  "evidence_count": 44,
+  "evidence_ids_sample": [
+    "evidence:2e52c0c7-c759-4569-a5f8-4e15c6bb03b1:review_decision",
+    "evidence:30af4419-fd69-4896-b477-1981b34ed83a:90263c06-7e38-469e-89e9-4b9df3e94b22:literature_read:43011732+42787049+42964527",
+    "evidence:30af4419-fd69-4896-b477-1981b34ed83a:90263c06-7e38-469e-89e9-4b9df3e94b22:literature_search",
+    "evidence:30af4419-fd69-4896-b477-1981b34ed83a:author_contributions.md",
+    "evidence:30af4419-fd69-4896-b477-1981b34ed83a:conflicts_of_interest.md"
+  ],
+  "recheck_command": "uv run --frozen --no-sync python -B tools/verify_run_reproducibility.py --run-id 30af4419-fd69-4896-b477-1981b34ed83a",
+  "runtime_fingerprint": {
+    "endpoint_config_digest": "sha256:01880e0cbe7c78a343fc4ebfdaed0fd75d0a4c95dc9ba9327562df7c1430b1a2",
+    "reason": "the auditor sees the configured endpoint only; the returned model identifier and system fingerprint are not readable from this assembly",
+    "requested_model_id": null,
+    "returned_model_identifier": null,
+    "status": "NOT_VERIFIED",
+    "system_fingerprint": null
+  },
+  "recheck_output": [
+    "PASS audit-artifact-present",
+    "PASS audit-blob-present",
+    "PASS audit-digest-recomputes",
+    "PASS audit-size-matches",
+    "PASS payload-run-id-matches",
+    "PASS payload-carries-manifest-digest",
+    "PASS payload-carries-evidence-ids",
+    "PASS payload-fingerprint-status-is-named",
+    "PASS recheck-command-points-here",
+    "SUMMARY total=9 failed=0"
+  ],
+  "recheck_exit_code": 0,
+  "captured_at": "2026-11-26T08:01:46.604067+00:00"
+}
