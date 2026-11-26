@@ -193,8 +193,12 @@ def test_the_pg_seam_reads_settings_from_the_config_object() -> None:
 
 
 def test_the_seams_cover_all_three_slots() -> None:
-    """两个根的 seam 构造器都返回**三个**关键字（实验 / 报告 / 运行链检索面）。"""
-    expected = {"experiment_task", "report_task", "capabilities"}
+    """两个根的 seam 构造器都返回**同一组**关键字（实验 / 报告 / 审计 / 运行链检索面）。
+
+    GOAL-20261125-117 EC-03：新增 `audit_task`（复现性审计的执行缝）⇒ 由三键扩到四键。
+    断言的性质不变：**两个组合根必须返回同一组键**，多一个少一个都红。
+    """
+    expected = {"experiment_task", "report_task", "audit_task", "capabilities"}
     source = (_ROOT / "services" / "api" / "executor_wiring.py").read_text(encoding="utf-8")
     tree = ast.parse(source)
     for node in ast.walk(tree):

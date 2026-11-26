@@ -22,10 +22,10 @@ from packages.domain.enums import (
 )
 from packages.domain.tasks import (
     AcceptanceCriterion,
+    AuditSpec,
     ExperimentExecutionSpec,
     HandoffBundle,
     MemoryExportSpec,
-    AuditSpec,
     ReportAssemblySpec,
     RetryPolicy,
     TaskContract,

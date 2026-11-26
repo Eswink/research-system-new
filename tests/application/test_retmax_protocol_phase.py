@@ -312,7 +312,11 @@ def test_the_compiler_carries_it_onto_the_compiled_phase() -> None:
 
 
 def test_the_protocol_phase_count_is_unchanged() -> None:
-    """相集**一字未动**（本轮只加字段）：十一相、顺序逐字。"""
+    """相集与顺序**逐字钉住**：十二相（GOAL-20261125-117 EC-03 在末尾追加 `audit`）。
+
+    本判据的名字说的是「相集不被顺手改动」——**加相必须改这里**，那就是它的作用；
+    断言仍是「一相不多、一相不少、顺序即执行序」。
+    """
     protocol = load_protocol(_PROTOCOL)
     assert tuple(phase.id for phase in protocol.phases) == (
         "question",
@@ -326,6 +330,7 @@ def test_the_protocol_phase_count_is_unchanged() -> None:
         "revision",
         "submission",
         "report",
+        "audit",
     )
 
 
