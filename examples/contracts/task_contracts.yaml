@@ -726,6 +726,113 @@ task_contracts:
       retryable_categories: [MODEL_RELAY_UNAVAILABLE, MODEL_RATE_LIMIT, MODEL_TIMEOUT]
       backoff_seconds: 30
 
+  # ─────────────────────────────────────────────────────────────────────────────
+  # GOAL-20261125-117 EC-04：**分析能力**（数据勘察 → 分析计划 → 沙箱分析 → 校验 → 报告）。
+  #
+  # 五份合约把「从数据做一次真实分析」拆成可独立验收的五格；执行格把
+  # `research-os-analysis:analysis-v1` 镜像 **pin 进契约**（科学计算栈烘在镜像里、
+  # 运行期无安装途径）。**`AUTHORED` 一行未动**：本链路跑的是出厂白名单脚本，
+  # 「模型自己写的脚本进容器」仍是未授权的那一格（`W-10`）。
+  analysis_survey:
+    version: 1.0.0
+    purpose: >
+      TASK — survey the dataset this analysis will run on, before planning anything. State the
+      shape, the columns, the missing values and the groups you can see, and end your reply with
+      a fenced JSON block named `data_survey`:
+      {"data_survey": {"rows": <int>, "columns": ["..."], "groups": ["..."],
+                       "missing": "<what is missing and how much>", "notes": "<what a reader must know>"}}
+    required_capabilities:
+      - artifact.read
+    output_schema: real_research_deliverable_v1
+    acceptance_criteria:
+      - type: ARTIFACT_EXISTS
+        artifact: data_survey
+    timeout_seconds: 120
+    retry_policy:
+      max_attempts: 1
+      retryable_categories: []
+
+  analysis_plan:
+    version: 1.0.0
+    purpose: >
+      TASK — turn the survey into a concrete analysis plan. Name the comparison, the statistic,
+      and what would count as a finding versus no finding. End your reply with a fenced JSON
+      block named `analysis_plan`:
+      {"analysis_plan": {"comparison": "<groups compared>", "statistic": "<the test or estimate>",
+                         "decision_rule": "<what makes it a finding>", "limits": "<what this plan cannot show>"}}
+    required_capabilities:
+      - artifact.read
+    output_schema: real_research_deliverable_v1
+    acceptance_criteria:
+      - type: ARTIFACT_EXISTS
+        artifact: analysis_plan
+    timeout_seconds: 120
+    retry_policy:
+      max_attempts: 1
+      retryable_categories: []
+
+  analysis_execution:
+    version: 1.0.0
+    purpose: >
+      Run the pinned analysis script inside the analysis sandbox image. The sandbox has the
+      scientific stack baked in and no package manager: what it produces is what this image
+      produces, which is the point.
+    required_capabilities: []
+    output_schema: experiment_run_output_v1
+    acceptance_criteria:
+      - type: ARTIFACT_EXISTS
+        artifact: metrics
+      - type: TEST_PASSES
+    idempotency_scope: experiment_spec_digest
+    experiment:
+      script: examples/experiments/analysis_group_comparison.py
+      image: research-os-analysis:analysis-v1
+      command: python analysis_group_comparison.py
+      timeout_seconds: 300
+    retry_policy:
+      max_attempts: 1
+      retryable_categories: []
+
+  analysis_validation:
+    version: 1.0.0
+    purpose: >
+      TASK — check the analysis output against the plan. Read the metrics the sandbox produced and
+      say whether they answer the planned comparison, whether the effect size is large enough to
+      matter, and what the numbers do not license. End your reply with a fenced JSON block named
+      `analysis_validation`:
+      {"analysis_validation": {"verdict": "<consistent|inconsistent>", "why": "<on the numbers>",
+                               "limitations": "<what this validation cannot show>"}}
+    required_capabilities:
+      - artifact.read
+    output_schema: real_research_deliverable_v1
+    acceptance_criteria:
+      - type: ARTIFACT_EXISTS
+        artifact: analysis_validation
+    timeout_seconds: 120
+    retry_policy:
+      max_attempts: 1
+      retryable_categories: []
+
+  analysis_report_deliverable:
+    version: 1.0.0
+    purpose: >
+      GOAL-20261125-117 EC-04 的**报告**相交付物契约：把本 run 的分析事实（勘察 / 计划 /
+      指标 / 校验）装成 `research_report.md`。与 `research_report_deliverable` 的差别只有
+      一条：本链路**没有检索**，因此不要求 `EVIDENCE_COVERAGE` 的检索维（那会让分析报告
+      去假装引用文献）。
+    required_capabilities:
+      - artifact.read
+      - evidence.read
+    output_schema: real_research_deliverable_v1
+    acceptance_criteria:
+      - type: ARTIFACT_EXISTS
+        artifact: research_report.md
+    timeout_seconds: 300
+    report: {}
+    retry_policy:
+      max_attempts: 1
+      retryable_categories: []
+
   reproducibility_audit:
     version: 1.0.0
     purpose: >

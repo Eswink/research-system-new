@@ -186,6 +186,43 @@ components:
       - actual_digest_recorded_per_run
 
 
+  # GOAL-20261125-117 EC-04：**分析沙盒镜像**（科学计算栈烘进镜像，运行期无安装途径）。
+  # 与 M9 沙盒**同一个**基础镜像 digest；五个依赖按精确版本 pin，装完即卸载包管理器。
+  - id: research_os_analysis_image
+    adoption_status: ADOPTED
+    decision_status: APPROVED
+    integration_mode: BUILD_ARTIFACT
+    role: analysis_sandbox_container_image
+    source:
+      kind: DOCKERFILE
+      path: "adapters/execution/sandbox/Dockerfile.analysis"
+      base: "docker.io/library/python:3.12-slim"
+      base_index_digest: "sha256:dd29372629eeba2dd003fd9e9d35a5b8236c44727875a0364254b5127af88e65"
+      retrieval: "与 research_os_sandbox_image 同一份基础镜像（Docker Hub registry API, 2026-08-15）"
+      dependency_pins:
+        numpy: "1.26.4"
+        pandas: "2.2.3"
+        scipy: "1.14.1"
+        matplotlib: "3.9.2"
+        h5py: "3.12.1"
+    resolution:
+      version: "analysis-v1"
+      note: "构建产物 digest 每次由 DockerExecutionBackend 运行时解析并记录"
+    license:
+      # 五个依赖：numpy / scipy / h5py / pandas 均为 BSD-3-Clause；matplotlib 为 PSF-based。
+      # 基础镜像 python:3.12-slim 为 PSF-2.0。逐条见 docs/references/LICENSE_MATRIX.md。
+      spdx: "BSD-3-Clause AND PSF-2.0 (matplotlib PSF-based)"
+      evidence: "https://numpy.org/doc/stable/license.html"
+    upgrade_gate:
+      explicit_approval: true
+      required_checks: [image_rebuild, analysis_stack_smoke, no_runtime_install_path]
+    controls:
+      - non_root_user
+      - runtime_default_deny_host_config
+      - package_manager_removed_after_build
+      - pinned_dependencies_exact_versions
+
+
   - id: research_os_gpu_base_image
     adoption_status: ADOPTED
     decision_status: APPROVED

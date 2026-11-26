@@ -30,6 +30,10 @@ from typing import Any
 DEFAULT_EXPERIMENT_SCRIPT = "examples/experiments/exact_match_index_benchmark.py"
 #: 组合根兜底镜像（契约 pin 镜像时用契约的）。
 DEFAULT_EXPERIMENT_IMAGE = "research-os-sandbox:m9-test"
+#: GOAL-20261125-117 EC-04：**分析**沙盒镜像（numpy/pandas/scipy/matplotlib/h5py 烘进镜像，
+#: 运行期无安装途径）。它与 `DEFAULT_EXPERIMENT_IMAGE` **分开**：分析面需要科学计算栈，
+#: 而通用实验面保持最小镜像（多一个栈就多一份攻击面，也拖慢每一次实验）。
+ANALYSIS_IMAGE = "research-os-analysis:analysis-v1"
 
 
 def experiment_task_for(  # noqa: PLR0913 - 装配面：Port 就这几件（齐了才叫接上）
@@ -225,6 +229,7 @@ def close_providers(providers: dict[str, Any]) -> None:
 
 
 __all__ = [
+    "ANALYSIS_IMAGE",
     "DEFAULT_EXPERIMENT_IMAGE",
     "DEFAULT_EXPERIMENT_SCRIPT",
     "close_providers",

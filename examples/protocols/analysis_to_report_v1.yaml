@@ -1,0 +1,86 @@
+id: analysis_to_report_v1_0_0
+version: 0.1.0
+
+# GOAL-20261125-117 EC-04：**分析能力**（五相）。
+#
+# **它补哪一格**：外部基准要求 agent **从原始数据**产出结论，而本仓此前只有
+# 「白名单脚本 + `python:3.12-slim`」——镜像里没有 numpy / pandas / scipy / matplotlib /
+# h5py ⇒ 「做一次真实分析」在结构上不可能。本协议把那条路接上：数据勘察 → 分析计划 →
+# **在 `research-os-analysis:analysis-v1` 镜像里**跑一次真实统计 → 校验读数 → 报告。
+#
+# **三件事实写死在这里**（不是约定）：
+# 1. 执行格把镜像与脚本 **pin 进契约**（`experiment.image` / `experiment.script`）——
+#    换镜像要改契约，读数因此可归因；
+# 2. 校验格必须**站在本 run 的指标上**（`inputs: [execute:metrics]`）—— 不看数字说
+#    「一致」的那一版会被跨相输入判据在**编译期**拒；
+# 3. 报告格用**没有检索维**的合约（`analysis_report_deliverable`）—— 分析链没有检索，
+#    要求 `minimum_retrieved_sources` 会逼它假装引用文献。
+#
+# **`AUTHORED` 一行未动**：本链路跑的是**出厂白名单脚本**。「模型自己写的脚本进容器」
+# 是另一格（需要 workspace 数据面 + 供应链判据），登记为残余 `W-10`；
+# `AUTHORED_ALLOWED_BY_DEFAULT` 逐字仍 `False`，放行口仍只有
+# `authored-experiments-v1` 这个具名 profile。
+#
+# **数据集边界（如实写）**：本轮的脚本在容器内**按固定 seed 生成**一份带组的观测再分析它
+# —— 证明的是「分析栈在沙盒里能跑、产物真的落库」，**不是**「用户数据能进来」。
+# 外部数据面的接线是同一条残余 `W-10`。
+
+phases:
+  - id: survey
+    name: Data Survey Before Any Analysis
+    strategy: single_agent
+    required_roles:
+      - {role: domain_researcher, min_instances: 1, max_instances: 1}
+    required_capabilities:
+      - artifact.read
+    task_contract: analysis_survey
+    outputs: [data_survey]
+    timeout_seconds: 120
+
+  - id: plan
+    name: Analysis Plan From The Survey
+    strategy: single_agent
+    depends_on: [survey]
+    required_roles:
+      - {role: research_director, min_instances: 1, max_instances: 1}
+    required_capabilities:
+      - artifact.read
+    inputs: [survey:data_survey]
+    task_contract: analysis_plan
+    outputs: [analysis_plan]
+    timeout_seconds: 120
+
+  - id: execute
+    name: Analysis Execution In The Analysis Sandbox
+    strategy: deterministic
+    depends_on: [plan]
+    required_roles:
+      - {role: experiment_engineer, min_instances: 1, max_instances: 1}
+    # 确定性执行体（`experiment: {...}` 在合约里）⇒ 不消费声明输入（同旗舰实验相）。
+    task_contract: analysis_execution
+    outputs: [metrics]
+    timeout_seconds: 300
+
+  - id: validate
+    name: Validate The Analysis Against The Plan
+    strategy: single_agent
+    depends_on: [execute, plan]
+    required_roles:
+      - {role: reproducibility_auditor, min_instances: 1, max_instances: 1}
+    required_capabilities:
+      - artifact.read
+    inputs: [plan:analysis_plan, execute:metrics]
+    task_contract: analysis_validation
+    outputs: [analysis_validation]
+    timeout_seconds: 120
+
+  - id: report
+    name: Report The Analysis
+    strategy: deterministic
+    depends_on: [survey, plan, execute, validate]
+    required_roles:
+      - {role: research_writer, min_instances: 1, max_instances: 1}
+    task_contract: analysis_report_deliverable
+    outputs:
+      - research_report.md
+    timeout_seconds: 300

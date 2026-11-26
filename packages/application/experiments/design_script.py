@@ -55,6 +55,9 @@ SHIPPED_EXPERIMENT_SCRIPTS: tuple[str, ...] = (
     "examples/experiments/exact_match_index_benchmark.py",
     "examples/experiments/m12_reference_classification.py",
     "examples/experiments/sort_analysis_baseline.py",
+    # GOAL-20261125-117 EC-04：**分析脚本**（出厂撰写、在 `research-os-analysis` 镜像里跑）。
+    # 加它不放松任何一条：白名单仍然是闭集，`AUTHORED_ALLOWED_BY_DEFAULT` 逐字仍 `False`。
+    "examples/experiments/analysis_group_comparison.py",
 )
 
 

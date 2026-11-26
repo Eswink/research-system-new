@@ -1,0 +1,45 @@
+# Research OS **分析沙盒镜像**（GOAL-20261125-117 EC-04）。
+#
+# **它补哪一格**：旗舰链的实验相此前只能跑白名单里的**固定脚本**，而沙盒镜像就是
+# `python:3.12-slim`（无 numpy / pandas / scipy / matplotlib / h5py）⇒「从原始数据做一次
+# 真实分析」在结构上不可能。本镜像把科学计算栈烘进去，**运行期不装任何东西**。
+#
+# **供应链 pin**（与 `UPSTREAM_COMPONENTS.yaml` 的 `research_os_analysis_image` 同一份）：
+# - 基础镜像与 M9 沙盒**同一个** OCI index digest（多架构可解析，2026-08-15 取得）；
+# - 五个依赖按**精确版本**安装（不写区间），装完立刻导入冒烟；
+# - **装完即卸载 pip / setuptools / wheel** ⇒ 镜像里**没有运行期安装途径**
+#   （即便容器被误配成有网络，也没有包管理器可用）。这一条是镜像内容判据的靶子。
+#
+# **镜像内安全基线**：非 root（uid 1000）、`/workspace` 工作目录。
+# 容器级隔离仍由运行时 host_config 施加（`network none` / cap drop ALL /
+# no-new-privileges / readonly rootfs / tmpfs /tmp / CPU-mem-pids 限额）—— 不在此镜像内
+# 重复声明，也不因为「镜像干净」而放宽任何一条。
+FROM python:3.12-slim@sha256:dd29372629eeba2dd003fd9e9d35a5b8236c44727875a0364254b5127af88e65
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    MPLBACKEND=Agg
+
+RUN useradd --create-home --uid 1000 --shell /bin/bash researcher \
+    && mkdir -p /workspace \
+    && chown researcher:researcher /workspace
+
+# 精确版本、无缓存安装；装完**立刻**导入冒烟（装不上/装错了在这一层就失败）。
+RUN pip install --no-cache-dir \
+        numpy==1.26.4 \
+        pandas==2.2.3 \
+        scipy==1.14.1 \
+        matplotlib==3.9.2 \
+        h5py==3.12.1 \
+    && python -c "import numpy, pandas, scipy, matplotlib, h5py; \
+print('analysis stack:', numpy.__version__, pandas.__version__, scipy.__version__, \
+matplotlib.__version__, h5py.__version__)" \
+    # **运行期无安装途径**：卸载包管理器（判据断言这三件不在镜像里）。
+    && python -m pip uninstall -y pip setuptools wheel \
+    && rm -rf /root/.cache /tmp/*
+
+USER researcher
+WORKDIR /workspace
+
+ENTRYPOINT []
+CMD ["/bin/sh"]
