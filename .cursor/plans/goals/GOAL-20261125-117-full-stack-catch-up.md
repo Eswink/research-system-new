@@ -337,7 +337,7 @@ EC-01 完成率基线（只取读数）→ EC-02 完成率 ≥70% → EC-03 审�
 | 2 | PLAN-20261125-120（W-5 / W-6） | `f029e682`(W-5) / `b0a4e6d0`(W-6) | 定向套件 1208 passed / 72 skipped（orchestration+adapters+contracts）；e2e 会话面 32 passed；`ruff`/`format`/`mypy` 全绿（1475 源文件）；W-5 判据 2 条、W-6 判据 8 条，按压各恰红 | —（未推送；批次收口统一推送） | W-5 工具说明 / W-6 交付物形状违约的一次有界重问（会话机件拆到 `session_run.py`） | **EC-02 PASS（14/15 = 0.9333）**；EC-03…05、07、08 未起 | cycle 3 = EC-03（审计员接线） |
 | 3 | PLAN-20261126-121（EC-03 审计员接线） | `8052c9e2` / `0e53460e` / `2fea7bd5` / `0ea1e026` / `d2850956` | 定向套件 3080 passed / 73 skipped（tooling+contracts+orchestration+两条 e2e）；`ruff`/`format`/`mypy` 全绿（1489 文件）；审计判据 11 条 + 两条按压；真实旗舰 run 十二相全绿、复检 9/9 PASS | —（未推送；批次收口统一推送） | 新增 `audit` 相 + `TaskContract.audit` 声明位 + `audit_task.py` + `tools/verify_run_reproducibility.py` + `reproducibility_auditor` 的 agent 绑定 | **EC-03 PASS**；EC-04/05/07/08 未起 | cycle 4 = EC-04（分析能力） |
 | 4 | PLAN-20261126-122（EC-04 分析能力） | `437d5db0` / `61d2384e` / `9a207bc6` | 镜像判据 4 条（真 docker + `--network none`）；协议判据 5 条（含 AUTHORED 四向）；`tests/application/experiments` + `tests/contracts` **867 passed / 72 skipped**；`ruff`/`format`/`mypy` 全绿（1481 文件） | —（未推送；批次收口统一推送） | `Dockerfile.analysis` + 出厂分析脚本 + 五相协议 + 五份合约 + `ANALYSIS_IMAGE` 常量 | **EC-04 PASS**；EC-05/07/08 未起 | cycle 5 = EC-05（RCB 非零 + 3 任务 / ≥2 学科） |
-| 5 | （EC-05 无独立子 PLAN：只取读数，不改产品） | 见台账 | 两次真跑（Math_003 / Chemistry_000，2 学科）；`judge=beam-free`（免费中转，纯文本）；Math_003 **0.0**、Chemistry_000 **judge 400 拒判** | —（未推送；批次收口统一推送） | — | **EC-05 BLOCKED**（非零未达成：判分器模态缺口 + 报告不答任务事实）；EC-07/08 未起 | 无（GOAL 终止：BLOCKED） |
+| 5 | （EC-05 无独立子 PLAN：只取读数，不改产品） | `ab456945` | 两次真跑（Math_003 / Chemistry_000，2 学科）；`judge=beam-free`（免费中转，纯文本）；Math_003 **0.0**、Chemistry_000 **judge 400 拒判** | —（未推送；批次收口统一推送） | — | **EC-05 BLOCKED**（非零未达成：判分器模态缺口 + 报告不答任务事实）；EC-07/08 未起 | 无（GOAL 终止：BLOCKED） |
 
 ## 状态历史
 
@@ -436,6 +436,7 @@ EC-01 完成率基线（只取读数）→ EC-02 完成率 ≥70% → EC-03 审�
 | `437d5db0` | —（未推送；批次收口统一推送） | — | EC-04 产品面：分析镜像 + 出厂分析脚本 + 五相协议 + 五份合约（判据 9 条） |
 | `61d2384e` | —（未推送；批次收口统一推送） | — | EC-04 记录面：PASS + `W-10`（数据面与端到端未接通）+ 收口断言集更新（57 判词） |
 | `9a207bc6` | —（未推送；批次收口统一推送） | — | 合约总数判据 34 → 40（EC-03/04 的六份新合约点名登记） |
+| `ab456945` | —（未推送；批次收口统一推送） | — | EC-05 读数 + BLOCKED 记录：Math_003 0.0（能力读数）/ Chemistry_000 判分器 400 拒判；`W-11` |
 | `7f05b95b` | —（未推送；批次收口统一推送） | — | 终态收口：收口验证器 + 断言集 + RECHECK（49 判词 0 失败）+ 阶梯依据登记 |
 | `1d6a0045` | —（未推送；批次收口统一推送） | — | m0 红收口：本轮引入的三处（format/mypy/单读点清单）+ 一条既有 mypy 显式化；既有 `importlinter.api` 违规登记为 `W-8` |
 
