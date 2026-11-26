@@ -69,8 +69,9 @@ def _load_support() -> Any:
 SUPPORT = _load_support()
 
 EVIDENCE_DIR = ROOT / ".cursor/plans/goals/evidence"
-#: 两轮读数**必须**分开落盘：EC-01 的基线是修复前的读数，EC-02 的重跑是修复后的读数。
-#: 覆盖前者会让「基线 → 修复 → 重跑」这条因果链失去一端（判据也就无从对拍）。
+_CRITERION_BY_TAG = {"baseline": "EC-01", "rerun": "EC-02", "rerun2": "EC-02", "audit": "EC-03"}
+
+#: 各轮读数分开落盘：覆盖前一轮会让「基线 → 修复 → 重跑」的因果链失去一端。
 TAGS: tuple[str, ...] = ("baseline", "rerun", "rerun2", "audit")
 
 
@@ -90,9 +91,7 @@ PROTOCOL = "direction_to_manuscript_v1.yaml"
 PROTOCOL_ID = "direction_to_manuscript_v1_0_0"
 PROJECT = "example-project"
 
-#: **预先声明**的 3 个方向（写入证据文件的 `directions`；EC-01/EC-02 逐字复用）。
-#: 三个不同学科，难度相当：都不依赖外部数据下载（沙盒 `network none`），都能用白名单
-#: 脚本做一次最小实验。
+#: 三个不同学科、难度相当：都不依赖外部数据下载（沙盒 `network none`），都能用白名单脚本。
 DIRECTIONS: tuple[dict[str, str], ...] = (
     {
         "id": "D1",
@@ -111,8 +110,7 @@ DIRECTIONS: tuple[dict[str, str], ...] = (
     },
 )
 
-#: 每个方向的重复次数（EC-01 固定为 5 ⇒ 分母 15）。
-REPETITIONS = 5
+REPETITIONS = 5  # EC-01 固定每方向 5 次 ⇒ 分母 15
 
 DEFINITION: dict[str, str] = {
     "reached_report": (
@@ -166,7 +164,7 @@ def model_tier() -> dict[str, Any]:
         "endpoint_id": "main",
         "endpoint_config": str(config.relative_to(ROOT)),
         "allow_models": [],
-        "note": "same tier for all 15 runs; per-run manifest digest is recorded separately",
+        "note": "same tier for all runs; per-run manifest digest recorded separately",
     }
     try:
         import yaml
