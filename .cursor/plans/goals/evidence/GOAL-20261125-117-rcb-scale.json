@@ -1,0 +1,98 @@
+{
+  "schema": "goal117-ec05-rcb-scale-v1",
+  "goal": "GOAL-20261125-117",
+  "criterion": "EC-05",
+  "benchmark": {
+    "name": "ResearchClawBench",
+    "repo": "https://github.com/InternScience/ResearchClawBench",
+    "commit": "c19a320d3d3d40e370e59001cc219794c4261055",
+    "score_module_sha256": "3ec695bba17e1c6385d3b48422fab805b129434b5044304339b9b39793c1ae0b"
+  },
+  "judge": {
+    "kind": "LLM（不是人工评审）",
+    "model": "beam-free",
+    "api_base": "https://opencode.ai/inference/go/openai/v1",
+    "credential_source": "本机 .env 的 LLM_MAIN_KEY（免费中转；`JUDGE_*` 从未写进任何被跟踪文件）",
+    "modality_limit": "免费中转的四个模型均为**纯文本** ⇒ 含图的 rubric 无法判分（实测 400）"
+  },
+  "runs": [
+    {
+      "task": "Math_003",
+      "domain": "Math",
+      "agent_seconds": 567,
+      "judge_seconds": 4.27,
+      "report_produced": true,
+      "report": {
+        "bytes": 4051,
+        "sha256": "352e8f481037fbf0bd90bae9c5abb2e2ce3fb38fcfb15407fc4c721b5ace7923",
+        "figures": 0
+      },
+      "score": 0.0,
+      "score_source": "harness",
+      "judge_status": "scored",
+      "judge_model": "beam-free",
+      "judge_api_base": "https://opencode.ai/inference/go/openai/v1",
+      "rubric_items": 3,
+      "rubric_item_types": [
+        "text",
+        "text",
+        "text"
+      ],
+      "item_scores": [
+        0,
+        0,
+        0
+      ],
+      "failure_class": "none",
+      "note": "judge 逐条给出 0 与理由：报告没有回答 rubric 的三条事实（AlphaGeometry 的 25/30、1 亿条合成数据、trace_back.py 的 traceback 算法）⇒ 0.0 是**能力读数**，不是拒判。"
+    },
+    {
+      "task": "Chemistry_000",
+      "domain": "Chemistry",
+      "agent_seconds": 545,
+      "judge_seconds": 6.48,
+      "report_produced": true,
+      "report": {
+        "bytes": 3825,
+        "sha256": "a93107ff3042a28918bc64c4fa22718445b13f2a67c77cb5bdc12022f6777543",
+        "figures": 0
+      },
+      "score": 0.0,
+      "score_source": "harness",
+      "judge_status": "refused_modality",
+      "judge_model": "beam-free",
+      "judge_api_base": "https://opencode.ai/inference/go/openai/v1",
+      "rubric_items": 3,
+      "rubric_item_types": [
+        "image",
+        "text",
+        "text"
+      ],
+      "item_scores": [
+        0,
+        0,
+        0
+      ],
+      "failure_class": "none",
+      "note": "rubric 三条里第 1 条是 **image** ⇒ 纯文本 judge 收到图后被上游 400 拒（`supports text input only`）⇒ 这次 0.0 **不是读数**，是**判分器拒绝**。"
+    }
+  ],
+  "domains": [
+    "Chemistry",
+    "Math"
+  ],
+  "non_zero_reading": false,
+  "verdict": "BLOCKED",
+  "blocker": [
+    "① **判分器模态缺口**：本机没有 `JUDGE_*` 凭据；唯一可达的免费中转四个模型都是纯文本，而 RCB 的 rubric 普遍含图（Chemistry_000 实测被 400 拒）⇒ 3 任务里至少一半无法判分。",
+    "② **产品侧的真读数**：唯一可判的任务（Math_003）拿到 **0.0**，三条 rubric 全部未答 —— 本链的报告是「围绕方向的研究报告」，不回答任务书点名的事实。这与 EC-04 的 `W-10` 同源（分析链没有端到端跑通、RCB 适配器仍驱动 `direction_to_report_v1`）。",
+    "③ **不得凑分**：不换更简单任务、不改 rubric、不把「judge 拒绝」记成「0 分」。"
+  ],
+  "notes": [
+    "两次读数都是真跑：agent 子进程 + 基准自己的 `TaskRunner` / `score_workspace`，rubric 与评分逻辑未改。",
+    "`Math_003` 的 0.0 与公开榜不可比（judge 模型不同、任务只有 1 个）。",
+    "`Chemistry_000` 的 0.0 **不计入**任何汇总：它是判分器模态拒绝（证据见 `rubric_item_types`）。",
+    "证据驱动脚本 `scratch/verify_goal116_ec03.py` 的一个缺陷已登记：上游 400 被判成 score 0.0 而不是 `judge_error` —— 本文件用 `judge_status` 手工纠正，并把该缺陷写进残余。"
+  ],
+  "captured_at": "2026-11-26"
+}

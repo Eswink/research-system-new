@@ -2,7 +2,7 @@
 id: GOAL-20261125-117
 slug: full-stack-catch-up
 title: 全栈追赶——完成率先行 + 可复现审计接线 + 文献深度 + 假设发散 + 对外信誉面
-status: ACTIVE
+status: BLOCKED
 created_at: 2026-11-25
 updated_at: 2026-11-26
 owners:
@@ -143,7 +143,19 @@ exit_criteria:
     verify: >-
       支付 judge 一次/任务（手动、非 CI）；证据 JSON 的 `runs` 长度 == 3、
       `domains` 去重 ≥ 2、每条 `judge_model` 非空；反证：两次读数对调 ⇒ 判据红。
-    status: PENDING
+    status: BLOCKED
+    evidence: >-
+      `.cursor/plans/goals/evidence/GOAL-20261125-117-rcb-scale.json`（2 次真跑 / 2 学科，
+      **非零读数未达成**）。**Math_003**：judge 逐条判 0（三条 rubric 事实一条未答）⇒
+      `score=0.0`、`figures=0`、报告 4051 字节 —— 这是**能力读数**。**Chemistry_000**：
+      rubric 第 1 条是 **image**，免费中转的 judge 是纯文本 ⇒ 上游 **400
+      `supports text input only`** ⇒ 该 0.0 **不是读数**（`judge_status=refused_modality`）。
+      **结构性阻塞（两条，都点名）**：① 本机无 `JUDGE_*`，唯一可达的免费中转四个模型全为
+      纯文本，而 RCB rubric 普遍含图 ⇒ 3 任务里至少一半无法判分；② 唯一可判的任务拿 0，
+      根因是本链的报告不回答任务书点名的事实（与 `W-10` 同源：RCB 适配器仍驱动
+      `direction_to_report_v1`，分析链未端到端跑）。
+      按 EC-05 的处置条款：**不改判据、不换任务凑分、不把拒判记成 0 分** ⇒ BLOCKED。
+      附带发现（记进残余 `W-11`）：取证件把上游 400 读成 `score=0.0` 而不是 `judge_error`。
   - id: EC-06
     criterion: >-
       **对外信誉面**：根目录 `LICENSE` = **AGPL-3.0 全文**；`README.md` 顶部新增
@@ -325,6 +337,7 @@ EC-01 完成率基线（只取读数）→ EC-02 完成率 ≥70% → EC-03 审�
 | 2 | PLAN-20261125-120（W-5 / W-6） | `f029e682`(W-5) / `b0a4e6d0`(W-6) | 定向套件 1208 passed / 72 skipped（orchestration+adapters+contracts）；e2e 会话面 32 passed；`ruff`/`format`/`mypy` 全绿（1475 源文件）；W-5 判据 2 条、W-6 判据 8 条，按压各恰红 | —（未推送；批次收口统一推送） | W-5 工具说明 / W-6 交付物形状违约的一次有界重问（会话机件拆到 `session_run.py`） | **EC-02 PASS（14/15 = 0.9333）**；EC-03…05、07、08 未起 | cycle 3 = EC-03（审计员接线） |
 | 3 | PLAN-20261126-121（EC-03 审计员接线） | `8052c9e2` / `0e53460e` / `2fea7bd5` / `0ea1e026` / `d2850956` | 定向套件 3080 passed / 73 skipped（tooling+contracts+orchestration+两条 e2e）；`ruff`/`format`/`mypy` 全绿（1489 文件）；审计判据 11 条 + 两条按压；真实旗舰 run 十二相全绿、复检 9/9 PASS | —（未推送；批次收口统一推送） | 新增 `audit` 相 + `TaskContract.audit` 声明位 + `audit_task.py` + `tools/verify_run_reproducibility.py` + `reproducibility_auditor` 的 agent 绑定 | **EC-03 PASS**；EC-04/05/07/08 未起 | cycle 4 = EC-04（分析能力） |
 | 4 | PLAN-20261126-122（EC-04 分析能力） | `437d5db0` / `61d2384e` / `9a207bc6` | 镜像判据 4 条（真 docker + `--network none`）；协议判据 5 条（含 AUTHORED 四向）；`tests/application/experiments` + `tests/contracts` **867 passed / 72 skipped**；`ruff`/`format`/`mypy` 全绿（1481 文件） | —（未推送；批次收口统一推送） | `Dockerfile.analysis` + 出厂分析脚本 + 五相协议 + 五份合约 + `ANALYSIS_IMAGE` 常量 | **EC-04 PASS**；EC-05/07/08 未起 | cycle 5 = EC-05（RCB 非零 + 3 任务 / ≥2 学科） |
+| 5 | （EC-05 无独立子 PLAN：只取读数，不改产品） | 见台账 | 两次真跑（Math_003 / Chemistry_000，2 学科）；`judge=beam-free`（免费中转，纯文本）；Math_003 **0.0**、Chemistry_000 **judge 400 拒判** | —（未推送；批次收口统一推送） | — | **EC-05 BLOCKED**（非零未达成：判分器模态缺口 + 报告不答任务事实）；EC-07/08 未起 | 无（GOAL 终止：BLOCKED） |
 
 ## 状态历史
 
@@ -363,16 +376,6 @@ EC-01 完成率基线（只取读数）→ EC-02 完成率 ≥70% → EC-03 审�
 - `W-7`（本轮实测）**SDK 会话可以「无事件的 FAILED」**：1/15 的重跑里会话终态是 FAILED
   而事件流里没有任何错误事件 ⇒ 兜底文本只能是 `session ended with session.failed`，
   根因不可归因（本轮已保证**不为空**，但没有更多信息）。
-- `W-10`（cycle 4 实测）**分析链的数据面与端到端未接通**：`analysis_group_comparison.py`
-  在容器内按固定 seed **生成**数据集再分析 ⇒ 证明的是「分析栈在沙盒里能跑、产物真的落库」，
-  **不是**「用户数据能进来」；`analysis_to_report_v1` 的五相**尚未端到端跑过**
-  （协议编译零 finding、每相合约与跨相输入都在，但缺一版按相回放的 mock/实测）。
-  两件都属下一轮：外部数据面（workspace 上传 → 声明输入）与「模型自写脚本进容器」
-  （`AUTHORED` 的真实执行面）同源，需一条 workspace 数据面 + 供应链判据。
-- `W-9`（cycle 2 实测）**一次重问只说首个违约**：`author_response` 第一版缺
-  `author_responses` 块 ⇒ 重问把「缺块」交给它；第二版带上了块，却在
-  `revised_manuscript.results` 漏了引用标记 ⇒ 汇编器照旧拒绝（14/15 里那 1 条）。
-  候选修法：重问说明**枚举该契约的全部形状要求**（块在场 + Results 带标记），一次说清。
 - `W-8`（本轮实测，**既有**）：`services/api/dto/projects.py` import 了
   `packages.domain.projects.MAX_PROJECT_DIRECTION_LENGTH` ⇒ `importlinter.api` 的
   「API DTO must not import packages」**判负**。git 证据：该 import 来自
@@ -380,6 +383,22 @@ EC-01 完成率基线（只取读数）→ EC-02 完成率 ≥70% → EC-03 审�
   修法要动 DTO 的校验位置（DTO 层的 `max_length` 移进域层，或本地重复一个带判据的
   字面量），属下一轮的边界修复，本轮不改（改 DTO 会牵动 OpenAPI 快照与 422 语义）。
 
+- `W-9`（cycle 2 实测）**一次重问只说首个违约**：`author_response` 第一版缺
+  `author_responses` 块 ⇒ 重问把「缺块」交给它；第二版带上了块，却在
+  `revised_manuscript.results` 漏了引用标记 ⇒ 汇编器照旧拒绝（14/15 里那 1 条）。
+  候选修法：重问说明**枚举该契约的全部形状要求**（块在场 + Results 带标记），一次说清。
+- `W-10`（cycle 4 实测）**分析链的数据面与端到端未接通**：`analysis_group_comparison.py`
+  在容器内按固定 seed **生成**数据集再分析 ⇒ 证明的是「分析栈在沙盒里能跑、产物真的落库」，
+  **不是**「用户数据能进来」；`analysis_to_report_v1` 的五相**尚未端到端跑过**
+  （协议编译零 finding、每相合约与跨相输入都在，但缺一版按相回放的 mock/实测）。
+  两件都属下一轮：外部数据面（workspace 上传 → 声明输入）与「模型自写脚本进容器」
+  （`AUTHORED` 的真实执行面）同源，需一条 workspace 数据面 + 供应链判据。
+- `W-11`（cycle 5 实测）**取证件把「判分器拒绝」读成「0 分」**：
+  `scratch/verify_goal116_ec03.py` 在 `score_workspace` 抛上游 400 时仍写
+  `score=0.0 / score_source=harness`，而 `judge_error` 为 `None` —— 于是「rubric 含图、
+  judge 纯文本」这种**模态拒绝**在制品里和「真的 0 分」不可区分。本轮靠 `rubric_item_types`
+  与上游日志人工分辨，并把 `judge_status` 写进证据；修法（把厂商 400/5xx 映射成
+  `judge_error`）留给下一轮 —— 它属取证工具，不影响产品读数。
 ### 未覆盖范围
 
 - `U-1` judge 是 LLM 且换模型不可比 ⇒ 分数不能与公开榜并列展示。
@@ -446,3 +465,7 @@ EC-01 完成率基线（只取读数）→ EC-02 完成率 ≥70% → EC-03 审�
   `AUTHORED_ALLOWED_BY_DEFAULT` 逐字仍 `False`，四向判据钉住放行口。
   **如实登记**：数据集由脚本在容器内按 seed 生成（不是用户数据）；五相链**尚未端到端跑**
   —— 两件同属 `W-10`。
+- 2026-11-26（cycle 5）：EC-05 真跑两次（Math_003 / Chemistry_000，2 学科）。
+  **非零读数未达成**：可判的那次 **0.0**（报告不回答 rubric 的事实）；含图的那次被
+  纯文本 judge **400 拒判**。按 EC-05 的条款（不改判据、不换任务凑分）⇒ **EC-05 BLOCKED**，
+  并按 GOAL 的终止条款（EC-05 扩量仍全为 0）⇒ **GOAL BLOCKED**。
