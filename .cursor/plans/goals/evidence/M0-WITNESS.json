@@ -420,7 +420,7 @@
       },
       {
         "path": ".cursor/memory/INDEX.md",
-        "sha256": "be6f0d99e5120857723e92b60b8fd4ada49fc97f"
+        "sha256": "4b31f957a639dae157ff301469c1dc61bb2c2de9"
       },
       {
         "path": ".cursor/memory/entries/.gitkeep",
@@ -1399,8 +1399,12 @@
         "sha256": "dca89b5f26193a429815353953a0b466edaeccd8"
       },
       {
+        "path": ".cursor/memory/entries/MEM-20261126-245-deterministic-phase-artifacts-need-a-claim.md",
+        "sha256": "e71af61ab5114cb7c4586c6966f88b78bb0e0eff"
+      },
+      {
         "path": ".cursor/plans/ALL_PLAN.md",
-        "sha256": "6fd4ce0f23545f94c816a2d984801037f42d5924"
+        "sha256": "40bcb22481532fbddb851b2b9a89b30c834cd2db"
       },
       {
         "path": ".cursor/plans/archive/PLAN-20260810-001-cursor-governance-bootstrap.md",
@@ -1900,7 +1904,7 @@
       },
       {
         "path": ".cursor/plans/goals/GOAL-20261125-117-full-stack-catch-up.md",
-        "sha256": "437b98cfb1a334f5a21ff1d9442cf9a985b92ff3"
+        "sha256": "3f4993b0f1a75a21856a29e63e08b26a50f148d3"
       },
       {
         "path": ".cursor/plans/goals/MAINLINE.md",
@@ -3105,6 +3109,14 @@
       {
         "path": ".cursor/plans/goals/evidence/GOAL-20261125-117-completion-rerun.json",
         "sha256": "6fbb0f7de32b9db9ee759b0bfae59ae35a818d3a"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261125-117-completion-rerun2.json",
+        "sha256": "88bb982c0a01d334fd10690e8ef746e68b949301"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261125-117-ec03-audit-live.json",
+        "sha256": "fe45ced2fbee0cb195eab7c2214800d562ca1def"
       },
       {
         "path": ".cursor/plans/m12-r1_remediation_plan_aaca9616.plan.md",
@@ -4655,6 +4667,10 @@
         "sha256": "6fdb48bb805a542e9e25328a8c3ca6c42ecbba40"
       },
       {
+        "path": ".cursor/plans/rechecks/RECHECK-20261126-121-audit-phase-and-reproducibility-audit.md",
+        "sha256": "8803d1407f4f286bf2f38a1c000d8aab08d19507"
+      },
+      {
         "path": ".cursor/plans/research_console_全站重建_9c821507.plan.md",
         "sha256": "19ad4a08c9b0062e24bf71781b2edd7591062bd7"
       },
@@ -6132,7 +6148,11 @@
       },
       {
         "path": ".cursor/plans/tasks/PLAN-20261125-120-full-stack-catch-up.md",
-        "sha256": "3c62e6a3290c3afb7bcf000d6f6a50e3c336e607"
+        "sha256": "9797072c1a4b372db100fe4f8059e4167d4f5b59"
+      },
+      {
+        "path": ".cursor/plans/tasks/PLAN-20261126-121-audit-phase-and-reproducibility-audit.md",
+        "sha256": "50e1b85f130b08b27a9eaf962f1c72ea950089d5"
       },
       {
         "path": ".cursor/plans/控制台高保真重建_9be64bbc.plan.md",
@@ -6488,7 +6508,7 @@
       },
       {
         "path": "adapters/contracts/tasks_loaders.py",
-        "sha256": "e1c56d5d5b2eb4d16dfda1ba31eb472f590b06b6"
+        "sha256": "6796f3d3ff4b2c13079a26bcb5299caeb1192f40"
       },
       {
         "path": "adapters/execution/__init__.py",
@@ -6688,7 +6708,7 @@
       },
       {
         "path": "adapters/openhands/session_builder.py",
-        "sha256": "5620280f17199c30e9a98c10c765d52f669c7792"
+        "sha256": "c190934098fa923e646062c3c3590a4e2d8e96ea"
       },
       {
         "path": "adapters/openhands/session_tool_invocation.py",
@@ -6696,7 +6716,7 @@
       },
       {
         "path": "adapters/openhands/session_tools.py",
-        "sha256": "7946d96d643075c045c60ff3ad3554aedbaf2d39"
+        "sha256": "0de54687b4526e78f22b9786fe7599f89f629554"
       },
       {
         "path": "adapters/openhands/session_types.py",
@@ -13112,7 +13132,7 @@
       },
       {
         "path": "docs/product/PRD.md",
-        "sha256": "e65ddd2a1a0b07cf893edeeb4b911197d7259092"
+        "sha256": "c21abfd911e7c97fce80f1d532713f86798f5165"
       },
       {
         "path": "docs/product/PRD_GAP_ANALYSIS.md",
@@ -14176,7 +14196,7 @@
       },
       {
         "path": "examples/config/agents.yaml",
-        "sha256": "3db408cb683a8417d638bf9cc57a8df957ce26a2"
+        "sha256": "060f58d123dc28af5a965975513ef63f2da35f76"
       },
       {
         "path": "examples/config/autonomy_levels.yaml",
@@ -14280,7 +14300,7 @@
       },
       {
         "path": "examples/contracts/task_contracts.yaml",
-        "sha256": "4b95709d0cfccd68a45568499c07c91d5b9e8d35"
+        "sha256": "34ea42a4ed02e54dd189226d4d2b8e7fa4d70499"
       },
       {
         "path": "examples/contracts/toolpack_europe_pmc.yaml",
@@ -14364,7 +14384,7 @@
       },
       {
         "path": "examples/protocols/direction_to_manuscript_v1.yaml",
-        "sha256": "e3f681edf99478bea01ab0a4482607acb46d6275"
+        "sha256": "1269bf8e83e0cc99fa40d5e7bcdaefda823363f9"
       },
       {
         "path": "examples/protocols/direction_to_question_v1.yaml",
@@ -14916,7 +14936,7 @@
       },
       {
         "path": "packages/application/ports/agent_runtime.py",
-        "sha256": "0182df380f331b6970592201928653f36bc5cdcc"
+        "sha256": "cd38e80441a7a1a3acc067e93379ffb19e9b440e"
       },
       {
         "path": "packages/application/ports/agent_store.py",
@@ -15195,6 +15215,10 @@
         "sha256": "af3147a72a70b2958fec56923344150875dad45a"
       },
       {
+        "path": "packages/application/run_orchestration/audit_task.py",
+        "sha256": "a5a430c9473c06c91b3d97d7d216c9d2fff3b197"
+      },
+      {
         "path": "packages/application/run_orchestration/budget_adjust.py",
         "sha256": "672ceed28eed6dc8d3719b8bffb94540942b08f3"
       },
@@ -15227,8 +15251,12 @@
         "sha256": "dc0f1e76fb5fed8d53ad607cddf1c8fa18b644df"
       },
       {
+        "path": "packages/application/run_orchestration/deliverable_reask.py",
+        "sha256": "ecff96412cd3cf68e0d9a32f8502e0ebd0828a3f"
+      },
+      {
         "path": "packages/application/run_orchestration/dependencies.py",
-        "sha256": "b5103d7e9d7cfa52b712a1f8d98b2e078f00321a"
+        "sha256": "e7f199ea66af47176ea08ee44b7ddb1418d971ab"
       },
       {
         "path": "packages/application/run_orchestration/evaluation_gate.py",
@@ -15328,7 +15356,7 @@
       },
       {
         "path": "packages/application/run_orchestration/phase_runner.py",
-        "sha256": "7053b12a7bf8f9606bddea71e81e9bd875c99fcb"
+        "sha256": "4166fd61d31d5ad6656d5f2c34fe6408b7aa2e13"
       },
       {
         "path": "packages/application/run_orchestration/prior_knowledge.py",
@@ -15388,7 +15416,7 @@
       },
       {
         "path": "packages/application/run_orchestration/retrieval_prompt.py",
-        "sha256": "7f9d9a94fddc0043f8a16604da683ac81ac1e6cd"
+        "sha256": "926af6148620e2a89e3bc1c017c570e0dbf1dc55"
       },
       {
         "path": "packages/application/run_orchestration/review_attribution.py",
@@ -15436,7 +15464,7 @@
       },
       {
         "path": "packages/application/run_orchestration/runner_wiring.py",
-        "sha256": "1eecb05cf4cd321418ec0909eac648ac8f5cc60f"
+        "sha256": "bec862310bffd8e1f9900ee2956bdab387e9dec5"
       },
       {
         "path": "packages/application/run_orchestration/runtime_fingerprint.py",
@@ -15459,6 +15487,10 @@
         "sha256": "fcba657691b4fc736cd96d54981139bad8daa5d5"
       },
       {
+        "path": "packages/application/run_orchestration/session_run.py",
+        "sha256": "57f3b8f93cd60c33454ab7e0bea097228ca6446e"
+      },
+      {
         "path": "packages/application/run_orchestration/snapshot_migration.py",
         "sha256": "b2a01f5f7f86012d844aa327197162b053429211"
       },
@@ -15476,11 +15508,11 @@
       },
       {
         "path": "packages/application/run_orchestration/task_dispatch.py",
-        "sha256": "b4446a95c091c6c904a70445ef8cc69e1f9b345b"
+        "sha256": "785da3e07177678acefcfde4ce0570b08b737442"
       },
       {
         "path": "packages/application/run_orchestration/task_executor.py",
-        "sha256": "59a6d9040771a5a80a7af4f2da5640bab70998d8"
+        "sha256": "6c5da63f4d54be95d1d98576be2a574502ee5f1c"
       },
       {
         "path": "packages/application/run_orchestration/task_phase_helpers.py",
@@ -15716,7 +15748,7 @@
       },
       {
         "path": "packages/domain/tasks.py",
-        "sha256": "74f30c5cc085fa003e3e8d129811f9ec2ae696d8"
+        "sha256": "d2d277578f78727609e227ad0b488ede04d164c4"
       },
       {
         "path": "packages/domain/team_plan.py",
@@ -15860,7 +15892,7 @@
       },
       {
         "path": "schemas/task-contract.schema.json",
-        "sha256": "76424025da377d4dba03dc654e6fb1c9b80765d6"
+        "sha256": "aa5e757851f59fc9ec10255aa53e381775b3525c"
       },
       {
         "path": "schemas/team-template.schema.json",
@@ -16040,7 +16072,7 @@
       },
       {
         "path": "services/api/executor_wiring.py",
-        "sha256": "6068547d7ef910b156f4c19929e43d6f9e014df8"
+        "sha256": "c069d94eaef1ba1f1bf2aab66db62e426be4588f"
       },
       {
         "path": "services/api/experiment_factories.py",
@@ -16152,7 +16184,7 @@
       },
       {
         "path": "services/api/report_support.py",
-        "sha256": "c08fd9b9d5030f04e210b6b20dfaef2dd5028928"
+        "sha256": "f03482bc25b4ce754d522984b9851d00898964dd"
       },
       {
         "path": "services/api/retrieval_context_support.py",
@@ -16576,7 +16608,7 @@
       },
       {
         "path": "tests/adapters/openhands/test_session_tool_face_is_usable.py",
-        "sha256": "2309b5f0d2a1148ccf5f3cdb3f13b22e27d5d3b0"
+        "sha256": "7dd977a811ae5ae6c2449569032efd43ab403a30"
       },
       {
         "path": "tests/adapters/openhands/test_session_tool_reaches_executor.py",
@@ -17475,6 +17507,10 @@
         "sha256": "7e43bd814d746fa556f8bf6e4f2c37446c264362"
       },
       {
+        "path": "tests/application/run_orchestration/support_audit_verifier.py",
+        "sha256": "f263e268985b8dd52272e0968d66cda0f8d2de98"
+      },
+      {
         "path": "tests/application/run_orchestration/test_ablation_observations.py",
         "sha256": "8aab0720ed56fd741fe702d75161c2f8ffb0110e"
       },
@@ -17489,6 +17525,10 @@
       {
         "path": "tests/application/run_orchestration/test_advisory_panel_read_face.py",
         "sha256": "f533e9e57c532248a622232e1c0da12c0f4d3717"
+      },
+      {
+        "path": "tests/application/run_orchestration/test_audit_task.py",
+        "sha256": "27b1ee72d971c814a1455fa585c3ab9e10b7e880"
       },
       {
         "path": "tests/application/run_orchestration/test_cancel_accounting.py",
@@ -17509,6 +17549,10 @@
       {
         "path": "tests/application/run_orchestration/test_declared_consumption.py",
         "sha256": "8c896744821dc721fa7909f59d316b76ded7b6cb"
+      },
+      {
+        "path": "tests/application/run_orchestration/test_deliverable_reask.py",
+        "sha256": "06a7202535f43ff6dd28a985cd8896e621737816"
       },
       {
         "path": "tests/application/run_orchestration/test_direction_to_report_cross_phase_edges.py",
@@ -18336,7 +18380,7 @@
       },
       {
         "path": "tests/contracts/test_direction_to_manuscript_protocol.py",
-        "sha256": "2800955d4f6ef12b1efe9831a7a1554159950243"
+        "sha256": "f0f70885deb6c5fb4655f65402edd65ecd8e8a15"
       },
       {
         "path": "tests/contracts/test_direction_to_question_protocol.py",
@@ -18688,7 +18732,7 @@
       },
       {
         "path": "tests/e2e/direction_to_manuscript_support.py",
-        "sha256": "ba9b5f33490b9ff8cb734e0e8014f74195c5e7ed"
+        "sha256": "7cf5e2ce017d909bb28fd6fc947ed9e1d5951583"
       },
       {
         "path": "tests/e2e/direction_to_report_live_support.py",
@@ -18796,7 +18840,7 @@
       },
       {
         "path": "tests/e2e/test_direction_to_manuscript_product_path.py",
-        "sha256": "909f172254e6b45619bc146b1be5492a187add75"
+        "sha256": "81806645014db8ed14b40a4b62a89a771d58b6a2"
       },
       {
         "path": "tests/e2e/test_direction_to_question_to_retrieval.py",
@@ -19085,6 +19129,10 @@
       {
         "path": "tests/e2e/test_session_tool_call_on_the_default_assembly.py",
         "sha256": "84ea808220d6109d3908fe8e9da893a45aef8418"
+      },
+      {
+        "path": "tests/e2e/test_the_audit_phase_runs_on_the_product_path.py",
+        "sha256": "6220a74f218b18b78f12f725b0e5fc4e07216dda"
       },
       {
         "path": "tests/e2e/test_the_manuscript_chain_runs_live.py",
@@ -19548,7 +19596,7 @@
       },
       {
         "path": "tests/tooling/prd_claim_arms.py",
-        "sha256": "d7335d7b2315bc8b0d881c2b0bc414c724c23f0b"
+        "sha256": "2f2005d83c0074996f3fde41770edb34b8dd1492"
       },
       {
         "path": "tests/tooling/prd_claim_checks.py",
@@ -19760,7 +19808,7 @@
       },
       {
         "path": "tests/tooling/test_tooling_scripts_meet_product_gates.py",
-        "sha256": "a44b4d9af1b3e79f03f4ee559cc492c603c14bf8"
+        "sha256": "83dca876aac1d8643e19db85eb786628b24fe259"
       },
       {
         "path": "tests/tooling/test_toolpack_capability_policy_pending.py",
@@ -20252,7 +20300,7 @@
       },
       {
         "path": "tools/goal077_closeout_assertions.py",
-        "sha256": "a0b321a75b37b4c115f4d39c04c2dfd8d83fef15"
+        "sha256": "40f99e89ffbe476951b4d3acffcb999bee2a2c94"
       },
       {
         "path": "tools/goal078_closeout_assertions.py",
@@ -20344,7 +20392,7 @@
       },
       {
         "path": "tools/goal099_closeout_assertions.py",
-        "sha256": "fe55f543f81298342e73bcc0caff84bbfe540423"
+        "sha256": "777a749580a638e726d2b18603e4b2611703db72"
       },
       {
         "path": "tools/goal100_closeout_assertions.py",
@@ -20408,7 +20456,7 @@
       },
       {
         "path": "tools/goal113_closeout_assertions.py",
-        "sha256": "be2f24e94aa932da914dba5b880bc4011a4ad506"
+        "sha256": "e91ff0a4efccec5785e7dc708fff747ae8dac6fd"
       },
       {
         "path": "tools/goal114_closeout_assertions.py",
@@ -20424,11 +20472,11 @@
       },
       {
         "path": "tools/goal117_closeout_assertions.py",
-        "sha256": "f35773a814b45ae6ca9abec2885868cf42897494"
+        "sha256": "1da5d43b8297eb76b22372f7df47fdb42e2c1947"
       },
       {
         "path": "tools/goal117_completion_baseline.py",
-        "sha256": "a470f124909dbbf665af673fd4b9fc44c669c484"
+        "sha256": "b0a67658f961ba986ba8b6fb752e68295e9b6e5f"
       },
       {
         "path": "tools/m12_ncbi_smoke.py",
@@ -20939,6 +20987,10 @@
         "sha256": "83bde07d2f997b283bfde5cb0df17b314440b17f"
       },
       {
+        "path": "tools/verify_run_reproducibility.py",
+        "sha256": "db0507461f6c99e9a4ee335e90c8036c17c539ac"
+      },
+      {
         "path": "tools/zcode-hooks/skill_index_context.py",
         "sha256": "3eb6b7291ba98e2b0715b152b3a1108e66e9aca4"
       },
@@ -20951,7 +21003,7 @@
         "sha256": "73d257d05a4ece925392ad6652f96bcbe0ed9152"
       }
     ],
-    "head": "6cb9643ea3279961df1f69cd99bd11283aeae341"
+    "head": "716a04a9b4e41c09f109f94833a04eefd45d6035"
   },
   "fingerprint_before": {
     "files": [
@@ -21373,7 +21425,7 @@
       },
       {
         "path": ".cursor/memory/INDEX.md",
-        "sha256": "be6f0d99e5120857723e92b60b8fd4ada49fc97f"
+        "sha256": "4b31f957a639dae157ff301469c1dc61bb2c2de9"
       },
       {
         "path": ".cursor/memory/entries/.gitkeep",
@@ -22352,8 +22404,12 @@
         "sha256": "dca89b5f26193a429815353953a0b466edaeccd8"
       },
       {
+        "path": ".cursor/memory/entries/MEM-20261126-245-deterministic-phase-artifacts-need-a-claim.md",
+        "sha256": "e71af61ab5114cb7c4586c6966f88b78bb0e0eff"
+      },
+      {
         "path": ".cursor/plans/ALL_PLAN.md",
-        "sha256": "6fd4ce0f23545f94c816a2d984801037f42d5924"
+        "sha256": "40bcb22481532fbddb851b2b9a89b30c834cd2db"
       },
       {
         "path": ".cursor/plans/archive/PLAN-20260810-001-cursor-governance-bootstrap.md",
@@ -22853,7 +22909,7 @@
       },
       {
         "path": ".cursor/plans/goals/GOAL-20261125-117-full-stack-catch-up.md",
-        "sha256": "437b98cfb1a334f5a21ff1d9442cf9a985b92ff3"
+        "sha256": "3f4993b0f1a75a21856a29e63e08b26a50f148d3"
       },
       {
         "path": ".cursor/plans/goals/MAINLINE.md",
@@ -24058,6 +24114,14 @@
       {
         "path": ".cursor/plans/goals/evidence/GOAL-20261125-117-completion-rerun.json",
         "sha256": "6fbb0f7de32b9db9ee759b0bfae59ae35a818d3a"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261125-117-completion-rerun2.json",
+        "sha256": "88bb982c0a01d334fd10690e8ef746e68b949301"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261125-117-ec03-audit-live.json",
+        "sha256": "fe45ced2fbee0cb195eab7c2214800d562ca1def"
       },
       {
         "path": ".cursor/plans/m12-r1_remediation_plan_aaca9616.plan.md",
@@ -25608,6 +25672,10 @@
         "sha256": "6fdb48bb805a542e9e25328a8c3ca6c42ecbba40"
       },
       {
+        "path": ".cursor/plans/rechecks/RECHECK-20261126-121-audit-phase-and-reproducibility-audit.md",
+        "sha256": "8803d1407f4f286bf2f38a1c000d8aab08d19507"
+      },
+      {
         "path": ".cursor/plans/research_console_全站重建_9c821507.plan.md",
         "sha256": "19ad4a08c9b0062e24bf71781b2edd7591062bd7"
       },
@@ -27085,7 +27153,11 @@
       },
       {
         "path": ".cursor/plans/tasks/PLAN-20261125-120-full-stack-catch-up.md",
-        "sha256": "3c62e6a3290c3afb7bcf000d6f6a50e3c336e607"
+        "sha256": "9797072c1a4b372db100fe4f8059e4167d4f5b59"
+      },
+      {
+        "path": ".cursor/plans/tasks/PLAN-20261126-121-audit-phase-and-reproducibility-audit.md",
+        "sha256": "50e1b85f130b08b27a9eaf962f1c72ea950089d5"
       },
       {
         "path": ".cursor/plans/控制台高保真重建_9be64bbc.plan.md",
@@ -27441,7 +27513,7 @@
       },
       {
         "path": "adapters/contracts/tasks_loaders.py",
-        "sha256": "e1c56d5d5b2eb4d16dfda1ba31eb472f590b06b6"
+        "sha256": "6796f3d3ff4b2c13079a26bcb5299caeb1192f40"
       },
       {
         "path": "adapters/execution/__init__.py",
@@ -27641,7 +27713,7 @@
       },
       {
         "path": "adapters/openhands/session_builder.py",
-        "sha256": "5620280f17199c30e9a98c10c765d52f669c7792"
+        "sha256": "c190934098fa923e646062c3c3590a4e2d8e96ea"
       },
       {
         "path": "adapters/openhands/session_tool_invocation.py",
@@ -27649,7 +27721,7 @@
       },
       {
         "path": "adapters/openhands/session_tools.py",
-        "sha256": "7946d96d643075c045c60ff3ad3554aedbaf2d39"
+        "sha256": "0de54687b4526e78f22b9786fe7599f89f629554"
       },
       {
         "path": "adapters/openhands/session_types.py",
@@ -34065,7 +34137,7 @@
       },
       {
         "path": "docs/product/PRD.md",
-        "sha256": "e65ddd2a1a0b07cf893edeeb4b911197d7259092"
+        "sha256": "c21abfd911e7c97fce80f1d532713f86798f5165"
       },
       {
         "path": "docs/product/PRD_GAP_ANALYSIS.md",
@@ -35129,7 +35201,7 @@
       },
       {
         "path": "examples/config/agents.yaml",
-        "sha256": "3db408cb683a8417d638bf9cc57a8df957ce26a2"
+        "sha256": "060f58d123dc28af5a965975513ef63f2da35f76"
       },
       {
         "path": "examples/config/autonomy_levels.yaml",
@@ -35233,7 +35305,7 @@
       },
       {
         "path": "examples/contracts/task_contracts.yaml",
-        "sha256": "4b95709d0cfccd68a45568499c07c91d5b9e8d35"
+        "sha256": "34ea42a4ed02e54dd189226d4d2b8e7fa4d70499"
       },
       {
         "path": "examples/contracts/toolpack_europe_pmc.yaml",
@@ -35317,7 +35389,7 @@
       },
       {
         "path": "examples/protocols/direction_to_manuscript_v1.yaml",
-        "sha256": "e3f681edf99478bea01ab0a4482607acb46d6275"
+        "sha256": "1269bf8e83e0cc99fa40d5e7bcdaefda823363f9"
       },
       {
         "path": "examples/protocols/direction_to_question_v1.yaml",
@@ -35869,7 +35941,7 @@
       },
       {
         "path": "packages/application/ports/agent_runtime.py",
-        "sha256": "0182df380f331b6970592201928653f36bc5cdcc"
+        "sha256": "cd38e80441a7a1a3acc067e93379ffb19e9b440e"
       },
       {
         "path": "packages/application/ports/agent_store.py",
@@ -36148,6 +36220,10 @@
         "sha256": "af3147a72a70b2958fec56923344150875dad45a"
       },
       {
+        "path": "packages/application/run_orchestration/audit_task.py",
+        "sha256": "a5a430c9473c06c91b3d97d7d216c9d2fff3b197"
+      },
+      {
         "path": "packages/application/run_orchestration/budget_adjust.py",
         "sha256": "672ceed28eed6dc8d3719b8bffb94540942b08f3"
       },
@@ -36180,8 +36256,12 @@
         "sha256": "dc0f1e76fb5fed8d53ad607cddf1c8fa18b644df"
       },
       {
+        "path": "packages/application/run_orchestration/deliverable_reask.py",
+        "sha256": "ecff96412cd3cf68e0d9a32f8502e0ebd0828a3f"
+      },
+      {
         "path": "packages/application/run_orchestration/dependencies.py",
-        "sha256": "b5103d7e9d7cfa52b712a1f8d98b2e078f00321a"
+        "sha256": "e7f199ea66af47176ea08ee44b7ddb1418d971ab"
       },
       {
         "path": "packages/application/run_orchestration/evaluation_gate.py",
@@ -36281,7 +36361,7 @@
       },
       {
         "path": "packages/application/run_orchestration/phase_runner.py",
-        "sha256": "7053b12a7bf8f9606bddea71e81e9bd875c99fcb"
+        "sha256": "4166fd61d31d5ad6656d5f2c34fe6408b7aa2e13"
       },
       {
         "path": "packages/application/run_orchestration/prior_knowledge.py",
@@ -36341,7 +36421,7 @@
       },
       {
         "path": "packages/application/run_orchestration/retrieval_prompt.py",
-        "sha256": "7f9d9a94fddc0043f8a16604da683ac81ac1e6cd"
+        "sha256": "926af6148620e2a89e3bc1c017c570e0dbf1dc55"
       },
       {
         "path": "packages/application/run_orchestration/review_attribution.py",
@@ -36389,7 +36469,7 @@
       },
       {
         "path": "packages/application/run_orchestration/runner_wiring.py",
-        "sha256": "1eecb05cf4cd321418ec0909eac648ac8f5cc60f"
+        "sha256": "bec862310bffd8e1f9900ee2956bdab387e9dec5"
       },
       {
         "path": "packages/application/run_orchestration/runtime_fingerprint.py",
@@ -36412,6 +36492,10 @@
         "sha256": "fcba657691b4fc736cd96d54981139bad8daa5d5"
       },
       {
+        "path": "packages/application/run_orchestration/session_run.py",
+        "sha256": "57f3b8f93cd60c33454ab7e0bea097228ca6446e"
+      },
+      {
         "path": "packages/application/run_orchestration/snapshot_migration.py",
         "sha256": "b2a01f5f7f86012d844aa327197162b053429211"
       },
@@ -36429,11 +36513,11 @@
       },
       {
         "path": "packages/application/run_orchestration/task_dispatch.py",
-        "sha256": "b4446a95c091c6c904a70445ef8cc69e1f9b345b"
+        "sha256": "785da3e07177678acefcfde4ce0570b08b737442"
       },
       {
         "path": "packages/application/run_orchestration/task_executor.py",
-        "sha256": "59a6d9040771a5a80a7af4f2da5640bab70998d8"
+        "sha256": "6c5da63f4d54be95d1d98576be2a574502ee5f1c"
       },
       {
         "path": "packages/application/run_orchestration/task_phase_helpers.py",
@@ -36669,7 +36753,7 @@
       },
       {
         "path": "packages/domain/tasks.py",
-        "sha256": "74f30c5cc085fa003e3e8d129811f9ec2ae696d8"
+        "sha256": "d2d277578f78727609e227ad0b488ede04d164c4"
       },
       {
         "path": "packages/domain/team_plan.py",
@@ -36813,7 +36897,7 @@
       },
       {
         "path": "schemas/task-contract.schema.json",
-        "sha256": "76424025da377d4dba03dc654e6fb1c9b80765d6"
+        "sha256": "aa5e757851f59fc9ec10255aa53e381775b3525c"
       },
       {
         "path": "schemas/team-template.schema.json",
@@ -36993,7 +37077,7 @@
       },
       {
         "path": "services/api/executor_wiring.py",
-        "sha256": "6068547d7ef910b156f4c19929e43d6f9e014df8"
+        "sha256": "c069d94eaef1ba1f1bf2aab66db62e426be4588f"
       },
       {
         "path": "services/api/experiment_factories.py",
@@ -37105,7 +37189,7 @@
       },
       {
         "path": "services/api/report_support.py",
-        "sha256": "c08fd9b9d5030f04e210b6b20dfaef2dd5028928"
+        "sha256": "f03482bc25b4ce754d522984b9851d00898964dd"
       },
       {
         "path": "services/api/retrieval_context_support.py",
@@ -37529,7 +37613,7 @@
       },
       {
         "path": "tests/adapters/openhands/test_session_tool_face_is_usable.py",
-        "sha256": "2309b5f0d2a1148ccf5f3cdb3f13b22e27d5d3b0"
+        "sha256": "7dd977a811ae5ae6c2449569032efd43ab403a30"
       },
       {
         "path": "tests/adapters/openhands/test_session_tool_reaches_executor.py",
@@ -38428,6 +38512,10 @@
         "sha256": "7e43bd814d746fa556f8bf6e4f2c37446c264362"
       },
       {
+        "path": "tests/application/run_orchestration/support_audit_verifier.py",
+        "sha256": "f263e268985b8dd52272e0968d66cda0f8d2de98"
+      },
+      {
         "path": "tests/application/run_orchestration/test_ablation_observations.py",
         "sha256": "8aab0720ed56fd741fe702d75161c2f8ffb0110e"
       },
@@ -38442,6 +38530,10 @@
       {
         "path": "tests/application/run_orchestration/test_advisory_panel_read_face.py",
         "sha256": "f533e9e57c532248a622232e1c0da12c0f4d3717"
+      },
+      {
+        "path": "tests/application/run_orchestration/test_audit_task.py",
+        "sha256": "27b1ee72d971c814a1455fa585c3ab9e10b7e880"
       },
       {
         "path": "tests/application/run_orchestration/test_cancel_accounting.py",
@@ -38462,6 +38554,10 @@
       {
         "path": "tests/application/run_orchestration/test_declared_consumption.py",
         "sha256": "8c896744821dc721fa7909f59d316b76ded7b6cb"
+      },
+      {
+        "path": "tests/application/run_orchestration/test_deliverable_reask.py",
+        "sha256": "06a7202535f43ff6dd28a985cd8896e621737816"
       },
       {
         "path": "tests/application/run_orchestration/test_direction_to_report_cross_phase_edges.py",
@@ -39289,7 +39385,7 @@
       },
       {
         "path": "tests/contracts/test_direction_to_manuscript_protocol.py",
-        "sha256": "2800955d4f6ef12b1efe9831a7a1554159950243"
+        "sha256": "f0f70885deb6c5fb4655f65402edd65ecd8e8a15"
       },
       {
         "path": "tests/contracts/test_direction_to_question_protocol.py",
@@ -39641,7 +39737,7 @@
       },
       {
         "path": "tests/e2e/direction_to_manuscript_support.py",
-        "sha256": "ba9b5f33490b9ff8cb734e0e8014f74195c5e7ed"
+        "sha256": "7cf5e2ce017d909bb28fd6fc947ed9e1d5951583"
       },
       {
         "path": "tests/e2e/direction_to_report_live_support.py",
@@ -39749,7 +39845,7 @@
       },
       {
         "path": "tests/e2e/test_direction_to_manuscript_product_path.py",
-        "sha256": "909f172254e6b45619bc146b1be5492a187add75"
+        "sha256": "81806645014db8ed14b40a4b62a89a771d58b6a2"
       },
       {
         "path": "tests/e2e/test_direction_to_question_to_retrieval.py",
@@ -40038,6 +40134,10 @@
       {
         "path": "tests/e2e/test_session_tool_call_on_the_default_assembly.py",
         "sha256": "84ea808220d6109d3908fe8e9da893a45aef8418"
+      },
+      {
+        "path": "tests/e2e/test_the_audit_phase_runs_on_the_product_path.py",
+        "sha256": "6220a74f218b18b78f12f725b0e5fc4e07216dda"
       },
       {
         "path": "tests/e2e/test_the_manuscript_chain_runs_live.py",
@@ -40501,7 +40601,7 @@
       },
       {
         "path": "tests/tooling/prd_claim_arms.py",
-        "sha256": "d7335d7b2315bc8b0d881c2b0bc414c724c23f0b"
+        "sha256": "2f2005d83c0074996f3fde41770edb34b8dd1492"
       },
       {
         "path": "tests/tooling/prd_claim_checks.py",
@@ -40713,7 +40813,7 @@
       },
       {
         "path": "tests/tooling/test_tooling_scripts_meet_product_gates.py",
-        "sha256": "a44b4d9af1b3e79f03f4ee559cc492c603c14bf8"
+        "sha256": "83dca876aac1d8643e19db85eb786628b24fe259"
       },
       {
         "path": "tests/tooling/test_toolpack_capability_policy_pending.py",
@@ -41205,7 +41305,7 @@
       },
       {
         "path": "tools/goal077_closeout_assertions.py",
-        "sha256": "a0b321a75b37b4c115f4d39c04c2dfd8d83fef15"
+        "sha256": "40f99e89ffbe476951b4d3acffcb999bee2a2c94"
       },
       {
         "path": "tools/goal078_closeout_assertions.py",
@@ -41297,7 +41397,7 @@
       },
       {
         "path": "tools/goal099_closeout_assertions.py",
-        "sha256": "fe55f543f81298342e73bcc0caff84bbfe540423"
+        "sha256": "777a749580a638e726d2b18603e4b2611703db72"
       },
       {
         "path": "tools/goal100_closeout_assertions.py",
@@ -41361,7 +41461,7 @@
       },
       {
         "path": "tools/goal113_closeout_assertions.py",
-        "sha256": "be2f24e94aa932da914dba5b880bc4011a4ad506"
+        "sha256": "e91ff0a4efccec5785e7dc708fff747ae8dac6fd"
       },
       {
         "path": "tools/goal114_closeout_assertions.py",
@@ -41377,11 +41477,11 @@
       },
       {
         "path": "tools/goal117_closeout_assertions.py",
-        "sha256": "f35773a814b45ae6ca9abec2885868cf42897494"
+        "sha256": "1da5d43b8297eb76b22372f7df47fdb42e2c1947"
       },
       {
         "path": "tools/goal117_completion_baseline.py",
-        "sha256": "a470f124909dbbf665af673fd4b9fc44c669c484"
+        "sha256": "b0a67658f961ba986ba8b6fb752e68295e9b6e5f"
       },
       {
         "path": "tools/m12_ncbi_smoke.py",
@@ -41892,6 +41992,10 @@
         "sha256": "83bde07d2f997b283bfde5cb0df17b314440b17f"
       },
       {
+        "path": "tools/verify_run_reproducibility.py",
+        "sha256": "db0507461f6c99e9a4ee335e90c8036c17c539ac"
+      },
+      {
         "path": "tools/zcode-hooks/skill_index_context.py",
         "sha256": "3eb6b7291ba98e2b0715b152b3a1108e66e9aca4"
       },
@@ -41904,11 +42008,11 @@
         "sha256": "73d257d05a4ece925392ad6652f96bcbe0ed9152"
       }
     ],
-    "head": "6cb9643ea3279961df1f69cd99bd11283aeae341"
+    "head": "716a04a9b4e41c09f109f94833a04eefd45d6035"
   },
   "green": false,
   "note": "见证绑定的是**跑门那一刻**的树。之后任何受判文件改动都会让 tests/tooling/test_m0_witness_matches_the_tree.py 判红（除非重跑本入口）。",
-  "ran_at_head": "6cb9643ea3279961df1f69cd99bd11283aeae341",
-  "terminal_line": "FAILED: 1 check(s): python/tests=1",
+  "ran_at_head": "716a04a9b4e41c09f109f94833a04eefd45d6035",
+  "terminal_line": "FAILED: 2 check(s): python/product-lint=1, python/tests=1",
   "tree_changed_during_the_run": false
 }
