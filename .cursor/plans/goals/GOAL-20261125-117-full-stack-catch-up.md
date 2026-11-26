@@ -118,7 +118,22 @@ exit_criteria:
       无 profile ⇒ `AUTHORED` 仍被拒（`AUTHORED_ALLOWED_BY_DEFAULT is False` 逐字不变）；
       镜像内容扫描断言科学栈在场且无运行期安装途径；
       `tests/application/experiments` 既有回归全绿。
-    status: PENDING
+    status: PASS
+    evidence: >-
+      **镜像**：`research-os-analysis:analysis-v1`（基础镜像与 M9 同一 OCI digest；五个依赖
+      精确版本 pin；装完卸载 pip/setuptools/wheel ⇒ **无运行期安装途径**；uid 1000）。
+      判据 `tests/adapters/execution/test_analysis_image_content.py`（4 条，真 docker +
+      `--network none`）：五个包版本**逐字等于 pin**、`python -m pip` 不可用、`id -u`=1000、
+      分析脚本产出四件制品（`metrics.json` / `analysis_result.json` / `figure.png` /
+      `analysis_result.h5`，`n_samples=191`、`n_missing=1`）。
+      **放行口**：`AUTHORED_ALLOWED_BY_DEFAULT` 逐字 `False`；四向判据（默认拒 / 显式但无
+      profile 拒 / 具名 profile + 显式才放行 / 有 profile 但未显式仍拒）。
+      **协议**：`examples/protocols/analysis_to_report_v1.yaml` 五相（survey → plan →
+      execute → validate → report），执行格把镜像与脚本 **pin 进契约**，校验格以
+      `inputs: [execute:metrics]` 站在本 run 的指标上（不看的版本编译期被拒），报告格用
+      **无检索维**的 `analysis_report_deliverable`；编译零 finding。
+      回归：`tests/application/experiments` + `tests/contracts` **867 passed / 72 skipped**。
+      证据提交 `437d5db0`。
   - id: EC-05
     criterion: >-
       **外部读数非零 + 扩量（承接 GOAL-116 EC-05/06）**：`Math_003` 重跑，
@@ -202,6 +217,7 @@ escalation_triggers:
 child_plans:
   - .cursor/plans/tasks/PLAN-20261125-120-full-stack-catch-up.md
   - .cursor/plans/tasks/PLAN-20261126-121-audit-phase-and-reproducibility-audit.md
+  - .cursor/plans/tasks/PLAN-20261126-122-analysis-capability.md
 memory_entries: []
 ---
 
@@ -308,6 +324,7 @@ EC-01 完成率基线（只取读数）→ EC-02 完成率 ≥70% → EC-03 审�
 | 1 | PLAN-20261125-120（WP-A / WP-B / WP-F） | `9448ee0c`(EC-06) / `24b94e22`(EC-02 A) / `c0a22cbb`(EC-02 B) / `f7a44020`(EC-01 工具+基线) / `84c920fe`(style) / `10a0c842`(EC-02 C) / `872d171d`(EC-02 读数+BLOCKED) / `a2c859b4`(台账行) / `7f05b95b`(收口验证器+RECHECK) / `1d6a0045`(门禁红收口) / `f029e682`(W-5) / `08e85b19`(W-6) / `f874532f`(EC-02 PASS) | 定向套件 3147 passed / 76 skipped（adapters+contracts+application）；`ruff check`/`ruff format --check`/`mypy` 全绿；`tools/` 四道门 8 passed；判据 5+9+3+6 条，按压各恰红；两次真实读数各 15 条 | —（未推送；批次收口统一推送） | EC-02 三类：A 检索瞬时失败重试 / B 失败消息可归因 / C 会话工具面（零参数 schema + 同名第二次调用） | **EC-01 PASS（0/15）；EC-02 BLOCKED（重跑 10/15 = 0.6667 < 0.70）**；EC-03…09 未起 | 无（GOAL 终止：**BLOCKED**，交下一轮） |
 | 2 | PLAN-20261125-120（W-5 / W-6） | `f029e682`(W-5) / `b0a4e6d0`(W-6) | 定向套件 1208 passed / 72 skipped（orchestration+adapters+contracts）；e2e 会话面 32 passed；`ruff`/`format`/`mypy` 全绿（1475 源文件）；W-5 判据 2 条、W-6 判据 8 条，按压各恰红 | —（未推送；批次收口统一推送） | W-5 工具说明 / W-6 交付物形状违约的一次有界重问（会话机件拆到 `session_run.py`） | **EC-02 PASS（14/15 = 0.9333）**；EC-03…05、07、08 未起 | cycle 3 = EC-03（审计员接线） |
 | 3 | PLAN-20261126-121（EC-03 审计员接线） | `8052c9e2` / `0e53460e` / `2fea7bd5` / `0ea1e026` / `d2850956` | 定向套件 3080 passed / 73 skipped（tooling+contracts+orchestration+两条 e2e）；`ruff`/`format`/`mypy` 全绿（1489 文件）；审计判据 11 条 + 两条按压；真实旗舰 run 十二相全绿、复检 9/9 PASS | —（未推送；批次收口统一推送） | 新增 `audit` 相 + `TaskContract.audit` 声明位 + `audit_task.py` + `tools/verify_run_reproducibility.py` + `reproducibility_auditor` 的 agent 绑定 | **EC-03 PASS**；EC-04/05/07/08 未起 | cycle 4 = EC-04（分析能力） |
+| 4 | PLAN-20261126-122（EC-04 分析能力） | `437d5db0` | 镜像判据 4 条（真 docker + `--network none`）；协议判据 5 条（含 AUTHORED 四向）；`tests/application/experiments` + `tests/contracts` **867 passed / 72 skipped**；`ruff`/`format`/`mypy` 全绿（1481 文件） | —（未推送；批次收口统一推送） | `Dockerfile.analysis` + 出厂分析脚本 + 五相协议 + 五份合约 + `ANALYSIS_IMAGE` 常量 | **EC-04 PASS**；EC-05/07/08 未起 | cycle 5 = EC-05（RCB 非零 + 3 任务 / ≥2 学科） |
 
 ## 状态历史
 
@@ -346,6 +363,12 @@ EC-01 完成率基线（只取读数）→ EC-02 完成率 ≥70% → EC-03 审�
 - `W-7`（本轮实测）**SDK 会话可以「无事件的 FAILED」**：1/15 的重跑里会话终态是 FAILED
   而事件流里没有任何错误事件 ⇒ 兜底文本只能是 `session ended with session.failed`，
   根因不可归因（本轮已保证**不为空**，但没有更多信息）。
+- `W-10`（cycle 4 实测）**分析链的数据面与端到端未接通**：`analysis_group_comparison.py`
+  在容器内按固定 seed **生成**数据集再分析 ⇒ 证明的是「分析栈在沙盒里能跑、产物真的落库」，
+  **不是**「用户数据能进来」；`analysis_to_report_v1` 的五相**尚未端到端跑过**
+  （协议编译零 finding、每相合约与跨相输入都在，但缺一版按相回放的 mock/实测）。
+  两件都属下一轮：外部数据面（workspace 上传 → 声明输入）与「模型自写脚本进容器」
+  （`AUTHORED` 的真实执行面）同源，需一条 workspace 数据面 + 供应链判据。
 - `W-9`（cycle 2 实测）**一次重问只说首个违约**：`author_response` 第一版缺
   `author_responses` 块 ⇒ 重问把「缺块」交给它；第二版带上了块，却在
   `revised_manuscript.results` 漏了引用标记 ⇒ 汇编器照旧拒绝（14/15 里那 1 条）。
@@ -414,3 +437,9 @@ EC-01 完成率基线（只取读数）→ EC-02 完成率 ≥70% → EC-03 审�
   第三处红是既有的 `importlinter.api`（`W-8`，非本轮）。
   **witness 现为故意过期**：m0 之后又改了这两条判据 ⇒ 最后一次 m0 不再覆盖当前树。
   与 cycle 1 同一处置：批次推送前必跑一次并重封，届时见证才是终态行的证据。
+- 2026-11-26（cycle 4）：EC-04 分析能力交付 —— `research-os-analysis:analysis-v1`
+  （科学栈精确 pin、装完卸载包管理器 ⇒ 运行期无安装途径、非 root）、出厂分析脚本、
+  五相协议 `analysis_to_report_v1`（执行格 pin 镜像与脚本、校验格站在本 run 指标上）。
+  `AUTHORED_ALLOWED_BY_DEFAULT` 逐字仍 `False`，四向判据钉住放行口。
+  **如实登记**：数据集由脚本在容器内按 seed 生成（不是用户数据）；五相链**尚未端到端跑**
+  —— 两件同属 `W-10`。

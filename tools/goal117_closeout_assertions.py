@@ -37,11 +37,15 @@ CRITERIA: tuple[tuple[str, str], ...] = (
         "tests/application/run_orchestration/test_failure_message_is_attributable.py",
     ),
     ("class-c-session-tool-face", "tests/adapters/openhands/test_session_tool_face_is_usable.py"),
+    # EC-03 / EC-04 的判据（各自独立文件；缺一个 ⇒ 那条 EC 的读数就没有受判对象）。
+    ("ec03-audit", "tests/application/run_orchestration/test_audit_task.py"),
+    ("ec04-analysis-image", "tests/adapters/execution/test_analysis_image_content.py"),
+    ("ec04-analysis-protocol", "tests/contracts/test_analysis_to_report_protocol.py"),
 )
 
 #: 未交付的 EC（它们在 GOAL 里必须**不是** PASS）。
 #: 尚未交付的 EC（EC-03 已在 cycle 3 交付 ⇒ 从这里移除；再交付一条就再移除一条）。
-UNDELIVERED: tuple[str, ...] = ("EC-04", "EC-05", "EC-07", "EC-08")
+UNDELIVERED: tuple[str, ...] = ("EC-05", "EC-07", "EC-08")
 
 
 def _read(root: Path, relative: str) -> str:

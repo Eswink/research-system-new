@@ -17,6 +17,7 @@
 | [ ] | [PLAN-20261120-119](tasks/PLAN-20261120-119-benchmark-parity-and-prd.md) | IN_PROGRESS |
 | [ ] | [PLAN-20261125-120](tasks/PLAN-20261125-120-full-stack-catch-up.md) | IN_PROGRESS |
 | [x] | [PLAN-20261126-121](tasks/PLAN-20261126-121-audit-phase-and-reproducibility-audit.md) | DONE |
+| [ ] | [PLAN-20261126-122](tasks/PLAN-20261126-122-analysis-capability.md) | IN_PROGRESS |
 | [x] | [PLAN-20261120-116](tasks/PLAN-20261120-116-relay-switch-and-free-model-discipline.md) | DONE |
 | [x] | [PLAN-20261120-117](tasks/PLAN-20261120-117-four-failure-modes-and-retryability.md) | DONE |
 | [x] | [PLAN-20261120-118](tasks/PLAN-20261120-118-advisory-panel-read-face.md) | DONE |
