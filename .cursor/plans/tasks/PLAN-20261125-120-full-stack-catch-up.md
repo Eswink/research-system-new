@@ -2,7 +2,7 @@
 id: PLAN-20261125-120
 slug: full-stack-catch-up
 title: GOAL-117 子计划 —— 全栈追赶（完成率 → 分析 → 文献 → 假设 → 信誉面）
-status: BLOCKED
+status: IN_PROGRESS
 created_at: 2026-11-25
 updated_at: 2026-11-26
 parent_goal: GOAL-20261125-117
@@ -171,7 +171,7 @@ uv run --frozen --no-sync python -B tools/verify_goal117_closeout.py
 - **上游版本影响**：`research-os-analysis` 的依赖集合需登记；`retmax` 默认值变更影响
   成本与延迟，需给出实测读数。
 
-## 阻塞记录（2026-11-26）
+## 阻塞记录（2026-11-26，已由用户解除）
 
 EC-02 未达 0.70（10/15 = 0.6667）。按 GOAL 硬约束 2 与「终止与收口」条款停在此处：
 

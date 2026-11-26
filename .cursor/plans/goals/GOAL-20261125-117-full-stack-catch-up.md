@@ -2,7 +2,7 @@
 id: GOAL-20261125-117
 slug: full-stack-catch-up
 title: 全栈追赶——完成率先行 + 可复现审计接线 + 文献深度 + 假设发散 + 对外信誉面
-status: BLOCKED
+status: ACTIVE
 created_at: 2026-11-25
 updated_at: 2026-11-26
 owners:
@@ -61,7 +61,7 @@ exit_criteria:
     verify: >-
       证据 JSON 的 `arrival_rate >= 0.70`；每类修复有独立 commit 与判据文件；
       反证臂逐条按压为红并复原。
-    status: BLOCKED
+    status: PENDING
     evidence: >-
       `.cursor/plans/goals/evidence/GOAL-20261125-117-completion-rerun.json`
       （`runs` 15 条，`arrival_rate` **0.666667 = 10/15** ⇒ 未达 0.70）。
@@ -74,6 +74,9 @@ exit_criteria:
       1 × `UNKNOWN`@review（SDK 会话 FAILED 且无任何终态事件消息 ⇒ 只有兜底文本）。
       按硬约束 2 与「终止与收口」条款：重跑仍 < 0.70 ⇒ 停 BLOCKED，**不改分母、
       不换任务、不把未产出记成产出**。
+      **2026-11-26 用户拍板解除 BLOCKED**：先把 `W-5`（会话工具面的制品发现）与 `W-6`
+      （交付物结构违约）两处修掉，再用**同一 3 方向 × 5 次、同一顺序、同一口径**重跑；
+      读数写进 `GOAL-20261125-117-completion-rerun2.json`（前两轮读数原样保留）。
   - id: EC-03
     criterion: >-
       **审计员接线（反直觉那一刀）**：`reproducibility_auditor` 进旗舰协议（新增相
@@ -359,4 +362,6 @@ EC-01 完成率基线（只取读数）→ EC-02 完成率 ≥70% → EC-03 审�
 
 > 建档批次的提交（`docs/research/` 两份依据 + 建档记录）主题不带编号 ⇒ **不进链**，因此不在上表；
 > 它的归属与理由登记在 `tests/tooling/test_goal_commit_chain_reaches_the_ledger.py` 的 `_UNTAGGED_EXEMPT`。
-
+- 2026-11-26（**用户拍板**）：解除 BLOCKED 回 ACTIVE。理由：`W-5`/`W-6` 两处修复是
+  「完成率」的直接杠杆（本轮 5 条残余里 3 条属 `W-6` 一类），先修再重跑比直接转交更有信息量。
+  硬约束 2 的分母与任务集**仍未动**；若重跑仍 < 0.70，回到 BLOCKED 并交下一轮。
