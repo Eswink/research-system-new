@@ -40,7 +40,8 @@ CRITERIA: tuple[tuple[str, str], ...] = (
 )
 
 #: 未交付的 EC（它们在 GOAL 里必须**不是** PASS）。
-UNDELIVERED: tuple[str, ...] = ("EC-03", "EC-04", "EC-05", "EC-07", "EC-08")
+#: 尚未交付的 EC（EC-03 已在 cycle 3 交付 ⇒ 从这里移除；再交付一条就再移除一条）。
+UNDELIVERED: tuple[str, ...] = ("EC-04", "EC-05", "EC-07", "EC-08")
 
 
 def _read(root: Path, relative: str) -> str:
