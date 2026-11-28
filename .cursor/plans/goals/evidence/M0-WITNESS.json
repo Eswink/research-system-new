@@ -1904,7 +1904,7 @@
       },
       {
         "path": ".cursor/plans/goals/GOAL-20261125-117-full-stack-catch-up.md",
-        "sha256": "6e3d910bdd07926b16f6fbed529eaefee42af951"
+        "sha256": "ca3dcd2aaf49923955f578e72f1b24353763dad3"
       },
       {
         "path": ".cursor/plans/goals/MAINLINE.md",
@@ -21091,7 +21091,7 @@
         "sha256": "73d257d05a4ece925392ad6652f96bcbe0ed9152"
       }
     ],
-    "head": "f211c5c804b264e8e4c155dd80d61bddee57b615"
+    "head": "34e837a209aa94f6b7364fb17e221f753e29d69e"
   },
   "fingerprint_before": {
     "files": [
@@ -22997,7 +22997,7 @@
       },
       {
         "path": ".cursor/plans/goals/GOAL-20261125-117-full-stack-catch-up.md",
-        "sha256": "6e3d910bdd07926b16f6fbed529eaefee42af951"
+        "sha256": "ca3dcd2aaf49923955f578e72f1b24353763dad3"
       },
       {
         "path": ".cursor/plans/goals/MAINLINE.md",
@@ -42184,11 +42184,11 @@
         "sha256": "73d257d05a4ece925392ad6652f96bcbe0ed9152"
       }
     ],
-    "head": "f211c5c804b264e8e4c155dd80d61bddee57b615"
+    "head": "34e837a209aa94f6b7364fb17e221f753e29d69e"
   },
   "green": true,
   "note": "见证绑定的是**跑门那一刻**的树。之后任何受判文件改动都会让 tests/tooling/test_m0_witness_matches_the_tree.py 判红（除非重跑本入口）。",
-  "ran_at_head": "f211c5c804b264e8e4c155dd80d61bddee57b615",
+  "ran_at_head": "34e837a209aa94f6b7364fb17e221f753e29d69e",
   "terminal_line": "PASS: profile=m0; 23 deterministic checks",
   "tree_changed_during_the_run": false
 }
