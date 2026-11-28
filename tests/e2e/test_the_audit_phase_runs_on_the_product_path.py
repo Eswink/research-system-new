@@ -33,6 +33,8 @@ from tests.e2e.direction_to_manuscript_support import (
 from tests.e2e.test_direction_to_manuscript_product_path import _run_once
 
 PROTOCOL = Path("examples/protocols/direction_to_manuscript_v1.yaml")
+
+pytestmark = pytest.mark.requires_docker
 AUDIT = "reproducibility_audit"
 
 
