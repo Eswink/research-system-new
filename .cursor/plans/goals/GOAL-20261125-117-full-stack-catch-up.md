@@ -364,7 +364,8 @@ EC-01 完成率基线（只取读数）→ EC-02 完成率 ≥70% → EC-03 审�
 | 4 | PLAN-20261126-122（EC-04 分析能力） | `437d5db0` / `61d2384e` / `9a207bc6` | 镜像判据 4 条（真 docker + `--network none`）；协议判据 5 条（含 AUTHORED 四向）；`tests/application/experiments` + `tests/contracts` **867 passed / 72 skipped**；`ruff`/`format`/`mypy` 全绿（1481 文件） | —（未推送；批次收口统一推送） | `Dockerfile.analysis` + 出厂分析脚本 + 五相协议 + 五份合约 + `ANALYSIS_IMAGE` 常量 | **EC-04 PASS**；EC-05/07/08 未起 | cycle 5 = EC-05（RCB 非零 + 3 任务 / ≥2 学科） |
 | 5 | （EC-05 无独立子 PLAN：只取读数，不改产品） | `ab456945` | 两次真跑（Math_003 / Chemistry_000，2 学科）；`judge=beam-free`（免费中转，纯文本）；Math_003 **0.0**、Chemistry_000 **judge 400 拒判** | —（未推送；批次收口统一推送） | — | **EC-05 BLOCKED**（非零未达成：判分器模态缺口 + 报告不答任务事实）；EC-07/08 未起 | 无（GOAL 终止：BLOCKED） |
 | 6 | （EC-07 无独立子 PLAN：机制 + 一次真跑） | `d6fad5ad` | `tests/api/test_retmax_is_configurable.py` 18 条 + `test_europe_pmc_full_text_switch.py` 5 条；`tests/contracts`+`tests/api`+retmax 相 **1477 passed / 76 skipped**；静态三门全绿（1492 文件）；真实 run 检索 **20 条** | —（未推送；批次收口统一推送） | `DEFAULT_RETMAX` 3→20 + PMC OA 全文开关（缺省关，不新增能力名） | **EC-07 PASS**（副作用 `W-12`）；EC-08 未起 | cycle 7 = EC-08（HypothesisSet + migration） |
-| 7 | （EC-08 无独立子 PLAN：域 + 两库 + 协议） | `146a6b4e` | 域判据 7 条（三条反证）+ 往返 4 条（SQLite 恒跑 + PG 活库腿）+ 协议 4 条；`tests/domain`+`tests/contracts`+`tests/adapters` **1234 passed / 73 skipped**；静态三门全绿（1499 文件） | —（未推送；批次收口统一推送） | `HypothesisSet`/`Hypothesis` + 两库表（PG migration 031）+ `hypothesis_ideation_v1` 三相 | **EC-08 PASS**（自动落库 `W-13`） | 无（EC-09 收口待拍板） |
+| 7 | （EC-08 无独立子 PLAN：域 + 两库 + 协议） | `146a6b4e` / `f50374ad` | 域判据 7 条（三条反证）+ 往返 4 条（SQLite 恒跑 + PG 活库腿）+ 协议 4 条；`tests/domain`+`tests/contracts`+`tests/adapters` **1234 passed / 73 skipped**；静态三门全绿（1499 文件） | —（未推送；批次收口统一推送） | `HypothesisSet`/`Hypothesis` + 两库表（PG migration 031）+ `hypothesis_ideation_v1` 三相 | **EC-08 PASS**（自动落库 `W-13`） | 无（EC-09 收口待拍板） |
+| `f50374ad` | —（未推送；批次收口统一推送） | — | 三个既有断言集随事实更新（retmax 20 / 合约 43；改为钉形状而非数字） |
 
 ## 状态历史
 
