@@ -55,7 +55,9 @@ QUERY_PATH = ("research_question.query",)
 #: 配置面，于是 References 恒为 3 条上下、「Related Work」没有实质内容可写。现在它是本
 #: 模块的公开常量，`retrieval_calls(retmax=...)` 与 `RESEARCHOS_RETMAX` 都能改它；
 #: **默认值 3 逐字节不变**（不传参数、不设环境变量时生成的调用表与改动前逐字段相同）。
-DEFAULT_RETMAX = 3
+#: GOAL-20261125-117 EC-07：**3 → 20**。四条回落与上限（100）不动；改的只是最底那级
+#: 默认值。依据是 EC-07 的读数目标（References ≥ 10）与前几轮的真实检索深度（3 条）。
+DEFAULT_RETMAX = 20
 
 #: 配置面：环境变量名（产品组合根经 `retrieval_calls()` 读它）。
 RETMAX_ENV = "RESEARCHOS_RETMAX"
@@ -95,7 +97,9 @@ def configured_retmax(environ: Any | None = None, *, project_retmax: int | None 
     return value
 
 
-def retrieval_providers(*, artifacts: Any, credentials: Any) -> dict[str, Any]:
+def retrieval_providers(
+    *, artifacts: Any, credentials: Any, include_full_text: bool = False
+) -> dict[str, Any]:
     """出厂检索 provider 实例（**构造期零出网**；健康探测才触网）。
 
     只造 `europe_pmc`：`ncbi_eutils` 的 E-utilities 端点在国内网络下常不可达，而
@@ -107,7 +111,11 @@ def retrieval_providers(*, artifacts: Any, credentials: Any) -> dict[str, Any]:
     return {
         EUROPE_PMC_ID: EuropePmcProvider(
             artifacts,
-            config=EuropePmcConfig(min_request_interval_seconds=0.0),
+            config=EuropePmcConfig(
+                min_request_interval_seconds=0.0,
+                # GOAL-20261125-117 EC-07：**PMC OA 全文开关**（缺省关；开了才多取一次）。
+                include_full_text=include_full_text,
+            ),
             # 运行链证据的准入会重算 digest ⇒ 任何大小的结果都必须落盘。
             spill_threshold_bytes=1,
         )

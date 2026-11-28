@@ -247,6 +247,7 @@ __all__ = [
     "allow_local_endpoints",
     "assemble_product",
     "budget_reasons",
+    "CRITERION_BY_TAG",
     "classify",
     "classify_tool_face",
     "collect_readings",
@@ -256,3 +257,13 @@ __all__ = [
     "preflight_override",
     "register_credential",
 ]
+
+
+#: 读数标签 → 它服务的退出标准（证据文件里那个 `criterion` 字段的唯一来源）。
+CRITERION_BY_TAG: dict[str, str] = {
+    "baseline": "EC-01",
+    "rerun": "EC-02",
+    "rerun2": "EC-02",
+    "audit": "EC-03",
+    "ec07": "EC-07",
+}

@@ -268,6 +268,8 @@ def _sqlite_store_parts(  # noqa: PLR0913 - 装配面：四件输入
     telemetry: TelemetrySink,
     blob_dir: str,
     lease_ttl_seconds: int = 300,
+    #: GOAL-20261125-117 EC-07：PMC OA 全文开关（缺省关；由设置面决定）。
+    literature_full_text: bool = False,
 ) -> _SqliteStoreParts:
     """SQLite 共享连接的 store 部分（helper 控长度；实例**共享**给编排与会话工具）。"""
     events = SqliteOutboxEventPublisher(connection=connection)
@@ -298,7 +300,12 @@ def _sqlite_store_parts(  # noqa: PLR0913 - 装配面：四件输入
         program_store=SqliteProgramStore(connection=connection),
         memory_store=SqliteMemoryStore(connection=connection),
         project_store=SqliteProjectStore(connection=connection),
-        tool_providers=retrieval_providers(artifacts=artifacts, credentials=None),
+        tool_providers=retrieval_providers(
+            artifacts=artifacts,
+            credentials=None,
+            # GOAL-20261125-117 EC-07：全文开关由设置面决定（缺省关）。
+            include_full_text=literature_full_text,
+        ),
     )
 
 
@@ -359,6 +366,7 @@ def _assemble_sqlite(
         telemetry,
         sqlite_artifact_blob_dir(effective),
         effective.workflow_lease_ttl_seconds,
+        effective.literature_full_text,
     )
     seed_declared_inputs(parts.artifacts)  # GOAL-010 EC-02：声明输入必须真的在库里
     return _sqlite_apideps(

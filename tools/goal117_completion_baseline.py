@@ -69,10 +69,8 @@ def _load_support() -> Any:
 SUPPORT = _load_support()
 
 EVIDENCE_DIR = ROOT / ".cursor/plans/goals/evidence"
-_CRITERION_BY_TAG = {"baseline": "EC-01", "rerun": "EC-02", "rerun2": "EC-02", "audit": "EC-03"}
 
-#: 各轮读数分开落盘：覆盖前一轮会让「基线 → 修复 → 重跑」的因果链失去一端。
-TAGS: tuple[str, ...] = ("baseline", "rerun", "rerun2", "audit")
+TAGS: tuple[str, ...] = ("baseline", "rerun", "rerun2", "audit", "ec07")
 
 
 def evidence_path(tag: str) -> Path:
@@ -91,7 +89,7 @@ PROTOCOL = "direction_to_manuscript_v1.yaml"
 PROTOCOL_ID = "direction_to_manuscript_v1_0_0"
 PROJECT = "example-project"
 
-#: 三个不同学科、难度相当：都不依赖外部数据下载（沙盒 `network none`），都能用白名单脚本。
+#: 预先声明的 3 个方向（三个学科；不依赖外部数据下载，都能用白名单脚本）。
 DIRECTIONS: tuple[dict[str, str], ...] = (
     {
         "id": "D1",
@@ -338,7 +336,6 @@ def write_evidence(runs: dict[int, dict[str, Any]], tag: str) -> dict[str, Any]:
         "numerator": arrived,
         "denominator": denominator,
         "arrival_rate": round(arrived / denominator, 6),
-        "arrival_rate_formula": "sum(reached_report) / 15",
         "updated_at": SUPPORT.now_iso(),
     }
     target = evidence_path(tag)

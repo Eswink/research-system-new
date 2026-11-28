@@ -123,7 +123,17 @@ class TestRealFieldsAndDigest:
         assert isinstance(articles, list) and len(articles) == 1
         article = articles[0]
         assert isinstance(article, dict)
-        assert set(article) == {"pmid", "doi", "title", "journal", "year", "author_string"}
+        # GOAL-20261125-117 EC-07：`pmcid` 进来（PMC OA 全文抓取的键）。纯增量：
+        # 缺字段登空串，且**只有**开了全文开关它才被用于取全文（缺省关）。
+        assert set(article) == {
+            "pmid",
+            "doi",
+            "title",
+            "journal",
+            "year",
+            "author_string",
+            "pmcid",
+        }
         assert REAL_DOI.startswith("10."), "DOI 前缀是真实标识的一部分"
 
 

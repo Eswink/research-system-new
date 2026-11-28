@@ -79,6 +79,9 @@ class ApiSettings:
         workspace_allow_host_shell: bool = False,
         experiment_design_source: str | None = None,
         workflow_lease_ttl_seconds: int = 300,
+        #: GOAL-20261125-117 EC-07：**PMC OA 全文抓取开关**（缺省 **关**）。
+        #: 与既有开关同口径：值必须**恰为** `1` 才算开，不做真值解析。
+        literature_full_text: bool = False,
         otel: OtelSettings | None = None,
     ) -> None:
         if not db_path:
@@ -100,6 +103,7 @@ class ApiSettings:
         # GOAL-097 EC-02：任务租约 TTL（秒；缺省 300 与既有装配逐字一致）。同步路径在会话前
         # 只心跳一次 ⇒ 真实会话常超 300 秒而租约过期（组合根可按会话预算调大）。
         self.workflow_lease_ttl_seconds = _lease_ttl(workflow_lease_ttl_seconds)
+        self.literature_full_text = literature_full_text
         # M14: PostgreSQL DSN (optional) — explicit construct or env
         self.database_url = database_url
         if self.database_url is not None and not self.database_url.strip():
@@ -175,5 +179,7 @@ class ApiSettings:
             workflow_lease_ttl_seconds=int(
                 os.environ.get("RESEARCHOS_WORKFLOW_LEASE_TTL_SECONDS", "300")
             ),
+            # GOAL-20261125-117 EC-07：PMC OA 全文开关（值必须恰为 "1"）。
+            literature_full_text=(os.environ.get("RESEARCHOS_LITERATURE_FULLTEXT", "") == "1"),
             otel=OtelSettings.from_env(),
         )

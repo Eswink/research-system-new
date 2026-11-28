@@ -42,7 +42,9 @@ from adapters.research_tools.europe_pmc_runtime import (
     HEALTH_PROBE_TERM,
     assert_url_allowed,
     describe_tools,
+    full_text_endpoint,
     request_document,
+    request_text,
     search_endpoint,
     search_params,
     tool_ids,
@@ -90,6 +92,16 @@ class EuropePmcConfig:
     max_attempts: int = 3
     backoff_seconds: float = 1.0
     max_backoff_seconds: float = 4.0
+    #: GOAL-20261125-117 EC-07：**PMC OA 全文抓取开关**（缺省 **关**）。
+    #:
+    #: 关 ⇒ 行为与改动前**逐字节相同**（只读元数据，不额外发一个请求）。开 ⇒
+    #: `literature_read` 对**带 PMCID** 的记录再取一次 `fullTextXML`，把全文（截断后）
+    #: 挂在同一条 article 的 `full_text` 键上。**它不新增能力名**：仍是 `literature.read`，
+    #: 所以 capability 词表、策略面与两条 provider pin 判据一处不动。
+    include_full_text: bool = False
+    #: 全文进入结果的**截断上限**（字符）。全文动辄数十万字符，不截断会把一次 run 的
+    #: 上下文吃光；截断可见（末尾带 `…`），不静默丢。
+    full_text_max_chars: int = 20000
 
     def __post_init__(self) -> None:
         if self.max_attempts < 1:
@@ -210,7 +222,7 @@ class EuropePmcProvider:
         self._last_request_at = time.monotonic()
         return document
 
-    def _with_retry(self, action: Callable[[], dict[str, object]]) -> dict[str, object]:
+    def _with_retry[T](self, action: Callable[[], T]) -> T:
         """`AGENTS.md` §7 的 retry classification：**只**重试瞬时失败，且预算有界。
 
         收哪些形态：域侧 `TransientPortError`（含它的超时子类）与传输层异常
@@ -261,7 +273,39 @@ class EuropePmcProvider:
             found = normalized.get("articles", [])
             if isinstance(found, list):
                 articles.extend(item for item in found if isinstance(item, dict))
+        if self._config.include_full_text:
+            self._attach_full_text(provider, articles)
         return {"articles": articles}
+
+    def _attach_full_text(
+        self, provider: ToolProviderSpec, articles: list[dict[str, object]]
+    ) -> None:
+        """**开关打开时**：对带 PMCID 的记录再取一次 `fullTextXML`（同一主机、同一策略）。
+
+        失败**不吞**也不让整次读取失败：某条记录没有 OA 全文是**合法读数**（`full_text`
+        留空 + `full_text_status` 标明），只有传输层失败才按既有的瞬时/永久分类抛。
+        """
+        config = self._config
+        for article in articles:
+            pmcid = str(article.get("pmcid") or "").strip()
+            if not pmcid:
+                article["full_text_status"] = "no_pmcid"
+                continue
+            url = full_text_endpoint(config.base_url, pmcid)
+            assert_url_allowed(url, self._url_policy, tuple(provider.network_domains))
+            try:
+                text = self._with_retry(lambda: request_text(self._client, url, {}))
+            except PermanentPortError:
+                article["full_text_status"] = "not_available"
+                continue
+            body = text.strip()
+            if not body:
+                article["full_text_status"] = "empty"
+                continue
+            limit = config.full_text_max_chars
+            article["full_text"] = body[:limit] + ("…" if len(body) > limit else "")
+            article["full_text_status"] = "fetched"
+            article["full_text_chars"] = len(body)
 
     def _to_record(self, call: ToolCallRecord, payload: dict[str, object]) -> ToolResultRecord:
         raw = json.dumps(payload, ensure_ascii=False, sort_keys=True).encode("utf-8")

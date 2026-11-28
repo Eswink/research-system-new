@@ -24,6 +24,9 @@ _TEXT_FIELDS: tuple[tuple[str, str], ...] = (
     ("journal", "journalTitle"),
     ("year", "pubYear"),
     ("author_string", "authorString"),
+    # GOAL-20261125-117 EC-07：**PMC OA 全文**的抓取键。加这一项是纯增量：缺字段登成空串，
+    # 既有读数不变；只有开了全文开关（缺省**关**）它才被用于取全文。
+    ("pmcid", "pmcid"),
 )
 
 #: 按标识精确取记录的**固定**检索模板（Europe PMC 的 REST 检索语法）。

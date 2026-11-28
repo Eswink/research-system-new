@@ -94,6 +94,43 @@ def assert_url_allowed(
         )
 
 
+def full_text_endpoint(base_url: str, pmcid: str) -> str:
+    """某条记录**全文 XML** 的完整 URL（常量分段拼接；`pmcid` 只作路径段的值）。
+
+    Europe PMC 的全文端点与检索端点**同一主机** ⇒ 既有的 URL 策略与
+    `network_domains` 声明一次覆盖两条腿，不需要第二份白名单。
+    """
+    safe = "".join(ch for ch in pmcid.strip() if ch.isalnum())
+    if not safe:
+        raise InvalidInputError("europe pmc full text requires a non-empty pmcid")
+    return base_url.rstrip("/") + "/" + safe + "/fullTextXML"
+
+
+def request_text(
+    client: httpx.Client,
+    url: str,
+    params: Mapping[str, str | int],
+) -> str:
+    """发请求并返回**文本正文**（状态码归类与 `request_document` 同一套）。
+
+    失败分类复用同一条映射：429/5xx ⇒ 瞬时；其余 4xx ⇒ 永久。**不**解析 JSON ——
+    全文是 XML。
+    """
+    response = client.get(url, params=dict(params))
+    status = response.status_code
+    if status == 429 or status >= 500:
+        raise TransientPortError(
+            "europe pmc temporarily unavailable",
+            failure_category=FailureCategory.TOOL_UNAVAILABLE,
+        )
+    if status >= 400:
+        raise PermanentPortError(
+            f"europe pmc request rejected with status {status}",
+            failure_category=FailureCategory.TOOL_UNAVAILABLE,
+        )
+    return response.text
+
+
 def request_document(
     client: httpx.Client,
     url: str,
@@ -125,6 +162,8 @@ __all__ = [
     "assert_url_allowed",
     "describe_tools",
     "request_document",
+    "full_text_endpoint",
+    "request_text",
     "search_endpoint",
     "search_params",
     "tool_ids",

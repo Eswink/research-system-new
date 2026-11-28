@@ -203,10 +203,15 @@ def test_without_a_phase_value_the_project_declaration_still_applies() -> None:
 
 
 def test_without_any_declaration_the_default_still_applies() -> None:
-    """**(ii) 反证（默认臂）**：协议与项目都不声明 ⇒ 出站是出厂默认 3。"""
+    """**(ii) 反证（默认臂）**：协议与项目都不声明 ⇒ 出站是出厂默认。
+
+    GOAL-20261125-117 EC-07 把出厂默认由 **3 改成 20**（出口判据要求 References ≥ 10）。
+    本判据读的是 `DEFAULT_RETMAX` 这个常量本身 —— 所以它跟着变，而**四条回落的结构**
+    （显式 > 相级 > 项目 > 环境 > 默认）一条没动：其余四条臂仍逐条按各自的值断言。
+    """
     outcome, recorded = _run(run_chain_arguments=None, project_retmax=None)
     assert outcome.failure_message is None, outcome.failure_message
-    assert _page_size(recorded) == "3"
+    assert _page_size(recorded) == "20"
 
 
 def test_the_environment_survives_when_the_protocol_says_nothing() -> None:

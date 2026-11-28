@@ -44,6 +44,8 @@ from tests.tooling.prd_tree_facts import (
 ROOT = Path(__file__).resolve().parents[2]
 CONTRACTS_PATH = "examples/contracts/task_contracts.yaml"
 NCBI_PATH = "adapters/research_tools/ncbi.py"
+#: 全文抓取的落点（GOAL-20261125-117 EC-07）。
+FULLTEXT_PATH = "adapters/research_tools/europe_pmc.py"
 
 
 @dataclass(frozen=True)
@@ -203,7 +205,7 @@ def _append_capability(tmp: Path) -> None:
 
 
 def _bump_retmax(tmp: Path) -> None:
-    _edit(tmp, RETMAX_PATH, "DEFAULT_RETMAX = 3", "DEFAULT_RETMAX = 4")
+    _edit(tmp, RETMAX_PATH, "DEFAULT_RETMAX = 20", "DEFAULT_RETMAX = 4")
 
 
 def _flip_console_level(tmp: Path) -> None:
@@ -218,8 +220,17 @@ def _install_numpy(tmp: Path) -> None:
     _append(tmp, SANDBOX_PATH, "RUN pip install --no-cache-dir numpy==2.1.0\n")
 
 
-def _declare_full_text(tmp: Path) -> None:
-    _append(tmp, NCBI_PATH, '\nFULL_TEXT_ENDPOINT = "rettype=full"\n')
+def _strip_full_text(tmp: Path) -> None:
+    """把全文信号从候选树里**去掉**（事实由「有」变「无」⇒ PRD 的「已实现」就错了）。
+
+    GOAL-20261125-117 EC-07 之后全文抓取已在树里（开关，缺省关）⇒ 臂的方向必须反过来：
+    旧臂是「给树加上全文」以证明「未实现」会红；现在要证明「去掉全文」时「已实现」会红。
+    """
+    path = tmp / FULLTEXT_PATH
+    text = path.read_text(encoding="utf-8")
+    stripped = text.replace("full_text", "record_meta").replace("fullTextXML", "recordXml")
+    assert stripped != text, "反例臂没有改动全文信号"
+    path.write_text(stripped, encoding="utf-8")
 
 
 def _declare_vision(tmp: Path) -> None:
@@ -287,8 +298,10 @@ TEXT_ARMS: tuple[TextArm, ...] = (
         "| 未实现 | `packages/application/run_orchestration/submission_assembly.py`",
     ),
     TextArm("C-R07", "prd", "REVIEW_SCORE ≥ 0.8", "REVIEW_SCORE ≥ 0.7"),
-    TextArm("C-R09", "prd", "无 PMC 正文", "已有 PMC 正文"),
-    TextArm("C-R10", "prd", "DEFAULT_RETMAX=3", "DEFAULT_RETMAX=5"),
+    # GOAL-20261125-117 EC-07：全文已实现（开关，缺省关）⇒ 臂改成把状态格改错
+    # （旧臂的前置文本「无 PMC 正文」已不在文档里，那是**事实变了**，不是判据放宽）。
+    TextArm("C-R09", "prd", "| R-09 | 文献全文 | 已实现 |", "| R-09 | 文献全文 | 未实现 |"),
+    TextArm("C-R10", "prd", "DEFAULT_RETMAX=20", "DEFAULT_RETMAX=5"),
     TextArm(
         "C-R12", "prd", "AUTHORED_ALLOWED_BY_DEFAULT = False", "AUTHORED_ALLOWED_BY_DEFAULT = True"
     ),
@@ -338,7 +351,13 @@ TREE_ARMS: tuple[TreeArm, ...] = (
     ),
     TreeArm("C-R07", "relax-threshold", (CONTRACTS_PATH,), _relax_review, _merge_review),
     TreeArm("C-R08", "missing-europe-pmc", (NCBI_PATH,), _no_op, _merge_retrieval),
-    TreeArm("C-R09", "full-text-fetch", (NCBI_PATH,), _declare_full_text, _merge_full_text),
+    TreeArm(
+        "C-R09",
+        "full-text-fetch",
+        (FULLTEXT_PATH,),
+        _strip_full_text,
+        _merge_full_text,
+    ),
     TreeArm("C-R10", "retmax-bump", (RETMAX_PATH,), _bump_retmax, _merge_retmax),
     TreeArm("C-R12", "authored-open", (AUTHORED_PATH,), _open_authored, _merge_authored),
     TreeArm("C-R13", "numpy-installed", (SANDBOX_PATH,), _install_numpy, _merge_sandbox),

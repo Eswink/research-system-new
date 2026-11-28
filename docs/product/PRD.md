@@ -135,7 +135,7 @@ Kosmos 做长时程分析。本仓选择「**做全链路**」，并把**投稿�
 | --- | --- | --- | --- |
 | D-1 | **无外部基准** | 零次外部评测 | **P0（本文档的由来）** |
 | D-2 | 端到端产出率 | 十一相链真实 **4 SUCCEEDED / 31 FAILED / 1 PAUSED**（36 次，截至 2026-11-18 普查；集中在 retrieval 9 / experiment 6 / plan 5） | P1 |
-| D-3 | 文献深度 | 默认 `retmax=3`；仅元数据，无全文 | P1 |
+| D-3 | 文献深度 | 默认 `retmax=20`；全文可按开关取（缺省关）。**副作用**：深度 20 与「每条列出文献必须被引用」的两向闭合相互挤压（19 条表 vs 12 条引用 ⇒ 汇编拒绝） | P1 |
 | D-4 | 任意分析代码 | `AUTHORED_ALLOWED_BY_DEFAULT = False`；沙盒无科学栈 | **P1（D-1 的前置）** |
 
 ### 5.2 二阶差距（需新域概念或产品决策）
@@ -171,8 +171,8 @@ Kosmos 做长时程分析。本仓选择「**做全链路**」，并把**投稿�
 | R-06 | 双模型评审可归因 + 分歧可读 + advisory 并存 | 已实现 | `GET /runs/{id}/panel-advice`；`tests/e2e/test_two_models_judge_the_same_artifact.py` |
 | R-07 | 硬门 `REVIEW_SCORE ≥ 0.8` 不得放宽 | 已实现 | `examples/contracts/task_contracts.yaml` |
 | R-08 | 文献检索（PubMed / Europe PMC 元数据） | 已实现 | `adapters/research_tools/ncbi.py`、`adapters/research_tools/europe_pmc.py` |
-| R-09 | 文献全文 | 未实现 | `adapters/research_tools/` 内无 PMC 正文 fetch |
-| R-10 | 检索深度可配（出厂默认 3，上限 100） | 已实现 | `services/api/retrieval_wiring.py`（`DEFAULT_RETMAX=3` / `MAX_RETMAX=100`） |
+| R-09 | 文献全文 | 已实现 | PMC OA `fullTextXML` fetch，**缺省关**（`EuropePmcConfig.include_full_text` / `RESEARCHOS_LITERATURE_FULLTEXT=1`）；只对带 PMCID 的记录、截断可见 |
+| R-10 | 检索深度可配（出厂默认 20，上限 100） | 已实现 | `services/api/retrieval_wiring.py`（`DEFAULT_RETMAX=20` / `MAX_RETMAX=100`；四级回落：显式 > 相级 > 项目 > 环境 > 默认） |
 | R-11 | 实验执行（白名单脚本） | 已实现 | `packages/application/experiments/script_authority.py`（`shipped_scripts()`） |
 | R-12 | 任意分析代码（`AUTHORED`） | 部分 | 机制在（具名 profile），**默认关闭**：`AUTHORED_ALLOWED_BY_DEFAULT = False` |
 | R-13 | 沙盒含科学计算栈 | 未实现 | `adapters/execution/sandbox/Dockerfile`（`python:3.12-slim`，无 numpy 等） |

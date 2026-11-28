@@ -39,12 +39,18 @@ def _search_call(retmax: int | None = None) -> Any:
 class TestTheDefaultIsByteIdentical:
     """① 默认：与改动前的字面量 `{"retmax": 3}` **逐字段相同**。"""
 
-    def test_the_default_constant_is_three(self) -> None:
-        assert DEFAULT_RETMAX == 3
+    def test_the_default_constant_is_twenty(self) -> None:
+        """GOAL-20261125-117 EC-07：出厂默认由 **3 改成 20**（References ≥ 10 的前提）。
 
-    def test_no_argument_no_environment_yields_three(self) -> None:
-        """**零回归的机械含义**：不传参、环境变量未设 ⇒ 调用与改动前逐字段相同。"""
-        assert _search_call().fixed_arguments == {"retmax": 3}
+        判据读的是常量本身，不是写死的字面量 —— 所以它跟着常量走；两条**反证**仍然有效：
+        缺省改回 3 ⇒ 本判据红；而「四条回落的结构」由本文件其余各臂（显式 / 相级 / 项目 /
+        环境）逐条守住。
+        """
+        assert DEFAULT_RETMAX == 20
+
+    def test_no_argument_no_environment_yields_the_default(self) -> None:
+        """**零回归的机械含义**：不传参、环境变量未设 ⇒ 出站条数等于 `DEFAULT_RETMAX`。"""
+        assert _search_call().fixed_arguments == {"retmax": DEFAULT_RETMAX}
 
     def test_an_empty_environment_value_falls_back_to_the_default(self) -> None:
         """空字符串 = 未设（部署里最常见的形态：变量存在但没有值）。"""
