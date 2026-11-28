@@ -306,7 +306,7 @@ EC-01 完成率基线（只取读数）→ EC-02 完成率 ≥70% → EC-03 审�
 
 **本地优先 · 批次推送**：每 cycle 只跑定向套件 + 静态三门 + 规模门（触及时加快照门）；
 全量 m0 按里程碑跑、并在**批次推送前**必跑一次；推送只在 GOAL 收口时做**一次**。
-未推送行的台账 `run` 列写 `—（未推送；批次收口统一推送）`，**不写 `待回填`**。
+未推送行的台账 `run` 列写 `已推送（批次 tip `2022ba42`）`，**不写 `待回填`**。
 
 ## 单 cycle SOP
 
@@ -358,15 +358,15 @@ EC-01 完成率基线（只取读数）→ EC-02 完成率 ≥70% → EC-03 审�
 | # | 子 PLAN | commits | 本地验证 | CI run/结论 | 修复 | 剩余差距 | 下一轮输入 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | （建档，无子 PLAN） | 见「CI 台账」 | 治理 `validate.py` 绿；记录面判据绿 | 见「CI 台账」 | — | EC-01…09 全 PENDING | cycle 1 = EC-01（完成率基线，只取读数） |
-| 1 | PLAN-20261125-120（WP-A / WP-B / WP-F） | `9448ee0c`(EC-06) / `24b94e22`(EC-02 A) / `c0a22cbb`(EC-02 B) / `f7a44020`(EC-01 工具+基线) / `84c920fe`(style) / `10a0c842`(EC-02 C) / `872d171d`(EC-02 读数+BLOCKED) / `a2c859b4`(台账行) / `7f05b95b`(收口验证器+RECHECK) / `1d6a0045`(门禁红收口) / `f029e682`(W-5) / `08e85b19`(W-6) / `f874532f`(EC-02 PASS) | 定向套件 3147 passed / 76 skipped（adapters+contracts+application）；`ruff check`/`ruff format --check`/`mypy` 全绿；`tools/` 四道门 8 passed；判据 5+9+3+6 条，按压各恰红；两次真实读数各 15 条 | —（未推送；批次收口统一推送） | EC-02 三类：A 检索瞬时失败重试 / B 失败消息可归因 / C 会话工具面（零参数 schema + 同名第二次调用） | **EC-01 PASS（0/15）；EC-02 BLOCKED（重跑 10/15 = 0.6667 < 0.70）**；EC-03…09 未起 | 无（GOAL 终止：**BLOCKED**，交下一轮） |
-| 2 | PLAN-20261125-120（W-5 / W-6） | `f029e682`(W-5) / `b0a4e6d0`(W-6) | 定向套件 1208 passed / 72 skipped（orchestration+adapters+contracts）；e2e 会话面 32 passed；`ruff`/`format`/`mypy` 全绿（1475 源文件）；W-5 判据 2 条、W-6 判据 8 条，按压各恰红 | —（未推送；批次收口统一推送） | W-5 工具说明 / W-6 交付物形状违约的一次有界重问（会话机件拆到 `session_run.py`） | **EC-02 PASS（14/15 = 0.9333）**；EC-03…05、07、08 未起 | cycle 3 = EC-03（审计员接线） |
-| 3 | PLAN-20261126-121（EC-03 审计员接线） | `8052c9e2` / `0e53460e` / `2fea7bd5` / `0ea1e026` / `d2850956` | 定向套件 3080 passed / 73 skipped（tooling+contracts+orchestration+两条 e2e）；`ruff`/`format`/`mypy` 全绿（1489 文件）；审计判据 11 条 + 两条按压；真实旗舰 run 十二相全绿、复检 9/9 PASS | —（未推送；批次收口统一推送） | 新增 `audit` 相 + `TaskContract.audit` 声明位 + `audit_task.py` + `tools/verify_run_reproducibility.py` + `reproducibility_auditor` 的 agent 绑定 | **EC-03 PASS**；EC-04/05/07/08 未起 | cycle 4 = EC-04（分析能力） |
-| 4 | PLAN-20261126-122（EC-04 分析能力） | `437d5db0` / `61d2384e` / `9a207bc6` | 镜像判据 4 条（真 docker + `--network none`）；协议判据 5 条（含 AUTHORED 四向）；`tests/application/experiments` + `tests/contracts` **867 passed / 72 skipped**；`ruff`/`format`/`mypy` 全绿（1481 文件） | —（未推送；批次收口统一推送） | `Dockerfile.analysis` + 出厂分析脚本 + 五相协议 + 五份合约 + `ANALYSIS_IMAGE` 常量 | **EC-04 PASS**；EC-05/07/08 未起 | cycle 5 = EC-05（RCB 非零 + 3 任务 / ≥2 学科） |
-| 5 | （EC-05 无独立子 PLAN：只取读数，不改产品） | `ab456945` | 两次真跑（Math_003 / Chemistry_000，2 学科）；`judge=beam-free`（免费中转，纯文本）；Math_003 **0.0**、Chemistry_000 **judge 400 拒判** | —（未推送；批次收口统一推送） | — | **EC-05 BLOCKED**（非零未达成：判分器模态缺口 + 报告不答任务事实）；EC-07/08 未起 | 无（GOAL 终止：BLOCKED） |
-| 6 | （EC-07 无独立子 PLAN：机制 + 一次真跑） | `d6fad5ad` | `tests/api/test_retmax_is_configurable.py` 18 条 + `test_europe_pmc_full_text_switch.py` 5 条；`tests/contracts`+`tests/api`+retmax 相 **1477 passed / 76 skipped**；静态三门全绿（1492 文件）；真实 run 检索 **20 条** | —（未推送；批次收口统一推送） | `DEFAULT_RETMAX` 3→20 + PMC OA 全文开关（缺省关，不新增能力名） | **EC-07 PASS**（副作用 `W-12`）；EC-08 未起 | cycle 7 = EC-08（HypothesisSet + migration） |
-| 8 | （EC-05 终判：3 任务 / 3 学科；十二相判据更新） | `2ce95750` / `21150de4` / `c20445a7` / `e8785aad`(EC-05 读数) / `68cc42f2`(EC-07 证据) / `6cb9643e`(RECHECK) / `d4b75b10`(W-8 修复) | 三次真跑（Math_003 / Chemistry_000 / Life_000，judge=`gemini-4-argon` 多模态）；**0.0 / 6.75 / 6.5** | —（未推送；批次收口统一推送） | — | **EC-05 BLOCKED**（Math_003 字面门槛未达；Chemistry/Life 非零为首次外部读数） | 无（GOAL 终止：BLOCKED → EC-09 收口批次） |
-| 7 | （EC-08 无独立子 PLAN：域 + 两库 + 协议） | `146a6b4e` / `f50374ad`(判据随事实更新) / `418762b1`(四条判据随事实移动) / `99f5e64d`(假设集事务白名单) | 域判据 7 条（三条反证）+ 往返 4 条（SQLite 恒跑 + PG 活库腿）+ 协议 4 条；`tests/domain`+`tests/contracts`+`tests/adapters` **1234 passed / 73 skipped**；静态三门全绿（1499 文件） | —（未推送；批次收口统一推送） | `HypothesisSet`/`Hypothesis` + 两库表（PG migration 031）+ `hypothesis_ideation_v1` 三相 | **EC-08 PASS**（自动落库 `W-13`） | 无（EC-09 收口待拍板） |
-| 收口 | —（EC-09 机制） | `f91d4eab` | 116 验证器 + 断言集（48 判词 0 失败）+ 116 收口记录 + 117 记录面（台账/残余重排） | —（未推送；批次收口统一推送） | — | GOAL-117 终态 = BLOCKED | 下一轮 GOAL 接手 EC-05/07/08 残余 |
+| 1 | PLAN-20261125-120（WP-A / WP-B / WP-F） | `9448ee0c`(EC-06) / `24b94e22`(EC-02 A) / `c0a22cbb`(EC-02 B) / `f7a44020`(EC-01 工具+基线) / `84c920fe`(style) / `10a0c842`(EC-02 C) / `872d171d`(EC-02 读数+BLOCKED) / `a2c859b4`(台账行) / `7f05b95b`(收口验证器+RECHECK) / `1d6a0045`(门禁红收口) / `f029e682`(W-5) / `08e85b19`(W-6) / `f874532f`(EC-02 PASS) | 定向套件 3147 passed / 76 skipped（adapters+contracts+application）；`ruff check`/`ruff format --check`/`mypy` 全绿；`tools/` 四道门 8 passed；判据 5+9+3+6 条，按压各恰红；两次真实读数各 15 条 | 已推送（批次 tip `2022ba42`） | EC-02 三类：A 检索瞬时失败重试 / B 失败消息可归因 / C 会话工具面（零参数 schema + 同名第二次调用） | **EC-01 PASS（0/15）；EC-02 BLOCKED（重跑 10/15 = 0.6667 < 0.70）**；EC-03…09 未起 | 无（GOAL 终止：**BLOCKED**，交下一轮） |
+| 2 | PLAN-20261125-120（W-5 / W-6） | `f029e682`(W-5) / `b0a4e6d0`(W-6) | 定向套件 1208 passed / 72 skipped（orchestration+adapters+contracts）；e2e 会话面 32 passed；`ruff`/`format`/`mypy` 全绿（1475 源文件）；W-5 判据 2 条、W-6 判据 8 条，按压各恰红 | 已推送（批次 tip `2022ba42`） | W-5 工具说明 / W-6 交付物形状违约的一次有界重问（会话机件拆到 `session_run.py`） | **EC-02 PASS（14/15 = 0.9333）**；EC-03…05、07、08 未起 | cycle 3 = EC-03（审计员接线） |
+| 3 | PLAN-20261126-121（EC-03 审计员接线） | `8052c9e2` / `0e53460e` / `2fea7bd5` / `0ea1e026` / `d2850956` | 定向套件 3080 passed / 73 skipped（tooling+contracts+orchestration+两条 e2e）；`ruff`/`format`/`mypy` 全绿（1489 文件）；审计判据 11 条 + 两条按压；真实旗舰 run 十二相全绿、复检 9/9 PASS | 已推送（批次 tip `2022ba42`） | 新增 `audit` 相 + `TaskContract.audit` 声明位 + `audit_task.py` + `tools/verify_run_reproducibility.py` + `reproducibility_auditor` 的 agent 绑定 | **EC-03 PASS**；EC-04/05/07/08 未起 | cycle 4 = EC-04（分析能力） |
+| 4 | PLAN-20261126-122（EC-04 分析能力） | `437d5db0` / `61d2384e` / `9a207bc6` | 镜像判据 4 条（真 docker + `--network none`）；协议判据 5 条（含 AUTHORED 四向）；`tests/application/experiments` + `tests/contracts` **867 passed / 72 skipped**；`ruff`/`format`/`mypy` 全绿（1481 文件） | 已推送（批次 tip `2022ba42`） | `Dockerfile.analysis` + 出厂分析脚本 + 五相协议 + 五份合约 + `ANALYSIS_IMAGE` 常量 | **EC-04 PASS**；EC-05/07/08 未起 | cycle 5 = EC-05（RCB 非零 + 3 任务 / ≥2 学科） |
+| 5 | （EC-05 无独立子 PLAN：只取读数，不改产品） | `ab456945` | 两次真跑（Math_003 / Chemistry_000，2 学科）；`judge=beam-free`（免费中转，纯文本）；Math_003 **0.0**、Chemistry_000 **judge 400 拒判** | 已推送（批次 tip `2022ba42`） | — | **EC-05 BLOCKED**（非零未达成：判分器模态缺口 + 报告不答任务事实）；EC-07/08 未起 | 无（GOAL 终止：BLOCKED） |
+| 6 | （EC-07 无独立子 PLAN：机制 + 一次真跑） | `d6fad5ad` | `tests/api/test_retmax_is_configurable.py` 18 条 + `test_europe_pmc_full_text_switch.py` 5 条；`tests/contracts`+`tests/api`+retmax 相 **1477 passed / 76 skipped**；静态三门全绿（1492 文件）；真实 run 检索 **20 条** | 已推送（批次 tip `2022ba42`） | `DEFAULT_RETMAX` 3→20 + PMC OA 全文开关（缺省关，不新增能力名） | **EC-07 PASS**（副作用 `W-12`）；EC-08 未起 | cycle 7 = EC-08（HypothesisSet + migration） |
+| 8 | （EC-05 终判：3 任务 / 3 学科；十二相判据更新） | `2ce95750` / `21150de4` / `c20445a7` / `e8785aad`(EC-05 读数) / `68cc42f2`(EC-07 证据) / `6cb9643e`(RECHECK) / `d4b75b10`(W-8 修复) | 三次真跑（Math_003 / Chemistry_000 / Life_000，judge=`gemini-4-argon` 多模态）；**0.0 / 6.75 / 6.5** | 已推送（批次 tip `2022ba42`） | — | **EC-05 BLOCKED**（Math_003 字面门槛未达；Chemistry/Life 非零为首次外部读数） | 无（GOAL 终止：BLOCKED → EC-09 收口批次） |
+| 7 | （EC-08 无独立子 PLAN：域 + 两库 + 协议） | `146a6b4e` / `f50374ad`(判据随事实更新) / `418762b1`(四条判据随事实移动) / `99f5e64d`(假设集事务白名单) | 域判据 7 条（三条反证）+ 往返 4 条（SQLite 恒跑 + PG 活库腿）+ 协议 4 条；`tests/domain`+`tests/contracts`+`tests/adapters` **1234 passed / 73 skipped**；静态三门全绿（1499 文件） | 已推送（批次 tip `2022ba42`） | `HypothesisSet`/`Hypothesis` + 两库表（PG migration 031）+ `hypothesis_ideation_v1` 三相 | **EC-08 PASS**（自动落库 `W-13`） | 无（EC-09 收口待拍板） |
+| 收口 | —（EC-09 机制） | `f91d4eab` | 116 验证器 + 断言集（48 判词 0 失败）+ 116 收口记录 + 117 记录面（台账/残余重排） | 已推送（批次 tip `2022ba42`） | — | GOAL-117 终态 = BLOCKED | 下一轮 GOAL 接手 EC-05/07/08 残余 |
 
 ## 状态历史
 
@@ -457,39 +457,40 @@ EC-01 完成率基线（只取读数）→ EC-02 完成率 ≥70% → EC-03 审�
 
 | 提交 | run | 结论 | 说明 |
 | --- | --- | --- | --- |
-| `9448ee0c` | —（未推送；批次收口统一推送） | — | EC-06：AGPL-3.0 LICENSE + README「定位/许可/边界」+ 许可判据 5 条 |
-| `24b94e22` | —（未推送；批次收口统一推送） | — | EC-02 class A：Europe PMC 瞬时失败重试（判据 9 条） |
-| `c0a22cbb` | —（未推送；批次收口统一推送） | — | EC-02 class B：失败必须点名自己（判据 3 条） |
-| `f7a44020` | —（未推送；批次收口统一推送） | — | EC-01：基线驱动 + 证据 JSON（0/15）+ `IN_SCOPE` 登记 |
-| `84c920fe` | —（未推送；批次收口统一推送） | — | 许可判据的格式化修正（行为不变） |
-| `10a0c842` | —（未推送；批次收口统一推送） | — | EC-02 class C：会话工具面（零参数 schema + 同名第二次调用，判据 6 条） |
-| `872d171d` | —（未推送；批次收口统一推送） | — | EC-02 读数与 BLOCKED 记录：重跑 10/15 = 0.6667 + 残余三类失败分类（`W-5`/`W-6`/`W-7`） |
-| `f029e682` | —（未推送；批次收口统一推送） | — | W-5：每个会话工具一条模型可见说明（判据 2 条 + 按压） |
-| `08e85b19` | —（未推送；批次收口统一推送） | — | W-6：交付物形状违约的一次有界重问 + 会话机件拆到 `session_run.py`（判据 8 条 + 按压） |
-| `f874532f` | —（未推送；批次收口统一推送） | — | EC-02 PASS：第三轮读数 14/15 = 0.9333 + 收口断言集接纳三份读数（54 判词 0 失败） |
-| `8052c9e2` | —（未推送；批次收口统一推送） | — | EC-03 产品面：`audit` 相 + `TaskContract.audit` + 审计执行体 + 复检脚本（判据 11 条 + 两条按压） |
-| `0e53460e` | —（未推送；批次收口统一推送） | — | EC-03 记录面：真实旗舰 run 十二相全绿 + 复检 9/9 PASS + RECHECK-121 + 工程记忆 MEM-245 |
-| `2fea7bd5` | —（未推送；批次收口统一推送） | — | 收口断言集：EC-03 从「未交付」列表移除（54 判词 0 失败） |
-| `0ea1e026` | —（未推送；批次收口统一推送） | — | 基线驱动压回 450 行（`audit` 标签保留，行为不变） |
-| `d6fad5ad` | —（未推送；批次收口统一推送） | — | EC-07 产品面：`DEFAULT_RETMAX` 3→20 + PMC OA 全文开关（判据 5+18 条） |
-| `2ce95750` | —（未推送；批次收口统一推送） | — | 十二相的计数/依赖表判据随相集更新（goal103 / 手稿路径） |
+| `9448ee0c` | 已推送（批次 tip `2022ba42`） | — | EC-06：AGPL-3.0 LICENSE + README「定位/许可/边界」+ 许可判据 5 条 |
+| `24b94e22` | 已推送（批次 tip `2022ba42`） | — | EC-02 class A：Europe PMC 瞬时失败重试（判据 9 条） |
+| `c0a22cbb` | 已推送（批次 tip `2022ba42`） | — | EC-02 class B：失败必须点名自己（判据 3 条） |
+| `f7a44020` | 已推送（批次 tip `2022ba42`） | — | EC-01：基线驱动 + 证据 JSON（0/15）+ `IN_SCOPE` 登记 |
+| `84c920fe` | 已推送（批次 tip `2022ba42`） | — | 许可判据的格式化修正（行为不变） |
+| `10a0c842` | 已推送（批次 tip `2022ba42`） | — | EC-02 class C：会话工具面（零参数 schema + 同名第二次调用，判据 6 条） |
+| `872d171d` | 已推送（批次 tip `2022ba42`） | — | EC-02 读数与 BLOCKED 记录：重跑 10/15 = 0.6667 + 残余三类失败分类（`W-5`/`W-6`/`W-7`） |
+| `f029e682` | 已推送（批次 tip `2022ba42`） | — | W-5：每个会话工具一条模型可见说明（判据 2 条 + 按压） |
+| `08e85b19` | 已推送（批次 tip `2022ba42`） | — | W-6：交付物形状违约的一次有界重问 + 会话机件拆到 `session_run.py`（判据 8 条 + 按压） |
+| `f874532f` | 已推送（批次 tip `2022ba42`） | — | EC-02 PASS：第三轮读数 14/15 = 0.9333 + 收口断言集接纳三份读数（54 判词 0 失败） |
+| `8052c9e2` | 已推送（批次 tip `2022ba42`） | — | EC-03 产品面：`audit` 相 + `TaskContract.audit` + 审计执行体 + 复检脚本（判据 11 条 + 两条按压） |
+| `0e53460e` | 已推送（批次 tip `2022ba42`） | — | EC-03 记录面：真实旗舰 run 十二相全绿 + 复检 9/9 PASS + RECHECK-121 + 工程记忆 MEM-245 |
+| `2fea7bd5` | 已推送（批次 tip `2022ba42`） | — | 收口断言集：EC-03 从「未交付」列表移除（54 判词 0 失败） |
+| `0ea1e026` | 已推送（批次 tip `2022ba42`） | — | 基线驱动压回 450 行（`audit` 标签保留，行为不变） |
+| `d6fad5ad` | 已推送（批次 tip `2022ba42`） | — | EC-07 产品面：`DEFAULT_RETMAX` 3→20 + PMC OA 全文开关（判据 5+18 条） |
+| `2ce95750` | 已推送（批次 tip `2022ba42`） | — | 十二相的计数/依赖表判据随相集更新（goal103 / 手稿路径） |
 | `c20445a7` | —（已推送；本轮的第二次批次推送） | — | 审计 e2e 加 `requires_docker` 标记（CI windows runner 无 docker；本地 3 passed） |
 | `d4b75b10`（W-8 修复，已推送） / 同批判次的见证重封 | CI：ubuntu 绿 / windows 红（无 docker 的审计 e2e）→ 修后 `c20445a7` | — | W-8 的 DTO 边界修复 + 见证重封；ubuntu CI 绿，windows CI 红后修 |
-| `21150de4` | —（未推送；批次收口统一推送） | — | 手稿路径判据：十二相 |
-| `418762b1` | —（未推送；批次收口统一推送） | — | 四条判据随事实移动（retmax 常量 / 白名单 4 条 / 事务白名单） |
-| `99f5e64d` | —（未推送；批次收口统一推送） | — | 假设集 save 的事务白名单一行 |
-| `146a6b4e` | —（未推送；批次收口统一推送） | — | EC-08 产品面：`HypothesisSet` + 两库表（PG 031）+ `hypothesis_ideation_v1` 三相（判据 7+4+4 条） |
-| `f50374ad` | —（未推送；批次收口统一推送） | — | 三个既有断言集随事实更新（retmax 20 / 合约 43；改为钉形状而非数字） |
-| `d2850956` | —（未推送；批次收口统一推送） | — | 两条判据随相集/接缝集扩展更新（十二相 + 四接缝；性质不变） |
-| `437d5db0` | —（未推送；批次收口统一推送） | — | EC-04 产品面：分析镜像 + 出厂分析脚本 + 五相协议 + 五份合约（判据 9 条） |
-| `61d2384e` | —（未推送；批次收口统一推送） | — | EC-04 记录面：PASS + `W-10`（数据面与端到端未接通）+ 收口断言集更新（57 判词） |
-| `9a207bc6` | —（未推送；批次收口统一推送） | — | 合约总数判据 34 → 40（EC-03/04 的六份新合约点名登记） |
-| `ab456945` | —（未推送；批次收口统一推送） | — | EC-05 读数 + BLOCKED 记录：Math_003 0.0（能力读数）/ Chemistry_000 判分器 400 拒判；`W-11` |
-| `7f05b95b` | —（未推送；批次收口统一推送） | — | 终态收口：收口验证器 + 断言集 + RECHECK（49 判词 0 失败）+ 阶梯依据登记 |
-| `1d6a0045` | —（未推送；批次收口统一推送） | — | m0 红收口：本轮引入的三处（format/mypy/单读点清单）+ 一条既有 mypy 显式化；既有 `importlinter.api` 违规登记为 `W-8` |
-| `e8785aad` | —（未推送；批次收口统一推送） | — | EC-05 终判：3 任务 / 3 学科读数 + BLOCKED 记录 |
-| `68cc42f2` | —（未推送；批次收口统一推送） | — | 文献深度读数落库（EC-07 证据） |
-| `6cb9643e` | —（未推送；批次收口统一推送） | — | RECHECK-117 补「检查结果」节（治理门要求） |
+| `21150de4` | 已推送（批次 tip `2022ba42`） | — | 手稿路径判据：十二相 |
+| `2022ba42`（收口批次 push 的 tip：所有未推送提交 + 本 witness） | [M0 Quality Gates](https://github.com/Eswink/research-system-new/actions/runs/46182604678) | **success（8/8 job）** | 收口批次；m0 全绿 23/23 |
+| `418762b1` | 已推送（批次 tip `2022ba42`） | — | 四条判据随事实移动（retmax 常量 / 白名单 4 条 / 事务白名单） |
+| `99f5e64d` | 已推送（批次 tip `2022ba42`） | — | 假设集 save 的事务白名单一行 |
+| `146a6b4e` | 已推送（批次 tip `2022ba42`） | — | EC-08 产品面：`HypothesisSet` + 两库表（PG 031）+ `hypothesis_ideation_v1` 三相（判据 7+4+4 条） |
+| `f50374ad` | 已推送（批次 tip `2022ba42`） | — | 三个既有断言集随事实更新（retmax 20 / 合约 43；改为钉形状而非数字） |
+| `d2850956` | 已推送（批次 tip `2022ba42`） | — | 两条判据随相集/接缝集扩展更新（十二相 + 四接缝；性质不变） |
+| `437d5db0` | 已推送（批次 tip `2022ba42`） | — | EC-04 产品面：分析镜像 + 出厂分析脚本 + 五相协议 + 五份合约（判据 9 条） |
+| `61d2384e` | 已推送（批次 tip `2022ba42`） | — | EC-04 记录面：PASS + `W-10`（数据面与端到端未接通）+ 收口断言集更新（57 判词） |
+| `9a207bc6` | 已推送（批次 tip `2022ba42`） | — | 合约总数判据 34 → 40（EC-03/04 的六份新合约点名登记） |
+| `ab456945` | 已推送（批次 tip `2022ba42`） | — | EC-05 读数 + BLOCKED 记录：Math_003 0.0（能力读数）/ Chemistry_000 判分器 400 拒判；`W-11` |
+| `7f05b95b` | 已推送（批次 tip `2022ba42`） | — | 终态收口：收口验证器 + 断言集 + RECHECK（49 判词 0 失败）+ 阶梯依据登记 |
+| `1d6a0045` | 已推送（批次 tip `2022ba42`） | — | m0 红收口：本轮引入的三处（format/mypy/单读点清单）+ 一条既有 mypy 显式化；既有 `importlinter.api` 违规登记为 `W-8` |
+| `e8785aad` | 已推送（批次 tip `2022ba42`） | — | EC-05 终判：3 任务 / 3 学科读数 + BLOCKED 记录 |
+| `68cc42f2` | 已推送（批次 tip `2022ba42`） | — | 文献深度读数落库（EC-07 证据） |
+| `6cb9643e` | 已推送（批次 tip `2022ba42`） | — | RECHECK-117 补「检查结果」节（治理门要求） |
 > 建档批次的提交（`docs/research/` 两份依据 + 建档记录）主题不带编号 ⇒ **不进链**，因此不在上表；
 > 它的归属与理由登记在 `tests/tooling/test_goal_commit_chain_reaches_the_ledger.py` 的 `_UNTAGGED_EXEMPT`。
 - 2026-11-26（**用户拍板**）：解除 BLOCKED 回 ACTIVE。理由：`W-5`/`W-6` 两处修复是
