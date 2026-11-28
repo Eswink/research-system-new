@@ -139,7 +139,7 @@ class TestTheManuscriptComesOutOfTheProductEntry:
         assert offline.requests, "检索必须真的发生过（否则 References 无从谈起）"
         # GOAL-20261029-100：八相 → **十**相（EC-02 新增 `editorial`，EC-03 新增 `revision`）。
         # GOAL-20261031-102：十相 → **十一**相（EC-03 新增 `submission`）。
-        assert len(PHASES) == 11
+        assert len(PHASES) == 12
         assert "editorial" in PHASES and "revision" in PHASES and "submission" in PHASES
 
     def test_the_editorial_decision_comes_out_of_the_product_entry(self) -> None:
