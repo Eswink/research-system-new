@@ -202,7 +202,20 @@ exit_criteria:
     verify: >-
       新域实体两库往返；判据断言 N ≥ 8、每候选证据链接非空、排序可读、落选保留；
       反证：N<8 ⇒ 红；候选无链接 ⇒ 红；排序缺失 ⇒ 红。
-    status: PENDING
+    status: PASS
+    evidence: >-
+      域实体 `packages/domain/hypotheses.py`（`HypothesisSet` / `Hypothesis`）：N ≥ 8
+      （`MIN_CANDIDATES` 唯一权威）、每候选 ≥1 条 `evidence:` 链接（**候选构造期**即拒绝）、
+      rank 是 1…N 的排列、恰好一个 `selected`、落选候选**保留**（`rejected` 可枚举）。
+      两库：SQLite `hypothesis_sets`/`hypotheses` + PG `031_hypothesis_state.sql`（纯新增表，
+      旧库照读）；往返判据 **11 passed**（SQLite 恒跑 + PG 腿对活库跑过：4 passed 含 PG）。
+      协议 `hypothesis_ideation_v1`（`ideate → score → select`，三份合约各要一块机器可读
+      结果；`score` 读候选、`select` 读前两相）编译**零 finding**。
+      判据：`tests/domain/test_hypothesis_set_invariants.py`（7 条，含三条反证：N−1 / 无链接 /
+      重复 rank）+ `tests/adapters/test_hypothesis_store_roundtrip.py`（4 条）+ 
+      `tests/contracts/test_hypothesis_ideation_protocol.py`（4 条）。
+      **如实登记（`W-13`）**：把一次 run 的三块产物**自动**写成 `HypothesisSet` 的执行体
+      未接线（需要确定性相 + 组合根缝，与 `audit` 同形）。证据提交 `146a6b4e`。
   - id: EC-09
     criterion: >-
       **收口**：GOAL-116 **承接登记**（保持其 ACTIVE + 只追加一行承接理由；两 GOAL 在同一
@@ -351,6 +364,7 @@ EC-01 完成率基线（只取读数）→ EC-02 完成率 ≥70% → EC-03 审�
 | 4 | PLAN-20261126-122（EC-04 分析能力） | `437d5db0` / `61d2384e` / `9a207bc6` | 镜像判据 4 条（真 docker + `--network none`）；协议判据 5 条（含 AUTHORED 四向）；`tests/application/experiments` + `tests/contracts` **867 passed / 72 skipped**；`ruff`/`format`/`mypy` 全绿（1481 文件） | —（未推送；批次收口统一推送） | `Dockerfile.analysis` + 出厂分析脚本 + 五相协议 + 五份合约 + `ANALYSIS_IMAGE` 常量 | **EC-04 PASS**；EC-05/07/08 未起 | cycle 5 = EC-05（RCB 非零 + 3 任务 / ≥2 学科） |
 | 5 | （EC-05 无独立子 PLAN：只取读数，不改产品） | `ab456945` | 两次真跑（Math_003 / Chemistry_000，2 学科）；`judge=beam-free`（免费中转，纯文本）；Math_003 **0.0**、Chemistry_000 **judge 400 拒判** | —（未推送；批次收口统一推送） | — | **EC-05 BLOCKED**（非零未达成：判分器模态缺口 + 报告不答任务事实）；EC-07/08 未起 | 无（GOAL 终止：BLOCKED） |
 | 6 | （EC-07 无独立子 PLAN：机制 + 一次真跑） | `d6fad5ad` | `tests/api/test_retmax_is_configurable.py` 18 条 + `test_europe_pmc_full_text_switch.py` 5 条；`tests/contracts`+`tests/api`+retmax 相 **1477 passed / 76 skipped**；静态三门全绿（1492 文件）；真实 run 检索 **20 条** | —（未推送；批次收口统一推送） | `DEFAULT_RETMAX` 3→20 + PMC OA 全文开关（缺省关，不新增能力名） | **EC-07 PASS**（副作用 `W-12`）；EC-08 未起 | cycle 7 = EC-08（HypothesisSet + migration） |
+| 7 | （EC-08 无独立子 PLAN：域 + 两库 + 协议） | `146a6b4e` | 域判据 7 条（三条反证）+ 往返 4 条（SQLite 恒跑 + PG 活库腿）+ 协议 4 条；`tests/domain`+`tests/contracts`+`tests/adapters` **1234 passed / 73 skipped**；静态三门全绿（1499 文件） | —（未推送；批次收口统一推送） | `HypothesisSet`/`Hypothesis` + 两库表（PG migration 031）+ `hypothesis_ideation_v1` 三相 | **EC-08 PASS**（自动落库 `W-13`） | 无（EC-09 收口待拍板） |
 
 ## 状态历史
 
@@ -406,6 +420,10 @@ EC-01 完成率基线（只取读数）→ EC-02 完成率 ≥70% → EC-03 审�
   （协议编译零 finding、每相合约与跨相输入都在，但缺一版按相回放的 mock/实测）。
   两件都属下一轮：外部数据面（workspace 上传 → 声明输入）与「模型自写脚本进容器」
   （`AUTHORED` 的真实执行面）同源，需一条 workspace 数据面 + 供应链判据。
+- `W-13`（cycle 7 实测）**假设集没有自动落库面**：域实体、两库表与三相协议都在，
+  但**没有**执行体把 run 产出的 `hypothesis_candidates` / `hypothesis_scores` /
+  `hypothesis_selection` 三块装成 `HypothesisSet` 并写进 canonical —— 需要一条与 `audit`
+  同形的确定性相 + `TaskContract` 声明位 + 组合根缝。本轮判的是「结构成立且两库可往返」。
 - `W-12`（cycle 6 实测）**检索深度与「两向闭合」相互挤压**：`DEFAULT_RETMAX` 3 → 20 之后，
   一次真实 run 的参考表有 19 条，而汇编器要求**每条被列出的文献都在正文被引用一次**；
   模型只引了 12 条 ⇒ 汇编点名拒绝（`reference [13…19] is never cited`）。两条处置都要产品拍板：
@@ -498,3 +516,7 @@ EC-01 完成率基线（只取读数）→ EC-02 完成率 ≥70% → EC-03 审�
   **20 条**（run 库可复核）。**如实登记 `W-12`**：深度 20 ⇒ 参考表 19 条 ⇒ 两向闭合要求
   正文引用全部 19 条，模型只引 12 条 ⇒ 汇编拒绝、制品未产出。处置（放行未引用记录 vs 降深度）
   需产品拍板，本轮两条都没做。
+- 2026-11-28（cycle 7）：EC-08 假设发散 —— 域实体 `HypothesisSet`（N ≥ 8 / 每候选 ≥1 证据链接 /
+  rank 是排列 / 恰好一个选中 / 落选保留）+ 两库表（PG 031 纯新增）+ `hypothesis_ideation_v1`
+  三相（`ideate → score → select`）。两库往返 **11 passed**（含对活 PG 库的腿）。
+  **如实登记 `W-13`**：把 run 的三块产物自动装成集合的执行体未接线。
