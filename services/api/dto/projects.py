@@ -6,8 +6,12 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from packages.domain.projects import MAX_PROJECT_DIRECTION_LENGTH
 from services.api.dto.common import StrictRequestDto
+
+# GOAL-117 W-8 的修法：DTO 层不得 import domain（`importlinter.api` 判负），
+# 而域常量是唯一权威 ⇒ 这里留一个**与域同值**的字面量，并由
+# `tests/architecture/python/test_project_dto_direction_limit.py` 钉住两者相等。
+_MAX_PROJECT_DIRECTION_LENGTH = 20000
 
 
 class ProjectDto(BaseModel):
@@ -25,7 +29,7 @@ class ProjectCreateDto(StrictRequestDto):
     """创建项目：命名 + 可选研究方向；id 服务端生成，默认设置自动落行。"""
 
     name: str = Field(min_length=1, max_length=200)
-    direction: str | None = Field(default=None, max_length=MAX_PROJECT_DIRECTION_LENGTH)
+    direction: str | None = Field(default=None, max_length=_MAX_PROJECT_DIRECTION_LENGTH)
 
 
 class ProjectUpdateDto(StrictRequestDto):
@@ -37,7 +41,7 @@ class ProjectUpdateDto(StrictRequestDto):
 
     name: str | None = Field(default=None, min_length=1, max_length=200)
     status: Literal["ACTIVE", "ARCHIVED"] | None = None
-    direction: str | None = Field(default=None, max_length=MAX_PROJECT_DIRECTION_LENGTH)
+    direction: str | None = Field(default=None, max_length=_MAX_PROJECT_DIRECTION_LENGTH)
 
 
 class ProjectDirectionUpdateDto(StrictRequestDto):
@@ -47,4 +51,4 @@ class ProjectDirectionUpdateDto(StrictRequestDto):
     调用方（尤其是程序推进链）可以只声明方向而**不可能**顺手改名。
     """
 
-    direction: str | None = Field(default=None, max_length=MAX_PROJECT_DIRECTION_LENGTH)
+    direction: str | None = Field(default=None, max_length=_MAX_PROJECT_DIRECTION_LENGTH)

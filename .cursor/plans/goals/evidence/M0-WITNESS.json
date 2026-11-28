@@ -1,5 +1,5 @@
 {
-  "exit_code": 1,
+  "exit_code": 0,
   "fingerprint_after": {
     "files": [
       {
@@ -16088,7 +16088,7 @@
       },
       {
         "path": "services/api/dto/projects.py",
-        "sha256": "eeb52c56829051fd7128dc5a9bd3f013317ad14d"
+        "sha256": "33b2f34dbca4000db83a5e4bc105cfc5117a287e"
       },
       {
         "path": "services/api/dto/protocol_drafts.py",
@@ -21087,7 +21087,7 @@
         "sha256": "73d257d05a4ece925392ad6652f96bcbe0ed9152"
       }
     ],
-    "head": "d5b31d9ee5bbdbda57a024b74149c9617df413cf"
+    "head": "789677422a6d5a36e99b0300991ffe0ff09a2c87"
   },
   "fingerprint_before": {
     "files": [
@@ -37177,7 +37177,7 @@
       },
       {
         "path": "services/api/dto/projects.py",
-        "sha256": "eeb52c56829051fd7128dc5a9bd3f013317ad14d"
+        "sha256": "33b2f34dbca4000db83a5e4bc105cfc5117a287e"
       },
       {
         "path": "services/api/dto/protocol_drafts.py",
@@ -42176,11 +42176,11 @@
         "sha256": "73d257d05a4ece925392ad6652f96bcbe0ed9152"
       }
     ],
-    "head": "d5b31d9ee5bbdbda57a024b74149c9617df413cf"
+    "head": "789677422a6d5a36e99b0300991ffe0ff09a2c87"
   },
-  "green": false,
+  "green": true,
   "note": "见证绑定的是**跑门那一刻**的树。之后任何受判文件改动都会让 tests/tooling/test_m0_witness_matches_the_tree.py 判红（除非重跑本入口）。",
-  "ran_at_head": "d5b31d9ee5bbdbda57a024b74149c9617df413cf",
-  "terminal_line": "FAILED: 1 check(s): python/tests=1",
+  "ran_at_head": "789677422a6d5a36e99b0300991ffe0ff09a2c87",
+  "terminal_line": "PASS: profile=m0; 23 deterministic checks",
   "tree_changed_during_the_run": false
 }
