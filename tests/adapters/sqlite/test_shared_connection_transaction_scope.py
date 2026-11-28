@@ -250,6 +250,8 @@ _BOOTSTRAP_COMMIT = {
     ("project_store.py", "__init__"),
     ("worker_registry.py", "__init__"),
     ("db.py", "_exit_context"),
+    # GOAL-20261125-117 EC-08：假设集 save 在同一事务里写集合头 + 全部候选。
+    ("hypothesis_store.py", "save"),
 }
 
 
