@@ -365,7 +365,7 @@ EC-01 完成率基线（只取读数）→ EC-02 完成率 ≥70% → EC-03 审�
 | 5 | （EC-05 无独立子 PLAN：只取读数，不改产品） | `ab456945` | 两次真跑（Math_003 / Chemistry_000，2 学科）；`judge=beam-free`（免费中转，纯文本）；Math_003 **0.0**、Chemistry_000 **judge 400 拒判** | —（未推送；批次收口统一推送） | — | **EC-05 BLOCKED**（非零未达成：判分器模态缺口 + 报告不答任务事实）；EC-07/08 未起 | 无（GOAL 终止：BLOCKED） |
 | 6 | （EC-07 无独立子 PLAN：机制 + 一次真跑） | `d6fad5ad` | `tests/api/test_retmax_is_configurable.py` 18 条 + `test_europe_pmc_full_text_switch.py` 5 条；`tests/contracts`+`tests/api`+retmax 相 **1477 passed / 76 skipped**；静态三门全绿（1492 文件）；真实 run 检索 **20 条** | —（未推送；批次收口统一推送） | `DEFAULT_RETMAX` 3→20 + PMC OA 全文开关（缺省关，不新增能力名） | **EC-07 PASS**（副作用 `W-12`）；EC-08 未起 | cycle 7 = EC-08（HypothesisSet + migration） |
 | 8 | （EC-05 终判：3 任务 / 3 学科） | 见台账 | 三次真跑（Math_003 / Chemistry_000 / Life_000，judge=`gemini-4-argon` 多模态）；**0.0 / 6.75 / 6.5** | —（未推送；批次收口统一推送） | — | **EC-05 BLOCKED**（Math_003 字面门槛未达；Chemistry/Life 非零为首次外部读数） | 无（GOAL 终止：BLOCKED → EC-09 收口批次） |
-| 7 | （EC-08 无独立子 PLAN：域 + 两库 + 协议） | `146a6b4e` / `f50374ad`(判据随事实更新) | 域判据 7 条（三条反证）+ 往返 4 条（SQLite 恒跑 + PG 活库腿）+ 协议 4 条；`tests/domain`+`tests/contracts`+`tests/adapters` **1234 passed / 73 skipped**；静态三门全绿（1499 文件） | —（未推送；批次收口统一推送） | `HypothesisSet`/`Hypothesis` + 两库表（PG migration 031）+ `hypothesis_ideation_v1` 三相 | **EC-08 PASS**（自动落库 `W-13`） | 无（EC-09 收口待拍板） |
+| 7 | （EC-08 无独立子 PLAN：域 + 两库 + 协议） | `146a6b4e` / `f50374ad`(判据随事实更新) / `418762b1`(四条判据随事实移动) / `99f5e64d`(假设集事务白名单) | 域判据 7 条（三条反证）+ 往返 4 条（SQLite 恒跑 + PG 活库腿）+ 协议 4 条；`tests/domain`+`tests/contracts`+`tests/adapters` **1234 passed / 73 skipped**；静态三门全绿（1499 文件） | —（未推送；批次收口统一推送） | `HypothesisSet`/`Hypothesis` + 两库表（PG migration 031）+ `hypothesis_ideation_v1` 三相 | **EC-08 PASS**（自动落库 `W-13`） | 无（EC-09 收口待拍板） |
 | `418762b1` | —（未推送；批次收口统一推送） | — | 四条判据随事实移动（retmax 常量 / 白名单 4 条 / 假设集事务白名单） |
 | 收口 | —（EC-09 机制） | `f91d4eab` | 116 验证器 + 断言集（48 判词 0 失败）+ 116 收口记录 + 117 记录面（台账/残余重排） | —（未推送；批次收口统一推送） | — | GOAL-117 终态 = BLOCKED | 下一轮 GOAL 接手 EC-05/07/08 残余 |
 
@@ -473,6 +473,8 @@ EC-01 完成率基线（只取读数）→ EC-02 完成率 ≥70% → EC-03 审�
 | `2fea7bd5` | —（未推送；批次收口统一推送） | — | 收口断言集：EC-03 从「未交付」列表移除（54 判词 0 失败） |
 | `0ea1e026` | —（未推送；批次收口统一推送） | — | 基线驱动压回 450 行（`audit` 标签保留，行为不变） |
 | `d6fad5ad` | —（未推送；批次收口统一推送） | — | EC-07 产品面：`DEFAULT_RETMAX` 3→20 + PMC OA 全文开关（判据 5+18 条） |
+| `418762b1` | —（未推送；批次收口统一推送） | — | 四条判据随事实移动（retmax 常量 / 白名单 4 条 / 事务白名单） |
+| `99f5e64d` | —（未推送；批次收口统一推送） | — | 假设集 save 的事务白名单一行 |
 | `146a6b4e` | —（未推送；批次收口统一推送） | — | EC-08 产品面：`HypothesisSet` + 两库表（PG 031）+ `hypothesis_ideation_v1` 三相（判据 7+4+4 条） |
 | `f50374ad` | —（未推送；批次收口统一推送） | — | 三个既有断言集随事实更新（retmax 20 / 合约 43；改为钉形状而非数字） |
 | `d2850956` | —（未推送；批次收口统一推送） | — | 两条判据随相集/接缝集扩展更新（十二相 + 四接缝；性质不变） |
