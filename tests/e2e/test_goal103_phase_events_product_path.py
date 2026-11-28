@@ -19,7 +19,7 @@ replay 按 **`event_id` 排序**（`run_events.events_of` 的既有语义：按 
 
 **四条判据（每条都可证伪）**：
 
-1. **恰好 11 条 `phase.started` + 11 条 `phase.completed`**（不是"至少"、不是"大约"）；
+1. **每相恰一对 `phase.started` + `phase.completed`**（不是"至少"、不是"大约"；十二相）；
 2. 相序列**逐字**等于协议声明的 11 个 id 且按执行序；
 3. 每个相的两个相级事件之间**至少有一条** `task.created`，且
    `started` 位次 < 该区间首位次、`completed` 位次 > 该区间末位次；
@@ -116,13 +116,13 @@ class TestTheElevenPhaseRunEmitsOnePairOfPhaseEventsEach:
         started = _of_type(events, "phase.started")
         completed = _of_type(events, "phase.completed")
 
-        assert len(started) == 11, (
-            "恰好 11 条 `phase.started`（十一相各一条；多一条 = 有相被重复开始，"
+        assert len(started) == 12, (  # GOAL-117 EC-03：十一相 → 十二相
+            "恰好 12 条 `phase.started`（十二相各一条；多一条 = 有相被重复开始，"
             "少一条 = 有相没被观测到）",
             [_phase_of(item) for item in started],
         )
-        assert len(completed) == 11, (
-            "恰好 11 条 `phase.completed`（十一相各一条）",
+        assert len(completed) == 12, (
+            "恰好 12 条 `phase.completed`（十二相各一条）",
             [_phase_of(item) for item in completed],
         )
         assert sorted(_phase_of(item) for item in started) == sorted(PHASES), (
@@ -193,8 +193,10 @@ class TestTheElevenPhaseRunEmitsOnePairOfPhaseEventsEach:
                 "revision",
                 "submission",
             ),
+            # GOAL-117 EC-03：审计相在 report 之后，审的是整条 run 的终态事实。
+            "audit": ("report",),
         }
-        assert set(depends) == set(PHASES), "依赖表必须覆盖协议的全部 11 相"
+        assert set(depends) == set(PHASES), "依赖表必须覆盖协议的全部 12 相"
         for phase_id, upstream in depends.items():
             for dependency in upstream:
                 assert started[dependency] <= started[phase_id], (
@@ -234,14 +236,14 @@ class TestTheElevenPhaseRunEmitsOnePairOfPhaseEventsEach:
                     artifact_id,
                 )
                 produced.add(str(artifact_id))
-        assert produced, "11 条 `phase.completed` 合计必须点名到真实制品（全空 = 相完成只是句话）"
+        assert produced, "12 条 `phase.completed` 合计必须点名到真实制品（全空 = 相完成只是句话）"
 
     def test_the_detail_read_face_reports_eleven_succeeded_phases(self) -> None:
         """EC-01 (ii)：`RunDetailDto.phases` 长度 == 协议相数（同一份真跑的读面）。"""
         run = _run_eleven_phases("goal103-eleven-phase-detail")
         phases = run.get("phases")
         assert isinstance(phases, list), "详情读面必须给 `phases`（null = 读不到相结构）"
-        assert len(phases) == 11, [item.get("phase_id") for item in phases]
+        assert len(phases) == 12, [item.get("phase_id") for item in phases]
         assert [item["phase_id"] for item in phases] == list(PHASES)
         assert {item["state"] for item in phases} == {"SUCCEEDED"}, (
             "`SUCCEEDED` 的 run 里十一相都应当读到 SUCCEEDED",

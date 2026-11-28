@@ -98,7 +98,7 @@ def configured_retmax(environ: Any | None = None, *, project_retmax: int | None 
 
 
 #: GOAL-20261125-117 EC-07：**PMC OA 全文开关**的环境变量名。值必须恰为 `"1"` 才算开
-#: （与 `RESEARCHOS_LIVE_E2E` / `RESEARCHOS_AUTHORED_SAFETY_PROFILE` 同一条纪律：不做真值解析）。
+#: （与既有开关同一纪律：值必须恰为 "1"，不做真值解析。）
 FULLTEXT_ENV = "RESEARCHOS_LITERATURE_FULLTEXT"
 
 

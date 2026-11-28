@@ -68,6 +68,8 @@ PHASES: tuple[str, ...] = (
     # GOAL-20261031-102 EC-03：投稿包相（信正文 + 冲突声明 = 会话面）。
     "submission",
     "report",
+    # GOAL-20261125-117 EC-03：复现性审计相（确定性，排在 report 之后）。
+    "audit",
 )
 #: 本 run 应当落库的会话产物名 + 两个汇编产物。
 OUTPUT_NAMES: tuple[str, ...] = (
