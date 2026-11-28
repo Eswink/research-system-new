@@ -2,7 +2,7 @@
 id: GOAL-20261125-117
 slug: full-stack-catch-up
 title: 全栈追赶——完成率先行 + 可复现审计接线 + 文献深度 + 假设发散 + 对外信誉面
-status: ACTIVE
+status: BLOCKED
 created_at: 2026-11-25
 updated_at: 2026-11-28
 owners:
@@ -145,17 +145,17 @@ exit_criteria:
       `domains` 去重 ≥ 2、每条 `judge_model` 非空；反证：两次读数对调 ⇒ 判据红。
     status: BLOCKED
     evidence: >-
-      `.cursor/plans/goals/evidence/GOAL-20261125-117-rcb-scale.json`（2 次真跑 / 2 学科，
-      **非零读数未达成**）。**Math_003**：judge 逐条判 0（三条 rubric 事实一条未答）⇒
-      `score=0.0`、`figures=0`、报告 4051 字节 —— 这是**能力读数**。**Chemistry_000**：
-      rubric 第 1 条是 **image**，免费中转的 judge 是纯文本 ⇒ 上游 **400
-      `supports text input only`** ⇒ 该 0.0 **不是读数**（`judge_status=refused_modality`）。
-      **结构性阻塞（两条，都点名）**：① 本机无 `JUDGE_*`，唯一可达的免费中转四个模型全为
-      纯文本，而 RCB rubric 普遍含图 ⇒ 3 任务里至少一半无法判分；② 唯一可判的任务拿 0，
-      根因是本链的报告不回答任务书点名的事实（与 `W-10` 同源：RCB 适配器仍驱动
-      `direction_to_report_v1`，分析链未端到端跑）。
-      按 EC-05 的处置条款：**不改判据、不换任务凑分、不把拒判记成 0 分** ⇒ BLOCKED。
-      附带发现（记进残余 `W-11`）：取证件把上游 400 读成 `score=0.0` 而不是 `judge_error`。
+      `.cursor/plans/goals/evidence/GOAL-20261125-117-rcb-scale.json`
+      （**3 次真跑 / 3 学科**，judge = `gemini-4-argon`——用户 2026-11-28 授权非免费模型作
+      judge；实测 1×1 图可读）。
+      **Math_003 仍是 0.0，两个 judge 一致**（`beam-free` 纯文本 / `gemini-4-argon` 视觉；
+      理由逐条点名：报告未回答 rubric 的三条事实——AlphaGeometry 25/30、1 亿合成数据、
+      `trace_back.py`）。按 EC-05 的字面门槛（`Math_003` `score>0` 或 `figures≥1`）⇒
+      **BLOCKED**；条款明文「不得换任务凑分」⇒ **不能用** Chemistry/Life 的非零顶替。
+      **但结构读数必须同时如实记下（首次！）**：`Chemistry_000` **6.75**、`Life_000` **6.5**
+      —— 视觉 judge 解除了上一轮的 400 拒判，harness + judge 全链可用，**外部基准第一次
+      给出非零分**。结构性阻塞点名：RCB 适配器驱动 `direction_to_report_v1`（报告链），
+      不回答任务书点名的事实 ⇒ 修复 = 适配器改指回答任务书的链（下一轮的产品决策）。
   - id: EC-06
     criterion: >-
       **对外信誉面**：根目录 `LICENSE` = **AGPL-3.0 全文**；`README.md` 顶部新增
@@ -364,6 +364,7 @@ EC-01 完成率基线（只取读数）→ EC-02 完成率 ≥70% → EC-03 审�
 | 4 | PLAN-20261126-122（EC-04 分析能力） | `437d5db0` / `61d2384e` / `9a207bc6` | 镜像判据 4 条（真 docker + `--network none`）；协议判据 5 条（含 AUTHORED 四向）；`tests/application/experiments` + `tests/contracts` **867 passed / 72 skipped**；`ruff`/`format`/`mypy` 全绿（1481 文件） | —（未推送；批次收口统一推送） | `Dockerfile.analysis` + 出厂分析脚本 + 五相协议 + 五份合约 + `ANALYSIS_IMAGE` 常量 | **EC-04 PASS**；EC-05/07/08 未起 | cycle 5 = EC-05（RCB 非零 + 3 任务 / ≥2 学科） |
 | 5 | （EC-05 无独立子 PLAN：只取读数，不改产品） | `ab456945` | 两次真跑（Math_003 / Chemistry_000，2 学科）；`judge=beam-free`（免费中转，纯文本）；Math_003 **0.0**、Chemistry_000 **judge 400 拒判** | —（未推送；批次收口统一推送） | — | **EC-05 BLOCKED**（非零未达成：判分器模态缺口 + 报告不答任务事实）；EC-07/08 未起 | 无（GOAL 终止：BLOCKED） |
 | 6 | （EC-07 无独立子 PLAN：机制 + 一次真跑） | `d6fad5ad` | `tests/api/test_retmax_is_configurable.py` 18 条 + `test_europe_pmc_full_text_switch.py` 5 条；`tests/contracts`+`tests/api`+retmax 相 **1477 passed / 76 skipped**；静态三门全绿（1492 文件）；真实 run 检索 **20 条** | —（未推送；批次收口统一推送） | `DEFAULT_RETMAX` 3→20 + PMC OA 全文开关（缺省关，不新增能力名） | **EC-07 PASS**（副作用 `W-12`）；EC-08 未起 | cycle 7 = EC-08（HypothesisSet + migration） |
+| 8 | （EC-05 终判：3 任务 / 3 学科） | 见台账 | 三次真跑（Math_003 / Chemistry_000 / Life_000，judge=`gemini-4-argon` 多模态）；**0.0 / 6.75 / 6.5** | —（未推送；批次收口统一推送） | — | **EC-05 BLOCKED**（Math_003 字面门槛未达；Chemistry/Life 非零为首次外部读数） | 无（GOAL 终止：BLOCKED → EC-09 收口批次） |
 | 7 | （EC-08 无独立子 PLAN：域 + 两库 + 协议） | `146a6b4e` / `f50374ad` | 域判据 7 条（三条反证）+ 往返 4 条（SQLite 恒跑 + PG 活库腿）+ 协议 4 条；`tests/domain`+`tests/contracts`+`tests/adapters` **1234 passed / 73 skipped**；静态三门全绿（1499 文件） | —（未推送；批次收口统一推送） | `HypothesisSet`/`Hypothesis` + 两库表（PG migration 031）+ `hypothesis_ideation_v1` 三相 | **EC-08 PASS**（自动落库 `W-13`） | 无（EC-09 收口待拍板） |
 | `f50374ad` | —（未推送；批次收口统一推送） | — | 三个既有断言集随事实更新（retmax 20 / 合约 43；改为钉形状而非数字） |
 
@@ -521,3 +522,8 @@ EC-01 完成率基线（只取读数）→ EC-02 完成率 ≥70% → EC-03 审�
   rank 是排列 / 恰好一个选中 / 落选保留）+ 两库表（PG 031 纯新增）+ `hypothesis_ideation_v1`
   三相（`ideate → score → select`）。两库往返 **11 passed**（含对活 PG 库的腿）。
   **如实登记 `W-13`**：把 run 的三块产物自动装成集合的执行体未接线。
+- 2026-11-28（cycle 8 = EC-05 终判）：用户授权非免费 judge（`gemini-4-argon`，实测多模态），
+  **三次真跑 / 三学科**：Math_003 **0.0**（两个 judge 一致，理由逐条点名）、Chemistry_000
+  **6.75**、Life_000 **6.5** —— **外部基准首次给出非零分**，但 EC-05 的字面门槛点名的是
+  `Math_003`，条款禁止用别的任务顶替 ⇒ **EC-05 BLOCKED**，GOAL 随之落 **BLOCKED**。
+  结构性阻塞点名：适配器驱动报告链、不回答任务书事实（下一轮的产品决策）。

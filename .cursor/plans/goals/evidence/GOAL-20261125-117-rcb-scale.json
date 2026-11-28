@@ -1,98 +1,125 @@
 {
-  "schema": "goal117-ec05-rcb-scale-v1",
+  "schema": "goal117-ec05-rcb-scale-v2",
   "goal": "GOAL-20261125-117",
   "criterion": "EC-05",
   "benchmark": {
     "name": "ResearchClawBench",
     "repo": "https://github.com/InternScience/ResearchClawBench",
     "commit": "c19a320d3d3d40e370e59001cc219794c4261055",
-    "score_module_sha256": "3ec695bba17e1c6385d3b48422fab805b129434b5044304339b9b39793c1ae0b"
+    "score_module_sha256": "3ec695bba17e1c6385d3b48422fab805b129434b5044304339b9b39793c1ae0b",
+    "public_board_top": 34.89
   },
   "judge": {
-    "kind": "LLM（不是人工评审）",
-    "model": "beam-free",
+    "model": "gemini-4-argon",
     "api_base": "https://opencode.ai/inference/go/openai/v1",
-    "credential_source": "本机 .env 的 LLM_MAIN_KEY（免费中转；`JUDGE_*` 从未写进任何被跟踪文件）",
-    "modality_limit": "免费中转的四个模型均为**纯文本** ⇒ 含图的 rubric 无法判分（实测 400）"
+    "modality": "多模态（实测 1×1 图可读并答色）",
+    "authorization": "用户 2026-11-28 拍板：允许使用本机中转里的**非免费**模型作 judge（此前「只用免费」的约束对该角色解除）",
+    "credential_source": "本机 .env 的 LLM_MAIN_KEY；`JUDGE_*` 从未写进任何被跟踪文件",
+    "comparability": "judge 模型与公开榜所用不同 ⇒ 分数**不可**与公开榜并列（U-1 不变）"
   },
   "runs": [
     {
       "task": "Math_003",
       "domain": "Math",
-      "agent_seconds": 567,
-      "judge_seconds": 4.27,
+      "agent_seconds": 211,
+      "judge_seconds": 9.69,
       "report_produced": true,
       "report": {
-        "bytes": 4051,
-        "sha256": "352e8f481037fbf0bd90bae9c5abb2e2ce3fb38fcfb15407fc4c721b5ace7923",
+        "bytes": 5453,
+        "sha256": "69a4f169a1bae029250dd9551adc65acec192102b58863f5817909996b0050a6",
         "figures": 0
       },
       "score": 0.0,
       "score_source": "harness",
       "judge_status": "scored",
-      "judge_model": "beam-free",
+      "judge_model": "gemini-4-argon",
       "judge_api_base": "https://opencode.ai/inference/go/openai/v1",
+      "judge_authorized_by_user": true,
       "rubric_items": 3,
-      "rubric_item_types": [
-        "text",
-        "text",
-        "text"
-      ],
       "item_scores": [
         0,
         0,
         0
       ],
       "failure_class": "none",
-      "note": "judge 逐条给出 0 与理由：报告没有回答 rubric 的三条事实（AlphaGeometry 的 25/30、1 亿条合成数据、trace_back.py 的 traceback 算法）⇒ 0.0 是**能力读数**，不是拒判。"
+      "note": "**0.0，两个 judge 一致**（beam-free 纯文本 0.0 / gemini-4-argon 视觉 0.0，理由逐条点名）。rubric 三条问 AlphaGeometry 的事实（25/30、1 亿合成数据、trace_back.py），本链的报告一条未答 ⇒ 结构性阻塞：RCB 适配器驱动 `direction_to_report_v1`（报告链），不回答任务书点名的事实。"
     },
     {
       "task": "Chemistry_000",
       "domain": "Chemistry",
-      "agent_seconds": 545,
-      "judge_seconds": 6.48,
+      "agent_seconds": 239,
+      "judge_seconds": 12.06,
       "report_produced": true,
       "report": {
-        "bytes": 3825,
-        "sha256": "a93107ff3042a28918bc64c4fa22718445b13f2a67c77cb5bdc12022f6777543",
+        "bytes": 11626,
+        "sha256": "15fa33fa27e7aa7ad239914a083113bc2dcde3b70ff01769bc8deb558a0bac66",
         "figures": 0
       },
-      "score": 0.0,
+      "score": 6.75,
       "score_source": "harness",
-      "judge_status": "refused_modality",
-      "judge_model": "beam-free",
+      "judge_status": "scored",
+      "judge_model": "gemini-4-argon",
       "judge_api_base": "https://opencode.ai/inference/go/openai/v1",
+      "judge_authorized_by_user": true,
       "rubric_items": 3,
-      "rubric_item_types": [
-        "image",
-        "text",
-        "text"
-      ],
       "item_scores": [
-        0,
+        15,
         0,
         0
       ],
       "failure_class": "none",
-      "note": "rubric 三条里第 1 条是 **image** ⇒ 纯文本 judge 收到图后被上游 400 拒（`supports text input only`）⇒ 这次 0.0 **不是读数**，是**判分器拒绝**。"
+      "note": "**6.75（非零）**：视觉 judge 能读 rubric 里的图并逐条打分 —— 上一轮的纯文本 400 拒判已解除。"
+    },
+    {
+      "task": "Life_000",
+      "domain": "Life",
+      "agent_seconds": 273,
+      "judge_seconds": 14.77,
+      "report_produced": true,
+      "report": {
+        "bytes": 11039,
+        "sha256": "3d606e19aae5d4cd671b0d0e7e606bb21f9d93b6246b07fa5cbe6f541ac1ef4d",
+        "figures": 0
+      },
+      "score": 6.5,
+      "score_source": "harness",
+      "judge_status": "scored",
+      "judge_model": "gemini-4-argon",
+      "judge_api_base": "https://opencode.ai/inference/go/openai/v1",
+      "judge_authorized_by_user": true,
+      "rubric_items": 8,
+      "item_scores": [
+        0,
+        0,
+        0,
+        10,
+        5,
+        15,
+        5,
+        15
+      ],
+      "failure_class": "none",
+      "note": "**6.5（非零）**：同上，第三个任务 / 第三个学科。"
     }
   ],
+  "runs_count": 3,
   "domains": [
     "Chemistry",
+    "Life",
     "Math"
   ],
-  "non_zero_reading": false,
+  "non_zero_reading": true,
+  "math003_reading": {
+    "score": 0.0,
+    "figures": 0
+  },
   "verdict": "BLOCKED",
-  "blocker": [
-    "① **判分器模态缺口**：本机没有 `JUDGE_*` 凭据；唯一可达的免费中转四个模型都是纯文本，而 RCB 的 rubric 普遍含图（Chemistry_000 实测被 400 拒）⇒ 3 任务里至少一半无法判分。",
-    "② **产品侧的真读数**：唯一可判的任务（Math_003）拿到 **0.0**，三条 rubric 全部未答 —— 本链的报告是「围绕方向的研究报告」，不回答任务书点名的事实。这与 EC-04 的 `W-10` 同源（分析链没有端到端跑通、RCB 适配器仍驱动 `direction_to_report_v1`）。",
-    "③ **不得凑分**：不换更简单任务、不改 rubric、不把「judge 拒绝」记成「0 分」。"
-  ],
+  "verdict_reason": "EC-05 的**字面门槛**是「`Math_003` 重跑 `score > 0` 或 `figures ≥ 1`」——实测 `Math_003` 两个 judge 都是 **0.0**（理由逐条点名：报告未回答 rubric 三条事实）。按条款「不得换任务凑分」，**不能用 Chemistry/Life 的非零读数顶替 Math_003** ⇒ BLOCKED。但结构读数必须同时如实记下：**外部基准首次给出非零分**（6.75 / 6.5），harness + judge 全链可用。",
+  "structural_blocker": "RCB 适配器（`tools/rcb_agent.py`）驱动 `direction_to_report_v1` —— 一条「围绕方向写研究报告」的链，不回答任务书点名的事实。修复 = 把适配器改指**回答任务书事实**的链（与 EC-04 的分析链同族），属产品决策，留下一轮。",
+  "captured_at": "2026-11-28",
   "notes": [
-    "两次读数都是真跑：agent 子进程 + 基准自己的 `TaskRunner` / `score_workspace`，rubric 与评分逻辑未改。",
-    "`Math_003` 的 0.0 与公开榜不可比（judge 模型不同、任务只有 1 个）。",
-    "`Chemistry_000` 的 0.0 **不计入**任何汇总：它是判分器模态拒绝（证据见 `rubric_item_types`）。",
-    "证据驱动脚本 `scratch/verify_goal116_ec03.py` 的一个缺陷已登记：上游 400 被判成 score 0.0 而不是 `judge_error` —— 本文件用 `judge_status` 手工纠正，并把该缺陷写进残余。"
-  ],
-  "captured_at": "2026-11-26"
+    "三次 run 都是真跑：agent 子进程 + 基准自己的 `TaskRunner` / `score_workspace`，rubric 与评分逻辑未改。",
+    "上一轮的「纯文本 judge 400 拒判」已由视觉 judge 解除（Chemistry_000 从拒判变成 6.75）。",
+    "取证件的「400 读成 0.0」缺陷（`W-11`）本轮未复现（vision judge 无 400）。"
+  ]
 }
