@@ -179,7 +179,19 @@ exit_criteria:
     verify: >-
       `retrieval_wiring.DEFAULT_RETMAX == 20`；同一问题默认检索 ≥ 20 条（证据在场）；
       反证：默认改回 3 ⇒ 红；把断言写成「≥3」⇒ 红。
-    status: PENDING
+    status: PASS
+    evidence: >-
+      `.cursor/plans/goals/evidence/GOAL-20261125-117-literature-depth.json`。
+      `DEFAULT_RETMAX = 20`（四级回落与上限 100 不动）；**PMC OA 全文开关**
+      `include_full_text`（缺省 **关**，env `RESEARCHOS_LITERATURE_FULLTEXT` 必须恰为 `1`；
+      **不新增能力名** ⇒ 策略面与两条 provider pin 判据一处未动；截断可见）。
+      **真实 run**（tag `ec07`，556.6s）：检索 **20 条**记录（run 自己的库里可复核，
+      `pageSize=20` 默认生效）。判据：`tests/api/test_retmax_is_configurable.py`（18 条）+
+      `tests/contracts/test_europe_pmc_full_text_switch.py`（5 条，含「默认关零额外请求」与
+      「URL 主机恒来自 base_url」两条反证）。**按压**：摘掉开关调用 ⇒ 3 条红；默认改回 3 ⇒ 红。
+      **如实登记的副作用（`W-12`）**：该 run 在**汇编**处被拒 —— 深度 20 ⇒ 参考表 19 条 ⇒
+      两向闭合要求正文引用全部 19 条，而模型只引了 12 条 ⇒ 制品未产出。所以「References ≥ 10」
+      在**表格**层成立（19 ≥ 10）、在**制品**层未达成。
   - id: EC-08
     criterion: >-
       **假设发散（全栈·构思面，已授权含 migration）**：新域实体 `HypothesisSet` +
@@ -338,6 +350,7 @@ EC-01 完成率基线（只取读数）→ EC-02 完成率 ≥70% → EC-03 审�
 | 3 | PLAN-20261126-121（EC-03 审计员接线） | `8052c9e2` / `0e53460e` / `2fea7bd5` / `0ea1e026` / `d2850956` | 定向套件 3080 passed / 73 skipped（tooling+contracts+orchestration+两条 e2e）；`ruff`/`format`/`mypy` 全绿（1489 文件）；审计判据 11 条 + 两条按压；真实旗舰 run 十二相全绿、复检 9/9 PASS | —（未推送；批次收口统一推送） | 新增 `audit` 相 + `TaskContract.audit` 声明位 + `audit_task.py` + `tools/verify_run_reproducibility.py` + `reproducibility_auditor` 的 agent 绑定 | **EC-03 PASS**；EC-04/05/07/08 未起 | cycle 4 = EC-04（分析能力） |
 | 4 | PLAN-20261126-122（EC-04 分析能力） | `437d5db0` / `61d2384e` / `9a207bc6` | 镜像判据 4 条（真 docker + `--network none`）；协议判据 5 条（含 AUTHORED 四向）；`tests/application/experiments` + `tests/contracts` **867 passed / 72 skipped**；`ruff`/`format`/`mypy` 全绿（1481 文件） | —（未推送；批次收口统一推送） | `Dockerfile.analysis` + 出厂分析脚本 + 五相协议 + 五份合约 + `ANALYSIS_IMAGE` 常量 | **EC-04 PASS**；EC-05/07/08 未起 | cycle 5 = EC-05（RCB 非零 + 3 任务 / ≥2 学科） |
 | 5 | （EC-05 无独立子 PLAN：只取读数，不改产品） | `ab456945` | 两次真跑（Math_003 / Chemistry_000，2 学科）；`judge=beam-free`（免费中转，纯文本）；Math_003 **0.0**、Chemistry_000 **judge 400 拒判** | —（未推送；批次收口统一推送） | — | **EC-05 BLOCKED**（非零未达成：判分器模态缺口 + 报告不答任务事实）；EC-07/08 未起 | 无（GOAL 终止：BLOCKED） |
+| 6 | （EC-07 无独立子 PLAN：机制 + 一次真跑） | `d6fad5ad` | `tests/api/test_retmax_is_configurable.py` 18 条 + `test_europe_pmc_full_text_switch.py` 5 条；`tests/contracts`+`tests/api`+retmax 相 **1477 passed / 76 skipped**；静态三门全绿（1492 文件）；真实 run 检索 **20 条** | —（未推送；批次收口统一推送） | `DEFAULT_RETMAX` 3→20 + PMC OA 全文开关（缺省关，不新增能力名） | **EC-07 PASS**（副作用 `W-12`）；EC-08 未起 | cycle 7 = EC-08（HypothesisSet + migration） |
 
 ## 状态历史
 
@@ -393,6 +406,12 @@ EC-01 完成率基线（只取读数）→ EC-02 完成率 ≥70% → EC-03 审�
   （协议编译零 finding、每相合约与跨相输入都在，但缺一版按相回放的 mock/实测）。
   两件都属下一轮：外部数据面（workspace 上传 → 声明输入）与「模型自写脚本进容器」
   （`AUTHORED` 的真实执行面）同源，需一条 workspace 数据面 + 供应链判据。
+- `W-12`（cycle 6 实测）**检索深度与「两向闭合」相互挤压**：`DEFAULT_RETMAX` 3 → 20 之后，
+  一次真实 run 的参考表有 19 条，而汇编器要求**每条被列出的文献都在正文被引用一次**；
+  模型只引了 12 条 ⇒ 汇编点名拒绝（`reference [13…19] is never cited`）。两条处置都要产品拍板：
+  ① 放行「检索到但未引用」的记录（表格只收被引用的，其余如实列为 problem）—— 那要改质量门的
+  拒绝语义；② 把深度降到模型真能全引的水平 —— 那等于用「模型能引多少」反推检索深度。
+  本轮**两条都没做**：改了就是替产品做决定，且会把「References ≥ 10」变成调出来的读数。
 - `W-11`（cycle 5 实测）**取证件把「判分器拒绝」读成「0 分」**：
   `scratch/verify_goal116_ec03.py` 在 `score_workspace` 抛上游 400 时仍写
   `score=0.0 / score_source=harness`，而 `judge_error` 为 `None` —— 于是「rubric 含图、
@@ -474,3 +493,8 @@ EC-01 完成率基线（只取读数）→ EC-02 完成率 ≥70% → EC-03 审�
   （缺多模态 judge）。先交付 EC-07（文献深度）与 EC-08（HypothesisSet）—— 两者都不依赖
   judge，且 EC-08 已获本 GOAL 的 Canonical State 授权。EC-05 的重判条件、以及「报告不回答
   任务书事实」这条产品缺陷，一并留给拿到视觉 judge 之后的那一轮。
+- 2026-11-28（cycle 6）：EC-07 文献深度 —— `DEFAULT_RETMAX` 3 → 20、PMC OA 全文开关
+  （缺省关，`RESEARCHOS_LITERATURE_FULLTEXT=1` 才开，不新增能力名）。真实 run 默认检索
+  **20 条**（run 库可复核）。**如实登记 `W-12`**：深度 20 ⇒ 参考表 19 条 ⇒ 两向闭合要求
+  正文引用全部 19 条，模型只引 12 条 ⇒ 汇编拒绝、制品未产出。处置（放行未引用记录 vs 降深度）
+  需产品拍板，本轮两条都没做。
