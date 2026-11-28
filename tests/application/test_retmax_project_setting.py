@@ -36,9 +36,9 @@ def _hits(calls: tuple[object, ...]) -> object:
 # ------------------------------------------------------------------------------- 四级回落
 
 
-def test_the_default_is_three_when_nothing_is_declared() -> None:
-    """四级全空 ⇒ 3（与改动前的字面量 `{"retmax": 3}` 逐字段相同）。"""
-    assert configured_retmax({}) == DEFAULT_RETMAX == 3
+def test_the_default_is_the_constant_when_nothing_is_declared() -> None:
+    """四级全空 ⇒ `DEFAULT_RETMAX`（GOAL-20261125-117 EC-07：3 → 20）。"""
+    assert configured_retmax({}) == DEFAULT_RETMAX
 
 
 def test_the_project_declaration_beats_the_environment() -> None:

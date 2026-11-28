@@ -58,7 +58,8 @@ def test_the_shipped_whitelist_is_not_copied_here() -> None:
     from packages.application.experiments.design_script import SHIPPED_EXPERIMENT_SCRIPTS
 
     assert shipped_scripts() == tuple(SHIPPED_EXPERIMENT_SCRIPTS)
-    assert len(shipped_scripts()) == 3
+    # GOAL-20261125-117 EC-04：白名单闭集新增分析脚本（4 条）。
+    assert len(shipped_scripts()) == 4
 
 
 def test_authored_is_off_by_default() -> None:

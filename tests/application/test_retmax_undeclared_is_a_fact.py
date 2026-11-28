@@ -94,7 +94,7 @@ def test_an_explicit_argument_survives_an_undeclared_project_at_runtime() -> Non
     capabilities = replace(_capabilities(declared), retmax=None)
     wired = _with_project_retmax(capabilities, _context(_undeclared()))
     applied = apply_retmax(wired.calls, wired.retmax)
-    assert _hits(applied) == 7, "项目未声明时运行期不得抹平显式参数（修复前为 3）"
+    assert _hits(applied) == 7, "项目未声明时运行期不得抹平显式参数"
 
 
 def test_a_declared_project_still_beats_the_environment_at_runtime() -> None:
@@ -121,7 +121,7 @@ def test_no_declaration_anywhere_still_lands_on_the_default() -> None:
     calls = retrieval_calls()
     capabilities = replace(_capabilities(calls), retmax=None)
     wired = _with_project_retmax(capabilities, _context(_undeclared()))
-    assert _hits(apply_retmax(wired.calls, wired.retmax)) == DEFAULT_RETMAX == 3
+    assert _hits(apply_retmax(wired.calls, wired.retmax)) == DEFAULT_RETMAX
 
 
 def test_the_undeclared_path_does_not_even_allocate_a_new_deps() -> None:
