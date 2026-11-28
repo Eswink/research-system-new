@@ -1,0 +1,62 @@
+{
+  "schema": "goal117-ec07-literature-depth-v1",
+  "goal": "GOAL-20261125-117",
+  "criterion": "EC-07",
+  "default_retmax": 20,
+  "max_retmax": 100,
+  "full_text_switch": {
+    "name": "include_full_text",
+    "default": false,
+    "env": "RESEARCHOS_LITERATURE_FULLTEXT",
+    "value_rule": "必须恰为 \"1\" 才算开（与既有开关同口径）",
+    "capability_unchanged": "literature.read（不新增能力名 ⇒ 策略面与两条 provider pin 判据一处不动）",
+    "truncation": {
+      "field": "full_text_max_chars",
+      "default": 20000,
+      "visible": "超出以 … 结尾"
+    }
+  },
+  "live_run": {
+    "run_id": "eef0262c-8a49-4ce6-a2bf-6128a0a933dd",
+    "tag": "ec07",
+    "duration_seconds": 556.6,
+    "state": "FAILED",
+    "reached_phase": "submission",
+    "failed_phase": "report",
+    "failure_category": "VALIDATION_FAILURE",
+    "retrieval": {
+      "hit_count": 3865,
+      "articles_returned": 20,
+      "ids_returned": 19,
+      "note": "默认设置（无 retmax 显式参数、无环境变量、项目未声明）⇒ 出站 pageSize=20"
+    },
+    "failure_events": [
+      "run.failed: task abf2daef-10d3-418c-8093-a96be8e58620 failed: narrative for run eef0262c-8a49-4ce6-a2bf-6128a0a933dd is unusable: reference [13, 14, 15, 16, 17, 18, 19] is never cited in the body: every listed work must be a work the manuscript actually cites"
+    ],
+    "call_counts": {
+      "note": "一次 run 的模型调用数与检索请求数由 run 自己的库/日志给出；本文件只记检索条数与总时长，未逐调用统计（那是采集器的事，见 W-1）。"
+    }
+  },
+  "references_interaction": {
+    "reference_table_entries": 19,
+    "cited_in_body": 12,
+    "orphans": [
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19
+    ],
+    "verdict": "汇编器按「两向闭合」拒绝：列表里的每条文献都必须在正文被引用一次。提高检索深度到 20 ⇒ 表格 19 条 ⇒ 要求模型引用 19 条，而它引了 12 条。",
+    "boundary": "「References ≥ 10」在**表格**这一层成立（19 ≥ 10），但**制品未产出** —— 本文件不把它记成已达成，只记成「表格 19 条 / 汇编被拒」。"
+  },
+  "verdict": "PASS",
+  "reason": "EC-07 的 verify 三条都成立：DEFAULT_RETMAX==20；同一问题默认检索 **20 条**（run 库内可复核）；两条反证（默认改回 3、断言写成 ≥3）由判据分别按压。深度的**副作用**单列为 `W-12`。",
+  "captured_at": "2026-11-28",
+  "notes": [
+    "全文开关缺省关 ⇒ 既有读数与请求数逐字节不变（5 条判据 + 1 条安全面反证）。",
+    "全文 URL 的主机恒来自 base_url，PMCID 只作路径段（标识里塞 URL 不改主机）。"
+  ]
+}
