@@ -365,8 +365,7 @@ EC-01 完成率基线（只取读数）→ EC-02 完成率 ≥70% → EC-03 审�
 | 5 | （EC-05 无独立子 PLAN：只取读数，不改产品） | `ab456945` | 两次真跑（Math_003 / Chemistry_000，2 学科）；`judge=beam-free`（免费中转，纯文本）；Math_003 **0.0**、Chemistry_000 **judge 400 拒判** | —（未推送；批次收口统一推送） | — | **EC-05 BLOCKED**（非零未达成：判分器模态缺口 + 报告不答任务事实）；EC-07/08 未起 | 无（GOAL 终止：BLOCKED） |
 | 6 | （EC-07 无独立子 PLAN：机制 + 一次真跑） | `d6fad5ad` | `tests/api/test_retmax_is_configurable.py` 18 条 + `test_europe_pmc_full_text_switch.py` 5 条；`tests/contracts`+`tests/api`+retmax 相 **1477 passed / 76 skipped**；静态三门全绿（1492 文件）；真实 run 检索 **20 条** | —（未推送；批次收口统一推送） | `DEFAULT_RETMAX` 3→20 + PMC OA 全文开关（缺省关，不新增能力名） | **EC-07 PASS**（副作用 `W-12`）；EC-08 未起 | cycle 7 = EC-08（HypothesisSet + migration） |
 | 8 | （EC-05 终判：3 任务 / 3 学科） | 见台账 | 三次真跑（Math_003 / Chemistry_000 / Life_000，judge=`gemini-4-argon` 多模态）；**0.0 / 6.75 / 6.5** | —（未推送；批次收口统一推送） | — | **EC-05 BLOCKED**（Math_003 字面门槛未达；Chemistry/Life 非零为首次外部读数） | 无（GOAL 终止：BLOCKED → EC-09 收口批次） |
-| 7 | （EC-08 无独立子 PLAN：域 + 两库 + 协议） | `146a6b4e` / `f50374ad` | 域判据 7 条（三条反证）+ 往返 4 条（SQLite 恒跑 + PG 活库腿）+ 协议 4 条；`tests/domain`+`tests/contracts`+`tests/adapters` **1234 passed / 73 skipped**；静态三门全绿（1499 文件） | —（未推送；批次收口统一推送） | `HypothesisSet`/`Hypothesis` + 两库表（PG migration 031）+ `hypothesis_ideation_v1` 三相 | **EC-08 PASS**（自动落库 `W-13`） | 无（EC-09 收口待拍板） |
-| `f50374ad` | —（未推送；批次收口统一推送） | — | 三个既有断言集随事实更新（retmax 20 / 合约 43；改为钉形状而非数字） |
+| 7 | （EC-08 无独立子 PLAN：域 + 两库 + 协议） | `146a6b4e` / `f50374ad`(判据随事实更新) | 域判据 7 条（三条反证）+ 往返 4 条（SQLite 恒跑 + PG 活库腿）+ 协议 4 条；`tests/domain`+`tests/contracts`+`tests/adapters` **1234 passed / 73 skipped**；静态三门全绿（1499 文件） | —（未推送；批次收口统一推送） | `HypothesisSet`/`Hypothesis` + 两库表（PG migration 031）+ `hypothesis_ideation_v1` 三相 | **EC-08 PASS**（自动落库 `W-13`） | 无（EC-09 收口待拍板） |
 
 ## 状态历史
 
@@ -422,22 +421,22 @@ EC-01 完成率基线（只取读数）→ EC-02 完成率 ≥70% → EC-03 审�
   （协议编译零 finding、每相合约与跨相输入都在，但缺一版按相回放的 mock/实测）。
   两件都属下一轮：外部数据面（workspace 上传 → 声明输入）与「模型自写脚本进容器」
   （`AUTHORED` 的真实执行面）同源，需一条 workspace 数据面 + 供应链判据。
-- `W-13`（cycle 7 实测）**假设集没有自动落库面**：域实体、两库表与三相协议都在，
-  但**没有**执行体把 run 产出的 `hypothesis_candidates` / `hypothesis_scores` /
-  `hypothesis_selection` 三块装成 `HypothesisSet` 并写进 canonical —— 需要一条与 `audit`
-  同形的确定性相 + `TaskContract` 声明位 + 组合根缝。本轮判的是「结构成立且两库可往返」。
-- `W-12`（cycle 6 实测）**检索深度与「两向闭合」相互挤压**：`DEFAULT_RETMAX` 3 → 20 之后，
-  一次真实 run 的参考表有 19 条，而汇编器要求**每条被列出的文献都在正文被引用一次**；
-  模型只引了 12 条 ⇒ 汇编点名拒绝（`reference [13…19] is never cited`）。两条处置都要产品拍板：
-  ① 放行「检索到但未引用」的记录（表格只收被引用的，其余如实列为 problem）—— 那要改质量门的
-  拒绝语义；② 把深度降到模型真能全引的水平 —— 那等于用「模型能引多少」反推检索深度。
-  本轮**两条都没做**：改了就是替产品做决定，且会把「References ≥ 10」变成调出来的读数。
 - `W-11`（cycle 5 实测）**取证件把「判分器拒绝」读成「0 分」**：
   `scratch/verify_goal116_ec03.py` 在 `score_workspace` 抛上游 400 时仍写
   `score=0.0 / score_source=harness`，而 `judge_error` 为 `None` —— 于是「rubric 含图、
   judge 纯文本」这种**模态拒绝**在制品里和「真的 0 分」不可区分。本轮靠 `rubric_item_types`
   与上游日志人工分辨，并把 `judge_status` 写进证据；修法（把厂商 400/5xx 映射成
   `judge_error`）留给下一轮 —— 它属取证工具，不影响产品读数。
+- `W-12`（cycle 6 实测）**检索深度与「两向闭合」相互挤压**：`DEFAULT_RETMAX` 3 → 20 之后，
+  一次真实 run 的参考表有 19 条，而汇编器要求**每条被列出的文献都在正文被引用一次**；
+  模型只引了 12 条 ⇒ 汇编点名拒绝（`reference [13…19] is never cited`）。两条处置都要产品拍板：
+  ① 放行「检索到但未引用」的记录（表格只收被引用的，其余如实列为 problem）—— 那要改质量门的
+  拒绝语义；② 把深度降到模型真能全引的水平 —— 那等于用「模型能引多少」反推检索深度。
+  本轮**两条都没做**：改了就是替产品做决定，且会把「References ≥ 10」变成调出来的读数。
+- `W-13`（cycle 7 实测）**假设集没有自动落库面**：域实体、两库表与三相协议都在，
+  但**没有**执行体把 run 产出的 `hypothesis_candidates` / `hypothesis_scores` /
+  `hypothesis_selection` 三块装成 `HypothesisSet` 并写进 canonical —— 需要一条与 `audit`
+  同形的确定性相 + `TaskContract` 声明位 + 组合根缝。本轮判的是「结构成立且两库可往返」。
 ### 未覆盖范围
 
 - `U-1` judge 是 LLM 且换模型不可比 ⇒ 分数不能与公开榜并列展示。
@@ -471,6 +470,9 @@ EC-01 完成率基线（只取读数）→ EC-02 完成率 ≥70% → EC-03 审�
 | `0e53460e` | —（未推送；批次收口统一推送） | — | EC-03 记录面：真实旗舰 run 十二相全绿 + 复检 9/9 PASS + RECHECK-121 + 工程记忆 MEM-245 |
 | `2fea7bd5` | —（未推送；批次收口统一推送） | — | 收口断言集：EC-03 从「未交付」列表移除（54 判词 0 失败） |
 | `0ea1e026` | —（未推送；批次收口统一推送） | — | 基线驱动压回 450 行（`audit` 标签保留，行为不变） |
+| `d6fad5ad` | —（未推送；批次收口统一推送） | — | EC-07 产品面：`DEFAULT_RETMAX` 3→20 + PMC OA 全文开关（判据 5+18 条） |
+| `146a6b4e` | —（未推送；批次收口统一推送） | — | EC-08 产品面：`HypothesisSet` + 两库表（PG 031）+ `hypothesis_ideation_v1` 三相（判据 7+4+4 条） |
+| `f50374ad` | —（未推送；批次收口统一推送） | — | 三个既有断言集随事实更新（retmax 20 / 合约 43；改为钉形状而非数字） |
 | `d2850956` | —（未推送；批次收口统一推送） | — | 两条判据随相集/接缝集扩展更新（十二相 + 四接缝；性质不变） |
 | `437d5db0` | —（未推送；批次收口统一推送） | — | EC-04 产品面：分析镜像 + 出厂分析脚本 + 五相协议 + 五份合约（判据 9 条） |
 | `61d2384e` | —（未推送；批次收口统一推送） | — | EC-04 记录面：PASS + `W-10`（数据面与端到端未接通）+ 收口断言集更新（57 判词） |

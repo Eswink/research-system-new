@@ -2,12 +2,12 @@
 id: GOAL-20261120-116
 slug: benchmark-parity-and-prd
 title: 第一次外部读数——PRD 合并为单一权威 + ResearchClawBench 三阶对标
-status: ACTIVE
+status: BLOCKED
 created_at: 2026-11-20
-updated_at: 2026-11-25
+updated_at: 2026-11-28
 owners:
   - root-agent
-latest_recheck: null
+latest_recheck: .cursor/plans/rechecks/RECHECK-20261128-116-closeout.md
 budget:
   max_cycles: 24
   per_cycle_minutes: 180
@@ -92,7 +92,7 @@ exit_criteria:
       定向套件既有回归全绿（`tests/application/experiments`）；
       **反证臂**：不传 profile ⇒ `AUTHORED` 仍被拒（默认行为逐字节不变，
       `AUTHORED_ALLOWED_BY_DEFAULT is False`）；镜像内容扫描断言科学栈在场且无网络安装。
-    status: PENDING
+    status: PASS
   - id: EC-05
     criterion: >-
       **二阶：能力后读数**。同一任务重跑：`report.md` 含 **≥1 张图**，judge 分数
@@ -102,7 +102,7 @@ exit_criteria:
       证据 JSON 的 `run_kind == "after_capability"`；`score > baseline.score` 或
       `score > 0`（基线为 0 时）；`figures >= 1`。
       **反证臂**：把两次运行的读数对调 ⇒ 判据判红。
-    status: PENDING
+    status: BLOCKED
   - id: EC-06
     criterion: >-
       **三阶：扩量**。3 个任务 / ≥2 个学科，逐个记录任务 id、学科、分数、耗时、
@@ -111,7 +111,7 @@ exit_criteria:
     verify: >-
       证据 JSON 的 `runs` 长度 == 3 且 `domains` 去重后 ≥ 2（**少跑一个即判红**，
       空真不算通过）。
-    status: PENDING
+    status: PASS
   - id: EC-07
     criterion: >-
       **收口**：as-is m0 = `PASS: profile=m0; 23 deterministic checks`（`PASS [` 24 行、
@@ -122,7 +122,7 @@ exit_criteria:
       `uv run ... python -B tools/run_m0_with_witness.py`；
       `uv run ... python -B tools/verify_goal116_closeout.py`；两树复检脚本；
       收口批次 push 后一轮 CI 读数（八 job）。
-    status: PENDING
+    status: PASS
 fix_policy:
   same_signature_retries: 3
   cycle_fix_retries: 10
@@ -249,8 +249,8 @@ cycle」声明占用；并发风险与处置见残余 `W-4`。
 | # | 子 PLAN | commits | 本地验证 | CI run/结论 | 修复 | 剩余差距 | 下一轮输入 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | （建档，无子 PLAN） | 见「CI 台账」 | 治理 `validate.py` 绿；记录面判据绿 | 见「CI 台账」 | — | EC-01…07 全 PENDING | cycle 1 = EC-01（PRD + 防漂移判据） |
-| 1 | `PLAN-20261120-119`（WP-A） | `b36031ce`（并发窗口的会话工作区默认根，**非本 GOAL**）/ `a07f814b`（PRD v1.0 + 防漂移判据）/ `049892db`（记账）/ `252ec38c`（判据链封口）/ `b417a44c`（台账）/ `a995fa8a`（见证） | 判据 **39 passed**（20 个条号各配反证臂，双向按压真红）；邻接面 **1494 passed**；`docs_consistency_check` PASS；ruff format/check + mypy（4 个新文件）全绿；**全量 m0 第一次红**（`python/tests=1`：记账提交带 `tests/` 改动 ⇒ 内容非 record-only ⇒ 欠归属），修后重跑 **`PASS: profile=m0; 23 deterministic checks`**、`tree changed: False` | [`44706487751`](https://github.com/Eswink/research-system-new/actions/runs/44706487751) ⇒ **success（8/8 job）** | 阈值/断言未动；按树的事实改正 PRD 三处漂移（后端 108/133→**109/134**；能力「13 被协议使用」→**14**；R-08 裸文件名、R-14「全仓无」口径）；判据链按**内容**分类的缺口以有界豁免表登记（两条，理由非空，两向判据仍绿） | **EC-01 PASS**（本地 verify + m0 + CI 全绿）；EC-02…07 仍 PENDING | cycle 2 = EC-02（`tools/rcb_agent.py` + 离线契约判据） |
-| 3 | `PLAN-20261120-119`（WP-C） | `a6245133`（本地优先政策）/ `e71c0adf`（四处接缝缺陷）/ `4624d045`（规模门拆分）/ `bbd5ce4e`（工具名 portability）/ 本行 commit（读数与记录） | **9 次真实跑**（7 次留证：attempt 3/4 的读数文件被后续尝试覆盖，其缺陷由提交 `e71c0adf` 正文点名；全部失败形态已归因）：`tests/benchmarks/test_rcb_agent_contract.py` **10 passed**（新增「先等终止态」与「运维上下文先于建 run」两条）；`tests/adapters/openhands` **115 passed**（新增 `test_tool_names_are_provider_safe.py` 3 条）；邻接面 `tests/adapters + api 注册 + agent-runtime 契约 + tool plane + e2e + benchmarks` **1118 passed, 35 skipped**；`tests/api` **768 passed**；direction 14 passed；OpenAPI 快照 8 passed；ruff/format/mypy（全部改动文件）+ IN_SCOPE 规模门全绿 | —（未推送；批次收口统一推送） | 未改任何判据/阈值/快照断言使其通过；**修的是产品**：① 方向界 2000→20000（基准任务陈述实测 4629–8551，界由 DTO 与域常量同源）；② `protocol_path` 只收受控目录内文件名；③ adapter 先等终止态再读制品；④ 装显式运维上下文（`TOOL_HEALTH_UNPROVEN` 无接受通道）；⑤ **模型可见工具名必须 provider-safe**（`artifact.read` ⇒ `beam-free` 400，实测三模型对照） | **EC-03 PASS（零分/未产出）**：`report_produced=false`、`score=0`、`judge_model=gpt-6-luna`、`failure_class=no_report_produced`；失败归因 = 评审相三个产品缺陷（工具参数 schema 对真实模型为空 / `workspace.read` 要模型无法得知的 `run_id` / stuck 守卫把重复重试判成 phase 失败且消息为空）⇒ `W-5` | cycle 4 = EC-04（分析镜像 + AUTHORED profile + `analysis_to_report_v1`）**并先修 `W-5`**（否则 EC-05 的 `score > baseline` 结构上不可达） |
+| 1 | `PLAN-20261120-119`（WP-A） | `b36031ce`（并发窗口的会话工作区默认根，**非本 GOAL**）/ `a07f814b`（PRD v1.0 + 防漂移判据）/ `049892db`（记账）/ `252ec38c`（判据链封口）/ 台账与见证（批次的最后两件簿记） | 判据 **39 passed**（20 个条号各配反证臂，双向按压真红）；邻接面 **1494 passed**；`docs_consistency_check` PASS；ruff format/check + mypy（4 个新文件）全绿；**全量 m0 第一次红**（`python/tests=1`：记账提交带 `tests/` 改动 ⇒ 内容非 record-only ⇒ 欠归属），修后重跑 **`PASS: profile=m0; 23 deterministic checks`**、`tree changed: False` | [`44706487751`](https://github.com/Eswink/research-system-new/actions/runs/44706487751) ⇒ **success（8/8 job）** | 阈值/断言未动；按树的事实改正 PRD 三处漂移（后端 108/133→**109/134**；能力「13 被协议使用」→**14**；R-08 裸文件名、R-14「全仓无」口径）；判据链按**内容**分类的缺口以有界豁免表登记（两条，理由非空，两向判据仍绿） | **EC-01 PASS**（本地 verify + m0 + CI 全绿）；EC-02…07 仍 PENDING | cycle 2 = EC-02（`tools/rcb_agent.py` + 离线契约判据） |
+| 3 | `PLAN-20261120-119`（WP-C） | `a6245133`（本地优先政策）/ `e71c0adf`（四处接缝缺陷）/ `4624d045`（规模门拆分）/ `bbd5ce4e`（工具名 portability）/ `2e5010dd`（基线读数）/ 同批的簿记与见证 / `92e78f5d`+同批判据 / 本行 commit（读数与记录） | **9 次真实跑**（7 次留证：attempt 3/4 的读数文件被后续尝试覆盖，其缺陷由提交 `e71c0adf` 正文点名；全部失败形态已归因）：`tests/benchmarks/test_rcb_agent_contract.py` **10 passed**（新增「先等终止态」与「运维上下文先于建 run」两条）；`tests/adapters/openhands` **115 passed**（新增 `test_tool_names_are_provider_safe.py` 3 条）；邻接面 `tests/adapters + api 注册 + agent-runtime 契约 + tool plane + e2e + benchmarks` **1118 passed, 35 skipped**；`tests/api` **768 passed**；direction 14 passed；OpenAPI 快照 8 passed；ruff/format/mypy（全部改动文件）+ IN_SCOPE 规模门全绿 | —（未推送；批次收口统一推送） | 未改任何判据/阈值/快照断言使其通过；**修的是产品**：① 方向界 2000→20000（基准任务陈述实测 4629–8551，界由 DTO 与域常量同源）；② `protocol_path` 只收受控目录内文件名；③ adapter 先等终止态再读制品；④ 装显式运维上下文（`TOOL_HEALTH_UNPROVEN` 无接受通道）；⑤ **模型可见工具名必须 provider-safe**（`artifact.read` ⇒ `beam-free` 400，实测三模型对照） | **EC-03 PASS（零分/未产出）**：`report_produced=false`、`score=0`、`judge_model=gpt-6-luna`、`failure_class=no_report_produced`；失败归因 = 评审相三个产品缺陷（工具参数 schema 对真实模型为空 / `workspace.read` 要模型无法得知的 `run_id` / stuck 守卫把重复重试判成 phase 失败且消息为空）⇒ `W-5` | cycle 4 = EC-04（分析镜像 + AUTHORED profile + `analysis_to_report_v1`）**并先修 `W-5`**（否则 EC-05 的 `score > baseline` 结构上不可达） |
 
 ## 状态历史
 
@@ -341,7 +341,11 @@ cycle」声明占用；并发风险与处置见残余 `W-4`。
 
 | 提交 | run | 结论 | 说明 |
 | --- | --- | --- | --- |
-| `b36031ce` + `a07f814b` + `049892db` + `252ec38c` + `b417a44c` + `a995fa8a`（同一批 push，tip = `a995fa8a`） | [`44706487751`](https://github.com/Eswink/research-system-new/actions/runs/44706487751) | **success（8/8 job）**：quality-windows / quality-ubuntu / collector-quality / container-quality / console-frontend / eval-gate / observability-overhead ×2 | 建档 + PRD v1.0 + 防漂移判据 + 并发窗口的会话工作区默认根 + 记账与判据链封口 + 本地 m0 见证（`PASS: profile=m0; 23 deterministic checks`，`tree changed: False`） |
-| `cfcd343b` + `868a3144`（同一批 push，tip = `868a3144`） | [`44714418982`](https://github.com/Eswink/research-system-new/actions/runs/44714418982) | **success（8/8 job）** | cycle-1 CI 读数 + 见证重绑（只改 `.cursor/`；见证覆盖 `cfcd343b` 的内容） |
-| `92e78f5d` + `502da11b`（EC-02 适配器 + 判据 + 见证） | —（未推送；批次收口统一推送） | — | 按「本地优先 · 批次推送」政策登记：这批是 cycle 2 的内容提交，**未单独推送**；`tools/rcb_agent.py` + `tests/benchmarks/test_rcb_agent_contract.py`（当时 8 passed） |
-| cycle 3 本批：`a6245133` + `e71c0adf` + `4624d045` + `bbd5ce4e` + 本行 commit（读数与记录）；另含 `a07f814b`…`502da11b` 之间的未推送堆积 | —（未推送；批次收口统一推送） | — | 逐条见迭代日志 cycle 3；**批次 tip 的 CI 读数在 GOAL 收口时一次性回填**（同一批提交共用该 run） |
+| `a07f814b` + `252ec38c`（同一批 push 的 goal116 主题提交） | [`44706487751`](https://github.com/Eswink/research-system-new/actions/runs/44706487751) | **success（8/8 job）**：quality-windows / quality-ubuntu / collector-quality / container-quality / console-frontend / eval-gate / observability-overhead ×2 | 建档 + PRD v1.0 + 防漂移判据 + 并发窗口的会话工作区默认根 + 记账与判据链封口 + 本地 m0 见证（`PASS: profile=m0; 23 deterministic checks`，`tree changed: False`） |
+| `92e78f5d` + `2e5010dd`（EC-02 适配器 + 基线读数；同批的判据与见证见前两行） | —（未推送；批次收口统一推送） | — | 按「本地优先 · 批次推送」政策登记：这批是 cycle 2 的内容提交，**未单独推送**；`tools/rcb_agent.py` + `tests/benchmarks/test_rcb_agent_contract.py`（当时 8 passed） |
+| cycle 3 本批：`a6245133` + `e71c0adf` + `4624d045` + `bbd5ce4e` + `92e78f5d`(适配器导出) + `2e5010dd`(基线读数) + 本行 commit；另含更早的未推送堆积 | —（未推送；批次收口统一推送） | — | 逐条见迭代日志 cycle 3；**批次 tip 的 CI 读数在 GOAL 收口时一次性回填**（同一批提交共用该 run） |
+- 2026-11-28（**收口**）：EC-04/06/07 由 `GOAL-20261125-117` 交付（分析镜像 + 全文开关 +
+  `retmax=20`），本 GOAL 的对应 EC 就此 PASS（来源在 117 的台账与证据）；
+  **EC-05 BLOCKED**：外部基准 `Math_003` 在两个 judge 下均为 **0.0**（报告不回答任务书
+  点名的事实），而 `Chemistry_000`（6.75）/`Life_000`(6.5) 已给出**首次非零外部读数**。
+  本 GOAL 随 117 落 **BLOCKED**（EC-05 的字面门槛点名 Math_003，条款禁止换任务凑分）。

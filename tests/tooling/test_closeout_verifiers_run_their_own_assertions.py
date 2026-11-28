@@ -36,9 +36,8 @@ _ROOT = Path(__file__).resolve().parents[2]
 _TOOLS = _ROOT / "tools"
 _TOOLBOX = _TOOLS / "closeout_recheck_tools.py"
 
-#: 收口验证器的**全量清单**（逐条写死；新增验证器必须显式登记 —— 与 `IN_SCOPE` 同一纪律）。
-#: **射程的世代边界（如实登记）**：GOAL-031 起收口验证器用「外部断言集」形态
-#: （`ASSERTIONS` + `_load_assertions()` + `goal0NN_closeout_assertions.py`）；
+#: 收口验证器的**全量清单**（逐条写死；新增必须显式登记 —— 与 `IN_SCOPE` 同一纪律）。
+#: **世代边界**：GOAL-031 起用「外部断言集」形态（`ASSERTIONS` + `_load_assertions()`）；
 #: GOAL-015/023…030 属**更早的一代**（断言内联、无断言集文件）⇒「声明 == 实载」对它们
 #: **不适用**（无声明面可对拍），它们由 `LEGACY_INLINE` 逐条登记（形态不同，不是遗漏）。
 _VERIFIERS: tuple[str, ...] = (
@@ -167,9 +166,10 @@ _VERIFIERS: tuple[str, ...] = (
     # 它判**同一张表 / 三面同判 / authored 两道门 / AUTHORED_ALLOWED_BY_DEFAULT 逐字仍 False**。
     "tools/verify_goal112_closeout.py",
     "tools/verify_goal113_closeout.py",  # GOAL-20261114-113 EC-10：四行装配 / 声明面 / condenser
-    "tools/verify_goal114_closeout.py",  # GOAL-20261117-114 EC-10：配对消融读数收口
-    "tools/verify_goal115_closeout.py",  # GOAL-115 EC-08
-    "tools/verify_goal117_closeout.py",  # GOAL-117 EC-09
+    "tools/verify_goal114_closeout.py",
+    "tools/verify_goal115_closeout.py",
+    "tools/verify_goal116_closeout.py",
+    "tools/verify_goal117_closeout.py",
 )
 #: 断言**内联**的旧一代验证器（逐条登记 + 理由非空；与 `_VERIFIERS` 的分区判据同形）。
 LEGACY_INLINE: tuple[tuple[str, str], ...] = (
