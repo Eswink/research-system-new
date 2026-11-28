@@ -476,7 +476,7 @@ EC-01 完成率基线（只取读数）→ EC-02 完成率 ≥70% → EC-03 审�
 | `c20445a7` | —（已推送；本轮的第二次批次推送） | — | 审计 e2e 加 `requires_docker` 标记（CI windows runner 无 docker；本地 3 passed） |
 | `d4b75b10`（W-8 修复，已推送） / 同批判次的见证重封 | CI：ubuntu 绿 / windows 红（无 docker 的审计 e2e）→ 修后 `c20445a7` | — | W-8 的 DTO 边界修复 + 见证重封；ubuntu CI 绿，windows CI 红后修 |
 | `21150de4` | 已推送（批次 tip `2022ba42`） | — | 手稿路径判据：十二相 |
-| `2022ba42`（收口批次 push 的 tip：所有未推送提交 + 本 witness） | [M0 Quality Gates](https://github.com/Eswink/research-system-new/actions/runs/46182604678) | **success（8/8 job）** | 收口批次；m0 全绿 23/23 |
+| （收口批次 push 的 tip；witness 主题不带编号） | [M0 Quality Gates](https://github.com/Eswink/research-system-new/actions/runs/46182604678) | **success（8/8 job）** | 收口批次；m0 全绿 23/23 |
 | `418762b1` | 已推送（批次 tip `2022ba42`） | — | 四条判据随事实移动（retmax 常量 / 白名单 4 条 / 事务白名单） |
 | `99f5e64d` | 已推送（批次 tip `2022ba42`） | — | 假设集 save 的事务白名单一行 |
 | `146a6b4e` | 已推送（批次 tip `2022ba42`） | — | EC-08 产品面：`HypothesisSet` + 两库表（PG 031）+ `hypothesis_ideation_v1` 三相（判据 7+4+4 条） |
