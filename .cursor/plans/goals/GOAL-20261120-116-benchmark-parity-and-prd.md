@@ -344,6 +344,7 @@ cycle」声明占用；并发风险与处置见残余 `W-4`。
 | `a07f814b` + `252ec38c`（同一批 push 的 goal116 主题提交） | [`44706487751`](https://github.com/Eswink/research-system-new/actions/runs/44706487751) | **success（8/8 job）**：quality-windows / quality-ubuntu / collector-quality / container-quality / console-frontend / eval-gate / observability-overhead ×2 | 建档 + PRD v1.0 + 防漂移判据 + 并发窗口的会话工作区默认根 + 记账与判据链封口 + 本地 m0 见证（`PASS: profile=m0; 23 deterministic checks`，`tree changed: False`） |
 | `92e78f5d` + `2e5010dd`（EC-02 适配器 + 基线读数；同批的判据与见证见前两行） | —（未推送；批次收口统一推送） | — | 按「本地优先 · 批次推送」政策登记：这批是 cycle 2 的内容提交，**未单独推送**；`tools/rcb_agent.py` + `tests/benchmarks/test_rcb_agent_contract.py`（当时 8 passed） |
 | cycle 3 本批：`a6245133` + `e71c0adf` + `4624d045` + `bbd5ce4e` + `92e78f5d`(适配器导出) + `2e5010dd`(基线读数) + 本行 commit；另含更早的未推送堆积 | —（未推送；批次收口统一推送） | — | 逐条见迭代日志 cycle 3；**批次 tip 的 CI 读数在 GOAL 收口时一次性回填**（同一批提交共用该 run） |
+| `f91d4eab`（收口：验证器 + 断言集 + 116 EC 状态落定） | —（未推送；批次收口统一推送） | — | 随 117 同批闭合 |
 - 2026-11-28（**收口**）：EC-04/06/07 由 `GOAL-20261125-117` 交付（分析镜像 + 全文开关 +
   `retmax=20`），本 GOAL 的对应 EC 就此 PASS（来源在 117 的台账与证据）；
   **EC-05 BLOCKED**：外部基准 `Math_003` 在两个 judge 下均为 **0.0**（报告不回答任务书
