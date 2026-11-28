@@ -366,6 +366,7 @@ EC-01 完成率基线（只取读数）→ EC-02 完成率 ≥70% → EC-03 审�
 | 6 | （EC-07 无独立子 PLAN：机制 + 一次真跑） | `d6fad5ad` | `tests/api/test_retmax_is_configurable.py` 18 条 + `test_europe_pmc_full_text_switch.py` 5 条；`tests/contracts`+`tests/api`+retmax 相 **1477 passed / 76 skipped**；静态三门全绿（1492 文件）；真实 run 检索 **20 条** | —（未推送；批次收口统一推送） | `DEFAULT_RETMAX` 3→20 + PMC OA 全文开关（缺省关，不新增能力名） | **EC-07 PASS**（副作用 `W-12`）；EC-08 未起 | cycle 7 = EC-08（HypothesisSet + migration） |
 | 8 | （EC-05 终判：3 任务 / 3 学科） | 见台账 | 三次真跑（Math_003 / Chemistry_000 / Life_000，judge=`gemini-4-argon` 多模态）；**0.0 / 6.75 / 6.5** | —（未推送；批次收口统一推送） | — | **EC-05 BLOCKED**（Math_003 字面门槛未达；Chemistry/Life 非零为首次外部读数） | 无（GOAL 终止：BLOCKED → EC-09 收口批次） |
 | 7 | （EC-08 无独立子 PLAN：域 + 两库 + 协议） | `146a6b4e` / `f50374ad`(判据随事实更新) | 域判据 7 条（三条反证）+ 往返 4 条（SQLite 恒跑 + PG 活库腿）+ 协议 4 条；`tests/domain`+`tests/contracts`+`tests/adapters` **1234 passed / 73 skipped**；静态三门全绿（1499 文件） | —（未推送；批次收口统一推送） | `HypothesisSet`/`Hypothesis` + 两库表（PG migration 031）+ `hypothesis_ideation_v1` 三相 | **EC-08 PASS**（自动落库 `W-13`） | 无（EC-09 收口待拍板） |
+| 收口 | —（EC-09 机制） | `f91d4eab` | 116 验证器 + 断言集（48 判词 0 失败）+ 116 收口记录 + 117 记录面（台账/残余重排） | —（未推送；批次收口统一推送） | — | GOAL-117 终态 = BLOCKED | 下一轮 GOAL 接手 EC-05/07/08 残余 |
 
 ## 状态历史
 
