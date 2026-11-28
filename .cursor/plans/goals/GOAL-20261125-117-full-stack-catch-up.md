@@ -2,9 +2,9 @@
 id: GOAL-20261125-117
 slug: full-stack-catch-up
 title: 全栈追赶——完成率先行 + 可复现审计接线 + 文献深度 + 假设发散 + 对外信誉面
-status: BLOCKED
+status: ACTIVE
 created_at: 2026-11-25
-updated_at: 2026-11-26
+updated_at: 2026-11-28
 owners:
   - root-agent
 latest_recheck: .cursor/plans/rechecks/RECHECK-20261126-117-cycle1-blocked.md
@@ -470,3 +470,7 @@ EC-01 完成率基线（只取读数）→ EC-02 完成率 ≥70% → EC-03 审�
   **非零读数未达成**：可判的那次 **0.0**（报告不回答 rubric 的事实）；含图的那次被
   纯文本 judge **400 拒判**。按 EC-05 的条款（不改判据、不换任务凑分）⇒ **EC-05 BLOCKED**，
   并按 GOAL 的终止条款（EC-05 扩量仍全为 0）⇒ **GOAL BLOCKED**。
+- 2026-11-28（**用户拍板**）：解除 GOAL 级 BLOCKED 回 ACTIVE，**EC-05 保持 BLOCKED**
+  （缺多模态 judge）。先交付 EC-07（文献深度）与 EC-08（HypothesisSet）—— 两者都不依赖
+  judge，且 EC-08 已获本 GOAL 的 Canonical State 授权。EC-05 的重判条件、以及「报告不回答
+  任务书事实」这条产品缺陷，一并留给拿到视觉 judge 之后的那一轮。
