@@ -90,6 +90,19 @@ agents:
     model_binding: {type: MODEL_PROFILE, value: critic_independent}
     workspace_policy: read_only
 
+  # GOAL-20261125-117 EC-08：`hypothesis_ideation_v1` 的两个角色绑定。
+  # 发散与排序**用不同 profile**（`research_fast` / `critic_independent`）：排序格要能对
+  # 发散格的候选说"不"，同一档模型做两件事会把「排序」退化成「复述」。
+  explorer:
+    role: opportunity_explorer
+    model_binding: {type: MODEL_PROFILE, value: research_fast}
+    workspace_policy: read_only
+
+  methodologist:
+    role: methodologist
+    model_binding: {type: MODEL_PROFILE, value: critic_independent}
+    workspace_policy: read_only
+
   writer:
     role: research_writer
     model_binding: {type: MODEL_PROFILE, value: research_strong}

@@ -174,10 +174,7 @@ def build_postgres_assembly(config: PgAssemblyConfig) -> PostgresAssembly:
     seed_declared_inputs(c["artifacts"])
     runtime_inputs = _pg_runtime_inputs(config)
     providers = retrieval_providers(
-        artifacts=c["artifacts"],
-        credentials=runtime_inputs.credentials,
-        # GOAL-20261125-117 EC-07：同一份装配决策（设置面 = `config.effective`）。
-        include_full_text=config.effective.literature_full_text,
+        artifacts=c["artifacts"], credentials=runtime_inputs.credentials
     )
     orchestration = _build_pg_orchestration(c, config, runtime_inputs, providers)
     return PostgresAssembly(

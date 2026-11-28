@@ -97,9 +97,18 @@ def configured_retmax(environ: Any | None = None, *, project_retmax: int | None 
     return value
 
 
-def retrieval_providers(
-    *, artifacts: Any, credentials: Any, include_full_text: bool = False
-) -> dict[str, Any]:
+#: GOAL-20261125-117 EC-07：**PMC OA 全文开关**的环境变量名。值必须恰为 `"1"` 才算开
+#: （与 `RESEARCHOS_LIVE_E2E` / `RESEARCHOS_AUTHORED_SAFETY_PROFILE` 同一条纪律：不做真值解析）。
+FULLTEXT_ENV = "RESEARCHOS_LITERATURE_FULLTEXT"
+
+
+def full_text_enabled(environ: Any | None = None) -> bool:
+    """开关是否打开（**唯一读取点**在 `services/api`，与 `configured_retmax` 同一位置）。"""
+    source = environ if environ is not None else os.environ
+    return str(source.get(FULLTEXT_ENV, "")).strip() == "1"
+
+
+def retrieval_providers(*, artifacts: Any, credentials: Any) -> dict[str, Any]:
     """出厂检索 provider 实例（**构造期零出网**；健康探测才触网）。
 
     只造 `europe_pmc`：`ncbi_eutils` 的 E-utilities 端点在国内网络下常不可达，而
@@ -114,7 +123,7 @@ def retrieval_providers(
             config=EuropePmcConfig(
                 min_request_interval_seconds=0.0,
                 # GOAL-20261125-117 EC-07：**PMC OA 全文开关**（缺省关；开了才多取一次）。
-                include_full_text=include_full_text,
+                include_full_text=full_text_enabled(),
             ),
             # 运行链证据的准入会重算 digest ⇒ 任何大小的结果都必须落盘。
             spill_threshold_bytes=1,
@@ -173,7 +182,9 @@ __all__ = [
     "NCBI_ID",
     "QUERY_PATH",
     "RETMAX_ENV",
+    "FULLTEXT_ENV",
     "configured_retmax",
+    "full_text_enabled",
     "retrieval_calls",
     "retrieval_providers",
 ]

@@ -1,0 +1,56 @@
+id: hypothesis_ideation_v1_0_0
+version: 0.1.0
+
+# GOAL-20261125-117 EC-08：**假设发散**（三相：ideate → score → select）。
+#
+# **它补哪一格**：本仓此前没有「假设」这个概念 —— 一次 run 一个研究问题、一个创新点声明，
+# 没有一组**并列候选**让读者比较。外部竞品把「发散 + 排序 + 落选可见」当作科研 agent 的
+# 核心动作；没有它，「模型提出了哪些可能性、为什么选这条」在结构上不可回答。
+#
+# **三相各自的边界**：
+#   `ideate` 交出 ≥ 8 条候选，每条至少一条本 run 的证据 id；
+#   `score`  覆盖**全部**候选并给出 1…N 的排列（丢候选 = 把发散抹平）；
+#   `select` 只选**一条**并给理由；落选候选**保留**（域实体 `HypothesisSet` 的形状）。
+#
+# **落库面（如实登记）**：域实体、两库表（SQLite `_SCHEMA` / PG `031_hypothesis_state.sql`）
+# 与两库往返判据都在；**把一次 run 的产物自动写成 `HypothesisSet` 的执行体尚未接线**
+# （需要一个确定性相 + 组合根缝，与 `audit` 相同一手法）—— 见残余 `W-13`。
+# 本轮判的是「结构存在且两库可往返」，不判「每次 run 都自动落库」。
+
+phases:
+  - id: ideate
+    name: Diverge Into Candidate Hypotheses
+    strategy: single_agent
+    required_roles:
+      - {role: opportunity_explorer, min_instances: 1, max_instances: 1}
+    required_capabilities:
+      - artifact.read
+    task_contract: hypothesis_ideation
+    outputs: [hypothesis_candidates]
+    timeout_seconds: 180
+
+  - id: score
+    name: Rank Every Candidate
+    strategy: single_agent
+    depends_on: [ideate]
+    required_roles:
+      - {role: methodologist, min_instances: 1, max_instances: 1}
+    required_capabilities:
+      - artifact.read
+    inputs: [ideate:hypothesis_candidates]
+    task_contract: hypothesis_scoring
+    outputs: [hypothesis_scores]
+    timeout_seconds: 120
+
+  - id: select
+    name: Select One And Keep The Rest
+    strategy: single_agent
+    depends_on: [score]
+    required_roles:
+      - {role: research_director, min_instances: 1, max_instances: 1}
+    required_capabilities:
+      - artifact.read
+    inputs: [ideate:hypothesis_candidates, score:hypothesis_scores]
+    task_contract: hypothesis_selection
+    outputs: [hypothesis_selection]
+    timeout_seconds: 120

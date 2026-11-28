@@ -176,7 +176,7 @@ Kosmos 做长时程分析。本仓选择「**做全链路**」，并把**投稿�
 | R-11 | 实验执行（白名单脚本） | 已实现 | `packages/application/experiments/script_authority.py`（`shipped_scripts()`） |
 | R-12 | 任意分析代码（`AUTHORED`） | 部分 | 机制在（具名 profile），**默认关闭**：`AUTHORED_ALLOWED_BY_DEFAULT = False` |
 | R-13 | 沙盒含科学计算栈 | 未实现 | `adapters/execution/sandbox/Dockerfile`（`python:3.12-slim`，无 numpy 等） |
-| R-14 | 假设发散（多候选 + 排序） | 未实现 | 代码面无 `HypothesisSet` 实体（仅文档提及该概念） |
+| R-14 | 假设发散（多候选 + 排序） | 已实现 | `packages/domain/hypotheses.py` 的 `HypothesisSet` / `Hypothesis`（N ≥ 8、每候选 ≥1 证据链接、排序是排列、恰好一个选中、落选保留）；SQLite `hypothesis_sets`/`hypotheses` + PG `031_hypothesis_state.sql`；协议 `hypothesis_ideation_v1`（`ideate → score → select`）。**自动落库未接线**（`W-13`） |
 | R-15 | 投稿端点（真实投稿系统对接） | 未实现 | `docs/api/openapi.m13.json` 内 `submission` 零命中 |
 | R-16 | 身份 / 多租户 / RBAC | 不宣称 | `packages/domain/principal.py`（M18 DEFERRED） |
 | R-17 | exactly-once | 不宣称 | `docs/architecture/WORKFLOW_RELIABILITY.md`（口径 = at-least-once + 幂等 + 去重） |

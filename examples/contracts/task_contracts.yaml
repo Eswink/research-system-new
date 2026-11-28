@@ -833,6 +833,71 @@ task_contracts:
       max_attempts: 1
       retryable_categories: []
 
+  # ─────────────────────────────────────────────────────────────────────────────
+  # GOAL-20261125-117 EC-08：**假设发散 → 排序 → 选择**（`hypothesis_ideation_v1` 三相）。
+  #
+  # 三份合约各自只要求**一块**机器可读结果；结构不变量（N ≥ 8 / 每候选 ≥1 证据链接 /
+  # 排序是排列 / 恰好一个选中）由域实体 `HypothesisSet` 在构造期强制 —— 合约负责让模型
+  # **交出**能落成它的形状，域负责**拒绝**结构不成立的集合。
+  hypothesis_ideation:
+    version: 1.0.0
+    purpose: >
+      TASK — propose at least eight **distinct** candidate hypotheses for this study. Diversity
+      is the point: vary the mechanism, the population and the measurement, not the wording.
+      End your reply with a fenced JSON block named `hypothesis_candidates`:
+      {"hypothesis_candidates": [{"id": "h1", "statement": "<one testable claim>",
+                                  "evidence_refs": ["<evidence id from this run>"]}, ...]}
+      Every candidate needs at least one evidence id from this run; a candidate with no source
+      is an intuition, and it will be rejected.
+    required_capabilities:
+      - artifact.read
+    output_schema: real_research_deliverable_v1
+    acceptance_criteria:
+      - type: ARTIFACT_EXISTS
+        artifact: hypothesis_candidates
+    timeout_seconds: 180
+    retry_policy:
+      max_attempts: 1
+      retryable_categories: []
+
+  hypothesis_scoring:
+    version: 1.0.0
+    purpose: >
+      TASK — rank every candidate you were given. Cover **all** of them: a ranking that drops
+      candidates erases the divergence it is supposed to order. End your reply with a fenced
+      JSON block named `hypothesis_scores`:
+      {"hypothesis_scores": [{"id": "h1", "rank": 1, "rationale": "<why this position>"}, ...]}
+      Ranks are 1..N with no duplicates and no gaps.
+    required_capabilities:
+      - artifact.read
+    output_schema: real_research_deliverable_v1
+    acceptance_criteria:
+      - type: ARTIFACT_EXISTS
+        artifact: hypothesis_scores
+    timeout_seconds: 120
+    retry_policy:
+      max_attempts: 1
+      retryable_categories: []
+
+  hypothesis_selection:
+    version: 1.0.0
+    purpose: >
+      TASK — select exactly one candidate to carry forward, and say why it beats the others.
+      The ones you did not select are **not** discarded: they stay in the set as unselected
+      candidates, and a reader will see them. End your reply with a fenced JSON block named
+      `hypothesis_selection`:
+      {"hypothesis_selection": {"selected_id": "h3", "rationale": "<why this one>"}}
+    required_capabilities:
+      - artifact.read
+    output_schema: real_research_deliverable_v1
+    acceptance_criteria:
+      - type: ARTIFACT_EXISTS
+        artifact: hypothesis_selection
+    timeout_seconds: 120
+    retry_policy:
+      max_attempts: 1
+      retryable_categories: []
+
   reproducibility_audit:
     version: 1.0.0
     purpose: >

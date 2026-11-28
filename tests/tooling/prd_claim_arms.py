@@ -262,12 +262,24 @@ def _promote_m18(tmp: Path) -> None:
     _edit(tmp, PRINCIPAL_PATH, "M18", "M19")
 
 
-def _create_hypothesis_entity(tmp: Path) -> None:
-    path = tmp / "packages" / "application" / "hypothesis_entities.py"
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(
-        'class HypothesisSet:\n    """反证臂：代码里出现了域实体。"""\n', encoding="utf-8"
-    )
+def _strip_hypothesis_entity(tmp: Path) -> None:
+    """把 `HypothesisSet` 从候选树的代码面**去掉**（事实由「有」变「无」⇒ 「已实现」就错了）。
+
+    GOAL-20261125-117 EC-08 之后域实体已在树里 ⇒ 臂的方向必须反过来：旧臂是「造一个实体文件」
+    以证明「未实现」会红；现在要证明「一个都不剩」时「已实现」会红。
+    """
+    removed = 0
+    for base in ("packages", "services", "adapters"):
+        root = tmp / base
+        if not root.is_dir():
+            continue
+        for path in root.rglob("*.py"):
+            text = path.read_text(encoding="utf-8", errors="ignore")
+            if "HypothesisSet" not in text:
+                continue
+            path.write_text(text.replace("HypothesisSet", "HypothesisBucket"), encoding="utf-8")
+            removed += 1
+    assert removed, "反例臂没有改动任何 HypothesisSet 提及"
 
 
 def _no_op(_: Path) -> None:
@@ -361,7 +373,13 @@ TREE_ARMS: tuple[TreeArm, ...] = (
     TreeArm("C-R10", "retmax-bump", (RETMAX_PATH,), _bump_retmax, _merge_retmax),
     TreeArm("C-R12", "authored-open", (AUTHORED_PATH,), _open_authored, _merge_authored),
     TreeArm("C-R13", "numpy-installed", (SANDBOX_PATH,), _install_numpy, _merge_sandbox),
-    TreeArm("C-R14", "hypothesis-entity", (), _create_hypothesis_entity, _merge_hypothesis),
+    TreeArm(
+        "C-R14",
+        "hypothesis-entity",
+        ("packages/domain/hypotheses.py",),
+        _strip_hypothesis_entity,
+        _merge_hypothesis,
+    ),
     TreeArm(
         "C-R15",
         "submission-endpoint",
