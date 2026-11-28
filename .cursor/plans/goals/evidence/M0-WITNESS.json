@@ -1900,11 +1900,11 @@
       },
       {
         "path": ".cursor/plans/goals/GOAL-20261120-116-benchmark-parity-and-prd.md",
-        "sha256": "759e83ffa80fc3741c594f786f1cd2fdd0a92b6d"
+        "sha256": "348d1b1a14c6295e748cdd1398d39e406e98061d"
       },
       {
         "path": ".cursor/plans/goals/GOAL-20261125-117-full-stack-catch-up.md",
-        "sha256": "675a450dcd9eacfdd44d7160f6d2278611bcaa04"
+        "sha256": "79832b867296683e8d8317f6ba8e1b37448a0eb8"
       },
       {
         "path": ".cursor/plans/goals/MAINLINE.md",
@@ -16244,7 +16244,7 @@
       },
       {
         "path": "services/api/retrieval_wiring.py",
-        "sha256": "957f8c45a1575d70a7b7ba5b12b74c2238c7f346"
+        "sha256": "a20a35f638b9e379a016399319487093c81ec876"
       },
       {
         "path": "services/api/review_material_support.py",
@@ -16820,7 +16820,7 @@
       },
       {
         "path": "tests/adapters/sqlite/test_shared_connection_transaction_scope.py",
-        "sha256": "c0b230f1a889a776a04de8ac0b6e5a59d39ed190"
+        "sha256": "12f80b500328f0c9d4ddc45fe76234491f5782fb"
       },
       {
         "path": "tests/adapters/sqlite/test_thread_local_connection.py",
@@ -17852,7 +17852,7 @@
       },
       {
         "path": "tests/application/test_experiment_script_authority.py",
-        "sha256": "2b7e4748bae6d8813e789b3a15f8366fe1c218d3"
+        "sha256": "22cf4d424a8459184f21f51a99bc232bd8a2cf94"
       },
       {
         "path": "tests/application/test_experiment_script_comes_from_the_plan.py",
@@ -18000,7 +18000,7 @@
       },
       {
         "path": "tests/application/test_retmax_project_setting.py",
-        "sha256": "280fc4eba6b6c1302eac47c8e5caafaed0874dfa"
+        "sha256": "b2a247972ae18f5bca96d9bfef11d216f0af600f"
       },
       {
         "path": "tests/application/test_retmax_protocol_phase.py",
@@ -18008,7 +18008,7 @@
       },
       {
         "path": "tests/application/test_retmax_undeclared_is_a_fact.py",
-        "sha256": "99ad0b328aaf81af4b439eb0a8baf4d0c118ada9"
+        "sha256": "00c906207a8ffa579128e6401a4ed21fc56dc2a4"
       },
       {
         "path": "tests/application/test_retrieval_context_read_face.py",
@@ -18808,7 +18808,7 @@
       },
       {
         "path": "tests/e2e/direction_to_manuscript_support.py",
-        "sha256": "7cf5e2ce017d909bb28fd6fc947ed9e1d5951583"
+        "sha256": "1a66af9f2e69dee675dbbcbeedfcb097c56b1a60"
       },
       {
         "path": "tests/e2e/direction_to_report_live_support.py",
@@ -18916,7 +18916,7 @@
       },
       {
         "path": "tests/e2e/test_direction_to_manuscript_product_path.py",
-        "sha256": "81806645014db8ed14b40a4b62a89a771d58b6a2"
+        "sha256": "249c7f9a1fafdd70070fa736e3ce18c0008e192f"
       },
       {
         "path": "tests/e2e/test_direction_to_question_to_retrieval.py",
@@ -19000,7 +19000,7 @@
       },
       {
         "path": "tests/e2e/test_goal103_phase_events_product_path.py",
-        "sha256": "f563de40524e838b210a8bcdda3969ef7cbf0392"
+        "sha256": "cfc7568a3d8b91035838e0bcec48ccae8f075449"
       },
       {
         "path": "tests/e2e/test_goal103_read_face_http.py",
@@ -21087,7 +21087,7 @@
         "sha256": "73d257d05a4ece925392ad6652f96bcbe0ed9152"
       }
     ],
-    "head": "829ae4e08d44306cfbbaa5fe29f30e82b63eb087"
+    "head": "21150de4fbff8319d5e345801f50f1fafa2a2705"
   },
   "fingerprint_before": {
     "files": [
@@ -22989,11 +22989,11 @@
       },
       {
         "path": ".cursor/plans/goals/GOAL-20261120-116-benchmark-parity-and-prd.md",
-        "sha256": "759e83ffa80fc3741c594f786f1cd2fdd0a92b6d"
+        "sha256": "348d1b1a14c6295e748cdd1398d39e406e98061d"
       },
       {
         "path": ".cursor/plans/goals/GOAL-20261125-117-full-stack-catch-up.md",
-        "sha256": "675a450dcd9eacfdd44d7160f6d2278611bcaa04"
+        "sha256": "79832b867296683e8d8317f6ba8e1b37448a0eb8"
       },
       {
         "path": ".cursor/plans/goals/MAINLINE.md",
@@ -37333,7 +37333,7 @@
       },
       {
         "path": "services/api/retrieval_wiring.py",
-        "sha256": "957f8c45a1575d70a7b7ba5b12b74c2238c7f346"
+        "sha256": "a20a35f638b9e379a016399319487093c81ec876"
       },
       {
         "path": "services/api/review_material_support.py",
@@ -37909,7 +37909,7 @@
       },
       {
         "path": "tests/adapters/sqlite/test_shared_connection_transaction_scope.py",
-        "sha256": "c0b230f1a889a776a04de8ac0b6e5a59d39ed190"
+        "sha256": "12f80b500328f0c9d4ddc45fe76234491f5782fb"
       },
       {
         "path": "tests/adapters/sqlite/test_thread_local_connection.py",
@@ -38941,7 +38941,7 @@
       },
       {
         "path": "tests/application/test_experiment_script_authority.py",
-        "sha256": "2b7e4748bae6d8813e789b3a15f8366fe1c218d3"
+        "sha256": "22cf4d424a8459184f21f51a99bc232bd8a2cf94"
       },
       {
         "path": "tests/application/test_experiment_script_comes_from_the_plan.py",
@@ -39089,7 +39089,7 @@
       },
       {
         "path": "tests/application/test_retmax_project_setting.py",
-        "sha256": "280fc4eba6b6c1302eac47c8e5caafaed0874dfa"
+        "sha256": "b2a247972ae18f5bca96d9bfef11d216f0af600f"
       },
       {
         "path": "tests/application/test_retmax_protocol_phase.py",
@@ -39097,7 +39097,7 @@
       },
       {
         "path": "tests/application/test_retmax_undeclared_is_a_fact.py",
-        "sha256": "99ad0b328aaf81af4b439eb0a8baf4d0c118ada9"
+        "sha256": "00c906207a8ffa579128e6401a4ed21fc56dc2a4"
       },
       {
         "path": "tests/application/test_retrieval_context_read_face.py",
@@ -39897,7 +39897,7 @@
       },
       {
         "path": "tests/e2e/direction_to_manuscript_support.py",
-        "sha256": "7cf5e2ce017d909bb28fd6fc947ed9e1d5951583"
+        "sha256": "1a66af9f2e69dee675dbbcbeedfcb097c56b1a60"
       },
       {
         "path": "tests/e2e/direction_to_report_live_support.py",
@@ -40005,7 +40005,7 @@
       },
       {
         "path": "tests/e2e/test_direction_to_manuscript_product_path.py",
-        "sha256": "81806645014db8ed14b40a4b62a89a771d58b6a2"
+        "sha256": "249c7f9a1fafdd70070fa736e3ce18c0008e192f"
       },
       {
         "path": "tests/e2e/test_direction_to_question_to_retrieval.py",
@@ -40089,7 +40089,7 @@
       },
       {
         "path": "tests/e2e/test_goal103_phase_events_product_path.py",
-        "sha256": "f563de40524e838b210a8bcdda3969ef7cbf0392"
+        "sha256": "cfc7568a3d8b91035838e0bcec48ccae8f075449"
       },
       {
         "path": "tests/e2e/test_goal103_read_face_http.py",
@@ -42176,11 +42176,11 @@
         "sha256": "73d257d05a4ece925392ad6652f96bcbe0ed9152"
       }
     ],
-    "head": "829ae4e08d44306cfbbaa5fe29f30e82b63eb087"
+    "head": "21150de4fbff8319d5e345801f50f1fafa2a2705"
   },
   "green": false,
   "note": "见证绑定的是**跑门那一刻**的树。之后任何受判文件改动都会让 tests/tooling/test_m0_witness_matches_the_tree.py 判红（除非重跑本入口）。",
-  "ran_at_head": "829ae4e08d44306cfbbaa5fe29f30e82b63eb087",
+  "ran_at_head": "21150de4fbff8319d5e345801f50f1fafa2a2705",
   "terminal_line": "FAILED: 1 check(s): python/tests=1",
   "tree_changed_during_the_run": false
 }
