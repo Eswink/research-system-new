@@ -134,13 +134,13 @@ def _declaration_verdicts(root: Path, toolbox: Any) -> list[Any]:
     declared = getattr(manuscript, "memory_export", None) if manuscript is not None else None
     editorial = contracts.get("editorial_decision")
     verdicts: list[Any] = [
-        # GOAL-20261125-117：EC-03 新增 `reproducibility_audit`、EC-04 新增五份分析合约
-        # ⇒ 34 → 40（既有 34 份逐字未动）。断言的**性质**不变：合约总数仍是一个被钉住的
-        # 常数，任何新增都必须改这里（而不是被静默接受）。
+        # GOAL-20261125-117：EC-03 +1（审计）、EC-04 +5（分析）、EC-08 +3（假设三相）
+        # ⇒ 34 → 43（既有 34 份逐字未动）。断言的**性质**不变：合约总数仍是被钉住的常数，
+        # 任何新增都必须改这里（而不是被静默接受）。
         toolbox.verdict(
-            "contracts-load-forty",
-            len(contracts) == 40,
-            f"合约总数应 40（既有 34 份 + 审计 1 份 + 分析 5 份），实测 {len(contracts)}",
+            "contracts-load-forty-three",
+            len(contracts) == 43,
+            f"合约总数应 43（既有 34 + 审计 1 + 分析 5 + 假设 3），实测 {len(contracts)}",
         ),
         toolbox.verdict(
             "manuscript-declares-project-tier",

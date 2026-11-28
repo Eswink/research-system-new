@@ -216,11 +216,14 @@ def retmax_verdicts(root: Path, toolbox: Any) -> list[Any]:
         )
     )
     wiring = toolbox.text(root, "services/api/retrieval_wiring.py")
+    # GOAL-20261125-117 EC-07 把出厂默认由 3 改成 20。本判据原先写死 "DEFAULT_RETMAX = 3"；
+    # 它要守的是**回落链的形状**（未声明时会有值、且由常量决定），不是那个数字 ——
+    # 数字是产品决策（EC-07 的读数目标），结构由这里守。
     verdicts.append(
         toolbox.verdict(
-            "ec05-default-is-still-three",
-            "DEFAULT_RETMAX = 3" in wiring,
-            "默认逐字段不变是硬约束（改动前是 3）",
+            "ec05-default-comes-from-the-constant",
+            "DEFAULT_RETMAX =" in wiring and "return DEFAULT_RETMAX" in wiring,
+            "未声明时必须回落到 `DEFAULT_RETMAX` 这个**唯一**默认点",
         )
     )
     return verdicts

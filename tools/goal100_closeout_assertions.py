@@ -239,7 +239,6 @@ def retmax_verdicts(root: Path, toolbox: Any) -> list[Any]:
     ok, missing = _present(
         wiring,
         (
-            "DEFAULT_RETMAX = 3",
             'RETMAX_ENV = "RESEARCHOS_RETMAX"',
             "def configured_retmax(",
             # GOAL-20261101-103 EC-05：该签名**长了一个 keyword-only 形参**
@@ -249,10 +248,13 @@ def retmax_verdicts(root: Path, toolbox: Any) -> list[Any]:
             "def retrieval_calls(",
             "retmax: int | None = None, *, project_retmax: int | None = None",
             'fixed_arguments={"retmax": hits}',
+            "DEFAULT_RETMAX =",
         ),
     )
     return [
-        toolbox.verdict("retmax-is-configurable-with-default-3", ok, missing),
+        # GOAL-20261125-117 EC-07 把出厂默认由 3 改成 20 ⇒ 本判据读**声明形态**
+        # （可配置 + 有出厂默认），不再把数字写死在判据里：数字是产品决策，不是结构。
+        toolbox.verdict("retmax-is-configurable-with-default", ok, missing),
     ]
 
 

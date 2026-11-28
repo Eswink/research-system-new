@@ -41,11 +41,15 @@ CRITERIA: tuple[tuple[str, str], ...] = (
     ("ec03-audit", "tests/application/run_orchestration/test_audit_task.py"),
     ("ec04-analysis-image", "tests/adapters/execution/test_analysis_image_content.py"),
     ("ec04-analysis-protocol", "tests/contracts/test_analysis_to_report_protocol.py"),
+    ("ec07-fulltext-switch", "tests/contracts/test_europe_pmc_full_text_switch.py"),
+    ("ec08-hypotheses-domain", "tests/domain/test_hypothesis_set_invariants.py"),
+    ("ec08-hypotheses-store", "tests/adapters/test_hypothesis_store_roundtrip.py"),
+    ("ec08-hypotheses-protocol", "tests/contracts/test_hypothesis_ideation_protocol.py"),
 )
 
 #: 未交付的 EC（它们在 GOAL 里必须**不是** PASS）。
 #: 尚未交付的 EC（EC-03 已在 cycle 3 交付 ⇒ 从这里移除；再交付一条就再移除一条）。
-UNDELIVERED: tuple[str, ...] = ("EC-05", "EC-07", "EC-08")
+UNDELIVERED: tuple[str, ...] = ("EC-05",)
 
 
 def _read(root: Path, relative: str) -> str:
