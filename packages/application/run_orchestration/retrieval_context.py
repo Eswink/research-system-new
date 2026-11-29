@@ -45,7 +45,10 @@ from packages.domain.memory import ContextSnapshot
 #: 逐条摘录的**字符**上限（§10 的有界口径：内容进上下文但不进完整正文）。
 DEFAULT_MAX_CHARS = 240
 #: 最多几条进上下文（条数上限同样是 §10 的一部分）。
-DEFAULT_MAX_ITEMS = 12
+#: **必须 ≥ 检索深度的上限**（`retmax` 上限 100）：参考文献表由**全部**工具证据构成，
+#: 上下文若只给前 12 条，模型无从引用其余条目 ⇒ 两向闭合**结构性不可达**。
+#: GOAL-117 `W-12` 的根因即此（真跑：表 19 条 / 上下文 12 条）；GOAL-118 EC-05 实测确认。
+DEFAULT_MAX_ITEMS = 128
 #: 只认工具结果的制品前缀（与 `tool_evidence._spilled_artifact_id` 同源）。
 _TOOL_RESULT_PREFIX = "tool-result:"
 #: 上下文制品的 `created_by`（编排层写的**装配事实**，不是任何 agent 的产出）。

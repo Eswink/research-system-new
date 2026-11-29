@@ -162,3 +162,10 @@ class TestTheRenderingIsSameSourcedWithTheReadFace:
         for identifier in ("42781891", "10.12688/f1000research.180013.2"):
             prompt = prompt_with_retrieval(_PURPOSE, _view((_entry(identifier),)))
             assert identifier in prompt, identifier
+
+
+def test_the_default_context_cap_covers_the_retrieval_depth() -> None:
+    """条数上限必须 ≥ `retmax` 上限（100）：否则参考表里的条目模型根本看不到。"""
+    from packages.application.run_orchestration.retrieval_context import DEFAULT_MAX_ITEMS
+
+    assert DEFAULT_MAX_ITEMS >= 100
