@@ -88,7 +88,7 @@ exit_criteria:
       一次真实 run：`failed_phase` 不再是 `report`，且 `iteration_audit` 里 `trigger`
       为 `gate_rejected`、`verdict_text` 逐字含未被引用的编号；
       反证：去掉回边 ⇒ 复现原 `FAILED`；把闭合判据改松 ⇒ 判据红。
-    status: PENDING
+    status: PASS
   - id: EC-06
     criterion: >-
       **L1 重问有界且枚举**：重问次数由**合约声明**给出（`reask.max_retries >= 2`；
@@ -251,6 +251,7 @@ EC 表见 frontmatter `exit_criteria`。设计见 `docs/architecture/NESTED_LOOP
 | 3 | PLAN-20261129-123（WP-C、WP-D） | `04aa2277` | `pytest tests/application/run_orchestration/test_back_edge_execution.py -q` ⇒ 7 passed；`pytest tests/api/test_run_detail_phases.py tests/api/test_artifacts_api.py -q` ⇒ 44 passed；`pytest tests/application tests/api -q` ⇒ 2612 passed / 5 skipped；`tsc --noEmit` 绿；ruff / format / mypy / 规模门全绿 | —（未推送；批次收口统一推送） | — | **EC-02 + EC-03 PASS**；EC-04…07、EC-09 仍 PENDING；`W-12` 两个触发值暂无生产者 | cycle 4 = WP-E 三层同账读面（EC-04） |
 | 4 | PLAN-20261129-123（WP-E） | `246f372a` | `pytest tests/api/test_run_loop_budget.py -q` ⇒ 8 passed（三层各自事实 + L1/L2 互换判红 + `ResourceType`/端口逐字 + 零计数器类）；`pytest tests/api -q` ⇒ 2288 passed / 4 skipped；`tsc --noEmit` 绿；ruff / format / mypy / 规模门全绿 | —（未推送；批次收口统一推送） | — | **EC-04 PASS**；EC-05…07、EC-09 仍 PENDING | cycle 5 = WP-F L1 重问有界且枚举（EC-06） |
 | 5 | PLAN-20261129-123（WP-F） | `763ef2e8` | `pytest tests/application/run_orchestration/test_reask_bounded_and_enumerated.py -q` ⇒ 8 passed（全部违约一次点名 / 声明 2 恰两问、声明 3 恰三问 / 缺省恰一问且原样返回 / 出厂唯一声明者）；`pytest tests/application/run_orchestration tests/contracts -q` ⇒ 2645 passed / 72 skipped；ruff / format / mypy / 规模门 / `validate_bundle` 全绿 | —（未推送；批次收口统一推送） | — | **EC-06 PASS**；EC-05、EC-07、EC-09 仍 PENDING | cycle 6 = WP-G `W-12` 真跑（EC-05） |
+| 6 | PLAN-20261129-123（WP-G） | `dd4dbb1a` `d6247f3d` `1a24e477` `8f826f58` `8dd1d3ca` `af7ce9df` `71262799` `51a43be0` `6c65a966` | 真跑前向（attempt 12）`SUCCEEDED`：`report` 首判负 `reference [13..19] is never cited` ⇒ 回边 ⇒ 第二版闭合 ⇒ SUCCEEDED；`iteration_audit:report:2` trigger=`gate_rejected`、判词逐字、changes 非空；反向（草稿去掉 `on_result`）`FAILED`，失败相 `report`、无审计。定向套件：`tests/application/run_orchestration` 等 2000+ passed；ruff / format / mypy / 规模门全绿 | —（未推送；批次收口统一推送） | — | **EC-05 PASS**；EC-07、EC-09 仍 PENDING；真跑抓到并修复三处真实缺陷（终态任务复用 / 多版制品裁决 / 装配登记冲突）+ 检索窗口与模型层级适配 | cycle 7 = WP-H 同源 15 次读数（EC-07） |
 
 ## 状态历史
 
@@ -313,6 +314,16 @@ EC 表见 frontmatter `exit_criteria`。设计见 `docs/architecture/NESTED_LOOP
   `review_unavailable` 已在 schema / Domain / 分类器里，但**没有生产者**给它们盖章
   （审计只按制品存在性判过；评审面板没有「设施不可用」这条既有事实）。
   本轮只接线 `gate_rejected`；另两值在执行面接通前永不命中。
+
+- 2026-11-30（cycle 6）：EC-05 PASS（真跑）。前向 attempt 12：`retmax=20`、
+  `report` 首判负（引用闭合，未引 `[13..19]`）⇒ `gate_rejected` 回边 ⇒ 第二版双闭合 ⇒
+  `SUCCEEDED`；反向：草稿修订去掉 `on_result` ⇒ 首判负即终态 `FAILED`（无审计）。
+  真跑抓到并修复三处**产品缺陷**：① 重入复用已终态 task id（引擎拒租约）→ 新 task id/
+  幂等键；② 多版同名制品无谱系（报告判「无法裁决」）→ `supersedes` 链 + 取尖端；
+  ③ 装配产物同源换 digest 登记冲突 → 版本化 Source/Evidence/Claim。另两处结构性适配：
+  首跑上下文仍 12 条、**重入后缀**扩到全部检索条目（判词点名的条目首跑看不到）；
+  上游免费模型集合变更（`beam-free` 区域 403 / `longcat-2.5-free` 弃用）经用户 2026-11-29
+  拍板改落到 `hungerg-free` / `iceman-contributor-free`。
 - `W-13`（**本轮实测**）L2 回边与 `COMPLETE_THEN_JUDGE` 面板的交互未定义：
   `_run_group_task` 在 `step.rejected` 时先停组，早于组末 `panel_rejection` —— 若某协议在
   评审相声明 `on_result`，第一位判负者会先触发回边、第二位评审者不执行。本轮协议未这样
@@ -352,3 +363,12 @@ EC 表见 frontmatter `exit_criteria`。设计见 `docs/architecture/NESTED_LOOP
 | `04aa2277` | —（未推送；批次收口统一推送） | — | WP-C + WP-D 回边执行 / `iteration_audit` / `iteration` 事件与读面 |
 | `246f372a` | —（未推送；批次收口统一推送） | — | WP-E 三层预算同账读面（DTO + 读面 + OpenAPI/types/e2e） |
 | `763ef2e8` | —（未推送；批次收口统一推送） | — | WP-F 有界且枚举的 L1 重问（Domain + schema + loader + session_run + 出厂声明） |
+| `dd4dbb1a` | —（未推送；批次收口统一推送） | — | WP-G 判词进重入提示词 |
+| `d6247f3d` | —（未推送；批次收口统一推送） | — | 免费模型层级适配（用户拍板） |
+| `1a24e477` | —（未推送；批次收口统一推送） | — | 重入新任务身份 + 制品谱系 |
+| `8f826f58` | —（未推送；批次收口统一推送） | — | 装配产物版本化登记 |
+| `8dd1d3ca` | —（未推送；批次收口统一推送） | — | 检索上下文条数上限（首跑修复的第一版） |
+| `af7ce9df` | —（未推送；批次收口统一推送） | — | 重入窗口加宽（默认 12 不变） |
+| `71262799` | —（未推送；批次收口统一推送） | — | 整个重入后缀加宽（revision 同源） |
+| `51a43be0` | —（未推送；批次收口统一推送） | — | 判据函数规模门修复 |
+| `6c65a966` | —（未推送；批次收口统一推送） | — | 设计文档：证据窗口与制品谱系 |

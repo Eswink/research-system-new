@@ -1,0 +1,580 @@
+{
+  "schema": "goal118-ec05-live-v1",
+  "goal": "GOAL-20261129-118",
+  "criterion": "EC-05",
+  "arm": "forward",
+  "captured_at": "2026-11-30",
+  "model_tier": {
+    "endpoint_id": "main",
+    "reviewer_a": "hungerg-free",
+    "reviewer_b": "iceman-contributor-free",
+    "writer": "hy4-flash-free",
+    "note": "用户 2026-11-29 拍板：上游免费集合变更后改落到当前可用的零价模型"
+  },
+  "protocol": "direction_to_manuscript_v1.yaml",
+  "retmax_env": "20",
+  "agent_runtime": "openhands",
+  "started_at": "2026-11-30T01:32:01",
+  "direction_status": 200,
+  "http_status": 200,
+  "http_body": "{\"id\":\"7b0f3875-de6e-4155-831a-ae981af1d60f\",\"project_id\":\"example-project\",\"protocol_id\":\"direction_to_manuscript_v1_0_0\",\"state\":\"SUCCEEDED\",\"manifest_digest\":\"sha256:14d8edfec4075b29831a304f7d801581b1d23da45e38528a3e67587a51887649\",\"manifest_semantic_digest\":\"sha256:47efd9c4015b5df03ae3c5f637ff44804bc2a1b68b7d7ed9439957c426f3d10e\",\"protocol_body_digest\":\"sha256:491d45c3276f39d7b4b911c469ffd635e4dab68872b7c007c2ac34f5cd1ae837\",\"paused_dispatch\":null,\"dispatch\":{\"kind\":\"NONE\",\"retry\":{\"scheduled\":0,\"due\":0,\"next_retry_at\":null},\"holders\":[]},\"rebuild\":{\"status\":\"SELF_CONTAINED\",\"missing\":[]},\"execution\":{\"execution_backend\":null,\"runtime_fingerprint\":{\"status\":\"NOT_VERIFIED\",\"substrate\":null,\"reason\":\"missing fingerprint fields: returned_model_identifier\",\"source\":\"RUN_OBSERVATION\",\"endpoint_config_digest\":\"sha256:590ed150a0a6f3b188a562cb2e871448eef1dd831e02c188e20566525c7cbf3f\",\"returned_model_identifier\":null,\"probe_suite_digest\":\"sha256:d384cbb5911eb67f0b2a51e12a067e29b9180b11d7a56e77ae44f38d52b85405\",\"system_fingerprint\":null,\"observed_model_identifiers\":[\"openai/hungerg-free\",\"openai/hy4-flash-free\",\"openai/iceman-contributor-free\"],\"missing_fields\":[\"returned_model_identifier\",\"safe_response_metadata\",\"system_fingerprint\"]}},\"program_id\":null,\"program_index\":null,\"phases\":[{\"phase_id\":\"question\",\"strategy\":\"single_agent\",\"state\":\"SUCCEEDED\",\"artifact_ids\":[\"57c7bd26-80d1-4e5e-9819-1322845f18fb:research_question\",\"57c7bd26-80d1-4e5e-9819-1322845f18fb:retrieval_context\"],\"started_at\":\"2026-11-29T17:32:02.658789+00:00\",\"completed_at\":\"2026-11-29T17:32:15.972129+00:00\",\"iterations\":[1]},{\"phase_id\":\"retrieval\",\"strategy\":\"single_agent\",\"state\":\"SUCCEEDED\",\"artifact_ids\":[\"ab321c4f-4316-43ce-876c-a55d4ae1e5f7:retrieval_context\",\"ab321c4f-4316-43ce-876c-a55d4ae1e5f7:retrieval_report\"],\"started_at\":\"2026-11-29T17:32:15.973875+00:00\",\"completed_at\":\"2026-11-29T17:34:06.720570+00:00\",\"iterations\":[1]},{\"phase_id\":\"novelty\",\"strategy\":\"single_agent\",\"state\":\"SUCCEEDED\"",
+  "run_id": "7b0f3875-de6e-4155-831a-ae981af1d60f",
+  "state": "SUCCEEDED",
+  "resumes": [],
+  "artifact_count": 54,
+  "audit_rows": [
+    {
+      "id": "7b0f3875-de6e-4155-831a-ae981af1d60f:iteration_audit:report:2",
+      "meta_status": 200,
+      "content_status": 200,
+      "payload": {
+        "after_digests": {
+          "7b0f3875-de6e-4155-831a-ae981af1d60f:author_contributions.md": "sha256:8b74e151230d08967bb39f63be88ecd3f11a8167eb8b5bb02b8c9dc468e74d6f",
+          "7b0f3875-de6e-4155-831a-ae981af1d60f:conflicts_of_interest.md": "sha256:766f3c5c41cb248c95ce65393e653ff251694ef3d8c208c5044bdbff9a288cd0",
+          "7b0f3875-de6e-4155-831a-ae981af1d60f:cover_letter.md": "sha256:bef0fbf5dcb9d773c168d1ac3a27678ec20d9ab47e8f40d6a2f7d82eaf685546",
+          "7b0f3875-de6e-4155-831a-ae981af1d60f:data_availability.md": "sha256:0eb3e59c2522eb3f8f77211723fc63e88077f067a5d299e769ea3c0f5ef01e10",
+          "7b0f3875-de6e-4155-831a-ae981af1d60f:manuscript.md": "sha256:1421746df4978c2a1fcaeeaed51763096063025016d5bda1d6c6675d7806be60",
+          "7b0f3875-de6e-4155-831a-ae981af1d60f:manuscript_v2.md": "sha256:64c489da13b3f1cea04221865de74c193da17513a0cd64d5aadae50e187d936e",
+          "7b0f3875-de6e-4155-831a-ae981af1d60f:reproducibility_audit": "sha256:736323365d3ad546c88c3258dfe1a0408243974d8b6dbfc4618130d1ea912b0a",
+          "7b0f3875-de6e-4155-831a-ae981af1d60f:research_report.md": "sha256:ad74918c5476dd60ea659cb883492b6be86cf0f3a3ecebbee5828aab0a8c7ad1",
+          "7b0f3875-de6e-4155-831a-ae981af1d60f:response_letter.md": "sha256:81d144e6e3b9da7bfee7d58bdfe655902f5b32deb4663a857d886857a840529d",
+          "7b0f3875-de6e-4155-831a-ae981af1d60f:supplementary.md": "sha256:8e7f6959578a941a301609357b57a0ba94cc78df0d02e8e6a671bad8d0dc425c"
+        },
+        "basis": "gate_rejected at iteration 1 (7b0f3875-de6e-4155-831a-ae981af1d60f:phase_rejection:report:1); re-entered manuscript",
+        "before_snapshot_id": "7b0f3875-de6e-4155-831a-ae981af1d60f:iteration_audit:report:2:before",
+        "changes": [
+          {
+            "added_citations": [],
+            "added_sections": [
+              "# Author Contributions (CRediT)"
+            ],
+            "artifact_id": "7b0f3875-de6e-4155-831a-ae981af1d60f:author_contributions.md",
+            "digest_after": "sha256:8b74e151230d08967bb39f63be88ecd3f11a8167eb8b5bb02b8c9dc468e74d6f",
+            "digest_before": null,
+            "removed_citations": [],
+            "removed_sections": []
+          },
+          {
+            "added_citations": [],
+            "added_sections": [
+              "# Conflicts of Interest"
+            ],
+            "artifact_id": "7b0f3875-de6e-4155-831a-ae981af1d60f:conflicts_of_interest.md",
+            "digest_after": "sha256:766f3c5c41cb248c95ce65393e653ff251694ef3d8c208c5044bdbff9a288cd0",
+            "digest_before": null,
+            "removed_citations": [],
+            "removed_sections": []
+          },
+          {
+            "added_citations": [
+              16
+            ],
+            "added_sections": [
+              "# Cover Letter"
+            ],
+            "artifact_id": "7b0f3875-de6e-4155-831a-ae981af1d60f:cover_letter.md",
+            "digest_after": "sha256:bef0fbf5dcb9d773c168d1ac3a27678ec20d9ab47e8f40d6a2f7d82eaf685546",
+            "digest_before": null,
+            "removed_citations": [],
+            "removed_sections": []
+          },
+          {
+            "added_citations": [],
+            "added_sections": [
+              "# Data Availability"
+            ],
+            "artifact_id": "7b0f3875-de6e-4155-831a-ae981af1d60f:data_availability.md",
+            "digest_after": "sha256:0eb3e59c2522eb3f8f77211723fc63e88077f067a5d299e769ea3c0f5ef01e10",
+            "digest_before": null,
+            "removed_citations": [],
+            "removed_sections": []
+          },
+          {
+            "added_citations": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19
+            ],
+            "added_sections": [
+              "# Evidence-Bounded Hypothesis Generation with Retrieval-Augmented Language Models",
+              "## 1. Introduction",
+              "## 2. Related Work",
+              "## 3. Methods",
+              "## 4. Results",
+              "## 5. Discussion",
+              "## 6. Conclusion",
+              "## Abstract",
+              "## References",
+              "### Table 1. Measured quantities and retrieved records (assembler-written; the only place in this manuscript where numbers appear)"
+            ],
+            "artifact_id": "7b0f3875-de6e-4155-831a-ae981af1d60f:manuscript.md",
+            "digest_after": "sha256:1421746df4978c2a1fcaeeaed51763096063025016d5bda1d6c6675d7806be60",
+            "digest_before": null,
+            "removed_citations": [],
+            "removed_sections": []
+          },
+          {
+            "added_citations": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19
+            ],
+            "added_sections": [
+              "# Evidence Scaffolds for Scientific Hypothesis Generation with Retrieval Augmented Language Models",
+              "## 1. Introduction",
+              "## 2. Related Work",
+              "## 3. Methods",
+              "## 4. Results",
+              "## 5. Discussion",
+              "## 6. Conclusion",
+              "## Abstract",
+              "## References",
+              "### Table 1. Measured quantities and retrieved records (assembler-written; the only place in this manuscript where numbers appear)"
+            ],
+            "artifact_id": "7b0f3875-de6e-4155-831a-ae981af1d60f:manuscript_v2.md",
+            "digest_after": "sha256:64c489da13b3f1cea04221865de74c193da17513a0cd64d5aadae50e187d936e",
+            "digest_before": null,
+            "removed_citations": [],
+            "removed_sections": []
+          },
+          {
+            "added_citations": [],
+            "added_sections": [],
+            "artifact_id": "7b0f3875-de6e-4155-831a-ae981af1d60f:reproducibility_audit",
+            "content_changed": true,
+            "digest_after": "sha256:736323365d3ad546c88c3258dfe1a0408243974d8b6dbfc4618130d1ea912b0a",
+            "digest_before": null,
+            "removed_citations": [],
+            "removed_sections": []
+          },
+          {
+            "added_citations": [],
+            "added_sections": [],
+            "artifact_id": "7b0f3875-de6e-4155-831a-ae981af1d60f:research_report.md",
+            "content_changed": true,
+            "digest_after": "sha256:ad74918c5476dd60ea659cb883492b6be86cf0f3a3ecebbee5828aab0a8c7ad1",
+            "digest_before": "sha256:8a13f3bd463e447f4aaa89b0b6a914da5761d99526e9c475c1e2e24528e82553",
+            "removed_citations": [],
+            "removed_sections": []
+          },
+          {
+            "added_citations": [],
+            "added_sections": [
+              "## Response to Review"
+            ],
+            "artifact_id": "7b0f3875-de6e-4155-831a-ae981af1d60f:response_letter.md",
+            "digest_after": "sha256:81d144e6e3b9da7bfee7d58bdfe655902f5b32deb4663a857d886857a840529d",
+            "digest_before": null,
+            "removed_citations": [],
+            "removed_sections": []
+          },
+          {
+            "added_citations": [],
+            "added_sections": [
+              "# Supplementary Material"
+            ],
+            "artifact_id": "7b0f3875-de6e-4155-831a-ae981af1d60f:supplementary.md",
+            "digest_after": "sha256:8e7f6959578a941a301609357b57a0ba94cc78df0d02e8e6a671bad8d0dc425c",
+            "digest_before": null,
+            "removed_citations": [],
+            "removed_sections": []
+          }
+        ],
+        "iteration": 2,
+        "phase_id": "report",
+        "run_id": "7b0f3875-de6e-4155-831a-ae981af1d60f",
+        "trigger": "gate_rejected",
+        "verdict_id": "7b0f3875-de6e-4155-831a-ae981af1d60f:phase_rejection:report:1",
+        "verdict_text": "task 20304edd-5228-45f0-9da2-8b7e2e1191f7 failed: narrative for run 7b0f3875-de6e-4155-831a-ae981af1d60f is unusable: reference [13, 14, 15, 16, 17, 18, 19] is never cited in the body: every listed work must be a work the manuscript actually cites"
+      },
+      "before_snapshot_status": 200,
+      "before_snapshot": {
+        "artifacts": {
+          "7b0f3875-de6e-4155-831a-ae981af1d60f:research_report.md": "# 研究报告\n\n- **run**: `7b0f3875-de6e-4155-831a-ae981af1d60f`\n- **协议**: `direction_to_manuscript_v1_0_0`\n- **汇编时状态**: `RUNNING`\n- **研究问题（本 run 自提；逐字引用）**: {\"research_question\": {\"query\": \"retrieval augmented generation scientific hypothesis\", \"rationale\": \"It follows from the direction by linking retrieved scientific evidence to the generation of hypotheses.\"}}\n\n## 1. 问题与动机\n\n本 run 的研究问题由**本 run 自己**在问题相提出（逐字取自落库的 `research_question` 制品；不是操作者预填的简报，也不是汇编器改写）：\n\n> {\"research_question\": {\"query\": \"retrieval augmented generation scientific hypothesis\", \"rationale\": \"It follows from the direction by linking retrieved scientific evidence to the generation of hypotheses.\"}}\n\n## 2. 检索与证据\n\n经系统检索取得 **19** 条来源（真标识 + 内容寻址证据）：\n\n- {'identifier': '43011732', 'evidence_id': 'evidence:7b0f3875-de6e-4155-831a-ae981af1d60f:ab321c4f-4316-43ce-876c-a55d4ae1e5f7:literature_read:43011732+42787049+42964527+42955413+42930997+43036762+42346970+42860786+42864384+42958757+42297857+43017486+42444255+42584105+42745237+42412787+42587692+42452714+42317801', 'title': 'Multi-agent AI toward autonomous design of perovskite solar cells.'}\n- {'identifier': '42787049', 'evidence_id': 'evidence:7b0f3875-de6e-4155-831a-ae981af1d60f:ab321c4f-4316-43ce-876c-a55d4ae1e5f7:literature_read:43011732+42787049+42964527+42955413+42930997+43036762+42346970+42860786+42864384+42958757+42297857+43017486+42444255+42584105+42745237+42412787+42587692+42452714+42317801', 'title': 'Toward an integrated animal-human nutrition intelligence via agentic retrieval-augmented language models.'}\n- {'identifier': '42964527', 'evidence_id': 'evidence:7b0f3875-de6e-4155-831a-ae981af1d60f:ab321c4f-4316-43ce-876c-a55d4ae1e5f7:literature_read:43011732+42787049+42964527+42955413+42930997+43036762+42346970+42860786+42864384+42958757+42297857+43017486+42444255+42584105+42745237+42412787+42587692+42452714+42317801', 'title': 'Evaluating RAG Configurations for Clinical Information Extraction from EHR Notes: Aged Care Case Study.'}\n- {'identifier': '42955413', 'evidence_id': 'evidence:7b0f3875-de6e-4155-831a-ae981af1d60f:ab321c4f-4316-43ce-876c-a55d4ae1e5f7:literature_read:43011732+42787049+42964527+42955413+42930997+43036762+42346970+42860786+42864384+42958757+42297857+43017486+42444255+42584105+42745237+42412787+42587692+42452714+42317801', 'title': 'BILBO: a self-hosted platform for large-scale RNA-Seq analysis with a functional annotation clustering framework.'}\n- {'identifier': '42930997', 'evidence_id': 'evidence:7b0f3875-de6e-4155-831a-ae981af1d60f:ab321c4f-4316-43ce-876c-a55d4ae1e5f7:literature_read:43011732+42787049+42964527+42955413+42930997+43036762+42346970+42860786+42864384+42958757+42297857+43017486+42444255+42584105+42745237+42412787+42587692+42452714+42317801', 'title': 'NanoConfinementChat: A Domain-Specific Large Language Model for Mechanistic Interpretation of Nanoconfined Water and Ion Transport in Membrane Nanochannels.'}\n- {'identifier': '43036762', 'evidence_id': 'evidence:7b0f3875-de6e-4155-831a-ae981af1d60f:ab321c4f-4316-43ce-876c-a55d4ae1e5f7:literature_read:43011732+42787049+42964527+42955413+42930997+43036762+42346970+42860786+42864384+42958757+42297857+43017486+42444255+42584105+42745237+42412787+42587692+42452714+42317801', 'title': 'Artificial Intelligence Applications in Stroke Registry Research: Current Progress, Challenges, and Future Directions.'}\n- {'identifier': '42346970', 'evidence_id': 'evidence:7b0f3875-de6e-4155-831a-ae981af1d60f:ab321c4f-4316-43ce-876c-a55d4ae1e5f7:literature_read:43011732+42787049+42964527+42955413+42930997+43036762+42346970+42860786+42864384+42958757+42297857+43017486+42444255+42584105+42745237+42412787+42587692+42452714+42317801', 'title': 'GCMembrane-LLM: An Evidence-Grounded Domain-Specific Large Language Model for Structure-Performance Reasoning in Graphene and Carbon Nanotube Separation Membranes.'}\n- {'identifier': '42860786', 'evidence_id': 'evidence:7b0f3875-de6e-4155-831a-ae981af1d60f:ab321c4f-4316-43ce-876c-a55d4ae1e5f7:literature_read:43011732+42787049+42964527+42955413+42930997+43036762+42346970+42860786+42864384+42958757+42297857+43017486+42444255+42584105+42745237+42412787+42587692+42452714+42317801', 'title': 'Empathy in the Soil, Agents on the Desktop: Why Plant Pathology Needs a Scientist-in-the-Loop AI Paradigm.'}\n- {'identifier': '42864384', 'evidence_id': 'evidence:7b0f3875-de6e-4155-831a-ae981af1d60f:ab321c4f-4316-43ce-876c-a55d4ae1e5f7:literature_read:43011732+42787049+42964527+42955413+42930997+43036762+42346970+42860786+42864384+42958757+42297857+43017486+42444255+42584105+42745237+42412787+42587692+42452714+42317801', 'title': 'The rise of agentic AI in drug discovery from static tools to autonomous virtual scientists.'}\n- {'identifier': '42958757', 'evidence_id': 'evidence:7b0f3875-de6e-4155-831a-ae981af1d60f:ab321c4f-4316-43ce-876c-a55d4ae1e5f7:literature_read:43011732+42787049+42964527+42955413+42930997+43036762+42346970+42860786+42864384+42958757+42297857+43017486+42444255+42584105+42745237+42412787+42587692+42452714+42317801', 'title': 'Assessment of LLMs on basic bioinformatics tasks requiring multi-step reasoning and code writing.'}\n- {'identifier': '42297857', 'evidence_id': 'evidence:7b0f3875-de6e-4155-831a-ae981af1d60f:ab321c4f-4316-43ce-876c-a55d4ae1e5f7:literature_read:43011732+42787049+42964527+42955413+42930997+43036762+42346970+42860786+42864384+42958757+42297857+43017486+42444255+42584105+42745237+42412787+42587692+42452714+42317801', 'title': 'Fine grained reranking via caption bridging for knowledge augmented visual question answering.'}\n- {'identifier': '43017486', 'evidence_id': 'evidence:7b0f3875-de6e-4155-831a-ae981af1d60f:ab321c4f-4316-43ce-876c-a55d4ae1e5f7:literature_read:43011732+42787049+42964527+42955413+42930997+43036762+42346970+42860786+42864384+42958757+42297857+43017486+42444255+42584105+42745237+42412787+42587692+42452714+42317801', 'title': 'Discourse2Draft: an AI-powered structured document writing tool.'}\n- {'identifier': '42444255', 'evidence_id': 'evidence:7b0f3875-de6e-4155-831a-ae981af1d60f:ab321c4f-4316-43ce-876c-a55d4ae1e5f7:literature_read:43011732+42787049+42964527+42955413+42930997+43036762+42346970+42860786+42864384+42958757+42297857+43017486+42444255+42584105+42745237+42412787+42587692+42452714+42317801', 'title': 'Artificial Intelligence in Medical Writing: A Practical and Ethical Framework for Surgical Research and Publication.'}\n- {'identifier': '42584105', 'evidence_id': 'evidence:7b0f3875-de6e-4155-831a-ae981af1d60f:ab321c4f-4316-43ce-876c-a55d4ae1e5f7:literature_read:43011732+42787049+42964527+42955413+42930997+43036762+42346970+42860786+42864384+42958757+42297857+43017486+42444255+42584105+42745237+42412787+42587692+42452714+42317801', 'title': 'AI for Accelerated Materials Discovery: From Generative Design to Autonomous Realization.'}\n- {'identifier': '42745237', 'evidence_id': 'evidence:7b0f3875-de6e-4155-831a-ae981af1d60f:ab321c4f-4316-43ce-876c-a55d4ae1e5f7:literature_read:43011732+42787049+42964527+42955413+42930997+43036762+42346970+42860786+42864384+42958757+42297857+43017486+42444255+42584105+42745237+42412787+42587692+42452714+42317801', 'title': 'FatPlants 2.0: an AI-powered platform integrating plant lipid genes, pathways, and literature.'}\n- {'identifier': '42412787', 'evidence_id': 'evidence:7b0f3875-de6e-4155-831a-ae981af1d60f:ab321c4f-4316-43ce-876c-a55d4ae1e5f7:literature_read:43011732+42787049+42964527+42955413+42930997+43036762+42346970+42860786+42864384+42958757+42297857+43017486+42444255+42584105+42745237+42412787+42587692+42452714+42317801', 'title': 'eGoT: enhanced graph-of-thoughts for multi-hop knowledge retrieval and hypothesis generation in biomedicine.'}\n- {'identifier': '42587692', 'evidence_id': 'evidence:7b0f3875-de6e-4155-831a-ae981af1d60f:ab321c4f-4316-43ce-876c-a55d4ae1e5f7:literature_read:43011732+42787049+42964527+42955413+42930997+43036762+42346970+42860786+42864384+42958757+42297857+43017486+42444255+42584105+42745237+42412787+42587692+42452714+42317801', 'title': 'A Self-Controlled Benchmark of Retrieval-Augmented Generation for Large Language Models on Clinical Guideline Questions.'}\n- {'identifier': '42452714', 'evidence_id': 'evidence:7b0f3875-de6e-4155-831a-ae981af1d60f:ab321c4f-4316-43ce-876c-a55d4ae1e5f7:literature_read:43011732+42787049+42964527+42955413+42930997+43036762+42346970+42860786+42864384+42958757+42297857+43017486+42444255+42584105+42745237+42412787+42587692+42452714+42317801', 'title': 'Retrieval-Augmented Large Language Model for Angiographic Prediction of Coronary Physiology.'}\n- {'identifier': '42317801', 'evidence_id': 'evidence:7b0f3875-de6e-4155-831a-ae981af1d60f:ab321c4f-4316-43ce-876c-a55d4ae1e5f7:literature_read:43011732+42787049+42964527+42955413+42930997+43036762+42346970+42860786+42864384+42958757+42297857+43017486+42444255+42584105+42745237+42412787+42587692+42452714+42317801', 'title': 'Evaluating RAG and Non-RAG Pipelines for Concept Discovery in Environmental Health Ontologies.'}\n\n> 每条来源的 `evidence_id` 可在 `GET /runs/{run_id}/evidence` 逐条复核；内容按 digest 寻址，**可重算**。\n\n## 3. 实验与指标\n\n实验阶段产出的**实测指标**（值取自 canonical，非本报告计算）：\n\n| 指标 | 实验 | 值 | 单位 |\n| --- | --- | --- | --- |\n| `baseline_accuracy` | `225e98d6-44a1-4f28-baeb-c6125d85aeda` | 0.745 | — |\n| `baseline_accuracy` | `28c54717-3ff5-4f11-93a1-020dc398332b` | 0.745 | — |\n| `baseline_accuracy` | `9ed00b75-50eb-4bf7-a4c9-c72e9fa02210` | 0.745 | — |\n| `baseline_feature_time_s` | `225e98d6-44a1-4f28-baeb-c6125d85aeda` | 0.0859 | — |\n| `baseline_feature_time_s` | `28c54717-3ff5-4f11-93a1-020dc398332b` | 0.0667 | — |\n| `baseline_feature_time_s` | `9ed00b75-50eb-4bf7-a4c9-c72e9fa02210` | 0.127 | — |\n| `candidate_accuracy` | `225e98d6-44a1-4f28-baeb-c6125d85aeda` | 0.28 | — |\n| `candidate_accuracy` | `28c54717-3ff5-4f11-93a1-020dc398332b` | 0.28 | — |\n| `candidate_accuracy` | `9ed00b75-50eb-4bf7-a4c9-c72e9fa02210` | 0.28 | — |\n| `candidate_feature_time_s` | `225e98d6-44a1-4f28-baeb-c6125d85aeda` | 0.037 | — |\n| `candidate_feature_time_s` | `28c54717-3ff5-4f11-93a1-020dc398332b` | 0.0313 | — |\n| `candidate_feature_time_s` | `9ed00b75-50eb-4bf7-a4c9-c72e9fa02210` | 0.0451 | — |\n| `n_test` | `225e98d6-44a1-4f28-baeb-c6125d85aeda` | 200 | — |\n| `n_test` | `28c54717-3ff5-4f11-93a1-020dc398332b` | 200 | — |\n| `n_test` | `9ed00b75-50eb-4bf7-a4c9-c72e9fa02210` | 200 | — |\n| `n_train` | `225e98d6-44a1-4f28-baeb-c6125d85aeda` | 500 | — |\n| `n_train` | `28c54717-3ff5-4f11-93a1-020dc398332b` | 500 | — |\n| `n_train` | `9ed00b75-50eb-4bf7-a4c9-c72e9fa02210` | 500 | — |\n\n## 4. 评审与结论\n\n- **决定**: `PASS`\n- **判词**: ARTIFACT_EXISTS: artifact submission_package exists; EVIDENCE_COVERAGE: 2 >= 1 sources\n- **依据**: `contract=submission_package`\n- **依据**: `task=211f61af-d95c-41e3-8502-e13d7553dcdb`\n\n**局限（如实登记）**：\n\n- 本报告是**确定性汇编**（同一份持久状态 ⇒ 逐字节相同），**不是**模型的叙述性撰写。\n- 报告只覆盖**本 run**：跨 run 的结论不在其中。\n- 发现 / 结论的**可靠性**取决于上游各 phase 的判据，本报告不重新判定它们。\n"
+        }
+      }
+    },
+    {
+      "id": "7b0f3875-de6e-4155-831a-ae981af1d60f:iteration_audit:report:3",
+      "meta_status": 404,
+      "content_status": 404
+    },
+    {
+      "id": "7b0f3875-de6e-4155-831a-ae981af1d60f:iteration_audit:report:4",
+      "meta_status": 404,
+      "content_status": 404
+    }
+  ],
+  "detail": {
+    "state": "SUCCEEDED",
+    "phases": [
+      {
+        "phase_id": "question",
+        "state": "SUCCEEDED",
+        "iterations": [
+          1
+        ],
+        "started_at": "2026-11-29T17:32:02.658789+00:00",
+        "completed_at": "2026-11-29T17:32:15.972129+00:00"
+      },
+      {
+        "phase_id": "retrieval",
+        "state": "SUCCEEDED",
+        "iterations": [
+          1
+        ],
+        "started_at": "2026-11-29T17:32:15.973875+00:00",
+        "completed_at": "2026-11-29T17:34:06.720570+00:00"
+      },
+      {
+        "phase_id": "novelty",
+        "state": "SUCCEEDED",
+        "iterations": [
+          1
+        ],
+        "started_at": "2026-11-29T17:34:06.722574+00:00",
+        "completed_at": "2026-11-29T17:34:45.696759+00:00"
+      },
+      {
+        "phase_id": "plan",
+        "state": "SUCCEEDED",
+        "iterations": [
+          1
+        ],
+        "started_at": "2026-11-29T17:34:45.698142+00:00",
+        "completed_at": "2026-11-29T17:35:17.687970+00:00"
+      },
+      {
+        "phase_id": "experiment",
+        "state": "SUCCEEDED",
+        "iterations": [
+          1
+        ],
+        "started_at": "2026-11-29T17:35:17.689969+00:00",
+        "completed_at": "2026-11-29T17:35:59.258195+00:00"
+      },
+      {
+        "phase_id": "review",
+        "state": "SUCCEEDED",
+        "iterations": [
+          1
+        ],
+        "started_at": "2026-11-29T17:35:59.260200+00:00",
+        "completed_at": "2026-11-29T17:38:59.767696+00:00"
+      },
+      {
+        "phase_id": "manuscript",
+        "state": "SUCCEEDED",
+        "iterations": [
+          1,
+          2
+        ],
+        "started_at": "2026-11-29T17:42:21.061986+00:00",
+        "completed_at": "2026-11-29T17:39:52.355789+00:00"
+      },
+      {
+        "phase_id": "editorial",
+        "state": "SUCCEEDED",
+        "iterations": [
+          1,
+          2
+        ],
+        "started_at": "2026-11-29T17:39:52.372116+00:00",
+        "completed_at": "2026-11-29T17:40:19.387922+00:00"
+      },
+      {
+        "phase_id": "revision",
+        "state": "SUCCEEDED",
+        "iterations": [
+          1,
+          2
+        ],
+        "started_at": "2026-11-29T17:43:36.664700+00:00",
+        "completed_at": "2026-11-29T17:44:23.220759+00:00"
+      },
+      {
+        "phase_id": "submission",
+        "state": "SUCCEEDED",
+        "iterations": [
+          1,
+          2
+        ],
+        "started_at": "2026-11-29T17:41:59.806076+00:00",
+        "completed_at": "2026-11-29T17:44:48.674430+00:00"
+      },
+      {
+        "phase_id": "report",
+        "state": "SUCCEEDED",
+        "iterations": [
+          1,
+          2
+        ],
+        "started_at": "2026-11-29T17:42:21.029044+00:00",
+        "completed_at": "2026-11-29T17:44:48.840024+00:00"
+      },
+      {
+        "phase_id": "audit",
+        "state": "SUCCEEDED",
+        "iterations": [
+          1
+        ],
+        "started_at": "2026-11-29T17:44:48.841022+00:00",
+        "completed_at": "2026-11-29T17:44:48.864289+00:00"
+      }
+    ],
+    "loop_budget": {
+      "layers": [
+        {
+          "layer": "task_retry",
+          "limit": 2,
+          "consumed": 1,
+          "source": "contracts=research_question_proposal:1,retrieval_report_from_the_run_chain:2,novelty_claim_proposal:1,research_report_plan:1,multi_role_review:2,multi_role_review:2,research_manuscript:2,editorial_decision:1,author_response:2,submission_package:2,research_manuscript:2,editorial_decision:1,author_response:2,submission_package:2; usage=max attempt=1",
+          "stop_reason": null
+        },
+        {
+          "layer": "phase_iteration",
+          "limit": 2,
+          "consumed": 5,
+          "source": "on_result=report<=2; phase.started iterations",
+          "stop_reason": "budget_exhausted"
+        },
+        {
+          "layer": "program_run",
+          "limit": null,
+          "consumed": null,
+          "source": "run is not part of a program",
+          "stop_reason": null
+        }
+      ]
+    },
+    "manifest_digest": "sha256:14d8edfec4075b29831a304f7d801581b1d23da45e38528a3e67587a51887649"
+  },
+  "phase_started": [
+    {
+      "phase_id": "novelty",
+      "iteration": 1
+    },
+    {
+      "phase_id": "experiment",
+      "iteration": 1
+    },
+    {
+      "phase_id": "manuscript",
+      "iteration": 1
+    },
+    {
+      "phase_id": "manuscript",
+      "iteration": 2
+    },
+    {
+      "phase_id": "audit",
+      "iteration": 1
+    },
+    {
+      "phase_id": "retrieval",
+      "iteration": 1
+    },
+    {
+      "phase_id": "revision",
+      "iteration": 1
+    },
+    {
+      "phase_id": "revision",
+      "iteration": 2
+    },
+    {
+      "phase_id": "editorial",
+      "iteration": 2
+    },
+    {
+      "phase_id": "editorial",
+      "iteration": 1
+    },
+    {
+      "phase_id": "plan",
+      "iteration": 1
+    },
+    {
+      "phase_id": "submission",
+      "iteration": 2
+    },
+    {
+      "phase_id": "report",
+      "iteration": 2
+    },
+    {
+      "phase_id": "question",
+      "iteration": 1
+    },
+    {
+      "phase_id": "report",
+      "iteration": 1
+    },
+    {
+      "phase_id": "submission",
+      "iteration": 1
+    },
+    {
+      "phase_id": "review",
+      "iteration": 1
+    }
+  ],
+  "failure_events": [],
+  "usage_sources": [
+    {
+      "source": null,
+      "resource_type": "MODEL_TOKENS"
+    },
+    {
+      "source": null,
+      "resource_type": "MODEL_REQUESTS"
+    },
+    {
+      "source": null,
+      "resource_type": "AGENT_TURNS"
+    },
+    {
+      "source": null,
+      "resource_type": "AGENT_TURNS"
+    },
+    {
+      "source": null,
+      "resource_type": "AGENT_TURNS"
+    },
+    {
+      "source": null,
+      "resource_type": "AGENT_TURNS"
+    },
+    {
+      "source": null,
+      "resource_type": "AGENT_TURNS"
+    },
+    {
+      "source": null,
+      "resource_type": "AGENT_TURNS"
+    },
+    {
+      "source": null,
+      "resource_type": "AGENT_TURNS"
+    },
+    {
+      "source": null,
+      "resource_type": "AGENT_TURNS"
+    },
+    {
+      "source": null,
+      "resource_type": "AGENT_TURNS"
+    },
+    {
+      "source": null,
+      "resource_type": "AGENT_TURNS"
+    },
+    {
+      "source": null,
+      "resource_type": "AGENT_TURNS"
+    },
+    {
+      "source": null,
+      "resource_type": "AGENT_TURNS"
+    },
+    {
+      "source": null,
+      "resource_type": "AGENT_TURNS"
+    },
+    {
+      "source": null,
+      "resource_type": "AGENT_TURNS"
+    }
+  ],
+  "task_rows": [
+    {
+      "status": "SUCCEEDED",
+      "attempt": 1
+    },
+    {
+      "status": "SUCCEEDED",
+      "attempt": 1
+    },
+    {
+      "status": "SUCCEEDED",
+      "attempt": 1
+    },
+    {
+      "status": "SUCCEEDED",
+      "attempt": 1
+    },
+    {
+      "status": "SUCCEEDED",
+      "attempt": 1
+    },
+    {
+      "status": "SUCCEEDED",
+      "attempt": 1
+    },
+    {
+      "status": "SUCCEEDED",
+      "attempt": 1
+    },
+    {
+      "status": "SUCCEEDED",
+      "attempt": 1
+    },
+    {
+      "status": "SUCCEEDED",
+      "attempt": 1
+    },
+    {
+      "status": "SUCCEEDED",
+      "attempt": 1
+    },
+    {
+      "status": "SUCCEEDED",
+      "attempt": 1
+    },
+    {
+      "status": "SUCCEEDED",
+      "attempt": 1
+    },
+    {
+      "status": "SUCCEEDED",
+      "attempt": 1
+    },
+    {
+      "status": "SUCCEEDED",
+      "attempt": 1
+    }
+  ],
+  "elapsed_seconds": 766.6
+}

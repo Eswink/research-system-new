@@ -1,0 +1,323 @@
+{
+  "schema": "goal118-ec05-live-v1",
+  "goal": "GOAL-20261129-118",
+  "criterion": "EC-05",
+  "arm": "reverse",
+  "captured_at": "2026-11-30",
+  "protocol_variant": "draft revision: direction_to_manuscript_v1 with report.on_result removed",
+  "model_tier": {
+    "endpoint_id": "main",
+    "reviewer_a": "hungerg-free",
+    "reviewer_b": "iceman-contributor-free",
+    "writer": "hy4-flash-free"
+  },
+  "protocol": "direction_to_manuscript_v1.yaml",
+  "retmax_env": "20",
+  "agent_runtime": "openhands",
+  "started_at": "2026-11-30T01:47:01",
+  "direction_status": 200,
+  "draft_status": 201,
+  "draft_body": "{\"draft_id\":\"pdraft_00000001\",\"project_id\":\"example-project\",\"name\":\"goal118 reverse probe\",\"revision\":1,\"yaml_text\":\"id: direction_to_manuscript_v1_0_0\\nversion: 0.1.0\\nphases:\\n- id: question\\n  name: Research Question From Direction\\n  strategy: single_agent\\n  required_roles:\\n  - role: research_director\\n    min_instances: 1\\n    max_instances: 1\\n  required_capabilities:\\n  - artifact.read\\n  - literature.search\\n  - literature.read\\n  - workspace.read\\n  capability_execution: run_chain\\n  task_contract: research_question_proposal\\n  outputs:\\n  - research_question\\n  timeout_seconds: 180\\n- id: retrieval\\n  name: Retrieval Driven By The Question\\n  strategy: single_agent\\n  depends_on:\\n  - question\\n  required_roles:\\n  - role: domain_researcher\\n    min_instances: 1\\n    max_insta",
+  "http_status": 200,
+  "http_body": "{\"id\":\"fb55babf-7d1d-44e8-8015-174703e8b9c5\",\"project_id\":\"example-project\",\"protocol_id\":\"direction_to_manuscript_v1_0_0\",\"state\":\"FAILED\",\"manifest_digest\":\"sha256:b205104167d88c959215d016c0860680a89555294a8e351e30569b33386d5201\",\"manifest_semantic_digest\":\"sha256:687b550f2d3bfe5bceb43c171fe216ff67cc28c3b02b019644cddae9d9e3d2bd\",\"protocol_body_digest\":\"sha256:c8b82a28e03a90a82337a66c31b803275eae382b38b7fb0ad371cb288201d315\",\"paused_dispatch\":null,\"dispatch\":{\"kind\":\"NONE\",\"retry\":{\"scheduled\":0,\"due\":0,\"next_retry_at\":null},\"holders\":[]},\"rebuild\":{\"status\":\"SELF_CONTAINED\",\"missing\":[]},\"execution\":{\"execution_backend\":null,\"runtime_fingerprint\":{\"status\":\"NOT_VERIFIED\",\"substrate\":null,\"reason\":\"missing fingerprint fields: returned_model_identifier\",\"source\":\"RUN_OBSERVATION\",\"endpoint_config_digest\":\"sha256:590ed150a0a6f3b188a562cb2e871448eef1dd831e02c188e20566525c7cbf3f\",\"returned_model_identifier\":null,\"probe_suite_digest\":\"sha256:d384cbb5911eb67f0b2a51e12a067e29b9180b11d7a56e77ae44f38d52b85405\",\"system_fingerprint\":null,\"observed_model_identifiers\":[\"openai/hungerg-free\",\"openai/hy4-flash-free\",\"openai/iceman-contributor-free\"],\"missing_fields\":[\"returned_model_identifier\",\"safe_response_metadata\",\"system_fingerprint\"]}},\"program_id\":null,\"program_index\":null,\"phases\":[{\"phase_id\":\"question\",\"strategy\":\"single_agent\",\"state\":\"SUCCEEDED\",\"artifact_ids\":[\"c69c821b-5f63-42e6-9c5e-98ae5ec5561d:research_question\",\"c69c821b-5f63-42e6-9c5e-98ae5ec5561d:retrieval_context\"],\"started_at\":\"2026-11-29T17:47:02.365600+00:00\",\"completed_at\":\"2026-11-29T17:47:13.945299+00:00\",\"iterations\":[1]},{\"phase_id\":\"retrieval\",\"strategy\":\"single_agent\",\"state\":\"SUCCEEDED\",\"artifact_ids\":[\"0c597d06-c59f-4609-921c-af6ccc25f380:retrieval_context\",\"0c597d06-c59f-4609-921c-af6ccc25f380:retrieval_report\"],\"started_at\":\"2026-11-29T17:47:13.946466+00:00\",\"completed_at\":\"2026-11-29T17:48:06.574418+00:00\",\"iterations\":[1]},{\"phase_id\":\"novelty\",\"strategy\":\"single_agent\",\"state\":\"SUCCEEDED\",\"a",
+  "run_id": "fb55babf-7d1d-44e8-8015-174703e8b9c5",
+  "state": "FAILED",
+  "resumes": [],
+  "artifact_count": 33,
+  "audit_rows": [
+    {
+      "id": "fb55babf-7d1d-44e8-8015-174703e8b9c5:iteration_audit:report:2",
+      "meta_status": 404,
+      "content_status": 404
+    },
+    {
+      "id": "fb55babf-7d1d-44e8-8015-174703e8b9c5:iteration_audit:report:3",
+      "meta_status": 404,
+      "content_status": 404
+    },
+    {
+      "id": "fb55babf-7d1d-44e8-8015-174703e8b9c5:iteration_audit:report:4",
+      "meta_status": 404,
+      "content_status": 404
+    }
+  ],
+  "detail": {
+    "state": "FAILED",
+    "phases": [
+      {
+        "phase_id": "question",
+        "state": "SUCCEEDED",
+        "iterations": [
+          1
+        ],
+        "started_at": "2026-11-29T17:47:02.365600+00:00",
+        "completed_at": "2026-11-29T17:47:13.945299+00:00"
+      },
+      {
+        "phase_id": "retrieval",
+        "state": "SUCCEEDED",
+        "iterations": [
+          1
+        ],
+        "started_at": "2026-11-29T17:47:13.946466+00:00",
+        "completed_at": "2026-11-29T17:48:06.574418+00:00"
+      },
+      {
+        "phase_id": "novelty",
+        "state": "SUCCEEDED",
+        "iterations": [
+          1
+        ],
+        "started_at": "2026-11-29T17:48:06.576225+00:00",
+        "completed_at": "2026-11-29T17:48:54.577673+00:00"
+      },
+      {
+        "phase_id": "plan",
+        "state": "SUCCEEDED",
+        "iterations": [
+          1
+        ],
+        "started_at": "2026-11-29T17:48:54.577673+00:00",
+        "completed_at": "2026-11-29T17:49:33.278924+00:00"
+      },
+      {
+        "phase_id": "experiment",
+        "state": "SUCCEEDED",
+        "iterations": [
+          1
+        ],
+        "started_at": "2026-11-29T17:49:33.278924+00:00",
+        "completed_at": "2026-11-29T17:50:00.542970+00:00"
+      },
+      {
+        "phase_id": "review",
+        "state": "SUCCEEDED",
+        "iterations": [
+          1
+        ],
+        "started_at": "2026-11-29T17:50:00.544021+00:00",
+        "completed_at": "2026-11-29T17:53:14.727472+00:00"
+      },
+      {
+        "phase_id": "manuscript",
+        "state": "SUCCEEDED",
+        "iterations": [
+          1
+        ],
+        "started_at": "2026-11-29T17:53:14.729786+00:00",
+        "completed_at": "2026-11-29T17:53:57.231906+00:00"
+      },
+      {
+        "phase_id": "editorial",
+        "state": "SUCCEEDED",
+        "iterations": [
+          1
+        ],
+        "started_at": "2026-11-29T17:53:57.233911+00:00",
+        "completed_at": "2026-11-29T17:54:19.133806+00:00"
+      },
+      {
+        "phase_id": "revision",
+        "state": "SUCCEEDED",
+        "iterations": [
+          1
+        ],
+        "started_at": "2026-11-29T17:54:19.135464+00:00",
+        "completed_at": "2026-11-29T17:55:35.979219+00:00"
+      },
+      {
+        "phase_id": "submission",
+        "state": "SUCCEEDED",
+        "iterations": [
+          1
+        ],
+        "started_at": "2026-11-29T17:55:35.979219+00:00",
+        "completed_at": "2026-11-29T17:55:57.814313+00:00"
+      },
+      {
+        "phase_id": "report",
+        "state": "RUNNING",
+        "iterations": [
+          1
+        ],
+        "started_at": "2026-11-29T17:55:57.816313+00:00",
+        "completed_at": null
+      },
+      {
+        "phase_id": "audit",
+        "state": "PENDING",
+        "iterations": [],
+        "started_at": null,
+        "completed_at": null
+      }
+    ],
+    "loop_budget": {
+      "layers": [
+        {
+          "layer": "task_retry",
+          "limit": 2,
+          "consumed": 1,
+          "source": "contracts=research_question_proposal:1,retrieval_report_from_the_run_chain:2,novelty_claim_proposal:1,research_report_plan:1,multi_role_review:2,multi_role_review:2,research_manuscript:2,editorial_decision:1,author_response:2,submission_package:2; usage=max attempt=1",
+          "stop_reason": null
+        },
+        {
+          "layer": "phase_iteration",
+          "limit": 0,
+          "consumed": 0,
+          "source": "on_result=none; phase.started iterations",
+          "stop_reason": null
+        },
+        {
+          "layer": "program_run",
+          "limit": null,
+          "consumed": null,
+          "source": "run is not part of a program",
+          "stop_reason": null
+        }
+      ]
+    },
+    "manifest_digest": "sha256:b205104167d88c959215d016c0860680a89555294a8e351e30569b33386d5201"
+  },
+  "phase_started": [
+    {
+      "phase_id": "plan",
+      "iteration": 1
+    },
+    {
+      "phase_id": "novelty",
+      "iteration": 1
+    },
+    {
+      "phase_id": "review",
+      "iteration": 1
+    },
+    {
+      "phase_id": "revision",
+      "iteration": 1
+    },
+    {
+      "phase_id": "submission",
+      "iteration": 1
+    },
+    {
+      "phase_id": "report",
+      "iteration": 1
+    },
+    {
+      "phase_id": "experiment",
+      "iteration": 1
+    },
+    {
+      "phase_id": "manuscript",
+      "iteration": 1
+    },
+    {
+      "phase_id": "retrieval",
+      "iteration": 1
+    },
+    {
+      "phase_id": "editorial",
+      "iteration": 1
+    },
+    {
+      "phase_id": "question",
+      "iteration": 1
+    }
+  ],
+  "failure_events": [
+    "run.failed: task 9d70f9df-333b-478f-998e-ed7123b1c9b2 failed: narrative for run fb55babf-7d1d-44e8-8015-174703e8b9c5 is unusable: manuscript section 'related_work' contains the numeral '2': every quantity in the body must be referred to by name (the data table carries the numbers), and citations must be single [n] marks"
+  ],
+  "usage_sources": [
+    {
+      "source": null,
+      "resource_type": "MODEL_TOKENS"
+    },
+    {
+      "source": null,
+      "resource_type": "MODEL_REQUESTS"
+    },
+    {
+      "source": null,
+      "resource_type": "AGENT_TURNS"
+    },
+    {
+      "source": null,
+      "resource_type": "AGENT_TURNS"
+    },
+    {
+      "source": null,
+      "resource_type": "AGENT_TURNS"
+    },
+    {
+      "source": null,
+      "resource_type": "AGENT_TURNS"
+    },
+    {
+      "source": null,
+      "resource_type": "AGENT_TURNS"
+    },
+    {
+      "source": null,
+      "resource_type": "AGENT_TURNS"
+    },
+    {
+      "source": null,
+      "resource_type": "AGENT_TURNS"
+    },
+    {
+      "source": null,
+      "resource_type": "AGENT_TURNS"
+    },
+    {
+      "source": null,
+      "resource_type": "AGENT_TURNS"
+    },
+    {
+      "source": null,
+      "resource_type": "AGENT_TURNS"
+    }
+  ],
+  "task_rows": [
+    {
+      "status": "SUCCEEDED",
+      "attempt": 1
+    },
+    {
+      "status": "SUCCEEDED",
+      "attempt": 1
+    },
+    {
+      "status": "SUCCEEDED",
+      "attempt": 1
+    },
+    {
+      "status": "SUCCEEDED",
+      "attempt": 1
+    },
+    {
+      "status": "SUCCEEDED",
+      "attempt": 1
+    },
+    {
+      "status": "SUCCEEDED",
+      "attempt": 1
+    },
+    {
+      "status": "SUCCEEDED",
+      "attempt": 1
+    },
+    {
+      "status": "SUCCEEDED",
+      "attempt": 1
+    },
+    {
+      "status": "SUCCEEDED",
+      "attempt": 1
+    },
+    {
+      "status": "SUCCEEDED",
+      "attempt": 1
+    }
+  ],
+  "elapsed_seconds": 535.8
+}

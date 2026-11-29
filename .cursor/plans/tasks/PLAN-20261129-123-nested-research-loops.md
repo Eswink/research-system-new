@@ -45,7 +45,7 @@ memory_entries: []
 - [x] EC-02 `iteration_audit` 制品（判词逐字 + 改动清单 + 依据）
 - [x] EC-03 回边可观测（`phase.started/completed` 带 `iteration`）
 - [x] EC-04 三层同账读面（零新 `ResourceType`、零新端口）
-- [ ] EC-05 `W-12` 走回边（`retmax=20` 下 run 到 `report` 成功）
+- [x] EC-05 `W-12` 走回边（`retmax=20` 下 run 到 `report` 成功）
 - [x] EC-06 L1 重问有界且枚举（修 `W-9`）
 - [ ] EC-07 同源完成率读数（`retmax=20` × 15 次）
 - [x] EC-08 竞品回路对照文档（四对象，标源）
@@ -174,7 +174,7 @@ uv run --frozen --no-sync python -B tools/verify_goal118_closeout.py
 | EV-02 | EC-02 | test | `tests/application/run_orchestration/test_back_edge_execution.py`；读面 `tests/api/test_artifacts_api.py` | PASS（审计在场、判词逐字、`changes` 由快照 + 现制品独立重算一致；读面可取回） |
 | EV-03 | EC-03 | test | `test_phase_progress_events.py`、`test_run_detail_phases.py` | PASS（同相两次 = iteration [1,2]；缺字段的旧事件 = []） |
 | EV-04 | EC-04 | test | `tests/api/test_run_loop_budget.py` | PASS（三层各自事实；L1/L2 互换判红；`ResourceType` 成员与端口签名逐字；零计数器类） |
-| EV-05 | EC-05 | live | 真实 run（`retmax=20`）`SUCCEEDED` | 待填 |
+| EV-05 | EC-05 | live | `evidence/GOAL-20261129-118-ec05-{forward,reverse}.json` | PASS（前向 report 1→2 且引用闭合判词逐字；反向无回边即 FAILED、无审计） |
 | EV-06 | EC-06 | test | `tests/application/run_orchestration/test_reask_bounded_and_enumerated.py` | PASS（一次点名全部；声明 2/3 的边界各一条；缺省恰一问） |
 | EV-07 | EC-07 | live | `evidence/GOAL-20261129-118-completion.json` | 待填 |
 | EV-08 | EC-08 | survey | `docs/research/nested-loop-landscape-2026-11-29.md`；判据 `tests/tooling/test_goal118_loop_landscape_sources.py` | PASS（6 passed；Apevon 路径本机 16/16 存在；`W-11` 记录 CI 覆盖边界） |
@@ -196,6 +196,7 @@ uv run --frozen --no-sync python -B tools/verify_goal118_closeout.py
 - 2026-11-29：WP-C + WP-D 完成 ⇒ EC-02/EC-03 PASS（重入执行 + `iteration_audit` + `iteration` 事件与读面）。
 - 2026-11-29：WP-E 完成 ⇒ EC-04 PASS（三层预算同账读面，零新资源类型 / 零端口变更 / 零计数器类）。
 - 2026-11-29：WP-F 完成 ⇒ EC-06 PASS（`reask.max_retries` 从合约来；一次点名全部违约；用尽点名重试耗尽）。
+- 2026-11-30：WP-G 完成 ⇒ EC-05 PASS（前向真跑 report 首判负 → 回边 → SUCCEEDED；反向去掉 on_result 即 FAILED）。
 
 ## 影响报告
 
