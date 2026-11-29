@@ -136,6 +136,11 @@ L3 外循环  program advance
 
 读面只做**聚合**，不写新账。判据必须能证明「没有第二套计数器」：`BudgetLedger` 的端口签名与 `ResourceType` 成员集合**逐字不变**。
 
+**证据快照的边界**：`iteration_audit` 的 payload 只记摘要（判词 / 改动清单 / digest）；
+它另存一份**改动前**制品（单件上限 262144 字节）作为 `iteration_audit_snapshot`，用途是
+**从 canonical 制品独立重算 `changes`**，不是 tracing/metrics 导出，也不进 OTel 信号。
+该快照与其它 canonical 制品同寿命、可删除、可重建索引。
+
 **落地口径（GOAL-118 EC-04 实测）**：`RunDetailDto.loop_budget`（仅详情路径）给三层各一行
 `{layer, limit, consumed, source, stop_reason}`；`None` = 该项读不到（未声明 / 无既有事实），
 与 0 严格区分。跨契约的 L1 取各合约 `max_attempts` 的最大值，消耗取本 run usage 条目的最大
