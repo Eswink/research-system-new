@@ -3637,6 +3637,74 @@
         "title": "LlmEndpointUpdateDto",
         "type": "object"
       },
+      "LoopBudgetDto": {
+        "additionalProperties": false,
+        "description": "三层同账读面（L1 任务重试 / L2 相迭代 / L3 程序轮次）。",
+        "properties": {
+          "layers": {
+            "items": {
+              "$ref": "#/components/schemas/LoopLayerDto"
+            },
+            "title": "Layers",
+            "type": "array"
+          }
+        },
+        "title": "LoopBudgetDto",
+        "type": "object"
+      },
+      "LoopLayerDto": {
+        "additionalProperties": false,
+        "description": "一层的上限与消耗（GOAL-20261129-118 EC-04）。\n\n`limit` / `consumed` 为 `None` = 该项**读不到**（未声明 / 无既有事实 / 存储不可用），\n与 0 严格区分；`source` 逐项点名是从哪个既有事实读出来的。\n`stop_reason` 只取 `budget_exhausted`（本面按算术事实给出）；另外三条停止理由\n（`no_progress` / `human_gate` / `gate_rejected`）各有其面，不在此混用。",
+        "properties": {
+          "consumed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consumed"
+          },
+          "layer": {
+            "title": "Layer",
+            "type": "string"
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Limit"
+          },
+          "source": {
+            "default": "",
+            "title": "Source",
+            "type": "string"
+          },
+          "stop_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stop Reason"
+          }
+        },
+        "required": [
+          "layer"
+        ],
+        "title": "LoopLayerDto",
+        "type": "object"
+      },
       "MemoryAuthoredListViewDto": {
         "additionalProperties": false,
         "description": "按**作者**筛过的清单（GOAL-20261013-067 EC-03）—— 与本轮之前的 `scope` 形态\n**同一手法**（缺省形态 + 追加键），**不**给路由开 `response_model_exclude_none`\n（那会连嵌套模型一起递归抹掉别的读面上有意义的 `null` —— 序 17 实测过）。",
@@ -6756,6 +6824,16 @@
           "id": {
             "title": "Id",
             "type": "string"
+          },
+          "loop_budget": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LoopBudgetDto"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "manifest_digest": {
             "anyOf": [

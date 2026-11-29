@@ -118,6 +118,14 @@ L3 外循环  program advance
 
 读面只做**聚合**，不写新账。判据必须能证明「没有第二套计数器」：`BudgetLedger` 的端口签名与 `ResourceType` 成员集合**逐字不变**。
 
+**落地口径（GOAL-118 EC-04 实测）**：`RunDetailDto.loop_budget`（仅详情路径）给三层各一行
+`{layer, limit, consumed, source, stop_reason}`；`None` = 该项读不到（未声明 / 无既有事实），
+与 0 严格区分。跨契约的 L1 取各合约 `max_attempts` 的最大值，消耗取本 run usage 条目的最大
+`attempt`；L2 上限取各相 `on_result.max_iterations` 之和，消耗取 `max(iteration) − 1`；
+L3 读 `program_id` 对应的 `max_runs` 与 run 的 `program_index`。`stop_reason` 只由
+算术事实产生 `budget_exhausted`；`no_progress` / `human_gate` / `gate_rejected` 是另外三条
+**不同**的停止理由，由各自的面对外声明（本面不混用）。
+
 ## 7. 可观测：区分「第 n 次」与「第 n 个相」
 
 现有 `phase.started` / `phase.completed` 以 `phase_id` 为键。回边会让同一 `phase_id` 出现多次。

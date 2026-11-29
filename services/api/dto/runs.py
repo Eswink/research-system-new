@@ -191,6 +191,28 @@ class PhaseProgressDto(BaseModel):
     iterations: list[int] = Field(default_factory=list)
 
 
+class LoopLayerDto(BaseModel):
+    """一层的上限与消耗（GOAL-20261129-118 EC-04）。
+
+    `limit` / `consumed` 为 `None` = 该项**读不到**（未声明 / 无既有事实 / 存储不可用），
+    与 0 严格区分；`source` 逐项点名是从哪个既有事实读出来的。
+    `stop_reason` 只取 `budget_exhausted`（本面按算术事实给出）；另外三条停止理由
+    （`no_progress` / `human_gate` / `gate_rejected`）各有其面，不在此混用。
+    """
+
+    layer: str
+    limit: int | None = None
+    consumed: int | None = None
+    source: str = ""
+    stop_reason: str | None = None
+
+
+class LoopBudgetDto(BaseModel):
+    """三层同账读面（L1 任务重试 / L2 相迭代 / L3 程序轮次）。"""
+
+    layers: list[LoopLayerDto] = Field(default_factory=list)
+
+
 class RunDetailDto(BaseModel):
     id: str
     project_id: str
@@ -222,6 +244,9 @@ class RunDetailDto(BaseModel):
     # 列表路径逐 run 解析冻结协议正文会变成 N+1）。`None` = 这份 run 没有冻结协议正文
     # （旧 run / 未冻结）⇒ **读不到相结构**，不是「零相」。空列表 `[]` 才是「协议里没有相」。
     phases: list[PhaseProgressDto] | None = None
+    # GOAL-20261129-118 EC-04：三层预算同账（**仅详情路径**，与 `phases` 同一条 N+1 理由）。
+    # `None` = 未开启详情读面；非 None 时三层各一行（读不到的事实给 None 并点名来源）。
+    loop_budget: LoopBudgetDto | None = None
     created_at: str
     updated_at: str
 

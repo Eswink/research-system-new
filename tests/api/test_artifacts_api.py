@@ -53,6 +53,22 @@ def _artifact(artifact_id: str, payload: bytes, size_bytes: int | None = None) -
     )
 
 
+def _put_report_version(store: FakeArtifactStore, run_id: str, text: str) -> None:
+    """写一版 run 作用域报告（`source_refs` 带 run ⇒ 进入快照面）。"""
+    payload = text.encode("utf-8")
+    store.put(
+        Artifact(
+            id=f"{run_id}:research_report",
+            digest=Digest.of_bytes(payload),
+            size_bytes=len(payload),
+            media_type="text/markdown",
+            source_refs=[f"run:{run_id}"],
+            classification="research_report",
+        ),
+        payload,
+    )
+
+
 def _seed_evidence(client: TestClient, run_id: str, artifact_id: str) -> None:
     deps = _deps(client)
     deps.ledger.register_source(
@@ -234,18 +250,7 @@ def test_iteration_audit_is_retrievable_from_the_artifact_read_face(client: Test
     run_id = _seed_run(client)
     report_id = f"{run_id}:research_report"
     before = {report_id: "the body cites [1] only"}
-    after = b"the body cites [1] and [2]"
-    store.put(
-        Artifact(
-            id=report_id,
-            digest=Digest.of_bytes(after),
-            size_bytes=len(after),
-            media_type="text/markdown",
-            source_refs=[f"run:{run_id}"],
-            classification="research_report",
-        ),
-        after,
-    )
+    _put_report_version(store, run_id, "the body cites [1] and [2]")
     rejection = PhaseRejection(
         phase_id="report",
         trigger=BackEdgeWhen.GATE_REJECTED,

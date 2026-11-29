@@ -121,6 +121,8 @@ def test_the_openapi_snapshot_declares_both_fields() -> None:
     assert "supersedes" in schemas["ArtifactDto"]["properties"]
     assert "reviewer_model" in schemas["ReviewFindingDto"]["properties"]
     assert "phases" in schemas["RunDetailDto"]["properties"]
+    assert "iterations" in schemas["PhaseProgressDto"]["properties"]
+    assert "loop_budget" in schemas["RunDetailDto"]["properties"]
 
 
 def test_the_typescript_types_declare_both_fields() -> None:
@@ -129,4 +131,6 @@ def test_the_typescript_types_declare_both_fields() -> None:
     assert "supersedes: string | null;" in text
     assert "reviewer_model: string | null;" in text
     assert "export interface PhaseProgressDto" in text
+    assert "iterations: number[];" in text
+    assert "loop_budget: LoopBudgetDto | null;" in text
     assert "export interface EditorialDecisionDto" in text

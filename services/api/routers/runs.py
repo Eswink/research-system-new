@@ -8,6 +8,8 @@ Timeline/事件端点见 run_events.py（SSE + JSON replay 双模式）。
 
 from __future__ import annotations
 
+from typing import Any
+
 from fastapi import APIRouter, Request
 
 from packages.application.run_orchestration.commands import CancelRunCommand
@@ -31,12 +33,21 @@ from services.api.run_execution import (
     run_from_execution,
 )
 from services.api.run_execution_view import run_execution_dto
+from services.api.run_loop_budget import run_loop_budget_dto
 from services.api.run_pause_view import paused_dispatch_view
 from services.api.run_phase_view import run_phases_dto
 from services.api.run_rebuild_view import rebuild_readiness_dto
 
 router = APIRouter(prefix="/runs", tags=["runs"])
 projects_router = APIRouter(tags=["runs"])
+
+
+def _detail_loop_face(deps: ApiDeps, run: ResearchRun, with_execution: bool) -> tuple[Any, Any]:
+    """详情路径的相进度与三层预算（同一次读；列表路径两者都 `None`）。"""
+    if not with_execution:
+        return None, None
+    phases = run_phases_dto(run, deps.projection, deps.artifacts)
+    return phases, run_loop_budget_dto(deps, run, phases)
 
 
 def _detail_dto(
@@ -65,9 +76,8 @@ def _detail_dto(
         if with_execution and projection is not None
         else None
     )
-    # GOAL-20261101-103 EC-01：相级进度（**仅详情路径**，与 `execution` 同一条 N+1 理由：
-    # 列表路径逐 run 解析冻结协议正文 + 扫制品表会放大成 N 次内部读）。
-    phases = run_phases_dto(run, projection, deps.artifacts) if with_execution else None
+    # 相级进度与三层预算：**仅详情路径**（与 `execution` 同一条 N+1 理由）。
+    phases, loop_budget = _detail_loop_face(deps, run, with_execution)
     return RunDetailDto(
         id=run.id.value,
         project_id=run.project_id,
@@ -83,6 +93,7 @@ def _detail_dto(
         rebuild=rebuild_readiness_dto(run),
         execution=execution,
         phases=phases,
+        loop_budget=loop_budget,
         program_id=run.program_id,
         program_index=run.program_index,
         created_at=run.created_at.value.isoformat(),

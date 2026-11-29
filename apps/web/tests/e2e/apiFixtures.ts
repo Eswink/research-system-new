@@ -29,6 +29,14 @@ export const RUN: RunDetailDto = {
   program_id: null, program_index: null,
   // GOAL-20261101-103 EC-01：相级进度（本夹具协议无相 ⇒ 空数组；null 才是"读不到"）。
   phases: [],
+  // GOAL-118 EC-04：三层预算同账（本夹具无程序、无回边 ⇒ 三层都读得到，但消耗为 0/空）。
+  loop_budget: {
+    layers: [
+      { layer: "task_retry", limit: 1, consumed: null, source: "contracts=research:1; usage=none", stop_reason: null },
+      { layer: "phase_iteration", limit: 0, consumed: 0, source: "on_result=none; phase.started iterations", stop_reason: null },
+      { layer: "program_run", limit: null, consumed: null, source: "run is not part of a program", stop_reason: null },
+    ],
+  },
   created_at: "2026-09-09T00:00:00Z", updated_at: "2026-09-09T00:00:00Z",
   // GOAL-005 cycle 6 = EC-06：这条 run 带冻结正文 ⇒ 重建能力自足（不缺事实）。
   rebuild: { status: "SELF_CONTAINED", missing: [] },

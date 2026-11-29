@@ -467,6 +467,19 @@ export interface PhaseProgressDto {
   iterations: number[];
 }
 
+// GOAL-118 EC-04：三层预算同账（每层一行；null = 该项读不到，与 0 严格区分）。
+export interface LoopLayerDto {
+  layer: string;
+  limit: number | null;
+  consumed: number | null;
+  source: string;
+  stop_reason: string | null;
+}
+
+export interface LoopBudgetDto {
+  layers: LoopLayerDto[];
+}
+
 export interface RunDetailDto {
   id: string;
   project_id: string;
@@ -495,6 +508,8 @@ export interface RunDetailDto {
   // null = 这条 run 没有冻结协议正文 ⇒ 相结构**读不到**（不是「零相」）；
   // 空数组才是「协议里没有相」。
   phases: PhaseProgressDto[] | null;
+  // GOAL-118 EC-04：三层预算同账（仅详情路径给；null = 列表路径或不披露）。
+  loop_budget: LoopBudgetDto | null;
   created_at: string;
   updated_at: string;
 }

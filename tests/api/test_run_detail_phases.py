@@ -277,19 +277,31 @@ def test_the_phase_states_vocabulary_matches_the_documented_closed_set() -> None
 def test_the_detail_route_publishes_the_phases_and_the_list_route_does_not() -> None:
     """**哪条路径披露什么**是显式的（与 `execution` 同一条 N+1 纪律）。
 
-    判法按 AST 读：`_detail_dto` 里 `phases` 必须由 `with_execution` 门控 ——
-    「列表路径不带相进度」这件事不能靠巧合。
+    判法按 AST 读：`_detail_dto` 必须把这件事交给 `_detail_loop_face`，而后者在
+    `with_execution` 为假时直接返回 `(None, None)` ——「列表路径不带相进度」不能靠巧合。
     """
     import ast
     from pathlib import Path
 
     source = Path("services/api/routers/runs.py").read_bytes().decode("utf-8")
     tree = ast.parse(source)
-    gate = [
-        node
-        for node in ast.walk(tree)
-        if isinstance(node, ast.IfExp)
-        and isinstance(node.body, ast.Call)
-        and getattr(node.body.func, "id", "") == "run_phases_dto"
-    ]
-    assert gate, "`run_phases_dto(...)` 必须出现在一个三元表达式里（按 with_execution 门控）"
+    helpers = {node.name: node for node in ast.walk(tree) if isinstance(node, ast.FunctionDef)}
+    assert "_detail_loop_face" in helpers, "详情读面必须走 `_detail_loop_face`（单一门控点）"
+    helper = helpers["_detail_loop_face"]
+    calls = {
+        getattr(node.func, "id", "") for node in ast.walk(helper) if isinstance(node, ast.Call)
+    }
+    assert {"run_phases_dto", "run_loop_budget_dto"} <= calls, calls
+    guards = [node.test for node in ast.walk(helper) if isinstance(node, ast.If)]
+    assert any(
+        isinstance(test, ast.UnaryOp)
+        and isinstance(test.operand, ast.Name)
+        and test.operand.id == "with_execution"
+        for test in guards
+    ), "`_detail_loop_face` 必须以 `not with_execution` 提前返回（列表路径不披露）"
+    detail_calls = {
+        getattr(node.func, "id", "")
+        for node in ast.walk(helpers["_detail_dto"])
+        if isinstance(node, ast.Call)
+    }
+    assert "_detail_loop_face" in detail_calls, "`_detail_dto` 必须调用该门控点"

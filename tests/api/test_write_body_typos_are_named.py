@@ -63,6 +63,9 @@ def test_the_known_forms_are_verbatim() -> None:
     **基线 15 → 16（GOAL-20261101-103 EC-01）**：`RunDetailDto` 新增 `phases`
     （相级进度）。这不是放宽 —— 断言的形式（**逐字键数**）一字未动，改的只是被钉的读数。
     一次**已申报**的加性字段本就该在基线里显式登记；把它放宽成 `>= 15` 才是真放宽。
+
+    **基线 16 → 17（GOAL-20261129-118 EC-04）**：同一形式再登记一次 —— 新增
+    `loop_budget`（三层预算同账）。仍是逐字键数，不放宽。
     """
     with _client() as client:
         response = client.post(
@@ -74,8 +77,9 @@ def test_the_known_forms_are_verbatim() -> None:
         body = response.json()
         assert "id" in body and body["state"], body
         assert "phases" in body, "新字段必须真的出现在读面上（否则基线改动没有对象）"
-        assert len(body) == 16, (
-            "键数逐字（GOAL-103 基线 = 16 键：EC-01 基线 15 + phases）",
+        assert "loop_budget" in body, "EC-04 的加性字段同样必须真的出现在读面上"
+        assert len(body) == 17, (
+            "键数逐字（GOAL-118 基线 = 17 键：GOAL-103 的 16 + loop_budget）",
             sorted(body),
         )
 
