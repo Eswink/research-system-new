@@ -2,9 +2,9 @@
 id: GOAL-20261129-118
 slug: nested-research-loops
 title: 嵌套回路——一个 run 内的「评估 → 改 → 再评」，三层预算同账且回边可观测
-status: ACTIVE
+status: ACHIEVED
 created_at: 2026-11-29
-updated_at: 2026-11-29
+updated_at: 2026-11-30
 owners:
   - root-agent
 latest_recheck: .cursor/plans/rechecks/RECHECK-20261129-118-nested-loops.md
@@ -132,7 +132,7 @@ exit_criteria:
       `uv run ... python -B tools/run_m0_with_witness.py` ⇒
       `PASS: profile=m0; 23 deterministic checks`；`verify_goal118_closeout.py` 0 FAIL；
       两树复检两路同 `sha256`；台账每行含 `actions/runs/<id>`。
-    status: PENDING
+    status: PASS
 fix_policy:
   same_signature_retries: 3
   cycle_fix_retries: 10
@@ -245,14 +245,15 @@ EC 表见 frontmatter `exit_criteria`。设计见 `docs/architecture/NESTED_LOOP
 
 | # | 子 PLAN | commits | 本地验证 | CI run/结论 | 修复 | 剩余差距 | 下一轮输入 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | （建档，无子 PLAN） | 见「CI 台账」 | 治理 `validate.py` 绿；记录面判据绿 | 见「CI 台账」 | — | EC-01…09 全 PENDING | cycle 1 = 逆向包结构 + EC-08 素材 |
-| 1 | PLAN-20261129-123（WP-A、WP-I） | `2dd22c4f` `76d0dd61` | `pytest tests/tooling/test_goal118_loop_landscape_sources.py -q` ⇒ 6 passed；`ruff check` / `ruff format --check` / `mypy` 均绿；Apevon 小节引用的 16 条包内路径在本机解压包内 16/16 存在 | —（未推送；批次收口统一推送） | — | **EC-08 PASS**；EC-01…07、EC-09 仍 PENDING | cycle 2 = WP-B 编译期回边（EC-01 地基） |
-| 2 | PLAN-20261129-123（WP-B） | `ce76416f` | `pytest tests/contracts/test_protocol_back_edges.py -q` ⇒ 11 passed（五类拒绝各一条反证臂 + 最坏相数手算 + digest）；`pytest tests/contracts tests/application/run_orchestration -q` ⇒ 1127 passed / 72 skipped；ruff / format / mypy / 规模门全绿 | —（未推送；批次收口统一推送） | — | **EC-01 PASS**；EC-02…07、EC-09 仍 PENDING | cycle 3 = WP-C 回边执行 + `iteration_audit`（EC-02） |
-| 3 | PLAN-20261129-123（WP-C、WP-D） | `04aa2277` | `pytest tests/application/run_orchestration/test_back_edge_execution.py -q` ⇒ 7 passed；`pytest tests/api/test_run_detail_phases.py tests/api/test_artifacts_api.py -q` ⇒ 44 passed；`pytest tests/application tests/api -q` ⇒ 2612 passed / 5 skipped；`tsc --noEmit` 绿；ruff / format / mypy / 规模门全绿 | —（未推送；批次收口统一推送） | — | **EC-02 + EC-03 PASS**；EC-04…07、EC-09 仍 PENDING；`W-12` 两个触发值暂无生产者 | cycle 4 = WP-E 三层同账读面（EC-04） |
-| 4 | PLAN-20261129-123（WP-E） | `246f372a` | `pytest tests/api/test_run_loop_budget.py -q` ⇒ 8 passed（三层各自事实 + L1/L2 互换判红 + `ResourceType`/端口逐字 + 零计数器类）；`pytest tests/api -q` ⇒ 2288 passed / 4 skipped；`tsc --noEmit` 绿；ruff / format / mypy / 规模门全绿 | —（未推送；批次收口统一推送） | — | **EC-04 PASS**；EC-05…07、EC-09 仍 PENDING | cycle 5 = WP-F L1 重问有界且枚举（EC-06） |
-| 5 | PLAN-20261129-123（WP-F） | `763ef2e8` | `pytest tests/application/run_orchestration/test_reask_bounded_and_enumerated.py -q` ⇒ 8 passed（全部违约一次点名 / 声明 2 恰两问、声明 3 恰三问 / 缺省恰一问且原样返回 / 出厂唯一声明者）；`pytest tests/application/run_orchestration tests/contracts -q` ⇒ 2645 passed / 72 skipped；ruff / format / mypy / 规模门 / `validate_bundle` 全绿 | —（未推送；批次收口统一推送） | — | **EC-06 PASS**；EC-05、EC-07、EC-09 仍 PENDING | cycle 6 = WP-G `W-12` 真跑（EC-05） |
-| 6 | PLAN-20261129-123（WP-G） | `dd4dbb1a` `d6247f3d` `1a24e477` `8f826f58` `8dd1d3ca` `af7ce9df` `71262799` `51a43be0` `6c65a966` | 真跑前向（attempt 12）`SUCCEEDED`：`report` 首判负 `reference [13..19] is never cited` ⇒ 回边 ⇒ 第二版闭合 ⇒ SUCCEEDED；`iteration_audit:report:2` trigger=`gate_rejected`、判词逐字、changes 非空；反向（草稿去掉 `on_result`）`FAILED`，失败相 `report`、无审计。定向套件：`tests/application/run_orchestration` 等 2000+ passed；ruff / format / mypy / 规模门全绿 | —（未推送；批次收口统一推送） | — | **EC-05 PASS**；EC-07、EC-09 仍 PENDING；真跑抓到并修复三处真实缺陷（终态任务复用 / 多版制品裁决 / 装配登记冲突）+ 检索窗口与模型层级适配 | cycle 7 = WP-H 同源 15 次读数（EC-07） |
-| 7 | PLAN-20261129-123（WP-H） | `ab3aa6aa` | `pytest scratch` 不适用；读数脚本 `scratch/goal118_completion_15.py`（独立库、`retmax=20`、`declared_order` 写死、分母 15）⇒ **4/15 = 0.266667**；失败 11 次：`report` 10（8 次「reference … is never cited」+ 1 次「shares no content word」+ 1 次 `reask retries exhausted`）、`manuscript` 1（`reask retries exhausted`，缺 `manuscript_narrative`）—— 逐字判词在 `failure_events`；读数由 `scratch/fix_completion_reached.py` 按 `state + report_length` 重算（采集脚本 v1 把「报告制品在场」误当 reached，已修）；`verify_goal118_closeout.py` 的 EC-07 断言全 PASS | —（未推送；批次收口统一推送） | — | **EC-07 PASS**（读数 4/15，不预设提升；较 GOAL-117 `rerun2` 的 14/15 是**不同 retmax**，不可直接比）；EC-09 收口中 | cycle 8 = 收口（RECHECK + m0/witness + 批次 push + CI + 台账） |
+| 0 | （建档，无子 PLAN） | `37be1a63` `144136dc`；其余见「CI 台账」 | 治理 `validate.py` 绿；记录面判据绿 | 见「CI 台账」 | — | EC-01…09 全 PENDING | cycle 1 = 逆向包结构 + EC-08 素材 |
+| 1 | PLAN-20261129-123（WP-A、WP-I） | `2dd22c4f` `76d0dd61` `3219416b` | `pytest tests/tooling/test_goal118_loop_landscape_sources.py -q` ⇒ 6 passed；`ruff check` / `ruff format --check` / `mypy` 均绿；Apevon 小节引用的 16 条包内路径在本机解压包内 16/16 存在 | [46321249135](https://github.com/Eswink/research-system-new/actions/runs/46321249135)（covered_by: `0616bf4cf4f73bbd73872e90c2cfb6b8a1aa86cb`） | — | **EC-08 PASS**；EC-01…07、EC-09 仍 PENDING | cycle 2 = WP-B 编译期回边（EC-01 地基） |
+| 2 | PLAN-20261129-123（WP-B） | `ce76416f` `7379e717` | `pytest tests/contracts/test_protocol_back_edges.py -q` ⇒ 11 passed（五类拒绝各一条反证臂 + 最坏相数手算 + digest）；`pytest tests/contracts tests/application/run_orchestration -q` ⇒ 1127 passed / 72 skipped；ruff / format / mypy / 规模门全绿 | [46321249135](https://github.com/Eswink/research-system-new/actions/runs/46321249135)（covered_by: `0616bf4cf4f73bbd73872e90c2cfb6b8a1aa86cb`） | — | **EC-01 PASS**；EC-02…07、EC-09 仍 PENDING | cycle 3 = WP-C 回边执行 + `iteration_audit`（EC-02） |
+| 3 | PLAN-20261129-123（WP-C、WP-D） | `04aa2277` `82278f07` `712ce906` | `pytest tests/application/run_orchestration/test_back_edge_execution.py -q` ⇒ 7 passed；`pytest tests/api/test_run_detail_phases.py tests/api/test_artifacts_api.py -q` ⇒ 44 passed；`pytest tests/application tests/api -q` ⇒ 2612 passed / 5 skipped；`tsc --noEmit` 绿；ruff / format / mypy / 规模门全绿 | [46321249135](https://github.com/Eswink/research-system-new/actions/runs/46321249135)（covered_by: `0616bf4cf4f73bbd73872e90c2cfb6b8a1aa86cb`） | — | **EC-02 + EC-03 PASS**；EC-04…07、EC-09 仍 PENDING；`W-12` 两个触发值暂无生产者 | cycle 4 = WP-E 三层同账读面（EC-04） |
+| 4 | PLAN-20261129-123（WP-E） | `246f372a` `ae59e401` | `pytest tests/api/test_run_loop_budget.py -q` ⇒ 8 passed（三层各自事实 + L1/L2 互换判红 + `ResourceType`/端口逐字 + 零计数器类）；`pytest tests/api -q` ⇒ 2288 passed / 4 skipped；`tsc --noEmit` 绿；ruff / format / mypy / 规模门全绿 | [46321249135](https://github.com/Eswink/research-system-new/actions/runs/46321249135)（covered_by: `0616bf4cf4f73bbd73872e90c2cfb6b8a1aa86cb`） | — | **EC-04 PASS**；EC-05…07、EC-09 仍 PENDING | cycle 5 = WP-F L1 重问有界且枚举（EC-06） |
+| 5 | PLAN-20261129-123（WP-F） | `763ef2e8` `b8c4b114` | `pytest tests/application/run_orchestration/test_reask_bounded_and_enumerated.py -q` ⇒ 8 passed（全部违约一次点名 / 声明 2 恰两问、声明 3 恰三问 / 缺省恰一问且原样返回 / 出厂唯一声明者）；`pytest tests/application/run_orchestration tests/contracts -q` ⇒ 2645 passed / 72 skipped；ruff / format / mypy / 规模门 / `validate_bundle` 全绿 | [46321249135](https://github.com/Eswink/research-system-new/actions/runs/46321249135)（covered_by: `0616bf4cf4f73bbd73872e90c2cfb6b8a1aa86cb`） | — | **EC-06 PASS**；EC-05、EC-07、EC-09 仍 PENDING | cycle 6 = WP-G `W-12` 真跑（EC-05） |
+| 6 | PLAN-20261129-123（WP-G） | `dd4dbb1a` `d6247f3d` `1a24e477` `8f826f58` `a9758e53` `8dd1d3ca` `af7ce9df` `71262799` `51a43be0` `6c65a966` `c6233d83` | 真跑前向（attempt 12）`SUCCEEDED`：`report` 首判负 `reference [13..19] is never cited` ⇒ 回边 ⇒ 第二版闭合 ⇒ SUCCEEDED；`iteration_audit:report:2` trigger=`gate_rejected`、判词逐字、changes 非空；反向（草稿去掉 `on_result`）`FAILED`，失败相 `report`、无审计。定向套件：`tests/application/run_orchestration` 等 2000+ passed；ruff / format / mypy / 规模门全绿 | [46321249135](https://github.com/Eswink/research-system-new/actions/runs/46321249135)（covered_by: `0616bf4cf4f73bbd73872e90c2cfb6b8a1aa86cb`） | — | **EC-05 PASS**；EC-07、EC-09 仍 PENDING；真跑抓到并修复三处真实缺陷（终态任务复用 / 多版制品裁决 / 装配登记冲突）+ 检索窗口与模型层级适配 | cycle 7 = WP-H 同源 15 次读数（EC-07） |
+| 7 | PLAN-20261129-123（WP-H） | `ab3aa6aa` `b5e81168` | `pytest scratch` 不适用；读数脚本 `scratch/goal118_completion_15.py`（独立库、`retmax=20`、`declared_order` 写死、分母 15）⇒ **4/15 = 0.266667**；失败 11 次：`report` 10（8 次「reference … is never cited」+ 1 次「shares no content word」+ 1 次 `reask retries exhausted`）、`manuscript` 1（`reask retries exhausted`，缺 `manuscript_narrative`）—— 逐字判词在 `failure_events`；读数由 `scratch/fix_completion_reached.py` 按 `state + report_length` 重算（采集脚本 v1 把「报告制品在场」误当 reached，已修）；`verify_goal118_closeout.py` 的 EC-07 断言全 PASS | [46321249135](https://github.com/Eswink/research-system-new/actions/runs/46321249135)（covered_by: `0616bf4cf4f73bbd73872e90c2cfb6b8a1aa86cb`） | — | **EC-07 PASS**（读数 4/15，不预设提升；较 GOAL-117 `rerun2` 的 14/15 是**不同 retmax**，不可直接比）；EC-09 收口中 | cycle 8 = 收口（RECHECK + m0/witness + 批次 push + CI + 台账） |
+| 8 | PLAN-20261129-123（收口） | `7e24cb33` `83cdd706` `e63a9a1a` `c970332b` `fb576c1f` `ad29ecbc` `07a8e913` `55918e36` `223ad87f` `2cea2cb2` `b4e21066` `8138e6c6`；批次 tip `0616bf4cf4f73bbd73872e90c2cfb6b8a1aa86cb` | 全量 m0 + witness：`PASS: profile=m0; 23 deterministic checks`（tree changed: False）；`verify_goal118_closeout.py` 78 PASS / 0 FAIL；两树判词 sha256 相同；批次 CI `46321249135` 八 job 终态 success | [46321249135](https://github.com/Eswink/research-system-new/actions/runs/46321249135)（covered_by: `0616bf4cf4f73bbd73872e90c2cfb6b8a1aa86cb`） | — | **EC-09 PASS** ⇒ 九条 EC 全 PASS | 无（GOAL 收口） |
 
 ## 状态历史
 
@@ -303,6 +304,12 @@ EC 表见 frontmatter `exit_criteria`。设计见 `docs/architecture/NESTED_LOOP
   `A-7`（合约注释 33→42）；`A-1`（EC-07 evidence 的 `loop_budget` 是修复前读数）加
   `loop_budget_readings_note`；`A-3`（反向臂同相不同签名）原样登记；`A-8`（前版快照的
   §10 边界）写进设计文档。
+
+- 2026-11-30（收口）：**ACHIEVED**。九条 EC 全 PASS；全量 m0 + witness
+  `PASS: profile=m0; 23 deterministic checks`（witness 覆盖当前树）；一次批次 push
+  （tip `0616bf4cf4f73bbd73872e90c2cfb6b8a1aa86cb`）的 CI run `46321249135` 八 job 终态 success；两树复检两路判词
+  `sha256` 相同；`verify_goal118_closeout.py` 78 PASS / 0 FAIL。独立复检
+  `RECHECK-20261129-118-nested-loops.md` 为 PASS_WITH_WARNINGS。
 
 ## 残余与未覆盖范围
 
@@ -393,29 +400,29 @@ EC 表见 frontmatter `exit_criteria`。设计见 `docs/architecture/NESTED_LOOP
 
 | 提交 | run | 结论 | 说明 |
 | --- | --- | --- | --- |
-| `37be1a63` | —（未推送；批次收口统一推送） | — | 建档提交：GOAL + 子 PLAN + `NESTED_LOOPS.md` + `docs/INDEX.md`（触 `docs/` ⇒ 非 record-only，必须进台账） |
+| `37be1a63` | [46321249135](https://github.com/Eswink/research-system-new/actions/runs/46321249135)（covered_by: `0616bf4cf4f73bbd73872e90c2cfb6b8a1aa86cb`） | — | 建档提交：GOAL + 子 PLAN + `NESTED_LOOPS.md` + `docs/INDEX.md`（触 `docs/` ⇒ 非 record-only，必须进台账） |
 | `2dd22c4f` | —（record-only：只改 `.cursor/`，不欠台账） | — | WP-A 逆向包结构证据 |
-| `76d0dd61` | —（未推送；批次收口统一推送） | — | WP-I 对照文档 + EC-08 判据 + `docs/INDEX.md` |
-| `ce76416f` | —（未推送；批次收口统一推送） | — | WP-B 编译期回边（Domain + schema + loader + 编译器 + 起跑链） |
-| `04aa2277` | —（未推送；批次收口统一推送） | — | WP-C + WP-D 回边执行 / `iteration_audit` / `iteration` 事件与读面 |
-| `246f372a` | —（未推送；批次收口统一推送） | — | WP-E 三层预算同账读面（DTO + 读面 + OpenAPI/types/e2e） |
-| `763ef2e8` | —（未推送；批次收口统一推送） | — | WP-F 有界且枚举的 L1 重问（Domain + schema + loader + session_run + 出厂声明） |
-| `dd4dbb1a` | —（未推送；批次收口统一推送） | — | WP-G 判词进重入提示词 |
-| `d6247f3d` | —（未推送；批次收口统一推送） | — | 免费模型层级适配（用户拍板） |
-| `1a24e477` | —（未推送；批次收口统一推送） | — | 重入新任务身份 + 制品谱系 |
-| `8f826f58` | —（未推送；批次收口统一推送） | — | 装配产物版本化登记 |
-| `8dd1d3ca` | —（未推送；批次收口统一推送） | — | 检索上下文条数上限（首跑修复的第一版） |
-| `af7ce9df` | —（未推送；批次收口统一推送） | — | 重入窗口加宽（默认 12 不变） |
-| `71262799` | —（未推送；批次收口统一推送） | — | 整个重入后缀加宽（revision 同源） |
-| `51a43be0` | —（未推送；批次收口统一推送） | — | 判据函数规模门修复 |
-| `6c65a966` | —（未推送；批次收口统一推送） | — | 设计文档：证据窗口与制品谱系 |
-| `ab3aa6aa` | —（未推送；批次收口统一推送） | — | EC-04 读面如实性：成功 run 不报 budget_exhausted |
-| `7e24cb33` | —（未推送；批次收口统一推送） | — | 免费层级如实性 + 创新点作者独立性修复（配置 + 三份跨轮资产） |
-| `83cdd706` | —（未推送；批次收口统一推送） | — | 收口验证器/断言集注册 + 跨轮资产随模块拆分 |
-| `e63a9a1a` | —（未推送；批次收口统一推送） | — | 设计文档状态改为已实现 |
-| `c970332b` | —（未推送；批次收口统一推送） | — | L2 聚合改为各相求和（独立审计 A-2 的真缺陷） |
-| `fb576c1f` | —（未推送；批次收口统一推送） | — | 迭代快照的 §10 边界 + 合约注释计数修正 |
-| `ad29ecbc` | —（未推送；批次收口统一推送） | — | 验证器清单随注册后仍在 450 行规模门内（topic 形状修整，零断言变化） |
-| `55918e36` | —（未推送；批次收口统一推送） | — | `PhaseStep` 显式再导出 + 评审层级最终落定（A=beam / B=hungerg） |
-| `223ad87f` | —（未推送；批次收口统一推送） | — | web e2e 夹具的 loop_budget 行换行（prettier，零语义变化） |
-| `b4e21066` | —（未推送；批次收口统一推送） | — | 再导出 import 的 ruff 顺序（纯 lint） |
+| `76d0dd61` | [46321249135](https://github.com/Eswink/research-system-new/actions/runs/46321249135)（covered_by: `0616bf4cf4f73bbd73872e90c2cfb6b8a1aa86cb`） | — | WP-I 对照文档 + EC-08 判据 + `docs/INDEX.md` |
+| `ce76416f` | [46321249135](https://github.com/Eswink/research-system-new/actions/runs/46321249135)（covered_by: `0616bf4cf4f73bbd73872e90c2cfb6b8a1aa86cb`） | — | WP-B 编译期回边（Domain + schema + loader + 编译器 + 起跑链） |
+| `04aa2277` | [46321249135](https://github.com/Eswink/research-system-new/actions/runs/46321249135)（covered_by: `0616bf4cf4f73bbd73872e90c2cfb6b8a1aa86cb`） | — | WP-C + WP-D 回边执行 / `iteration_audit` / `iteration` 事件与读面 |
+| `246f372a` | [46321249135](https://github.com/Eswink/research-system-new/actions/runs/46321249135)（covered_by: `0616bf4cf4f73bbd73872e90c2cfb6b8a1aa86cb`） | — | WP-E 三层预算同账读面（DTO + 读面 + OpenAPI/types/e2e） |
+| `763ef2e8` | [46321249135](https://github.com/Eswink/research-system-new/actions/runs/46321249135)（covered_by: `0616bf4cf4f73bbd73872e90c2cfb6b8a1aa86cb`） | — | WP-F 有界且枚举的 L1 重问（Domain + schema + loader + session_run + 出厂声明） |
+| `dd4dbb1a` | [46321249135](https://github.com/Eswink/research-system-new/actions/runs/46321249135)（covered_by: `0616bf4cf4f73bbd73872e90c2cfb6b8a1aa86cb`） | — | WP-G 判词进重入提示词 |
+| `d6247f3d` | [46321249135](https://github.com/Eswink/research-system-new/actions/runs/46321249135)（covered_by: `0616bf4cf4f73bbd73872e90c2cfb6b8a1aa86cb`） | — | 免费模型层级适配（用户拍板） |
+| `1a24e477` | [46321249135](https://github.com/Eswink/research-system-new/actions/runs/46321249135)（covered_by: `0616bf4cf4f73bbd73872e90c2cfb6b8a1aa86cb`） | — | 重入新任务身份 + 制品谱系 |
+| `8f826f58` | [46321249135](https://github.com/Eswink/research-system-new/actions/runs/46321249135)（covered_by: `0616bf4cf4f73bbd73872e90c2cfb6b8a1aa86cb`） | — | 装配产物版本化登记 |
+| `8dd1d3ca` | [46321249135](https://github.com/Eswink/research-system-new/actions/runs/46321249135)（covered_by: `0616bf4cf4f73bbd73872e90c2cfb6b8a1aa86cb`） | — | 检索上下文条数上限（首跑修复的第一版） |
+| `af7ce9df` | [46321249135](https://github.com/Eswink/research-system-new/actions/runs/46321249135)（covered_by: `0616bf4cf4f73bbd73872e90c2cfb6b8a1aa86cb`） | — | 重入窗口加宽（默认 12 不变） |
+| `71262799` | [46321249135](https://github.com/Eswink/research-system-new/actions/runs/46321249135)（covered_by: `0616bf4cf4f73bbd73872e90c2cfb6b8a1aa86cb`） | — | 整个重入后缀加宽（revision 同源） |
+| `51a43be0` | [46321249135](https://github.com/Eswink/research-system-new/actions/runs/46321249135)（covered_by: `0616bf4cf4f73bbd73872e90c2cfb6b8a1aa86cb`） | — | 判据函数规模门修复 |
+| `6c65a966` | [46321249135](https://github.com/Eswink/research-system-new/actions/runs/46321249135)（covered_by: `0616bf4cf4f73bbd73872e90c2cfb6b8a1aa86cb`） | — | 设计文档：证据窗口与制品谱系 |
+| `ab3aa6aa` | [46321249135](https://github.com/Eswink/research-system-new/actions/runs/46321249135)（covered_by: `0616bf4cf4f73bbd73872e90c2cfb6b8a1aa86cb`） | — | EC-04 读面如实性：成功 run 不报 budget_exhausted |
+| `7e24cb33` | [46321249135](https://github.com/Eswink/research-system-new/actions/runs/46321249135)（covered_by: `0616bf4cf4f73bbd73872e90c2cfb6b8a1aa86cb`） | — | 免费层级如实性 + 创新点作者独立性修复（配置 + 三份跨轮资产） |
+| `83cdd706` | [46321249135](https://github.com/Eswink/research-system-new/actions/runs/46321249135)（covered_by: `0616bf4cf4f73bbd73872e90c2cfb6b8a1aa86cb`） | — | 收口验证器/断言集注册 + 跨轮资产随模块拆分 |
+| `e63a9a1a` | [46321249135](https://github.com/Eswink/research-system-new/actions/runs/46321249135)（covered_by: `0616bf4cf4f73bbd73872e90c2cfb6b8a1aa86cb`） | — | 设计文档状态改为已实现 |
+| `c970332b` | [46321249135](https://github.com/Eswink/research-system-new/actions/runs/46321249135)（covered_by: `0616bf4cf4f73bbd73872e90c2cfb6b8a1aa86cb`） | — | L2 聚合改为各相求和（独立审计 A-2 的真缺陷） |
+| `fb576c1f` | [46321249135](https://github.com/Eswink/research-system-new/actions/runs/46321249135)（covered_by: `0616bf4cf4f73bbd73872e90c2cfb6b8a1aa86cb`） | — | 迭代快照的 §10 边界 + 合约注释计数修正 |
+| `ad29ecbc` | [46321249135](https://github.com/Eswink/research-system-new/actions/runs/46321249135)（covered_by: `0616bf4cf4f73bbd73872e90c2cfb6b8a1aa86cb`） | — | 验证器清单随注册后仍在 450 行规模门内（topic 形状修整，零断言变化） |
+| `55918e36` | [46321249135](https://github.com/Eswink/research-system-new/actions/runs/46321249135)（covered_by: `0616bf4cf4f73bbd73872e90c2cfb6b8a1aa86cb`） | — | `PhaseStep` 显式再导出 + 评审层级最终落定（A=beam / B=hungerg） |
+| `223ad87f` | [46321249135](https://github.com/Eswink/research-system-new/actions/runs/46321249135)（covered_by: `0616bf4cf4f73bbd73872e90c2cfb6b8a1aa86cb`） | — | web e2e 夹具的 loop_budget 行换行（prettier，零语义变化） |
+| `b4e21066` | [46321249135](https://github.com/Eswink/research-system-new/actions/runs/46321249135)（covered_by: `0616bf4cf4f73bbd73872e90c2cfb6b8a1aa86cb`） | — | 再导出 import 的 ruff 顺序（纯 lint） |

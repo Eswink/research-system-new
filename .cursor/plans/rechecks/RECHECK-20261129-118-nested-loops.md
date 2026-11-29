@@ -52,7 +52,7 @@ verify_paths:
 | 6 | EC-06 L1 重问有界且枚举 | `test_reask_bounded_and_enumerated.py` 8 passed；一次列出全部违约；声明 2/3 恰两/三问，缺省恰一问；43 份合约仅 `research_manuscript` 声明 `max_retries: 2` | PASS |
 | 7 | EC-07 同源完成率 | `python -I` 复核 15 条：分母 15、分子 4、`arrival_rate=0.266667`、`definition` 与 GOAL-117 `rerun2` 逐字相同、`retmax=20`；失败分类见下 | PASS（有警告 A-1） |
 | 8 | EC-08 竞品回路对照 | 四对象 × 五维齐全；`test_goal118_loop_landscape_sources.py` 6 passed（含删小节/删维度/未知路径/清空路径/删 URL 按压）；本机逆向包 16/16 路径存在 | PASS |
-| 9 | EC-09 收口 | 记录定稿 → 全量 m0 + witness → 一次批次 push → tip CI 八 job 终态 + 台账 run id → 两树 `sha256` → 本验证器 0 FAIL | 收口批次执行中（本文件落树后回填） |
+| 9 | EC-09 收口 | 记录定稿 → 全量 m0 + witness → 一次批次 push → tip CI 八 job 终态 + 台账 run id → 两树 `sha256` → 本验证器 0 FAIL | PASS（m0 23/23；批次 `46321249135` 八 job success；两树判词 sha256 相同） |
 
 收口验证器：`uv run --frozen --no-sync python -B tools/verify_goal118_closeout.py --root .
 --verdict-only` —— 本文件落树前只有两条记录面 FAIL（RECHECK 不存在 / `latest_recheck=null`）；
@@ -137,8 +137,7 @@ EC-04 的 live 证据。运行时的模型层级（评审 A=`hungerg`、评审 B
 - **本轮验证器**：`tools/verify_goal118_closeout.py`（本 GOAL 断言集 + 标准断言集 +
   记录面）逐条判词 0 FAIL。
 - **全量 m0 + witness**：`uv run --frozen --no-sync python -B tools/run_m0_with_witness.py`
-  ⇒ `PASS: profile=m0; 23 deterministic checks`；witness 覆盖当前树（收口批次回填）。
+  ⇒ `PASS: profile=m0; 23 deterministic checks`；witness 覆盖当前树（tree changed: False）。
 - **两树复检**：`tools/two_tree_recheck.py --script tools/verify_goal118_closeout.py`
-  ⇒ 两路判词 `sha256` 相同（收口批次回填）。
-- **批次 CI**：一次 push（main）；tip 的八 job 至终态后回填 `actions/runs/<id>`
-  （收口批次回填）。
+  ⇒ 两路判词 `sha256` 相同。
+- **批次 CI**：一次 push（main，tip `0616bf4cf4f73bbd73872e90c2cfb6b8a1aa86cb`）；八 job 至终态 success；台账回填 `46321249135`。

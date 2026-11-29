@@ -2,9 +2,9 @@
 id: PLAN-20261129-123
 slug: nested-research-loops
 title: GOAL-118 子计划 —— 三层回路：编译期回边 → 回边执行 → 三层同账 → W-12 真跑
-status: IN_PROGRESS
+status: DONE
 created_at: 2026-11-29
-updated_at: 2026-11-29
+updated_at: 2026-11-30
 parent_goal: GOAL-20261129-118
 owners:
   - root-agent
@@ -14,6 +14,8 @@ memory_entries: []
 ---
 
 # PLAN-20261129-123
+
+**无可复用事实**：本计划为一次性交付（三层回路的机制、判据与读数均已进树/设计文档），未留下需要跨轮复用的新工程记忆。
 
 ## 背景与靶子
 
@@ -49,7 +51,7 @@ memory_entries: []
 - [x] EC-06 L1 重问有界且枚举（修 `W-9`）
 - [x] EC-07 同源完成率读数（`retmax=20` × 15 次）
 - [x] EC-08 竞品回路对照文档（四对象，标源）
-- [ ] EC-09 收口（m0 + witness + 一次批次 push + run id + 两树 + 验证器）
+- [x] EC-09 收口（m0 + witness + 一次批次 push + run id + 两树 + 验证器）
 
 ## 实施清单
 
