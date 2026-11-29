@@ -30,6 +30,10 @@ from __future__ import annotations
 from typing import Any
 
 from packages.application.deliverable.references import numbered_records
+from packages.application.run_orchestration.phase_rejection_prompt import (  # noqa: F401
+    MAX_PHASE_REJECTION_CHARS,
+    prompt_with_phase_rejection,
+)
 
 #: 提示词里那一段的标题（**逐字**；判据按它定位）。
 #: GOAL-20261029-100 EC-01 改字面（`cite these by number`）：编号现在**随行给到**，
@@ -352,6 +356,7 @@ def compose_prompt(  # noqa: PLR0913 - 提示词多段并列：少一个形参�
     review_outcome: Any = None,
     review_points: Any = None,
     correction: str | None = None,
+    phase_rejection: Any = None,
 ) -> str:
     """合约 purpose + [方向] + [前序知识] + [检索摘录] + [上一轮评审] + [评审点表] + [被评对象]。
 
@@ -385,6 +390,10 @@ def compose_prompt(  # noqa: PLR0913 - 提示词多段并列：少一个形参�
     # 必须紧贴模型即将重新交付的那一件东西；放在别的段之前会被后面的长材料冲淡。
     if correction:
         text = prompt_with_correction(text, correction)
+    # GOAL-20261129-118 EC-05：**本相上一版被判负的逐字正文**永远最后 —— 它是 L2 回边
+    # 重入时最新、最具体的那条理由。
+    if phase_rejection is not None:
+        text = prompt_with_phase_rejection(text, phase_rejection)
     return text
 
 

@@ -82,6 +82,9 @@ class AgentSessionSpec:
     #: 这一段是「这一轮的评审提出了哪几条」—— 应答相要逐条回应就必须看到编号。
     #: 缺省 `None` ⇒ 提示词逐字节等于既有形态。
     review_points_prompt: str | None = None
+    #: GOAL-20261129-118 EC-05：**本相上一次被判负的逐字正文**（L2 回边重入时才有；
+    #: 缺省 `None` ⇒ 提示词逐字节不变）。有界由渲染器负责（截断可见）。
+    phase_rejection_prompt: str | None = None
     budget_reservation: BudgetReservation | None = None
     manifest_ref: str | None = None
     endpoint: LLMEndpoint | None = None

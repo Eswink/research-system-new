@@ -113,6 +113,10 @@ class SessionSpecContext:
     #: 逐字节不变）。它随 spec 走，所以重问只是 `replace(spec_context, ...)` ——
     #: `run_session` 的形参个数不变。
     correction_prompt: str | None = None
+    #: GOAL-20261129-118 EC-05：本相上一次被判负的**逐字正文**（L2 回边重入时由执行循环
+    #: 注入；缺省 None ⇒ 提示词逐字节不变）。与 `correction_prompt` 不同：那是同一任务
+    #: 的 L1 重问，这是相判负后重入上游相的 L2 判词。
+    phase_rejection_prompt: str | None = None
     # GOAL-20261016-081 EC-04：本 phase 从**上游 phase 的产物**读输入（编译期已校验：
     # 产出方是自己的上游、该产物在它的 `outputs` 里、产出方唯一）。每项
     # `(产出方, 产物名, 性质)`；运行期由编排把产出方的**真实任务**解析出来，再拼成

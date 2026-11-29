@@ -134,6 +134,22 @@ def test_the_protocol_compiles_with_zero_errors() -> None:
     assert errors == [], [f.message for f in errors]
     assert result.plan is not None
     assert [phase.id for phase in result.plan.phases] == list(_PHASES)
+    # GOAL-20261129-118 EC-05：L2 回边进编译产物 —— 12 相 × (1+2) = 36。
+    assert result.plan.worst_case_phases == 36
+
+
+def test_the_report_phase_declares_the_l2_back_edge() -> None:
+    """GOAL-20261129-118 EC-05：report 判负 ⇒ 回 `manuscript` 重写（`W-12` 的解法）。"""
+    from packages.domain.protocols import BackEdgeWhen
+
+    report = _phases()["report"]
+    edges = report.get("on_result")
+    assert edges == [{"when": "gate_rejected", "goto": "manuscript", "max_iterations": 2}]
+    protocol = load_protocol(f"examples/protocols/{_PROTOCOL}")
+    loaded = {phase.id: phase for phase in protocol.phases}["report"]
+    assert [(edge.when, edge.goto, edge.max_iterations) for edge in loaded.on_result] == [
+        (BackEdgeWhen.GATE_REJECTED, "manuscript", 2)
+    ]
 
 
 def test_the_manuscript_phase_is_a_session_phase() -> None:

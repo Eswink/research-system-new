@@ -12,7 +12,7 @@ GOAL-20261129-118 EC-02/EC-03：相判负且命中 `on_result` 时，把 goto �
 from __future__ import annotations
 
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 from packages.application.model_relay.observation import observe_session
@@ -199,7 +199,10 @@ def _reenter(  # noqa: PLR0913 - 回边重入的完整现场
         )
     before = run_artifact_snapshot(deps.artifacts, ctx.run_id)
     iteration = state.begin_reentry(rejection, ctx.run_id)
-    failure = _run_groups(deps, ctx, groups[goto_index:], outcomes, handoffs)
+    suffix = [
+        _with_rejection(group, edge.goto, rejection.verdict_text) for group in groups[goto_index:]
+    ]
+    failure = _run_groups(deps, ctx, suffix, outcomes, handoffs)
     write_iteration_audit(
         deps.artifacts,
         run_id=ctx.run_id,
@@ -209,6 +212,18 @@ def _reenter(  # noqa: PLR0913 - 回边重入的完整现场
         before=before,
     )
     return failure
+
+
+def _with_rejection(
+    group: tuple[SessionSpec, ...], goto: str, verdict_text: str
+) -> tuple[SessionSpec, ...]:
+    """只给 **goto 相**挂逐字判词（下游相不再重复读同一段；GOAL-118 EC-05）。"""
+    if group[0][2].phase_id != goto:
+        return group
+    return tuple(
+        (task, contract, replace(context, phase_rejection_prompt=verdict_text))
+        for task, contract, context in group
+    )
 
 
 def _group_index(groups: list[tuple[SessionSpec, ...]], phase_id: str) -> int | None:

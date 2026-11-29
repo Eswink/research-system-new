@@ -103,6 +103,8 @@ class SessionBuilder:
             review_material=spec.review_material_prompt,
             # GOAL-20261125-117 EC-02 / W-6：**一次有界重问**的修正说明（缺省 None ⇒ 逐字不变）。
             correction=spec.correction_prompt,
+            # GOAL-20261129-118 EC-05：**本相上一版被判负的逐字正文**（L2 重入时才挂）。
+            phase_rejection=spec.phase_rejection_prompt,
         )
         conversation.send_message(headline)
         return _SessionEntry(

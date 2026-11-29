@@ -89,8 +89,14 @@ def review_points_prompt(spec_context: "SessionSpecContext") -> str | None:
     return render_review_points_prompt(points) or None
 
 
+def phase_rejection_prompt(spec_context: "SessionSpecContext") -> str | None:
+    """本相上一次判负的逐字正文 → 提示词那一段（缺省 `None` ⇒ `None`）。"""
+    return spec_context.phase_rejection_prompt or None
+
+
 __all__ = [
     "direction_prompt",
+    "phase_rejection_prompt",
     "prior_knowledge_prompt",
     "retrieval_prompt",
     "review_material_prompt",

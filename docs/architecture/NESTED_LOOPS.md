@@ -88,6 +88,11 @@ L3 外循环  program advance
 不在闭集里 ⇒ 编译期拒绝。**不允许** `when: always`（那就是无限循环）。
 三态互斥：一次失败**只**命中一条 `when`，命中两条 ⇒ 编译期拒绝（避免同一失败被回退两次）。
 
+**判词怎么回到模型手里**：重入时，`goto` 相的会话提示词多出一段
+「THE ACCEPTANCE GATE REJECTED THE PREVIOUS PASS OF THIS PHASE: <逐字判词>」——
+判词逐字、有界（8000 字符，截断处显式标注）；全文在该次重入的 `iteration_audit` 里。
+下游相**不**重复挂同一段（只有 goto 相需要知道上一版为什么被拒）。
+
 ## 5. 编译期检查（五类拒绝）
 
 1. **未知目标**：`goto` 指向不存在的相。
@@ -199,5 +204,7 @@ L3 读 `program_id` 对应的 `max_runs` 与 run 的 `program_index`。`stop_rea
 | 迭代序号可观测 | `tests/application/run_orchestration/`（EC-03） |
 | 三层预算同账 | `BudgetLedger` 读面判据（EC-04） |
 | `iteration_audit` 与制品差异对得上 | 制品级判据（EC-02） |
-| `W-12` 走回边而不放宽闭合 | 真实 run + 反证（EC-05） |
+| `W-12` 走回边而不放宽闭合 | 真实 run + 反证（EC-05）；出厂实例 =
+  `direction_to_manuscript_v1.yaml` 的 `report.on_result → manuscript`（`max_iterations: 2`，
+  最坏相数 12 × 3 = 36） |
 | 同源完成率 | `evidence/GOAL-20261129-118-completion.json`（EC-07） |

@@ -341,6 +341,14 @@ phases:
       - data_availability.md
       - supplementary.md
     timeout_seconds: 300
+    # GOAL-20261129-118 EC-05：**L2 回边**（`W-12` 的结构性解法）。report 相以
+    # `VALIDATION_FAILURE` 终态结束（正文逐字非空，例如手稿两向引用闭合不成立）时，
+    # 回到 `manuscript` 并把判词逐字交给它重写一次；`max_iterations: 2` 是**回边次数**
+    # 上限（不是执行次数），最坏相数 = 12 × (1+2) = 36 ≤ MAX_PHASES(64)。
+    on_result:
+      - when: gate_rejected
+        goto: manuscript
+        max_iterations: 2
 
   # ── GOAL-20261125-117 EC-03：**复现性审计**（十二相） ─────────────────────────
   #

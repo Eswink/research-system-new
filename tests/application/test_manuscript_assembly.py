@@ -386,3 +386,55 @@ def test_the_manuscript_keeps_every_key_the_contract_requires() -> None:
     markdown = store.get(f"{run_id.value}:{MANUSCRIPT_ARTIFACT_NAME}").decode("utf-8")
     for key in MANUSCRIPT_KEYS:
         assert _SECTIONS[key].split(".")[0] in markdown or key == "title", (key, markdown[:400])
+
+
+def test_an_uncited_reference_is_a_validation_failure_not_an_execution_crash() -> None:
+    """GOAL-20261129-118 EC-05：两向闭合拒绝归 `VALIDATION_FAILURE`（L2 回边按此触发）。
+
+    判的是**分类事实**：手稿只引了 19 条里的 12 条 ⇒ 汇编器点名拒绝 ⇒ 报告任务以
+    `VALIDATION_FAILURE` 失败（不是 `EXECUTION_FAILURE`），失败正文逐字带未被引用的编号。
+    """
+    from packages.domain.enums import FailureCategory
+
+    run_id = ID.generate()
+    store, ledger = _assets(run_id.value)
+    second = _put(
+        store,
+        f"tool-result:{run_id.value}:second",
+        {
+            "query": "q2",
+            "count": 1,
+            "ids": [],
+            "articles": [
+                dict(
+                    _ENTRY,
+                    pmid="40000000",
+                    doi="10.1000/second",
+                    title="A second reproducibility record for the same task",
+                )
+            ],
+        },
+        "tool_result",
+        run_id.value,
+    )
+    _link(ledger, second, tool=True, run_id=run_id.value)
+    _seed_narrative(store, ledger, run_id.value)
+    deps = ReportTaskDeps(artifacts=store, ledger=ledger, reviews=_Reviews(), manuscript=True)
+    task = ResearchTask(id=ID.generate(), run_id=run_id)
+    contract = TaskContract(
+        id="research_report_deliverable",
+        version="1.0.0",
+        purpose="assemble the run report",
+        acceptance_criteria=[
+            AcceptanceCriterion(
+                type=AcceptanceCriterionType.ARTIFACT_EXISTS, artifact=REPORT_ARTIFACT_NAME
+            )
+        ],
+    )
+
+    result = execute_report_task(deps, task, contract, _context(run_id), "trace-1")
+
+    assert result.outcome == "FAILED"
+    assert result.failure_category is FailureCategory.VALIDATION_FAILURE
+    assert "is never cited in the body" in result.message
+    assert "2" in result.message, result.message

@@ -63,6 +63,8 @@ def run_session(
         review_outcome_prompt=session_prompts.review_outcome_prompt(spec_context),
         # GOAL-20261029-100 EC-03：**本次评审的逐条点表**那一段（缺省 None ⇒ 逐字不变）。
         review_points_prompt=session_prompts.review_points_prompt(spec_context),
+        # GOAL-20261129-118 EC-05：**上一版被判负的逐字正文**（L2 重入时才挂）。
+        phase_rejection_prompt=session_prompts.phase_rejection_prompt(spec_context),
         # GOAL-20261019-089 EC-02：**研究方向那一段**（缺省 None ⇒ 提示词逐字不变）。
         direction_prompt=session_prompts.direction_prompt(spec_context),
         endpoint=spec_context.endpoint,
