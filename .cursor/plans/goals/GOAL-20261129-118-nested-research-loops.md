@@ -418,3 +418,4 @@ EC 表见 frontmatter `exit_criteria`。设计见 `docs/architecture/NESTED_LOOP
 | `ad29ecbc` | —（未推送；批次收口统一推送） | — | 验证器清单随注册后仍在 450 行规模门内（topic 形状修整，零断言变化） |
 | `55918e36` | —（未推送；批次收口统一推送） | — | `PhaseStep` 显式再导出 + 评审层级最终落定（A=beam / B=hungerg） |
 | `223ad87f` | —（未推送；批次收口统一推送） | — | web e2e 夹具的 loop_budget 行换行（prettier，零语义变化） |
+| `b4e21066` | —（未推送；批次收口统一推送） | — | 再导出 import 的 ruff 顺序（纯 lint） |
