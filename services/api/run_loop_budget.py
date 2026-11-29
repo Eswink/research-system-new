@@ -113,14 +113,15 @@ def _phase_layer(run: Any, phases: list[Any] | None) -> LoopLayerDto:
             layer=LAYER_PHASE_ITERATION,
             source="no parseable frozen protocol body",
         )
-    limit = max(value for _pid, value in declared) if declared else 0
+    # 多相各声明回边时，整次 run 的 L2 上限是**各声明之和**（每条回边独立有界），
+    # 消耗是**各相实际重入次数之和**。取 max 会把「两相各重入一次」读成「一次」，
+    # 违反 EC-04「消耗等于实际发生次数」。
+    limit = sum(value for _pid, value in declared)
     consumed = None
-    if phases is not None:
-        consumed = max(
-            (max(item.iterations) - 1 for item in phases if item.iterations), default=None
-        )
+    if phases is not None and any(item.iterations for item in phases):
+        consumed = sum(max(item.iterations) - 1 for item in phases if item.iterations)
     source = "on_result=" + (",".join(f"{pid}<={value}" for pid, value in declared) or "none")
-    source += f"; max reentries={consumed}"
+    source += f"; total reentries={consumed}"
     return LoopLayerDto(
         layer=LAYER_PHASE_ITERATION,
         limit=limit,

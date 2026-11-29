@@ -271,3 +271,68 @@ def test_the_stop_reason_vocabulary_keeps_the_other_three_distinct() -> None:
     assert STOP_REASONS == ("budget_exhausted", "no_progress", "human_gate", "gate_rejected")
     dto = run_loop_budget_dto(_deps(), _run(), _phases())
     assert {layer.stop_reason for layer in dto.layers} <= {None, "budget_exhausted"}
+
+
+#: 两个相各声明一条回边（上限 2 + 1）。**上限与消耗都取和**：
+#: 取 max 会把「两相各重入一次」读成「一次」（GOAL-118 独立复检抓到的口径缺陷）。
+_SUM_PROTOCOL = """
+id: loop_budget_sum_probe_v0_1_0
+version: 0.1.0
+phases:
+  - id: collect
+    strategy: single_agent
+  - id: draft
+    strategy: single_agent
+    depends_on: [collect]
+    on_result:
+      - when: gate_rejected
+        goto: collect
+        max_iterations: 2
+  - id: report
+    strategy: single_agent
+    depends_on: [draft]
+    on_result:
+      - when: gate_rejected
+        goto: draft
+        max_iterations: 1
+"""
+
+
+def _sum_run(state: str = "FAILED") -> Any:
+    from packages.domain.core import Digest
+
+    return SimpleNamespace(
+        id=ID(_RUN_ID),
+        state=state,
+        protocol_body=ProtocolBody(
+            text=_SUM_PROTOCOL, digest=Digest.of_bytes(_SUM_PROTOCOL.encode("utf-8"))
+        ),
+        program_id=None,
+        program_index=None,
+    )
+
+
+def test_l2_sums_every_declared_back_edge_instead_of_taking_the_max() -> None:
+    phases = [
+        PhaseProgressDto(phase_id="draft", iterations=[1, 2, 3]),
+        PhaseProgressDto(phase_id="report", iterations=[1, 2]),
+    ]
+
+    layer = _layers(run_loop_budget_dto(_deps(), _sum_run(), phases))[LAYER_PHASE_ITERATION]
+
+    # 上限 = 2 + 1；消耗 = (3−1) + (2−1) = 3。取 max 会得到 (2, 2)。
+    assert (layer.limit, layer.consumed) == (3, 3)
+    assert "total reentries=3" in layer.source
+    assert layer.stop_reason == "budget_exhausted"
+
+
+def test_l2_sum_is_not_exhausted_before_the_sum_is_reached() -> None:
+    phases = [
+        PhaseProgressDto(phase_id="draft", iterations=[1, 2]),
+        PhaseProgressDto(phase_id="report", iterations=[1, 2]),
+    ]
+
+    layer = _layers(run_loop_budget_dto(_deps(), _sum_run(), phases))[LAYER_PHASE_ITERATION]
+
+    assert (layer.limit, layer.consumed) == (3, 2)
+    assert layer.stop_reason is None
