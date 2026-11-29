@@ -113,3 +113,57 @@ def test_only_the_goto_group_carries_the_verdict() -> None:
 
     assert injected[0][2].phase_rejection_prompt == _VERDICT
     assert untouched[0][2].phase_rejection_prompt is None
+
+
+def test_the_reentered_task_carries_the_verdict_and_the_wide_window(monkeypatch: Any) -> None:
+    """执行循环把判词与加宽窗口挂到 **goto 相的新任务**上（不是只挂在声明上）。"""
+    from adapters.fakes import FakeArtifactStore
+    from packages.application.run_orchestration import phase_runner as pr
+    from packages.application.run_orchestration.back_edges_runtime import rejection_for
+    from packages.application.run_orchestration.phase_failures import PhaseStep
+    from packages.application.run_orchestration.retrieval_context import WIDE_RETRIEVAL_ITEMS
+
+    store = FakeArtifactStore()
+    contexts: list[Any] = []
+    attempts = {"report": 0}
+
+    def run(deps: Any, tctx: Any) -> Any:
+        contexts.append((tctx.spec_context.phase_id, tctx.spec_context))
+        if tctx.spec_context.phase_id != "report":
+            return PhaseStep(handoff={"summary": "ok"}, verdict="PASS")
+        attempts["report"] += 1
+        if attempts["report"] > 1:
+            return PhaseStep(handoff={"summary": "ok"}, verdict="PASS")
+        rejection = rejection_for(
+            deps.back_edges,
+            run_id=tctx.ctx.run_id,
+            phase_id="report",
+            task_id=tctx.task.id.value,
+            verdict_text=_VERDICT,
+            gate_rejected=True,
+        )
+        return PhaseStep(rejected=rejection, verdict="REJECT")
+
+    monkeypatch.setattr(pr, "_execute_one_task", run)
+    from tests.application.run_orchestration.test_back_edge_execution import (
+        _ctx,
+        _deps,
+        _spec,
+        _state,
+    )
+
+    pr.execute_phases(
+        _deps([], store, _state(max_iterations=1)),
+        _ctx((_spec("plan"), _spec("manuscript"), _spec("report"))),
+    )
+
+    manuscripts = [ctx for phase, ctx in contexts if phase == "manuscript"]
+    reports = [ctx for phase, ctx in contexts if phase == "report"]
+    assert len(manuscripts) == 2 and len(reports) == 2
+    assert manuscripts[0].phase_rejection_prompt is None
+    assert manuscripts[1].phase_rejection_prompt == _VERDICT
+    # 判词只挂 goto 相；**整个后缀**都用加宽窗口（下游 revision 也要能引用全部记录）。
+    assert reports[1].phase_rejection_prompt is None
+    assert all(
+        ctx.retrieval_max_items == WIDE_RETRIEVAL_ITEMS for ctx in (*manuscripts[1:], *reports[1:])
+    )

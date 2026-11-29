@@ -56,7 +56,9 @@ from packages.application.run_orchestration.phase_pause import (
 )
 from packages.application.run_orchestration.prior_knowledge import with_prior_knowledge
 from packages.application.run_orchestration.retrieval_context import (
-    WIDE_RETRIEVAL_ITEMS,
+    WIDE_RETRIEVAL_ITEMS as WIDE_ITEMS,
+)
+from packages.application.run_orchestration.retrieval_context import (
     with_retrieval_context,
 )
 from packages.application.run_orchestration.review_material import with_review_material
@@ -231,7 +233,7 @@ def _fresh_group(group: tuple[SessionSpec, ...], iteration: int) -> tuple[Sessio
                 idempotency_key=None if key is None else f"{key}@{iteration}",
             ),
             contract,
-            replace(context, reentry_previous_owner=task.id.value),
+            replace(context, reentry_previous_owner=task.id.value, retrieval_max_items=WIDE_ITEMS),
         ))
     return tuple(fresh)
 
@@ -249,9 +251,7 @@ def _with_rejection(
 
 
 def _reentry_context(context: Any, verdict_text: str) -> Any:
-    return replace(
-        context, phase_rejection_prompt=verdict_text, retrieval_max_items=WIDE_RETRIEVAL_ITEMS
-    )
+    return replace(context, phase_rejection_prompt=verdict_text)
 
 
 def _group_index(groups: list[tuple[SessionSpec, ...]], phase_id: str) -> int | None:
