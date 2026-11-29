@@ -48,7 +48,7 @@ memory_entries: []
 - [ ] EC-05 `W-12` 走回边（`retmax=20` 下 run 到 `report` 成功）
 - [ ] EC-06 L1 重问有界且枚举（修 `W-9`）
 - [ ] EC-07 同源完成率读数（`retmax=20` × 15 次）
-- [ ] EC-08 竞品回路对照文档（四对象，标源）
+- [x] EC-08 竞品回路对照文档（四对象，标源）
 - [ ] EC-09 收口（m0 + witness + 一次批次 push + run id + 两树 + 验证器）
 
 ## 实施清单
@@ -177,7 +177,7 @@ uv run --frozen --no-sync python -B tools/verify_goal118_closeout.py
 | EV-05 | EC-05 | live | 真实 run（`retmax=20`）`SUCCEEDED` | 待填 |
 | EV-06 | EC-06 | test | 重问文本一次点名两处缺失 | 待填 |
 | EV-07 | EC-07 | live | `evidence/GOAL-20261129-118-completion.json` | 待填 |
-| EV-08 | EC-08 | survey | `docs/research/nested-loop-landscape-2026-11-29.md` | 待填 |
+| EV-08 | EC-08 | survey | `docs/research/nested-loop-landscape-2026-11-29.md`；判据 `tests/tooling/test_goal118_loop_landscape_sources.py` | PASS（6 passed；Apevon 路径本机 16/16 存在；`W-11` 记录 CI 覆盖边界） |
 | EV-09 | EC-09 | verifier | `tools/verify_goal118_closeout.py` | 待填 |
 
 ## 验收条件
@@ -191,6 +191,7 @@ uv run --frozen --no-sync python -B tools/verify_goal118_closeout.py
 ## 状态历史
 
 - 2026-11-29：建档（按用户四项拍板：三层固定回路 / 协议声明式 / 结构+真实读数 / 允许引用逆向片段）。
+- 2026-11-29：WP-A + WP-I 完成 ⇒ EC-08 PASS（逆向包结构证据 + 四对象五维对照 + 路径核对判据）。
 
 ## 影响报告
 

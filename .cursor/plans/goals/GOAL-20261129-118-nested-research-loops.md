@@ -118,7 +118,7 @@ exit_criteria:
     verify: >-
       定向判据：四对象小节齐全；Apevon 一节的每条结构声明都能在逆向包的实际文件路径里
       被指认（按路径核对）；引用块标注来源路径。
-    status: PENDING
+    status: PASS
   - id: EC-09
     criterion: >-
       **收口**：记录定稿 → 全量 m0 + witness → **一次**批次 push → 该批 tip 的
@@ -246,12 +246,18 @@ EC 表见 frontmatter `exit_criteria`。设计见 `docs/architecture/NESTED_LOOP
 | # | 子 PLAN | commits | 本地验证 | CI run/结论 | 修复 | 剩余差距 | 下一轮输入 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | （建档，无子 PLAN） | 见「CI 台账」 | 治理 `validate.py` 绿；记录面判据绿 | 见「CI 台账」 | — | EC-01…09 全 PENDING | cycle 1 = 逆向包结构 + EC-08 素材 |
+| 1 | PLAN-20261129-123（WP-A、WP-I） | `2dd22c4f` `76d0dd61` | `pytest tests/tooling/test_goal118_loop_landscape_sources.py -q` ⇒ 6 passed；`ruff check` / `ruff format --check` / `mypy` 均绿；Apevon 小节引用的 16 条包内路径在本机解压包内 16/16 存在 | —（未推送；批次收口统一推送） | — | **EC-08 PASS**；EC-01…07、EC-09 仍 PENDING | cycle 2 = WP-B 编译期回边（EC-01 地基） |
 
 ## 状态历史
 
 - 2026-11-29：建档（序 86）。四项拍板写进 `authorization.ref`（三层固定回路 /
   协议声明式 / 结构+真实读数 / 允许引用逆向片段）；设计文档
   `docs/architecture/NESTED_LOOPS.md` 同轮落树。
+- 2026-11-29（cycle 1）：EC-08 PASS。逆向包只解到 `scratch/apevon-20261129/`
+  （gitignored，未执行包内脚本），结构事实落
+  `.cursor/plans/goals/evidence/GOAL-20261129-118-reverse-pack-structure.md`；
+  对照文档 `docs/research/nested-loop-landscape-2026-11-29.md`（四对象 × 五维）
+  与定向判据 `tests/tooling/test_goal118_loop_landscape_sources.py` 同轮落树。
 
 ## 残余与未覆盖范围
 
@@ -276,6 +282,10 @@ EC 表见 frontmatter `exit_criteria`。设计见 `docs/architecture/NESTED_LOOP
   `RECHECK-20261126-117-cycle1-blocked.md`（不通过）⇒ 无收口进展记录行，
   其 `verify_goal117_closeout.py` 也不含 `progress-records-this-goal` 断言。
   本轮不补造那一行（会需要一条不存在的通过复检），在下一轮 charter 里点名。
+- `W-11`（**本轮实测**）逆向包的「路径存在性」只能在解压包在场的机器上核对
+  （包在 gitignored 的 `scratch/`）；`tests/tooling/test_goal118_loop_landscape_sources.py`
+  在 CI 里只核对「文档引用的路径 ⊆ 结构证据文件」。本轮本地已实测 16/16 存在，
+  但该面**没有** CI 判据自动覆盖。
 
 ### 未覆盖范围
 
@@ -296,4 +306,6 @@ EC 表见 frontmatter `exit_criteria`。设计见 `docs/architecture/NESTED_LOOP
 
 | 提交 | run | 结论 | 说明 |
 | --- | --- | --- | --- |
-| （建档提交） | —（未推送；批次收口统一推送） | — | GOAL-118 建档 + 子 PLAN + `NESTED_LOOPS.md` + MAINLINE 序 86 |
+| `37be1a63` | —（未推送；批次收口统一推送） | — | 建档提交：GOAL + 子 PLAN + `NESTED_LOOPS.md` + `docs/INDEX.md`（触 `docs/` ⇒ 非 record-only，必须进台账） |
+| `2dd22c4f` | —（record-only：只改 `.cursor/`，不欠台账） | — | WP-A 逆向包结构证据 |
+| `76d0dd61` | —（未推送；批次收口统一推送） | — | WP-I 对照文档 + EC-08 判据 + `docs/INDEX.md` |
