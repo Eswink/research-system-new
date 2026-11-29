@@ -37,7 +37,7 @@ export const REBUILD_RUNS: readonly RunDetailDto[] = [
     program_id: null,
     program_index: null,
     phases: null,
-  loop_budget: null,
+    loop_budget: null,
     created_at: STAMP,
     updated_at: STAMP,
   },
@@ -56,7 +56,7 @@ export const REBUILD_RUNS: readonly RunDetailDto[] = [
     program_id: null,
     program_index: null,
     phases: null,
-  loop_budget: null,
+    loop_budget: null,
     created_at: STAMP,
     updated_at: STAMP,
   },
@@ -78,7 +78,7 @@ export const REBUILD_RUNS: readonly RunDetailDto[] = [
     program_id: null,
     program_index: null,
     phases: null,
-  loop_budget: null,
+    loop_budget: null,
     created_at: STAMP,
     updated_at: STAMP,
   },
@@ -119,7 +119,7 @@ export const REBUILD_RUNS: readonly RunDetailDto[] = [
     program_id: null,
     program_index: null,
     phases: null,
-  loop_budget: null,
+    loop_budget: null,
     created_at: STAMP,
     updated_at: STAMP,
   },
@@ -158,7 +158,7 @@ export const REBUILD_RUNS: readonly RunDetailDto[] = [
     program_id: null,
     program_index: null,
     phases: null,
-  loop_budget: null,
+    loop_budget: null,
     created_at: STAMP,
     updated_at: STAMP,
   },
@@ -179,7 +179,7 @@ export const REBUILD_RUNS: readonly RunDetailDto[] = [
     program_id: null,
     program_index: null,
     phases: null,
-  loop_budget: null,
+    loop_budget: null,
     created_at: STAMP,
     updated_at: STAMP,
   },
@@ -240,9 +240,27 @@ export const ELEVEN_PHASE_RUN: RunDetailDto = {
   phases: [...ELEVEN_PHASES],
   loop_budget: {
     layers: [
-      { layer: "task_retry", limit: 2, consumed: 1, source: "contracts=research:2; usage=max attempt=1", stop_reason: null },
-      { layer: "phase_iteration", limit: 2, consumed: 1, source: "on_result=manuscript<=2; phase.started iterations", stop_reason: null },
-      { layer: "program_run", limit: 3, consumed: 1, source: "program p-1 max_runs=3; run_index=1", stop_reason: null },
+      {
+        layer: "task_retry",
+        limit: 2,
+        consumed: 1,
+        source: "contracts=research:2; usage=max attempt=1",
+        stop_reason: null,
+      },
+      {
+        layer: "phase_iteration",
+        limit: 2,
+        consumed: 1,
+        source: "on_result=manuscript<=2; phase.started iterations",
+        stop_reason: null,
+      },
+      {
+        layer: "program_run",
+        limit: 3,
+        consumed: 1,
+        source: "program p-1 max_runs=3; run_index=1",
+        stop_reason: null,
+      },
     ],
   },
   created_at: STAMP,
@@ -259,11 +277,7 @@ export const NO_BODY_RUN: RunDetailDto = {
 };
 
 /** 全部 run fixture（既有重建读面六条 + 本轮两条：十一相 / 无冻结正文）。 */
-const RUN_FIXTURES: readonly RunDetailDto[] = [
-  ...REBUILD_RUNS,
-  ELEVEN_PHASE_RUN,
-  NO_BODY_RUN,
-];
+const RUN_FIXTURES: readonly RunDetailDto[] = [...REBUILD_RUNS, ELEVEN_PHASE_RUN, NO_BODY_RUN];
 
 export const RUN_ROUTES: readonly StubRoute[] = [
   {
