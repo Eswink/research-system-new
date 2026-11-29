@@ -78,13 +78,32 @@ models:
       TOOL_CALLING_NATIVE: *user_declared_supported
 
   # --- 评审 A（`critic_independent.primary`）--------------------------------
-  # **底层 model_name 与生产者不同**（`hungerg-free` vs `hy4-flash-free`），这是
+  # **底层 model_name 与生产者不同**（`beam-free` vs `hy4-flash-free`），这是
   # 「评审独立于生产者」可判的前提（`check_heterogeneity` + 工厂判据逐对判不交）。
-  # 2026-11-29：`beam-free` 在本区域被上游拒（403 `RegionError`），改落
-  # `hungerg-free`（零价；实测 200 + tool_calls 可用）。**限时免费** ⇒ 见 `W-15`。
+  # 2026-11-30：`beam-free` 带 `x-opencode-session` 复测 200 + `tool_calls`
+  # （2026-11-29 的 403 `RegionError` 不复现）⇒ 评审 A 落 `beam-free`；
+  # `hungerg-free` 让给评审 B。四个角色仍各占一个不同目标。
   reviewer_independent:
     endpoint: main
-    display_name: HungerG Free (third-party reviewer A)
+    display_name: Beam Free (third-party reviewer A)
+    model_name: beam-free
+    context_window_tokens: 1048576  # `limit.context`（input 983040 / output 65536）
+    capabilities:
+      CHAT: *user_declared_supported
+      STREAMING: *user_declared_supported
+      TOOL_CALLING_NATIVE: *user_declared_supported
+      STRUCTURED_OUTPUT_NATIVE: *user_declared_supported
+      USAGE_REPORTING: *user_declared_supported
+
+  # --- 评审 B（`max_instances: 2` 的评审 panel 的第二个成员）----------------
+  # 与评审 A **不同目标**（`hungerg-free` vs `beam-free`）—— 两位评审者
+  # 彼此也不同模型，`panel_verdict.independent` 因此在目录声明上就成立。
+  # 2026-11-29：`longcat-2.5-free` 已弃用，当时改落 `iceman-contributor-free`；
+  # 2026-11-30：`iceman` 与创新点作者同目标（独立性破）⇒ 评审 B 改落 `hungerg-free`
+  # （零价；实测 200 + `tool_calls`）。`iceman` 留给作者，见 PRD §5.1 的非 ZDR 事实。
+  kimi_k2_6:
+    endpoint: main
+    display_name: HungerG Free (third-party reviewer B)
     model_name: hungerg-free
     context_window_tokens: 1000000  # `limit.context`（output 65536）
     capabilities:
@@ -94,34 +113,16 @@ models:
       STRUCTURED_OUTPUT_NATIVE: *user_declared_supported
       USAGE_REPORTING: *user_declared_supported
 
-  # --- 评审 B（`max_instances: 2` 的评审 panel 的第二个成员）----------------
-  # 与评审 A **不同目标**（`beam-free` vs `hungerg-free`）—— 两位评审者
-  # 彼此也不同模型，`panel_verdict.independent` 因此在目录声明上就成立。
-  # 2026-11-29：`longcat-2.5-free` 已弃用，当时改落 `iceman-contributor-free`；
-  # 2026-11-30：`iceman` 与创新点作者同目标（独立性破）⇒ 评审 B 改落 `beam-free`
-  # （当日实测 200 + `tool_calls`；`iceman` 留给作者，见 PRD §5.1 的非 ZDR 事实）。
-  kimi_k2_6:
-    endpoint: main
-    display_name: Beam Free (third-party reviewer B)
-    model_name: beam-free
-    context_window_tokens: 1048576
-    capabilities:
-      CHAT: *user_declared_supported
-      STREAMING: *user_declared_supported
-      TOOL_CALLING_NATIVE: *user_declared_supported
-      STRUCTURED_OUTPUT_NATIVE: *user_declared_supported
-      USAGE_REPORTING: *user_declared_supported
-
   # --- 创新点评审 -----------------------------------------------------------
-  # **与评审 A 同目标**（`hungerg-free`）：这是 GOAL-20261111-108 由用户拍板放宽的那一面
+  # **与评审 A 同目标**（`beam-free`）：这是 GOAL-20261111-108 由用户拍板放宽的那一面
   # （零价模型不够三方互斥 + 作者独立）。`test_the_shared_review_target_is_recorded`
   # 把它逐字登记为可读事实；`test_the_novelty_reviewer_is_not_on_the_writing_side`
   # 守住**没有**放宽的那一面（不得落到写作组）。作者侧是 `beam-free`（见下）。
   novelty_review_model:
     endpoint: main
-    display_name: HungerG Free (third-party novelty reviewer)
-    model_name: hungerg-free
-    context_window_tokens: 1000000
+    display_name: Beam Free (third-party novelty reviewer)
+    model_name: beam-free
+    context_window_tokens: 1048576  # `limit.context`（input 983040 / output 65536）
     capabilities:
       CHAT: *user_declared_supported
       STREAMING: *user_declared_supported

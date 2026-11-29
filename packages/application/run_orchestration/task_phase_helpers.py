@@ -24,7 +24,10 @@ from packages.application.run_orchestration.experiment_gate_inputs import (
     reported_tests,
 )
 from packages.application.run_orchestration.memory_promotion import promote_memory
-from packages.application.run_orchestration.phase_failures import PhaseStep, failure_step
+from packages.application.run_orchestration.phase_failures import (
+    PhaseStep as PhaseStep,
+    failure_step as failure_step,
+)
 from packages.application.run_orchestration.result_handler import (
     RegistrationDeps,
     ResultRegistration,
