@@ -99,6 +99,7 @@ def register_or_fail(
                 retrieved_evidence=retrieved,
                 # GOAL-20261016-081 EC-04：跨相输入（已由编排登记；性质由产出方决定）。
                 cross_phase_evidence=cross_phase,
+                previous_owner_id=tctx.spec_context.reentry_previous_owner,
             ),
             tctx.task,
             tctx.contract,

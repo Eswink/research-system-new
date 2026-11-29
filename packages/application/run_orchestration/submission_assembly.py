@@ -37,6 +37,8 @@ import yaml
 
 from packages.application.deliverable.credit_roles import CREDIT_TERMS, ROLE_CREDIT
 from packages.application.deliverable.manuscript import ManuscriptError
+from packages.application.run_orchestration.artifact_lineage import latest_artifact_id
+from packages.application.run_orchestration.report_facts import evidence_of_run
 from packages.application.run_orchestration.submission_renderers import (
     COI_NAME,
     CONTRIBUTIONS_NAME,
@@ -230,8 +232,6 @@ def maybe_assemble_submission(
     artifacts: Any, ledger: Any, run: Any, run_id: str
 ) -> SubmissionPackageResult | None:
     """本 run 的投稿会话产物 → 五件投稿制品（无投稿产物 ⇒ `None`；坏产物 ⇒ 点名）。"""
-    from packages.application.run_orchestration.report_facts import evidence_of_run
-
     evidence = evidence_of_run(ledger, run_id) if ledger is not None else ()
     content = _submission_artifact_content(artifacts, evidence)
     if content is None:
@@ -246,19 +246,21 @@ def maybe_assemble_submission(
 
 def _submission_artifact_content(artifacts: Any, evidence: Iterable[Any]) -> str | None:
     """本 run 的投稿会话产物正文（**不在场 ⇒ `None`**；多于一件 ⇒ 点名）。"""
+    suffix = f":{SUBMISSION_ARTIFACT_NAME}"
+    artifact_id = latest_artifact_id(artifacts, evidence, suffix)
+    if artifact_id is not None:
+        return str(artifacts.get(artifact_id).decode("utf-8"))
     ids = sorted({
         str(item.artifact_id)
         for item in evidence
-        if str(item.artifact_id or "").endswith(f":{SUBMISSION_ARTIFACT_NAME}")
+        if item.artifact_id and str(item.artifact_id).endswith(suffix)
     })
     if not ids:
         return None
-    if len(ids) > 1:
-        raise SubmissionError(
-            f"run carries {len(ids)} {SUBMISSION_ARTIFACT_NAME} artifacts; a submission "
-            f"package must be assembled from exactly one ({ids})"
-        )
-    return str(artifacts.get(ids[0]).decode("utf-8"))
+    raise SubmissionError(
+        f"run carries {len(ids)} {SUBMISSION_ARTIFACT_NAME} artifacts; a submission "
+        f"package must be assembled from exactly one ({ids})"
+    )
 
 
 def _inventory(evidence: Iterable[Any], artifacts: Any) -> tuple[tuple[str, str], ...]:

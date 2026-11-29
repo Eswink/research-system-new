@@ -117,6 +117,11 @@ class SessionSpecContext:
     #: 注入；缺省 None ⇒ 提示词逐字节不变）。与 `correction_prompt` 不同：那是同一任务
     #: 的 L1 重问，这是相判负后重入上游相的 L2 判词。
     phase_rejection_prompt: str | None = None
+    #: GOAL-20261129-118 EC-02/EC-05：本任务重入时**上一版任务的 owner id**。
+    #: 非空 ⇒ 本任务产出的会话制品把 `supersedes` 指向上一次的同名制品（同一文档的新版），
+    #: 报告相因此能沿链取到最新正文，而不是把两条制品判成「无法裁决」。
+    #: 缺省 `None` ⇒ 既有语义（无父指针）。
+    reentry_previous_owner: str | None = None
     # GOAL-20261016-081 EC-04：本 phase 从**上游 phase 的产物**读输入（编译期已校验：
     # 产出方是自己的上游、该产物在它的 `outputs` 里、产出方唯一）。每项
     # `(产出方, 产物名, 性质)`；运行期由编排把产出方的**真实任务**解析出来，再拼成

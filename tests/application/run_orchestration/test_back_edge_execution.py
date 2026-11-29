@@ -339,3 +339,35 @@ def test_failure_step_returns_the_rejection_instead_of_failing_the_run() -> None
     step = failure_step(deps, tctx, _VERDICT, False, verdict="REJECT", gate_rejected=True)
     assert step.rejected is not None and step.rejected.verdict_text == _VERDICT
     assert step.failure is None
+
+
+def test_a_reentry_runs_as_new_tasks_not_terminal_ones(monkeypatch: Any) -> None:
+    """真跑实测的缺陷：重入若复用第 1 次的 task 身份，durable 引擎拒再租约。
+
+    判据：同一相第二次进入的任务 **id 不同、幂等键带 `@{iteration}` 后缀**；
+    phase id 逐字不变（运行链的相级过滤按它查表）。
+    """
+    from packages.application.run_orchestration import phase_runner as pr
+
+    store = FakeArtifactStore()
+    published: list[tuple[EventType, dict[str, object]]] = []
+    inner = _scripted_runner(store, ["v1 [1]", "v2 [1] [2]"])
+    seen: list[tuple[str, str, str | None]] = []
+
+    def run(deps: Any, tctx: Any) -> Any:
+        seen.append((tctx.spec_context.phase_id, tctx.task.id.value, tctx.task.idempotency_key))
+        return inner(deps, tctx)
+
+    monkeypatch.setattr(pr, "_execute_one_task", run)
+    execute_phases(
+        _deps(published, store, _state(max_iterations=1)),
+        _ctx((_spec("plan"), _spec("manuscript"), _spec("report"))),
+    )
+
+    reports = [item for item in seen if item[0] == "report"]
+    manuscripts = [item for item in seen if item[0] == "manuscript"]
+    assert len(reports) == 2 and len(manuscripts) == 2
+    assert reports[0][1] != reports[1][1], "重入必须是新 task id"
+    assert manuscripts[0][1] != manuscripts[1][1], "下游相重入同样是新 task id"
+    assert reports[1][2] is not None and reports[1][2].endswith("@2"), reports[1][2]
+    assert manuscripts[1][2] is not None and manuscripts[1][2].endswith("@2")

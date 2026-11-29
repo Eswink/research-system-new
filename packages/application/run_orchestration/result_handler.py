@@ -23,7 +23,7 @@ id 前缀启发式——前缀会随生产者变化而失效。缺省（未声�
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any, Mapping
 
 from packages.application.ports.artifact_store import ArtifactStore
@@ -209,6 +209,9 @@ class RegistrationDeps:
     # `declared_inputs`（组合根供给）**并列**：两者都是「非模型自述」的合法来源，
     # 前者读仓库文件字节、后者读上游产物 + 编译期性质。缺省空 ⇒ 既有语义逐字节不变。
     cross_phase_evidence: tuple[Evidence, ...] = ()
+    #: GOAL-20261129-118：L2 重入时上一版任务的 owner id。非空 ⇒ 本任务产出的会话制品
+    #: `supersedes` 指向 `{previous_owner}:{name}`（该制品必须在库；否则不挂指针）。
+    previous_owner_id: str | None = None
 
 
 def _input_evidence(
@@ -267,6 +270,7 @@ def _produced_outputs(
         if not isinstance(payload, dict):
             continue
         artifact, content = _artifact_for_output(task, name, payload, deps.agent_id)
+        artifact = _with_supersedes(deps, artifact, name)
         deps.store.put(artifact, content)
         deps.store.mark(artifact.id, ArtifactState.VERIFIED)
         artifacts.append(artifact)
@@ -276,6 +280,22 @@ def _produced_outputs(
         evidences.append(evidence)
         claims.append(claim)
     return artifacts, evidences, claims
+
+
+def _with_supersedes(deps: RegistrationDeps, artifact: Artifact, name: str) -> Artifact:
+    """重入制品挂**父指针**（同一文档的上一版）；库里的旧版不存在 ⇒ 不挂（不伪造链）。
+
+    为什么不用 `validate_supersedes`：它要求目标 id 以 `{run_id}:` 开头（改稿闭合那套
+    run 级制品），而会话制品的命名空间是 `{task_id}:{name}`。这里只做**存在性**检查；
+    链的完整性由 `manuscript_assembly._narrative_artifact_id` 在取正文时按链验证。
+    """
+    previous = deps.previous_owner_id
+    if not previous:
+        return artifact
+    previous_id = f"{previous}:{name}"
+    if previous_id == artifact.id or deps.store.meta(previous_id) is None:
+        return artifact
+    return replace(artifact, supersedes=previous_id)
 
 
 def register_declared_input_sources(

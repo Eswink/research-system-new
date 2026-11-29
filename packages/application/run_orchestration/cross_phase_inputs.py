@@ -79,11 +79,32 @@ def producer_task_id(
             f" phase is registered in run {task.run_id.value}"
         )
     if len(matches) > 1:
-        raise InvalidInputError(
-            f"cross-phase input from {producer_phase_id!r} is ambiguous in run"
-            f" {task.run_id.value}: {sorted(matches)}"
-        )
+        # GOAL-20261129-118 EC-05：L2 重入会给同一相再建任务（键带 `@{iteration}`）⇒
+        # 读取方要的是**最新一版**产出方的产物。取最高迭代序号的唯一一个；无后缀的并列
+        # （或同序号多条）仍判歧义（不当成任意一条）。
+        keyed = [
+            (identity.task_id, _iteration_of(identity.idempotency_key, prefix))
+            for identity in workflow.task_identities(task.run_id.value)
+            if identity.idempotency_key.startswith(prefix)
+        ]
+        highest = max(iteration for _task_id, iteration in keyed)
+        latest = sorted(task_id for task_id, iteration in keyed if iteration == highest)
+        if len(latest) != 1:
+            raise InvalidInputError(
+                f"cross-phase input from {producer_phase_id!r} is ambiguous in run"
+                f" {task.run_id.value}: {latest}"
+            )
+        return latest[0]
     return matches[0]
+
+
+def _iteration_of(key: str, prefix: str) -> int:
+    """幂等键的**迭代序号**（`{prefix}{agent}@{n}` ⇒ `n`；无后缀 ⇒ 1）。"""
+    tail = key[len(prefix) :]
+    if "@" not in tail:
+        return 1
+    suffix = tail.rsplit("@", 1)[1]
+    return int(suffix) if suffix.isdigit() else 1
 
 
 def resolve_cross_phase_sources(

@@ -45,6 +45,10 @@ from packages.application.deliverable.manuscript import (
     validate_manuscript_quality,
 )
 from packages.application.deliverable.research_report import ReportInputs
+from packages.application.run_orchestration.artifact_lineage import (
+    chain_tip,
+    latest_artifact_id,
+)
 from packages.application.run_orchestration.manuscript_facts import manuscript_facts
 from packages.application.run_orchestration.phase_input_material import (
     ENVELOPE_CONTENT_KEY,
@@ -86,14 +90,13 @@ def manuscript_narrative_of_run(
     artifacts: Any, evidence: tuple[Any, ...]
 ) -> Mapping[str, Any] | None:
     """本 run 的**模型正文**（无制品 ⇒ `None`；解不出 / 多制品 ⇒ 点名抛错）。"""
-    artifact_id = _narrative_artifact_id(evidence)
+    artifact_id = _narrative_artifact_id(artifacts, evidence)
     if artifact_id is None:
         return None
     return _narrative_block(artifacts, artifact_id)
 
 
-# `PLR0913`：装配面 —— 五个 Port + run_id + created_by，少一个就得让调用方先拼对象
-# （与 `experiment_task_for` / `report_task_for` 的装配面豁免同一纪律）。
+# `PLR0913` 豁免：装配面 —— 五个 Port + run_id + created_by（与另两个装配面同一纪律）。
 def assemble_manuscript(  # noqa: PLR0913
     artifacts: Any,
     ledger: Any,
@@ -139,22 +142,24 @@ def assemble_manuscript(  # noqa: PLR0913
     )
 
 
-def _narrative_artifact_id(evidence: tuple[Any, ...]) -> str | None:
-    """证据里 `:manuscript_narrative` 制品的 id（零条 ⇒ `None`；多于一条 ⇒ 点名）。"""
+def _narrative_artifact_id(artifacts: Any, evidence: tuple[Any, ...]) -> str | None:
+    """`:manuscript_narrative` 制品的 id（零条 ⇒ `None`；多条 ⇒ 只认 `supersedes` 链尖端）。
+
+    GOAL-118 EC-05：L2 重入会重写手稿 ⇒ 同一 run 多版正文；连成一条链 ⇒ 尖端即最新版，
+    **没有链**的多条仍是无法裁决（既有守卫不变）。
+    """
     suffix = f":{NARRATIVE_ARTIFACT_NAME}"
-    matches = sorted({
-        str(item.artifact_id)
-        for item in evidence
-        if item.artifact_id and str(item.artifact_id).endswith(suffix)
-    })
-    if not matches:
-        return None
-    if len(matches) > 1:
-        raise ManuscriptError(
-            f"run evidence carries {len(matches)} distinct {NARRATIVE_ARTIFACT_NAME!r} artifacts "
-            f"({matches}); the manuscript body would be undecidable"
-        )
-    return matches[0]
+    ids = {str(item.artifact_id) for item in evidence if item.artifact_id}
+    matches = sorted(item for item in ids if item.endswith(suffix))
+    if len(matches) <= 1:
+        return matches[0] if matches else None
+    tip = chain_tip(artifacts, matches)
+    if tip is not None:
+        return tip
+    raise ManuscriptError(
+        f"run evidence carries {len(matches)} distinct {NARRATIVE_ARTIFACT_NAME!r} artifacts "
+        f"({matches}); the manuscript body would be undecidable"
+    )
 
 
 def _narrative_block(artifacts: Any, artifact_id: str) -> Mapping[str, Any]:
@@ -391,29 +396,27 @@ def _register_response_letter(ledger: Any, run_id: str, artifact: Artifact, poin
 
 
 def response_artifact_content(artifacts: Any, evidence: tuple[Any, ...]) -> str | None:
-    """本 run 的应答制品正文（**不在场 ⇒ `None`**；多于一件 ⇒ 点名）。
+    """本 run 的应答制品正文（不在场 ⇒ `None`；多版 ⇒ 只认 `supersedes` 链尖端）。
 
-    读取面与手稿正文同一手法（证据投影 → `:author_responses` 制品），只取**内容字节**：
-    解包交给 `parse_responses`（信封 + 围栏块都认，与决定块同一处实现）。
+    读取面与手稿正文同一手法；解包交给 `parse_responses`（与决定块同一处实现）。
     """
     from packages.application.deliverable.author_response import (
         RESPONSE_ARTIFACT_NAME,
         ResponseError,
     )
 
-    ids = [
-        str(item.artifact_id)
-        for item in evidence
-        if str(item.artifact_id or "").endswith(f":{RESPONSE_ARTIFACT_NAME}")
-    ]
+    suffix = f":{RESPONSE_ARTIFACT_NAME}"
+    artifact_id = latest_artifact_id(artifacts, evidence, suffix)
+    if artifact_id is not None:
+        return str(artifacts.get(artifact_id).decode("utf-8"))
+    known = {str(item.artifact_id) for item in evidence if item.artifact_id}
+    ids = sorted(item for item in known if item.endswith(suffix))
     if not ids:
         return None
-    if len(ids) > 1:
-        raise ResponseError(
-            f"run carries {len(ids)} {RESPONSE_ARTIFACT_NAME} artifacts; a response letter must "
-            f"be assembled from exactly one ({sorted(ids)})"
-        )
-    return str(artifacts.get(ids[0]).decode("utf-8"))
+    raise ResponseError(
+        f"run carries {len(ids)} {RESPONSE_ARTIFACT_NAME} artifacts; a response letter must "
+        f"be assembled from exactly one ({ids})"
+    )
 
 
 def _put_response_letter(artifacts: Any, run_id: str, markdown: str, name: str) -> Artifact:

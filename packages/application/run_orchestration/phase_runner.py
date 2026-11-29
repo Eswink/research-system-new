@@ -82,6 +82,7 @@ from packages.application.run_orchestration.task_phase_helpers import (
     register_and_gate,
     register_and_gate_experiment,
 )
+from packages.domain.core import ID
 from packages.domain.events import EventType
 from packages.domain.run_state import ResearchRunState
 from packages.domain.tasks import ResearchTask
@@ -200,7 +201,8 @@ def _reenter(  # noqa: PLR0913 - 回边重入的完整现场
     before = run_artifact_snapshot(deps.artifacts, ctx.run_id)
     iteration = state.begin_reentry(rejection, ctx.run_id)
     suffix = [
-        _with_rejection(group, edge.goto, rejection.verdict_text) for group in groups[goto_index:]
+        _with_rejection(_fresh_group(group, iteration), edge.goto, rejection.verdict_text)
+        for group in groups[goto_index:]
     ]
     failure = _run_groups(deps, ctx, suffix, outcomes, handoffs)
     write_iteration_audit(
@@ -212,6 +214,29 @@ def _reenter(  # noqa: PLR0913 - 回边重入的完整现场
         before=before,
     )
     return failure
+
+
+def _fresh_group(group: tuple[SessionSpec, ...], iteration: int) -> tuple[SessionSpec, ...]:
+    """重入的每个任务都是**新任务**（新 id / 新幂等键；attempt 从 1 起）。
+
+    为什么必须换身份（真跑实测）：durable 引擎按 task id 认身份，第 1 次的任务已终态 ⇒
+    复用同一 id 的 `submit` 会被拒（`is terminal (SUCCEEDED); cannot acquire lease`）。
+    幂等键加 `@{iteration}` 后缀（与 `RoundLoop.round_key` 同一手法），phase id **不变**
+    —— 运行链的相级过滤按 phase id 查表，带后缀会静默跳过。
+    """
+    fresh: list[SessionSpec] = []
+    for task, contract, context in group:
+        key = task.idempotency_key
+        fresh.append((
+            replace(
+                task,
+                id=ID.generate(),
+                idempotency_key=None if key is None else f"{key}@{iteration}",
+            ),
+            contract,
+            replace(context, reentry_previous_owner=task.id.value),
+        ))
+    return tuple(fresh)
 
 
 def _with_rejection(
