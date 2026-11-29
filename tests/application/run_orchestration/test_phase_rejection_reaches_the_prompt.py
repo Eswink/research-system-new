@@ -24,6 +24,12 @@ from packages.application.run_orchestration.session_prompts import phase_rejecti
 from packages.application.run_orchestration.session_run import run_session
 from packages.application.run_orchestration.task_executor import SessionSpecContext
 from packages.domain.core import ID
+from tests.application.run_orchestration.test_back_edge_execution import (
+    _ctx,
+    _deps,
+    _spec,
+    _state,
+)
 from tests.contracts.fixtures import agent_spec, research_task, role_definition, task_contract
 
 _VERDICT = "reference [13, 14] is never cited in the body: every listed work must be cited"
@@ -145,12 +151,6 @@ def test_the_reentered_task_carries_the_verdict_and_the_wide_window(monkeypatch:
         return PhaseStep(rejected=rejection, verdict="REJECT")
 
     monkeypatch.setattr(pr, "_execute_one_task", run)
-    from tests.application.run_orchestration.test_back_edge_execution import (
-        _ctx,
-        _deps,
-        _spec,
-        _state,
-    )
 
     pr.execute_phases(
         _deps([], store, _state(max_iterations=1)),
