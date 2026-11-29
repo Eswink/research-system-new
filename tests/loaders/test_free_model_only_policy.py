@@ -99,7 +99,7 @@ class TestOnlyFreeModelsAreConfigured:
         assert len(free) == 4, sorted(free)
         assert free == {
             "hy4-flash-free",
-            "longcat-2.5-free",
+            "hungerg-free",
             "beam-free",
             "iceman-contributor-free",
         }, sorted(free)

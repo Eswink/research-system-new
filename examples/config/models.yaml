@@ -65,10 +65,12 @@ models:
 
   # 轻量面（`scout_b` / `research_fast`）。**不是评审面**：它是 `model_profiles`
   # 里 `research_fast.primary` 的落点，为写作/侦察侧提供第二个执行目标。
+  # 2026-11-29：`longcat-2.5-free` 已被上游弃用（410 `ModelDeprecated`；后继
+  # `longcat-2.5` 是**付费**模型 ⇒ 用户硬约束禁用），改落在 `hungerg-free`。
   reviewer_gamma:
     endpoint: main
-    display_name: LongCat 2.5 Free (relay, light/scouting)
-    model_name: longcat-2.5-free
+    display_name: HungerG Free (relay, light/scouting)
+    model_name: hungerg-free
     capabilities:
       CHAT: *user_declared_supported
       STREAMING: *user_declared_supported
@@ -76,13 +78,15 @@ models:
       TOOL_CALLING_NATIVE: *user_declared_supported
 
   # --- 评审 A（`critic_independent.primary`）--------------------------------
-  # **底层 model_name 与生产者不同**（`beam-free` vs `hy4-flash-free`），这是
+  # **底层 model_name 与生产者不同**（`hungerg-free` vs `hy4-flash-free`），这是
   # 「评审独立于生产者」可判的前提（`check_heterogeneity` + 工厂判据逐对判不交）。
+  # 2026-11-29：`beam-free` 在本区域被上游拒（403 `RegionError`），改落
+  # `hungerg-free`（零价；实测 200 + tool_calls 可用）。**限时免费** ⇒ 见 `W-15`。
   reviewer_independent:
     endpoint: main
-    display_name: Beam Free (third-party reviewer A)
-    model_name: beam-free
-    context_window_tokens: 1048576  # `limit.context`（output 131072）
+    display_name: HungerG Free (third-party reviewer A)
+    model_name: hungerg-free
+    context_window_tokens: 1000000  # `limit.context`（output 65536）
     capabilities:
       CHAT: *user_declared_supported
       STREAMING: *user_declared_supported
@@ -91,13 +95,14 @@ models:
       USAGE_REPORTING: *user_declared_supported
 
   # --- 评审 B（`max_instances: 2` 的评审 panel 的第二个成员）----------------
-  # 与评审 A **不同目标**（`longcat-2.5-free` vs `beam-free`）—— 两位评审者彼此
-  # 也不同模型，`panel_verdict.independent` 因此在目录声明上就成立。
+  # 与评审 A **不同目标**（`iceman-contributor-free` vs `hungerg-free`）—— 两位评审者
+  # 彼此也不同模型，`panel_verdict.independent` 因此在目录声明上就成立。
+  # 2026-11-29：`longcat-2.5-free` 已弃用 ⇒ 改落 `iceman-contributor-free`。
   kimi_k2_6:
     endpoint: main
-    display_name: LongCat 2.5 Free (third-party reviewer B)
-    model_name: longcat-2.5-free
-    context_window_tokens: 1000000
+    display_name: Iceman Contributor Free (third-party reviewer B)
+    model_name: iceman-contributor-free
+    context_window_tokens: 262144
     capabilities:
       CHAT: *user_declared_supported
       STREAMING: *user_declared_supported
@@ -106,15 +111,15 @@ models:
       USAGE_REPORTING: *user_declared_supported
 
   # --- 创新点评审 -----------------------------------------------------------
-  # **与评审 A 同目标**（`beam-free`）：这是 GOAL-20261111-108 由用户拍板放宽的那一面
-  # （四个零价模型不够三方互斥 + 作者独立）。`test_the_shared_review_target_is_recorded`
+  # **与评审 A 同目标**（`hungerg-free`）：这是 GOAL-20261111-108 由用户拍板放宽的那一面
+  # （零价模型不够三方互斥 + 作者独立）。`test_the_shared_review_target_is_recorded`
   # 把它逐字登记为可读事实；`test_the_novelty_reviewer_is_not_on_the_writing_side`
-  # 守住**没有**放宽的那一面（不得落到写作组）。
+  # 守住**没有**放宽的那一面（不得落到写作组）。作者侧仍是 `iceman-contributor-free`。
   novelty_review_model:
     endpoint: main
-    display_name: Beam Free (third-party novelty reviewer)
-    model_name: beam-free
-    context_window_tokens: 1048576
+    display_name: HungerG Free (third-party novelty reviewer)
+    model_name: hungerg-free
+    context_window_tokens: 1000000
     capabilities:
       CHAT: *user_declared_supported
       STREAMING: *user_declared_supported

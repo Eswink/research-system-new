@@ -30,9 +30,11 @@ llm_endpoints:
       # `allow_models` 只作用于发现面（`POST /llm-endpoints/{id}/discover-models`），
       # **不在运行路径上**；但它同时是「我们只用零价模型」这条纪律的可读声明，
       # 且由 `tests/loaders/test_free_model_only_policy.py` 与配置逐字对拍。
+      # 2026-11-29 实测：上游零价集合变了 —— `longcat-2.5-free` 已弃用（410），
+      # 新增 `hungerg-free`（零价、限时免费）；`beam-free` 仍是零价但本区域 403。
       allow_models:
         - hy4-flash-free
-        - longcat-2.5-free
+        - hungerg-free
         - beam-free
         - iceman-contributor-free
     circuit_breaker:
