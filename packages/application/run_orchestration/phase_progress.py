@@ -46,13 +46,18 @@ def _phase_identity(group: tuple[Any, ...]) -> tuple[str, str]:
     return context.phase_id, getattr(context, "phase_strategy", "") or ""
 
 
-def phase_started_payload(group: tuple[Any, ...]) -> dict[str, object]:
-    """`phase.started` 载荷：相身份 + 本组的契约集合（确定性顺序）。"""
+def phase_started_payload(group: tuple[Any, ...], iteration: int = 1) -> dict[str, object]:
+    """`phase.started` 载荷：相身份 + 本组的契约集合 + 本次进入的迭代序号。
+
+    GOAL-20261129-118 EC-03：同一相被回边重入时，`phase_id` 相同而 `iteration` 递增
+    （首次 = 1）—— 读面据此把「同一相进入 3 次」与「3 个不同相」分开。**不新造事件名**。
+    """
     phase_id, strategy = _phase_identity(group)
     return {
         "phase_id": phase_id,
         "strategy": strategy,
         "contract_ids": [contract.id for _task, contract, _context in group],
+        "iteration": iteration,
     }
 
 
@@ -88,39 +93,42 @@ def phase_outcome(outcomes: list[Any], group: tuple[Any, ...]) -> str:
 
 
 def phase_completed_payload(
-    group: tuple[Any, ...], run: Any, outcomes: list[Any]
+    group: tuple[Any, ...], run: Any, outcomes: list[Any], iteration: int = 1
 ) -> dict[str, object]:
-    """`phase.completed` 载荷：相身份 + 收敛结论 + 本组真实制品 id。"""
+    """`phase.completed` 载荷：相身份 + 收敛结论 + 本组真实制品 id + 迭代序号。"""
     phase_id, _strategy = _phase_identity(group)
     return {
         "phase_id": phase_id,
         "outcome": phase_outcome(outcomes, group),
         "artifact_ids": group_artifact_ids(run, group),
+        "iteration": iteration,
     }
 
 
-def emit_phase_started(deps: Any, ctx: Any, group: tuple[Any, ...]) -> None:
+def emit_phase_started(deps: Any, ctx: Any, group: tuple[Any, ...], iteration: int = 1) -> None:
     """发 `phase.started`（`phase_id` 为空 ⇒ **不发**，见模块 docstring）。"""
     phase_id, _strategy = _phase_identity(group)
     if not phase_id:
         return
     deps.emit(
         EventType.PHASE_STARTED,
-        phase_started_payload(group),
+        phase_started_payload(group, iteration),
         ctx.run_id,
         ctx.trace_id,
         None,
     )
 
 
-def emit_phase_completed(deps: Any, ctx: Any, group: tuple[Any, ...], run: Any) -> None:
+def emit_phase_completed(
+    deps: Any, ctx: Any, group: tuple[Any, ...], run: Any, iteration: int = 1
+) -> None:
     """发 `phase.completed`（**只在组真的跑完时调用**；`phase_id` 为空 ⇒ 不发）。"""
     phase_id, _strategy = _phase_identity(group)
     if not phase_id:
         return
     deps.emit(
         EventType.PHASE_COMPLETED,
-        phase_completed_payload(group, run, run.outcomes),
+        phase_completed_payload(group, run, run.outcomes, iteration),
         ctx.run_id,
         ctx.trace_id,
         None,

@@ -31,6 +31,7 @@ from packages.application.ports.evidence_ledger import EvidenceLedger
 from packages.application.run_orchestration.acceptance_observation import (
     record_acceptance_evaluation,
 )
+from packages.application.run_orchestration.phase_failures import failure_step
 from packages.application.run_orchestration.report_facts import evidence_of_run
 from packages.application.run_orchestration.result_handler import ResultRegistration
 from packages.application.run_orchestration.task_executor import (
@@ -39,7 +40,6 @@ from packages.application.run_orchestration.task_executor import (
 )
 from packages.application.run_orchestration.task_phase_helpers import (
     evaluate_gate,
-    failure_step,
     finish_task_step,
     gate_rejection_reason,
 )
@@ -383,6 +383,7 @@ def register_and_gate_audit(deps: Any, tctx: Any, execution: Any) -> Any:
             f"task {tctx.task.id.value} rejected by acceptance gate "
             f"({gate_rejection_reason(gate)})",
             False,
+            gate_rejected=True,
         )
     return finish_task_step(
         deps,

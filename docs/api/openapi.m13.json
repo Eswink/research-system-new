@@ -4755,6 +4755,13 @@
             ],
             "title": "Completed At"
           },
+          "iterations": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Iterations",
+            "type": "array"
+          },
           "phase_id": {
             "title": "Phase Id",
             "type": "string"

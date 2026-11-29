@@ -26,6 +26,7 @@ import json
 from dataclasses import dataclass
 from typing import Any
 
+from packages.application.deliverable.manuscript import ManuscriptError
 from packages.application.deliverable.report_narrative import NarrativeError
 from packages.application.deliverable.research_report import (
     REPORT_ARTIFACT_NAME,
@@ -46,6 +47,7 @@ from packages.application.run_orchestration.manuscript_assembly import (
     assembled_message,
     maybe_assemble_manuscript,
 )
+from packages.application.run_orchestration.phase_failures import PhaseStep, failure_step
 from packages.application.run_orchestration.report_facts import (
     evidence_of_run,
     report_inputs,
@@ -62,9 +64,7 @@ from packages.application.run_orchestration.task_executor import (
     TaskExecutionResult,
 )
 from packages.application.run_orchestration.task_phase_helpers import (
-    PhaseStep,
     evaluate_gate,
-    failure_step,
     finish_task_step,
     gate_rejection_reason,
 )
@@ -176,12 +176,14 @@ def execute_report_task(
         admission = _admit(deps, task, inputs, report, narrative)
         manuscript = maybe_assemble_manuscript(deps, task, spec_context)
     except NarrativeError as error:
-        # `ManuscriptError` 是 `NarrativeError` 的子类 ⇒ 手稿的每一种点名拒绝
-        # （缺键 / 正文含数字 / 引用不闭合）都经这里以 `EXECUTION_FAILURE` 收敛。
+        # 手稿的点名拒绝（缺键 / 正文含数字 / 引用不闭合）是对**产物**的校验失败；
+        # 其余叙述错误仍是执行失败。分类让 L2 回边能按事实匹配（GOAL-118 EC-05）。
         return _failed(
             task,
             f"narrative for run {task.run_id.value} is unusable: {error}",
-            FailureCategory.EXECUTION_FAILURE,
+            FailureCategory.VALIDATION_FAILURE
+            if isinstance(error, ManuscriptError)
+            else FailureCategory.EXECUTION_FAILURE,
         )
     except (ReportBuildError, ValueError, KeyError) as error:
         return _failed(
@@ -423,6 +425,7 @@ def register_and_gate_report(deps: Any, tctx: Any, execution: Any) -> PhaseStep:
             f"task {tctx.task.id.value} rejected by acceptance gate "
             f"({gate_rejection_reason(gate)})",
             False,
+            gate_rejected=True,
         )
     return finish_task_step(
         deps,

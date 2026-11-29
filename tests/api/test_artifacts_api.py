@@ -215,3 +215,58 @@ def test_artifact_diff_unknown_side_is_404_and_missing_store_503(client: TestCli
     assert client.get("/artifacts/ghost/diff/t-8:v1").status_code == 404
     _deps(client).artifacts = None
     assert client.get("/artifacts/t-8:v1/diff/t-8:v1").status_code == 503
+
+
+def test_iteration_audit_is_retrievable_from_the_artifact_read_face(client: TestClient) -> None:
+    """GOAL-118 EC-02：真实重入写出的 `iteration_audit` 能从制品读面取回（元数据 + 正文）。
+
+    这条补的是「制品在场但读面取不回来」：审计由执行面写进同一个 ArtifactStore，
+    读面按 id 直接取；分类、触发词与逐字判词都必须可读。
+    """
+    from packages.application.run_orchestration.back_edges_runtime import (
+        PhaseRejection,
+        write_iteration_audit,
+    )
+    from packages.domain.protocols import BackEdgeWhen
+
+    store = FakeArtifactStore()
+    _deps(client).artifacts = store
+    run_id = _seed_run(client)
+    report_id = f"{run_id}:research_report"
+    before = {report_id: "the body cites [1] only"}
+    after = b"the body cites [1] and [2]"
+    store.put(
+        Artifact(
+            id=report_id,
+            digest=Digest.of_bytes(after),
+            size_bytes=len(after),
+            media_type="text/markdown",
+            source_refs=[f"run:{run_id}"],
+            classification="research_report",
+        ),
+        after,
+    )
+    rejection = PhaseRejection(
+        phase_id="report",
+        trigger=BackEdgeWhen.GATE_REJECTED,
+        verdict_id=f"{run_id}:phase_rejection:report:1",
+        verdict_text="reference [2] is never cited in the body",
+        task_id="t-1",
+    )
+    artifact = write_iteration_audit(
+        store,
+        run_id=run_id,
+        rejection=rejection,
+        iteration=2,
+        goto="manuscript",
+        before=before,
+    )
+
+    meta = client.get(f"/artifacts/{artifact.id}")
+    assert meta.status_code == 200, meta.text
+    assert meta.json()["classification"] == "iteration_audit"
+    body = client.get(f"/artifacts/{artifact.id}/content").json()
+    assert body["trigger"] == "gate_rejected"
+    assert body["verdict_text"] == "reference [2] is never cited in the body"
+    assert body["changes"], "重入必须带可复核的改动清单"
+    assert body["changes"][0]["added_citations"] == [2]

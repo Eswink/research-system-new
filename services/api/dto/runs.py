@@ -185,6 +185,10 @@ class PhaseProgressDto(BaseModel):
     artifact_ids: list[str] = Field(default_factory=list)
     started_at: str | None = None
     completed_at: str | None = None
+    # GOAL-20261129-118 EC-03：同一相被 L2 回边重入时，`phase.started` 的 `iteration`
+    # 取值集合（升序去重；首次 = 1）。**空列表 = 事件里没有该字段**（旧 run / 旧事件），
+    # 不是「零次」——「读不到」与「没发生」不混用。
+    iterations: list[int] = Field(default_factory=list)
 
 
 class RunDetailDto(BaseModel):

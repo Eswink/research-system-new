@@ -132,18 +132,36 @@ L3 外循环  program advance
 ```json
 {
   "run_id": "…",
-  "phase_id": "manuscript",
+  "phase_id": "report",
   "iteration": 2,
   "trigger": "gate_rejected",
-  "verdict_id": "…",              // 上一轮判词的 id（可回查原文）
+  "verdict_id": "…",              // 上一轮判负的确定性 id
   "verdict_text": "…",            // 逐字引用，不摘要
-  "changes": ["新增 [13]…[19] 的引用", "删除未被引用的第 3 段"],
-  "basis": "…"                    // 本轮改动依据哪条判词
+  "changes": [                    // 由两版 run 制品的**内容差异**生成（不是模型自报）
+    {
+      "artifact_id": "…:research_report",
+      "digest_before": "sha256:…",
+      "digest_after": "sha256:…",
+      "added_citations": [13, 14],
+      "removed_citations": [],
+      "added_sections": ["## Bibliography"],
+      "removed_sections": []
+    }
+  ],
+  "basis": "gate_rejected at iteration 1 (…); re-entered manuscript",
+  "before_snapshot_id": "…:iteration_audit:report:2:before",  // 改动前文本（可独立重算）
+  "after_digests": {"…:research_report": "sha256:…"}
 }
 ```
 
 **判的是「改动可复核」，不是「改对了」**：`changes` 必须与两次制品的内容差异对得上，
 但「改得对不对」仍由下一轮验收门判。这是本仓一贯的必要不充分口径。
+`before_snapshot_id` 只装真正变过的制品的改动前文本（二进制/超限不参与），
+使判据能脱离执行现场重算同一份差异。
+
+**触发条件的生产者（如实登记）**：本轮只有 `gate_rejected` 有生产者（验收门拒收 /
+`VALIDATION_FAILURE` 正文非空）；`audit_incomplete` 与 `review_unavailable` 已在闭集
+与分类器里，但还没有既有事实会给它们盖章 —— 登记为 GOAL-118 的 `W-12`，不假装已接通。
 
 ## 9. 与市面形态的对照（机制层，不抄实现）
 

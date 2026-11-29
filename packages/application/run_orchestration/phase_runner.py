@@ -3,33 +3,52 @@
 与 service.py 分离：编排入口（compile/freeze/cancel/resume）与执行语义
 （task loop + gate + handoff）职责分离；副作用经注入的 Port 与回调，
 保持 application 层不直接实例化 adapter。
+
+GOAL-20261129-118 EC-02/EC-03：相判负且命中 `on_result` 时，把 goto 相及其下游**重入**
+（有界，按相计数）；每次进入的迭代序号进 `phase.started` / `phase.completed` 载荷；
+重入完成后落 `iteration_audit`。依赖与上下文字面在 `phase_deps.py`（450 行硬上限）。
 """
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterator
+from collections.abc import Iterator
 from dataclasses import dataclass
 from typing import Any
 
-from packages.application.memory.gate import MemoryGateDeps
-from packages.application.model_relay.observation import RunSessionObservation, observe_session
+from packages.application.model_relay.observation import observe_session
 from packages.application.observability.scope import operation
 from packages.application.observability.signals import (
     CorrelationRef,
     OperationOutcome,
     OperationScope,
 )
-from packages.application.ports.agent_runtime import AgentRuntime
-from packages.application.ports.artifact_store import ArtifactStore
-from packages.application.ports.budget_ledger import BudgetLedger
-from packages.application.ports.evidence_ledger import EvidenceLedger
-from packages.application.ports.telemetry_sink import TelemetrySink
-from packages.application.ports.workflow_engine import WorkflowEngine
 from packages.application.run_orchestration import phase_progress
 from packages.application.run_orchestration.audit_task import register_and_gate_assembly
-from packages.application.run_orchestration.commands import StartRunCommand
-from packages.application.run_orchestration.outcomes import RunOutcome, TaskOutcome, handoff_digests
-from packages.application.run_orchestration.phase_capabilities import execute_run_chain_capabilities
+from packages.application.run_orchestration.back_edges_runtime import (
+    PhaseRejection,
+    run_artifact_snapshot,
+    write_iteration_audit,
+)
+from packages.application.run_orchestration.outcomes import (
+    RunOutcome,
+    TaskOutcome,
+    handoff_digests,
+)
+from packages.application.run_orchestration.phase_capabilities import (
+    execute_run_chain_capabilities,
+)
+from packages.application.run_orchestration.phase_deps import (
+    PhaseContext,
+    PhaseRunnerDeps,
+    SessionSpec,
+    TaskContext,
+)
+from packages.application.run_orchestration.phase_failures import (
+    PhaseStep,
+    failure_or_deferred,
+    failure_step,
+    tolerated_outcome,
+)
 from packages.application.run_orchestration.phase_pause import (
     park_for_retry,
     pause_for_human_gate,
@@ -59,153 +78,21 @@ from packages.application.run_orchestration.spec_assembly_guard import (
     fail_on_assembly_error,
 )
 from packages.application.run_orchestration.task_dispatch import dispatch_task_execution
-from packages.application.run_orchestration.task_executor import (
-    SessionSpecContext,
-    TaskExecutionResult,
-)
 from packages.application.run_orchestration.task_phase_helpers import (
-    PhaseStep,
-    failure_or_deferred,
-    failure_step,
     register_and_gate,
     register_and_gate_experiment,
-    tolerated_outcome,
 )
 from packages.domain.events import EventType
-from packages.domain.failure_policy import OnTaskFailure
 from packages.domain.run_state import ResearchRunState
-from packages.domain.tasks import ResearchTask, TaskContract
+from packages.domain.tasks import ResearchTask
 
-SessionSpec = tuple[ResearchTask, TaskContract, SessionSpecContext]
-#: 实验 / 报告两个确定性执行缝的同型签名（GOAL-20261101-103：原本两条逐字重复的长注解，
-#: 提成别名以守住本文件的 450 行硬上限；语义未变）。
-TaskExecutionFactory = Callable[
-    [ResearchTask, TaskContract, SessionSpecContext, str], TaskExecutionResult
+__all__ = [
+    "PhaseContext",
+    "PhaseRunnerDeps",
+    "SessionSpec",
+    "TaskContext",
+    "execute_phases",
 ]
-
-
-@dataclass(frozen=True, slots=True)
-class PhaseRunnerDeps:
-    """执行循环的 Port 组合与发布/失败回调（由 service 注入）。"""
-
-    workflow: WorkflowEngine
-    runtime: AgentRuntime
-    artifacts: ArtifactStore
-    budget: BudgetLedger | None = None
-    ledger: EvidenceLedger | None = None
-    # GOAL-20261008-035 EC-01：验收门求值结论的落库面（None ⇒ 读面读不到；生产根总是接上）。
-    review_findings: Any | None = None
-    # GOAL-20261008-038 EC-04：跨轮消费的前序结论读取器（`(run_id) -> (结论, run_id)`）。
-    prior_conclusion: Any | None = None
-    experiment_task: TaskExecutionFactory | None = None
-    #: GOAL-20261014-077 EC-02：**报告汇编**阶段的执行缝（与 `experiment_task` 同型同层）。
-    #: None（缺省）= 没接。此时契约里**声明了** `report` 的任务以**点名拒绝**收敛
-    #: （fail-closed，不静默回退到会话 —— 否则「声明了汇编」与「真的汇编了」会分叉）。
-    report_task: TaskExecutionFactory | None = None
-    audit_task: TaskExecutionFactory | None = None  # GOAL-117 EC-03：复现性审计执行缝
-    #: GOAL-20261014-078 EC-01：检索内容 → 会话上下文的装配器（每任务求值；
-    #: 理由与实现见 `retrieval_context.py`）。None ⇒ 不带检索上下文（逐字节不变）。
-    retrieval_context: Callable[[str], Any] | None = None
-    #: GOAL-20261018-082 EC-01：前序知识 → 提示词的装配器（与检索同一求值点；None ⇒ 无该段）。
-    prior_knowledge: Callable[[str], Any] | None = None
-    #: GOAL-20261020-091 EC-02：被评对象 → 评审者提示词的装配器（同上求值点；None ⇒ 无该段）。
-    review_material: Callable[[Any, Any], Any] | None = None
-    #: GOAL-20261022-093：上一轮评审结论 → 提示词的装配器（同上求值点；None ⇒ 无该段）。
-    review_outcome: Callable[[str], Any] | None = None
-    output_schema_validator: Any | None = None
-    memory_gate: MemoryGateDeps | None = None
-    publish: Callable[[EventType, dict[str, object], str, str, str | None], None] | None = None
-    fail_run: Callable[[str, str, bool], RunOutcome] | None = None
-    # GOAL-004 cycle 3（EC-03）：被容忍的失败收敛到 DEGRADED 的发布回调（service 注入；
-    # 未注入时 `degrade` 仍返回正确的 RunOutcome，只是不发 `run.degraded`）。
-    degrade_run: Callable[[PhaseContext, tuple[TaskOutcome, ...], str], RunOutcome] | None = None
-    telemetry: TelemetrySink | None = None
-    # GOAL-011 EC-01：运行链能力步装配面（CapabilityDeps；None ⇒ 该步不启用）。
-    capabilities: Any | None = None
-    # WP-H：human gate 注册面。approvals 与 human_gated 同源注入（service 仅在
-    # store 存在时给出非空 gate 集）；on_pause 把未执行 specs 交回 service 暂存。
-    approvals: Any | None = None
-    human_gated: frozenset[str] = frozenset()
-    on_pause: Callable[[tuple[SessionSpec, ...]], None] | None = None
-    # PLAN-048：协作式暂停信号（读 canonical run state）；剩余 specs 经 on_pause 暂存。
-    pause_requested: Callable[[], bool] | None = None
-    # GOAL-010 EC-04：会话期观测交回方（只在**真有观测**时调用——不发空事实）。
-    on_observation: Callable[[RunSessionObservation], None] | None = None
-    # GOAL-20261008-034 EC-01：**多轮循环**的驱动面（service 注入；None ⇒ 单遍语义
-    # 逐字节不变）：`next_round()` / `resolve(round_index)`（懒展开，该轮的 specs）/ `record(...)`。
-    round_driver: Any | None = None
-    #: 单遍执行的**原始** specs 解析器（无循环时用它；有循环时由驱动按轮调用）。
-    resolve_round: Callable[[int], tuple["SessionSpec", ...]] | None = None
-
-    def emit(
-        self,
-        event_type: EventType,
-        payload: dict[str, object],
-        run_id: str,
-        trace_id: str,
-        task_id: str | None,
-    ) -> None:
-        if self.publish is not None:
-            self.publish(event_type, payload, run_id, trace_id, task_id)
-
-    def fail(self, run_id: str, message: str, system_failure: bool) -> RunOutcome:
-        if self.fail_run is not None:
-            return self.fail_run(run_id, message, system_failure)
-        return RunOutcome(
-            run_id=run_id,
-            state=ResearchRunState.State.FAILED,
-            message=message,
-            system_failure=system_failure,
-        )
-
-    def degrade(
-        self,
-        ctx: PhaseContext,
-        tolerated: tuple[TaskOutcome, ...],
-        handoffs: dict[str, object],
-    ) -> RunOutcome:
-        """跑完全部剩余工作、但有被容忍的失败 ⇒ 收敛 `DEGRADED`（EC-03）。
-
-        DEGRADED 是**非终态**："工作做完了，但有几条任务失败且契约声明容忍"——不冒充
-        `SUCCEEDED`，也不把整条 run 判成 `FAILED`（那正是 `CONTINUE` 要避免的）。
-        """
-        message = (
-            f"run completed with {len(tolerated)} tolerated failure(s) "
-            f"under failure_policy on_task_failure={OnTaskFailure.CONTINUE}"
-        )
-        if self.degrade_run is not None:
-            return self.degrade_run(ctx, tolerated, message)
-        return RunOutcome(
-            run_id=ctx.run_id,
-            state=ResearchRunState.State.DEGRADED,
-            message=message,
-            tasks=(*tolerated,),
-            manifest_digest=ctx.frozen_manifest_digest,
-            handoff_digests=handoff_digests(handoffs),
-            system_failure=False,
-        )
-
-
-@dataclass(frozen=True, slots=True)
-class PhaseContext:
-    """执行循环的输入面（参数对象，避免参数爆发）。"""
-
-    command: StartRunCommand | None
-    resolve_sessions: Callable[[], tuple[SessionSpec, ...]]
-    frozen_manifest_digest: str
-    trace_id: str
-    run_id: str
-    pending: tuple[SessionSpec, ...] = ()
-
-
-@dataclass(frozen=True, slots=True)
-class TaskContext:
-    """单任务上下文（参数对象，避免参数爆发）。"""
-
-    task: ResearchTask
-    contract: TaskContract
-    spec_context: SessionSpecContext
-    ctx: PhaseContext
 
 
 def execute_phases(deps: PhaseRunnerDeps, ctx: PhaseContext) -> RunOutcome:
@@ -226,29 +113,12 @@ def _execute_one_pass(
     ctx: PhaseContext,
     specs: tuple["SessionSpec", ...],
 ) -> RunOutcome:
-    """**单遍**执行（循环体的原样搬迁；既有调用方语义与载荷逐字节不变）。"""
+    """**单遍**执行（循环体拆为 `_run_groups`；收尾语义逐字不变）。"""
     outcomes: list[TaskOutcome] = []
     handoffs: dict[str, object] = {}
-    groups = list(_phase_groups(specs))
-    for index, group in enumerate(groups):
-        paused = pause_for_human_gate(deps, ctx, group, groups[index:], outcomes)
-        if paused is not None:
-            return paused
-        held = pause_if_requested(deps, ctx, groups[index:], outcomes)
-        if held is not None:
-            return held
-        # GOAL-20261101-103 EC-01：**相开始**（在本组首个 task.created 之前）。
-        # 放在两种 parking 判定之*后*：被 human gate 或暂停信号拦下的组**没有开始执行**，
-        # 发 started 会让读面把「等审批」误读成「正在跑」。
-        phase_progress.emit_phase_started(deps, ctx, group)
-        failure = _execute_phase_group(
-            deps,
-            ctx,
-            group,
-            _GroupRun(outcomes=outcomes, handoffs=handoffs, tail=groups[index + 1 :]),
-        )
-        if failure is not None:
-            return failure
+    failure = _run_groups(deps, ctx, list(_phase_groups(specs)), outcomes, handoffs)
+    if failure is not None:
+        return failure
     tolerating = tuple(outcome for outcome in outcomes if outcome.failure_policy is not None)
     if tolerating:
         return deps.degrade(ctx, tolerating, handoffs)
@@ -267,6 +137,85 @@ def _execute_one_pass(
         handoff_digests=handoff_digests(handoffs),
         system_failure=False,
     )
+
+
+def _run_groups(
+    deps: PhaseRunnerDeps,
+    ctx: PhaseContext,
+    groups: list[tuple[SessionSpec, ...]],
+    outcomes: list[TaskOutcome],
+    handoffs: dict[str, object],
+) -> RunOutcome | None:
+    """按组执行；相判负命中回边 ⇒ 重入 goto 相及其下游（后缀由 `_reenter` 跑完）。"""
+    for index, group in enumerate(groups):
+        paused = pause_for_human_gate(deps, ctx, group, groups[index:], outcomes)
+        if paused is not None:
+            return paused
+        held = pause_if_requested(deps, ctx, groups[index:], outcomes)
+        if held is not None:
+            return held
+        # GOAL-20261101-103 EC-01：**相开始**（在本组首个 task.created 之前）。
+        # 放在两种 parking 判定之*后*：被 human gate 或暂停信号拦下的组**没有开始执行**，
+        # 发 started 会让读面把「等审批」误读成「正在跑」。
+        iteration = _enter_phase(deps, group)
+        phase_progress.emit_phase_started(deps, ctx, group, iteration)
+        run = _GroupRun(outcomes=outcomes, handoffs=handoffs, tail=groups[index + 1 :])
+        failure = _execute_phase_group(deps, ctx, group, run, iteration)
+        if run.rejection is not None:
+            return _reenter(deps, ctx, run.rejection, groups, outcomes, handoffs)
+        if failure is not None:
+            return failure
+    return None
+
+
+def _enter_phase(deps: PhaseRunnerDeps, group: tuple[SessionSpec, ...]) -> int:
+    """本组进入的 1-based 迭代序号（无回边状态 ⇒ 恒为 1，既有载荷逐字节不变）。"""
+    phase_id = group[0][2].phase_id
+    state = deps.back_edges
+    if state is None or not phase_id:
+        return 1
+    return int(state.enter(phase_id))
+
+
+def _reenter(  # noqa: PLR0913 - 回边重入的完整现场
+    deps: PhaseRunnerDeps,
+    ctx: PhaseContext,
+    rejection: PhaseRejection,
+    groups: list[tuple[SessionSpec, ...]],
+    outcomes: list[TaskOutcome],
+    handoffs: dict[str, object],
+) -> RunOutcome | None:
+    """执行 goto 相及其下游一次，并落 `iteration_audit`；返回失败或 None。"""
+    state = deps.back_edges
+    if state is None:
+        return deps.fail(ctx.run_id, rejection.verdict_text, False)
+    edge = state.declaration(rejection.phase_id, rejection.trigger)
+    if edge is None or not state.can_reenter(rejection.phase_id, rejection.trigger):
+        return deps.fail(ctx.run_id, rejection.verdict_text, False)
+    goto_index = _group_index(groups, edge.goto)
+    if goto_index is None:
+        return deps.fail(
+            ctx.run_id, f"back edge goto {edge.goto!r} is not in this run's phases", True
+        )
+    before = run_artifact_snapshot(deps.artifacts, ctx.run_id)
+    iteration = state.begin_reentry(rejection, ctx.run_id)
+    failure = _run_groups(deps, ctx, groups[goto_index:], outcomes, handoffs)
+    write_iteration_audit(
+        deps.artifacts,
+        run_id=ctx.run_id,
+        rejection=rejection,
+        iteration=iteration,
+        goto=edge.goto,
+        before=before,
+    )
+    return failure
+
+
+def _group_index(groups: list[tuple[SessionSpec, ...]], phase_id: str) -> int | None:
+    for index, group in enumerate(groups):
+        if group[0][2].phase_id == phase_id:
+            return index
+    return None
 
 
 def _phase_groups(
@@ -290,6 +239,8 @@ class _GroupRun:
     outcomes: list[TaskOutcome]
     handoffs: dict[str, object]
     tail: list[tuple[SessionSpec, ...]]
+    #: 命中回边的判负（非 None ⇒ 本组就此停下，run **没有**被判失败）。
+    rejection: PhaseRejection | None = None
 
 
 def _execute_phase_group(
@@ -297,6 +248,7 @@ def _execute_phase_group(
     ctx: PhaseContext,
     group: tuple[SessionSpec, ...],
     run: _GroupRun,
+    iteration: int = 1,
 ) -> RunOutcome | None:
     """执行一个 phase 分组(外包 PHASE span);返回失败 RunOutcome 或 None。
 
@@ -320,6 +272,8 @@ def _execute_phase_group(
             outcome = _run_group_task(frame, group, position, run)
             if outcome is not None:
                 return outcome
+            if run.rejection is not None:
+                return None
         # GOAL-20261018-087 EC-01：声明了「先评完再判」的组 ⇒ 全体评完后才判负。
         rejection = panel_rejection(deps, group, run, ctx.run_id)
         if rejection is not None:
@@ -327,7 +281,7 @@ def _execute_phase_group(
             return rejection  # type: ignore[no-any-return]
         # GOAL-20261101-103 EC-01：本组**真的跑完**（无失败/停车/重排）⇒ 发相级完成事件。
         # 两个失败分支都在上面的 `return` 里离开了，故这里发「完成」不是伪造。
-        phase_progress.emit_phase_completed(deps, ctx, group, run)
+        phase_progress.emit_phase_completed(deps, ctx, group, run, iteration)
     return None
 
 
@@ -396,9 +350,11 @@ def _run_group_task(
     if step.retry_deferred:
         return park_for_retry(deps, ctx, group, position, run)
     if step.tolerated_failure is not None:
-        # 契约声明了容忍（`on_task_failure: CONTINUE`）：失败记账后继续跑，
-        # run 最后收敛 DEGRADED（见 execute_phases），不在这里假装成功。
+        # 容忍（CONTINUE）：失败记账后继续跑，run 最后收敛 DEGRADED（不在这里假装成功）。
         run.outcomes.append(tolerated_outcome(task, step.tolerated_failure))
+        return None
+    if step.rejected is not None:
+        run.rejection = step.rejected
         return None
     if step.failure is not None:
         # GOAL-20261018-087 EC-01：声明了「先评完再判」⇒ 记下判负、让同组继续（组末统一判负）；

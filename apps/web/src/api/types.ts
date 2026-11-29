@@ -462,6 +462,9 @@ export interface PhaseProgressDto {
   artifact_ids: string[];
   started_at: string | null;
   completed_at: string | null;
+  // GOAL-118 EC-03：同一相被回边重入时的迭代序号（升序去重；首次 = 1）。
+  // 空数组 = 事件里没有该字段（旧 run），不是「零次」。
+  iterations: number[];
 }
 
 export interface RunDetailDto {

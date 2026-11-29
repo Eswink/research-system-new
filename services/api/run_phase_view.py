@@ -120,6 +120,23 @@ def _event_times(
     return times
 
 
+def _phase_iterations(projection: Any, run_id: str) -> dict[str, list[int]]:
+    """`{phase_id: 升序迭代序号}`（取 `phase.started` 的 `iteration`；缺字段 ⇒ 空）。"""
+    from packages.domain.events import EventType
+
+    found: dict[str, set[int]] = {}
+    if projection is None:
+        return {}
+    for envelope in projection.events(run_id):
+        if envelope.event_type is not EventType.PHASE_STARTED:
+            continue
+        phase_id = envelope.payload.get("phase_id")
+        iteration = envelope.payload.get("iteration")
+        if isinstance(phase_id, str) and phase_id and isinstance(iteration, int):
+            found.setdefault(phase_id, set()).add(iteration)
+    return {key: sorted(values) for key, values in found.items()}
+
+
 def _task_to_contract(rows: tuple[tuple[Any, Any], ...]) -> dict[str, str]:
     """`{task_id: contract_id}`（相归属的唯一依据：任务行上的合约）。"""
     return {task.id.value: contract.id for task, contract in rows}
@@ -184,6 +201,7 @@ def run_phases_dto(run: Any, projection: Any, store: Any = None) -> list[PhasePr
     owner = _task_to_contract(rows)
     by_owner = _produced_by_task(store, set(owner))
     times = _event_times(projection, run_id)
+    iterations = _phase_iterations(projection, run_id)
     phases: list[PhaseProgressDto] = []
     for phase_id, strategy, contracts in definitions:
         statuses = [s for cid in contracts for s in by_contract.get(cid, [])]
@@ -202,6 +220,7 @@ def run_phases_dto(run: Any, projection: Any, store: Any = None) -> list[PhasePr
                 artifact_ids=sorted(produced),
                 started_at=started,
                 completed_at=completed,
+                iterations=iterations.get(phase_id, []),
             )
         )
     return phases

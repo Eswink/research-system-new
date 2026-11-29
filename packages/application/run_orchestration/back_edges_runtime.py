@@ -1,0 +1,292 @@
+"""L2 回边的运行期状态、判负分类与 `iteration_audit` 制品（GOAL-20261129-118 EC-02）。
+
+三件事各自可判：
+
+1. **触发分类**：`gate_rejected` 由两类既有事实产生 —— 验收门拒收，或任务的
+   `failure_category == VALIDATION_FAILURE`（空正文不触发）。`audit_incomplete` /
+   `review_unavailable` 是**闭集里的另外两值**，本轮没有生产者（见 GOAL-118 `W-12`），
+   分类器保留这两条分支是为了执行面接通时无需改契约。
+2. **有界重入**：每相的进入次数按 `entries` 计数；`max_iterations` 是**回边次数**上限
+   （第 1 次执行不是回边）。超限 ⇒ 返回 `None`，调用方走既有 fail 路径（逐字不变）。
+3. **改动可复核**：重入后对比 run 作用域制品的**前后文本**，`changes` 由差异生成；
+   改动前的文本落一份快照制品，使 `changes` 可被独立重算（判据不读模型自报）。
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from dataclasses import dataclass, field
+from typing import Any
+
+from packages.domain.artifacts import Artifact
+from packages.domain.core import Digest
+from packages.domain.enums import ArtifactState, FailureCategory
+from packages.domain.protocols import BackEdgeWhen, PhaseBackEdge
+
+AUDIT_NAME = "iteration_audit"
+AUDIT_MEDIA = "application/json"
+AUDIT_CLASSIFICATION = "iteration_audit"
+#: 单个制品进入前后快照的上限（超过则**不参与** diff；审计里点名缺席而不是猜内容）。
+MAX_SNAPSHOT_BYTES = 262_144
+
+_CITATION = re.compile(r"\[(\d+)\]")
+_HEADING = re.compile(r"^#{1,3} .+$", re.M)
+
+
+@dataclass(frozen=True, slots=True)
+class PhaseRejection:
+    """一次「相判负且可回边」的事实（`failure_step` 的返回值载体）。"""
+
+    phase_id: str
+    trigger: BackEdgeWhen
+    verdict_id: str
+    verdict_text: str
+    task_id: str
+
+
+@dataclass(slots=True)
+class BackEdgeState:
+    """一次 run 的回边状态（由装配面按编译产物构造；`None` ⇒ 没有回边）。"""
+
+    declarations: dict[str, tuple[PhaseBackEdge, ...]]
+    entries: dict[str, int] = field(default_factory=dict)
+    journal: list[dict[str, object]] = field(default_factory=list)
+
+    @classmethod
+    def from_plan(cls, plan: Any) -> BackEdgeState | None:
+        """编译产物 → 状态；没有任何 `on_result` ⇒ `None`（执行面逐字节不变）。"""
+        declarations = {
+            phase.id: tuple(phase.on_result) for phase in plan.phases if phase.on_result
+        }
+        return cls(declarations=declarations) if declarations else None
+
+    def enter(self, phase_id: str) -> int:
+        """记录一次**进入**并返回 1-based 迭代序号（首次 = 1）。"""
+        count = self.entries.get(phase_id, 0) + 1
+        self.entries[phase_id] = count
+        return count
+
+    def declaration(self, phase_id: str, when: BackEdgeWhen) -> PhaseBackEdge | None:
+        for edge in self.declarations.get(phase_id, ()):
+            if edge.when is when:
+                return edge
+        return None
+
+    def can_reenter(self, phase_id: str, when: BackEdgeWhen) -> bool:
+        edge = self.declaration(phase_id, when)
+        if edge is None or edge.max_iterations is None:
+            return False
+        return self.entries.get(phase_id, 1) - 1 < edge.max_iterations
+
+    def begin_reentry(self, rejection: PhaseRejection, run_id: str) -> int:
+        """记一条重入事实，返回**新**迭代序号（失败的那次 + 1）。"""
+        iteration = self.entries.get(rejection.phase_id, 1) + 1
+        self.journal.append({
+            "run_id": run_id,
+            "phase_id": rejection.phase_id,
+            "iteration": iteration,
+            "trigger": rejection.trigger.value,
+            "verdict_id": rejection.verdict_id,
+            "verdict_text": rejection.verdict_text,
+        })
+        return iteration
+
+
+def classify_rejection(  # noqa: ARG001, PLR0913 - 闭集五事实 + 两个未接生产者
+    *,
+    gate_rejected: bool,
+    failure_category: str | None,
+    audit_incomplete: bool = False,
+    review_unavailable: bool = False,
+) -> BackEdgeWhen | None:
+    """判负事实 → 闭集里的 `when`；不匹配 ⇒ `None`（走既有 fail 路径）。"""
+    if audit_incomplete:
+        return BackEdgeWhen.AUDIT_INCOMPLETE
+    if review_unavailable:
+        return BackEdgeWhen.REVIEW_UNAVAILABLE
+    if gate_rejected or failure_category == FailureCategory.VALIDATION_FAILURE.value:
+        return BackEdgeWhen.GATE_REJECTED
+    return None
+
+
+def rejection_for(  # noqa: PLR0913 - 判定输入即契约（相/任务/判词/两类事实）
+    state: BackEdgeState | None,
+    *,
+    run_id: str,
+    phase_id: str,
+    task_id: str,
+    verdict_text: str,
+    gate_rejected: bool = False,
+    failure_category: str | None = None,
+) -> PhaseRejection | None:
+    """可回边 ⇒ `PhaseRejection`；不可（无声明 / 空正文 / 超限）⇒ `None`。"""
+    if state is None or not state.declarations.get(phase_id) or not verdict_text.strip():
+        return None
+    when = classify_rejection(gate_rejected=gate_rejected, failure_category=failure_category)
+    if when is None or not state.can_reenter(phase_id, when):
+        return None
+    entry = state.entries.get(phase_id, 1)
+    return PhaseRejection(
+        phase_id=phase_id,
+        trigger=when,
+        verdict_id=f"{run_id}:phase_rejection:{phase_id}:{entry}",
+        verdict_text=verdict_text,
+        task_id=task_id,
+    )
+
+
+def _digest(text: str) -> str:
+    return str(Digest.of_bytes(text.encode("utf-8")))
+
+
+def _citations(text: str) -> set[int]:
+    return {int(mark) for mark in _CITATION.findall(text)}
+
+
+def _sections(text: str) -> set[str]:
+    return set(_HEADING.findall(text))
+
+
+def diff_artifacts(before: dict[str, str], after: dict[str, str]) -> list[dict[str, object]]:
+    """两版 run 制品文本 → 结构化改动清单（引用编号 / 小节标题 / 内容变化）。"""
+    changes: list[dict[str, object]] = []
+    for artifact_id in sorted(set(before) | set(after)):
+        old, new = before.get(artifact_id), after.get(artifact_id)
+        if old == new:
+            continue
+        old_text, new_text = old or "", new or ""
+        entry: dict[str, object] = {
+            "artifact_id": artifact_id,
+            "digest_before": None if old is None else _digest(old),
+            "digest_after": None if new is None else _digest(new),
+            "added_citations": sorted(_citations(new_text) - _citations(old_text)),
+            "removed_citations": sorted(_citations(old_text) - _citations(new_text)),
+            "added_sections": sorted(_sections(new_text) - _sections(old_text)),
+            "removed_sections": sorted(_sections(old_text) - _sections(new_text)),
+        }
+        structural = ("added_citations", "removed_citations", "added_sections", "removed_sections")
+        if not any(entry[key] for key in structural):
+            entry["content_changed"] = True
+        changes.append(entry)
+    return changes
+
+
+def run_artifact_snapshot(store: Any, run_id: str) -> dict[str, str]:
+    """run 作用域制品的文本快照（`source_refs` 含 `run:<id>`；二进制/超限**跳过**）。"""
+    snapshot: dict[str, str] = {}
+    for meta in store.list_refs():
+        if f"run:{run_id}" not in meta.source_refs:
+            continue
+        if meta.size_bytes > MAX_SNAPSHOT_BYTES:
+            continue
+        try:
+            snapshot[meta.id] = store.get(meta.id).decode("utf-8")
+        except Exception:  # noqa: BLE001 - 二进制/已删/缺 blob：不参与 diff（不猜内容）
+            continue
+    return snapshot
+
+
+def _write_json(  # noqa: PLR0913 - 制品写入的参数清单
+    store: Any,
+    *,
+    run_id: str,
+    artifact_id: str,
+    payload: dict[str, object],
+    source_refs: tuple[str, ...],
+    classification: str,
+) -> Artifact:
+    """把 JSON 载荷写成内容寻址制品（digest 由**实际写入的字节**算出）。"""
+    content = json.dumps(payload, ensure_ascii=False, sort_keys=True).encode("utf-8")
+    artifact = Artifact(
+        id=artifact_id,
+        digest=Digest.of_bytes(content),
+        size_bytes=len(content),
+        media_type=AUDIT_MEDIA,
+        storage_uri=None,
+        source_refs=[f"run:{run_id}", *source_refs],
+        classification=classification,
+    )
+    store.put(artifact, content)
+    store.mark(artifact.id, ArtifactState.VERIFIED)
+    return artifact
+
+
+def write_iteration_audit(  # noqa: PLR0913 - 审计字段即契约
+    store: Any,
+    *,
+    run_id: str,
+    rejection: PhaseRejection,
+    iteration: int,
+    goto: str,
+    before: dict[str, str],
+) -> Artifact:
+    """重入执行完之后落 `iteration_audit`（+ 改动前快照），返回审计制品。"""
+    after = run_artifact_snapshot(store, run_id)
+    changes = diff_artifacts(before, after)
+    prefix = f"{run_id}:{AUDIT_NAME}:{rejection.phase_id}:{iteration}"
+    refs = (f"task:{rejection.task_id}", f"phase:{rejection.phase_id}")
+    snapshot_id = _write_before_snapshot(store, run_id, prefix, changes, before, refs)
+    audit = {
+        "run_id": run_id,
+        "phase_id": rejection.phase_id,
+        "iteration": iteration,
+        "trigger": rejection.trigger.value,
+        "verdict_id": rejection.verdict_id,
+        "verdict_text": rejection.verdict_text,
+        "changes": changes,
+        "basis": (
+            f"{rejection.trigger.value} at iteration {iteration - 1} "
+            f"({rejection.verdict_id}); re-entered {goto}"
+        ),
+        "before_snapshot_id": snapshot_id,
+        "after_digests": {item["artifact_id"]: item["digest_after"] for item in changes},
+    }
+    return _write_json(
+        store,
+        run_id=run_id,
+        artifact_id=prefix,
+        payload=audit,
+        source_refs=refs,
+        classification=AUDIT_CLASSIFICATION,
+    )
+
+
+def _write_before_snapshot(  # noqa: PLR0913 - 快照写入的参数清单
+    store: Any,
+    run_id: str,
+    prefix: str,
+    changes: list[dict[str, object]],
+    before: dict[str, str],
+    refs: tuple[str, ...],
+) -> str | None:
+    """改动前的文本只落**真正变过**的那些制品（可据此独立重算 `changes`）。"""
+    changed = {
+        str(item["artifact_id"]): before[str(item["artifact_id"])]
+        for item in changes
+        if item["artifact_id"] in before
+    }
+    if not changed:
+        return None
+    snapshot_id = f"{prefix}:before"
+    _write_json(
+        store,
+        run_id=run_id,
+        artifact_id=snapshot_id,
+        payload={"artifacts": changed},
+        source_refs=refs,
+        classification="iteration_audit_snapshot",
+    )
+    return snapshot_id
+
+
+__all__ = [
+    "AUDIT_NAME",
+    "BackEdgeState",
+    "PhaseRejection",
+    "classify_rejection",
+    "diff_artifacts",
+    "rejection_for",
+    "run_artifact_snapshot",
+    "write_iteration_audit",
+]

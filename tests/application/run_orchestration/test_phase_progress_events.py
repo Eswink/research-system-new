@@ -22,6 +22,7 @@ import pytest
 
 from adapters.fakes import FakeArtifactStore, FakeWorkflowEngine
 from packages.application.run_orchestration.outcomes import RunOutcome
+from packages.application.run_orchestration.phase_failures import PhaseStep
 from packages.application.run_orchestration.phase_progress import (
     PHASE_OUTCOME_DEGRADED,
     PHASE_OUTCOME_SUCCEEDED,
@@ -34,7 +35,6 @@ from packages.application.run_orchestration.phase_runner import (
     PhaseRunnerDeps,
     execute_phases,
 )
-from packages.application.run_orchestration.task_phase_helpers import PhaseStep
 from packages.domain.core import ID
 from packages.domain.events import EventType
 from packages.domain.run_state import ResearchRunState
@@ -173,10 +173,12 @@ def test_each_payload_carries_its_declared_keys() -> None:
 
     started = phase_started_payload(group)
 
-    assert set(started) == {"phase_id", "strategy", "contract_ids"}
+    assert set(started) == {"phase_id", "strategy", "contract_ids", "iteration"}
     assert started["phase_id"] == "phase-a"
     assert started["strategy"] == "map_reduce"
     assert started["contract_ids"] == [group[0][1].id]
+    # GOAL-118 EC-03：首次进入 = 1（`iteration` 缺省不改既有调用方）。
+    assert started["iteration"] == 1
 
 
 def test_the_completed_payload_names_the_outcome_and_the_real_artifacts(
@@ -314,7 +316,7 @@ class TestTheCriterionBites:
 
         result = press_run(
             "packages/application/run_orchestration/phase_runner.py",
-            "        phase_progress.emit_phase_started(deps, ctx, group)\n",
+            "        phase_progress.emit_phase_started(deps, ctx, group, iteration)\n",
             "tests/application/run_orchestration/test_phase_progress_events.py"
             "::test_phase_started_precedes_the_first_task_and_completed_follows_the_last",
         )
@@ -334,7 +336,7 @@ class TestTheCriterionBites:
 
         result = press_run(
             "packages/application/run_orchestration/phase_runner.py",
-            "        phase_progress.emit_phase_completed(deps, ctx, group, run)\n",
+            "        phase_progress.emit_phase_completed(deps, ctx, group, run, iteration)\n",
             "tests/application/run_orchestration/test_phase_progress_events.py"
             "::test_phase_started_precedes_the_first_task_and_completed_follows_the_last",
         )

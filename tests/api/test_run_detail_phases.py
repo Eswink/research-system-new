@@ -212,6 +212,38 @@ def test_the_event_times_are_read_from_the_phase_events() -> None:
     assert phases[1].completed_at is None
 
 
+def test_the_iteration_numbers_distinguish_a_reentry_from_more_phases() -> None:
+    """同相回边一次 ⇒ `iterations == [1, 2]`；缺字段的旧事件 ⇒ `[]`（读不到 ≠ 零次）。"""
+    from packages.domain.core import Timestamp
+    from packages.domain.events import EventEnvelope, EventType, digest_of_payload
+
+    def envelope(event_type: EventType, phase_id: str, extra: dict[str, object]) -> Any:
+        payload = {"phase_id": phase_id, **extra}
+        return EventEnvelope(
+            event_id=f"e-{event_type.value}-{phase_id}-{len(extra)}",
+            event_type=event_type,
+            schema_version="1",
+            occurred_at=Timestamp.now(),
+            actor="system:test",
+            scope=f"run:{_RUN_ID}",
+            payload=payload,
+            payload_digest=digest_of_payload(payload),
+            run_id=_RUN_ID,
+        )
+
+    events = [
+        envelope(EventType.PHASE_STARTED, "question", {"iteration": 1}),
+        envelope(EventType.PHASE_COMPLETED, "question", {"iteration": 1}),
+        envelope(EventType.PHASE_STARTED, "question", {"iteration": 2}),
+        envelope(EventType.PHASE_STARTED, "plan", {}),  # 旧事件：没有 iteration 字段
+    ]
+    phases = run_phases_dto(_run(), _Projection(_rows("SUCCEEDED", "CREATED"), events), _Store([]))
+
+    assert phases is not None
+    assert phases[0].iterations == [1, 2], "同一相进入两次必须读成 [1, 2]，不是两个相"
+    assert phases[1].iterations == [], "事件没有该字段 ⇒ 空列表（未知），不是 [1]"
+
+
 def test_the_artifact_list_is_scoped_to_the_phase_that_produced_it() -> None:
     """制品按**产出它的任务**归到相（命名约定 `{task_id}:{name}`；未归属的不进任一相）。"""
     rows = _rows("SUCCEEDED", "SUCCEEDED")

@@ -211,6 +211,9 @@ export const ELEVEN_PHASES: readonly PhaseProgressDto[] = (
         : [],
   started_at: phase.state === "PENDING" ? null : STAMP,
   completed_at: phase.state === "SUCCEEDED" ? STAMP : null,
+  // GOAL-118 EC-03：受控输入给「回边一次」的形态（manuscript 进入两次 = [1, 2]）；
+  // 其余相只进入一次。判据（run-phase-progress.spec.ts）按这份名单核对节点。
+  iterations: phase.phase_id === "manuscript" ? [1, 2] : phase.state === "PENDING" ? [] : [1],
 }));
 
 /** 十一相 run 的详情 fixture（其余字段与既有 fixture 同形，只换 id 与 phases）。 */

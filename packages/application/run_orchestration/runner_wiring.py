@@ -17,6 +17,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
+from packages.application.run_orchestration.back_edges_runtime import BackEdgeState
 from packages.application.run_orchestration.human_gates import pending_human_gates
 from packages.application.run_orchestration.outcomes import RunOutcome, TaskOutcome
 from packages.application.run_orchestration.phase_runner import (
@@ -71,9 +72,8 @@ def runner_deps(  # noqa: PLR0913 - 装配面：Port 聚合 + 现场面（齐了
         degrade_run=faces.degrade_run,
         telemetry=deps.telemetry,
         approvals=deps.approvals,
-        # GOAL-20261019-089 EC-01：运行链要解析**跨相输入**的真实制品 id（上游产物）——
-        # 身份面就是本装配的 workflow 引擎（与 `cross_phase_evidence` 同一份事实）。
-        # 不声明跨相输入的 phase 逐字节不变（`resolve_cross_phase_material` 提前返回空）。
+        # GOAL-20261019-089 EC-01：运行链要解析跨相输入的真实制品 id（身份面 = 本装配的
+        # workflow 引擎；不声明跨相输入的 phase 逐字节不变）。
         capabilities=_with_project_retmax(
             _with_workflow(deps.capabilities, deps.workflow), context
         ),
@@ -97,6 +97,7 @@ def runner_deps(  # noqa: PLR0913 - 装配面：Port 聚合 + 现场面（齐了
         on_pause=paused.append,
         on_observation=None if collector is None else collector.observe,
         pause_requested=pause_requested,
+        back_edges=BackEdgeState.from_plan(context.plan),  # GOAL-118：无 on_result ⇒ None
         **round_loop_fields(deps.round_loops, faces.resolve_sessions(context)),
     )
 
