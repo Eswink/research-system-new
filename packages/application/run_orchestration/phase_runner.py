@@ -4,9 +4,9 @@
 （task loop + gate + handoff）职责分离；副作用经注入的 Port 与回调，
 保持 application 层不直接实例化 adapter。
 
-GOAL-20261129-118 EC-02/EC-03：相判负且命中 `on_result` 时，把 goto 相及其下游**重入**
-（有界，按相计数）；每次进入的迭代序号进 `phase.started` / `phase.completed` 载荷；
-重入完成后落 `iteration_audit`。依赖与上下文字面在 `phase_deps.py`（450 行硬上限）。
+GOAL-20261129-118 EC-02/EC-03：相判负且命中 `on_result` 时把 goto 相及其下游**重入**
+（有界）；迭代序号进 `phase.*` 载荷，重入完成后落 `iteration_audit`（依赖面在
+`phase_deps.py`，本文件守 450 行）。
 """
 
 from __future__ import annotations
@@ -55,7 +55,10 @@ from packages.application.run_orchestration.phase_pause import (
     pause_if_requested,
 )
 from packages.application.run_orchestration.prior_knowledge import with_prior_knowledge
-from packages.application.run_orchestration.retrieval_context import with_retrieval_context
+from packages.application.run_orchestration.retrieval_context import (
+    WIDE_RETRIEVAL_ITEMS,
+    with_retrieval_context,
+)
 from packages.application.run_orchestration.review_material import with_review_material
 from packages.application.run_orchestration.review_outcome import with_review_outcome
 from packages.application.run_orchestration.review_panel_judging import (
@@ -123,9 +126,7 @@ def _execute_one_pass(
     tolerating = tuple(outcome for outcome in outcomes if outcome.failure_policy is not None)
     if tolerating:
         return deps.degrade(ctx, tolerating, handoffs)
-    # 载荷由**唯一构造点**给出（GOAL-20261009-042 EC-03 抽出：跳过与标注两条通道
-    # 只此一份字段清单；此处与 `round_loop_runner` 不再各写一份）。缺省不带键
-    # ⇒ 既有 payload 逐字节不变。
+    # 载荷由**唯一构造点**给出（跳过与标注两条通道只此一份字段清单；缺省不带键）。
     payload = run_completion_payload(ctx.run_id, outcomes)
     deps.emit(EventType.RUN_COMPLETED, payload, ctx.run_id, ctx.trace_id, None)
     return RunOutcome(
@@ -155,9 +156,7 @@ def _run_groups(
         held = pause_if_requested(deps, ctx, groups[index:], outcomes)
         if held is not None:
             return held
-        # GOAL-20261101-103 EC-01：**相开始**（在本组首个 task.created 之前）。
-        # 放在两种 parking 判定之*后*：被 human gate 或暂停信号拦下的组**没有开始执行**，
-        # 发 started 会让读面把「等审批」误读成「正在跑」。
+        # **相开始**（在本组首个 task.created 之前；被 parking 拦下的组不发）。
         iteration = _enter_phase(deps, group)
         phase_progress.emit_phase_started(deps, ctx, group, iteration)
         run = _GroupRun(outcomes=outcomes, handoffs=handoffs, tail=groups[index + 1 :])
@@ -219,10 +218,8 @@ def _reenter(  # noqa: PLR0913 - 回边重入的完整现场
 def _fresh_group(group: tuple[SessionSpec, ...], iteration: int) -> tuple[SessionSpec, ...]:
     """重入的每个任务都是**新任务**（新 id / 新幂等键；attempt 从 1 起）。
 
-    为什么必须换身份（真跑实测）：durable 引擎按 task id 认身份，第 1 次的任务已终态 ⇒
-    复用同一 id 的 `submit` 会被拒（`is terminal (SUCCEEDED); cannot acquire lease`）。
-    幂等键加 `@{iteration}` 后缀（与 `RoundLoop.round_key` 同一手法），phase id **不变**
-    —— 运行链的相级过滤按 phase id 查表，带后缀会静默跳过。
+    durable 引擎按 task id 认身份，复用已终态的 id 会被拒；幂等键加 `@{iteration}`
+    后缀（与 `RoundLoop.round_key` 同一手法），phase id **不变**（运行链按它查表）。
     """
     fresh: list[SessionSpec] = []
     for task, contract, context in group:
@@ -242,12 +239,18 @@ def _fresh_group(group: tuple[SessionSpec, ...], iteration: int) -> tuple[Sessio
 def _with_rejection(
     group: tuple[SessionSpec, ...], goto: str, verdict_text: str
 ) -> tuple[SessionSpec, ...]:
-    """只给 **goto 相**挂逐字判词（下游相不再重复读同一段；GOAL-118 EC-05）。"""
+    """只给 **goto 相**挂逐字判词 + 加宽检索窗口（下游相不重复读同一段）。"""
     if group[0][2].phase_id != goto:
         return group
     return tuple(
-        (task, contract, replace(context, phase_rejection_prompt=verdict_text))
+        (task, contract, _reentry_context(context, verdict_text))
         for task, contract, context in group
+    )
+
+
+def _reentry_context(context: Any, verdict_text: str) -> Any:
+    return replace(
+        context, phase_rejection_prompt=verdict_text, retrieval_max_items=WIDE_RETRIEVAL_ITEMS
     )
 
 

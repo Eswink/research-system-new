@@ -122,6 +122,10 @@ class SessionSpecContext:
     #: 报告相因此能沿链取到最新正文，而不是把两条制品判成「无法裁决」。
     #: 缺省 `None` ⇒ 既有语义（无父指针）。
     reentry_previous_owner: str | None = None
+    #: GOAL-20261129-118 EC-05：本次会话的**检索上下文条数上限**（缺省 `None` ⇒ 装配器
+    #: 的默认上限，§10 逐字不变）。L2 重入时由执行循环设为
+    #: `retrieval_context.WIDE_RETRIEVAL_ITEMS` —— 判词点名了首跑窗口中看不到的条目。
+    retrieval_max_items: int | None = None
     # GOAL-20261016-081 EC-04：本 phase 从**上游 phase 的产物**读输入（编译期已校验：
     # 产出方是自己的上游、该产物在它的 `outputs` 里、产出方唯一）。每项
     # `(产出方, 产物名, 性质)`；运行期由编排把产出方的**真实任务**解析出来，再拼成

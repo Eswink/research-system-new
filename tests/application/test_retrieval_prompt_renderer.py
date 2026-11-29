@@ -164,8 +164,12 @@ class TestTheRenderingIsSameSourcedWithTheReadFace:
             assert identifier in prompt, identifier
 
 
-def test_the_default_context_cap_covers_the_retrieval_depth() -> None:
-    """条数上限必须 ≥ `retmax` 上限（100）：否则参考表里的条目模型根本看不到。"""
-    from packages.application.run_orchestration.retrieval_context import DEFAULT_MAX_ITEMS
+def test_the_reentry_context_cap_covers_the_retrieval_depth() -> None:
+    """默认上限保持 §10 的 12；**L2 重入**的加宽窗口必须 ≥ `retmax` 上限（100）。"""
+    from packages.application.run_orchestration.retrieval_context import (
+        DEFAULT_MAX_ITEMS,
+        WIDE_RETRIEVAL_ITEMS,
+    )
 
-    assert DEFAULT_MAX_ITEMS >= 100
+    assert DEFAULT_MAX_ITEMS == 12
+    assert WIDE_RETRIEVAL_ITEMS >= 100

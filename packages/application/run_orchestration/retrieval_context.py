@@ -33,7 +33,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass
-from typing import Any, Mapping
+from typing import Any, Mapping, cast
 
 from packages.application.ports.artifact_store import ArtifactStore
 from packages.application.ports.evidence_ledger import EvidenceLedger
@@ -45,10 +45,11 @@ from packages.domain.memory import ContextSnapshot
 #: 逐条摘录的**字符**上限（§10 的有界口径：内容进上下文但不进完整正文）。
 DEFAULT_MAX_CHARS = 240
 #: 最多几条进上下文（条数上限同样是 §10 的一部分）。
-#: **必须 ≥ 检索深度的上限**（`retmax` 上限 100）：参考文献表由**全部**工具证据构成，
-#: 上下文若只给前 12 条，模型无从引用其余条目 ⇒ 两向闭合**结构性不可达**。
-#: GOAL-117 `W-12` 的根因即此（真跑：表 19 条 / 上下文 12 条）；GOAL-118 EC-05 实测确认。
-DEFAULT_MAX_ITEMS = 128
+DEFAULT_MAX_ITEMS = 12
+#: **L2 重入**时的条数上限：判词点名了「未被引用的条目」，首跑的有界上下文里模型可能
+#: 根本看不到它们 ⇒ 重入把窗口扩到**全部检索条目**（`retmax` 上限 100 + 余量）。
+#: 这是回边机制的一部分，不是默认值（默认仍是 12，§10 口径逐字不变）。
+WIDE_RETRIEVAL_ITEMS = 128
 #: 只认工具结果的制品前缀（与 `tool_evidence._spilled_artifact_id` 同源）。
 _TOOL_RESULT_PREFIX = "tool-result:"
 #: 上下文制品的 `created_by`（编排层写的**装配事实**，不是任何 agent 的产出）。
@@ -315,7 +316,19 @@ def with_retrieval_context(deps: Any, task: Any, spec_context: Any) -> Any:
         return spec_context
     from dataclasses import replace
 
-    view = build(str(task.run_id.value))
+    wide = getattr(spec_context, "retrieval_max_items", None)
+    artifacts = getattr(deps, "artifacts", None)
+    ledger = getattr(deps, "ledger", None)
+    if wide is not None and artifacts is not None and ledger is not None:
+        # GOAL-118 EC-05：L2 重入的**加宽**窗口（默认 12 逐字不变）。
+        view = build_retrieval_context(
+            cast(ArtifactStore, artifacts),
+            cast(EvidenceLedger, ledger),
+            str(task.run_id.value),
+            max_items=wide,
+        )
+    else:
+        view = build(str(task.run_id.value))
     _persist_for_session_task(deps, task, view)
     return replace(spec_context, retrieval_context=view)
 
@@ -382,6 +395,7 @@ def _payload_for(view: "RetrievalContextView") -> dict[str, object]:
 __all__ = [
     "DEFAULT_MAX_CHARS",
     "DEFAULT_MAX_ITEMS",
+    "WIDE_RETRIEVAL_ITEMS",
     "RetrievalContextView",
     "RetrievalEntry",
     "build_retrieval_context",
