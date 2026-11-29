@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Any
 
 from packages.application.ports import CatalogSnapshot, ProjectSettings
+from packages.application.protocol_compile.back_edges import validate_back_edges
 from packages.application.protocol_compile.cross_phase_inputs import (
     CrossPhaseResolution,
     local_inputs,
@@ -55,6 +57,8 @@ class PlanParts:
     gates: list[GateRequirement]
     #: GOAL-20261016-081 EC-04：跨相输入（编译期解析结果；非法引用已进 findings）。
     cross_phase: CrossPhaseResolution
+    #: GOAL-20261129-118 EC-01：最坏相数（基线 × Π(1 + max_iterations)）。
+    worst_case_phases: int
 
 
 def _finding(code: str, message: str, subject: str | None = None) -> PreflightFinding:
@@ -88,6 +92,8 @@ def _compiled_phases(
             # GOAL-20261103-105 EC-03：相级运行链参数原样透传（同上：编译不解释它）。
             # `None` = 该相未声明 ⇒ 施加点回落到项目/env/默认。
             run_chain_arguments=phases[phase_id].run_chain_arguments,
+            # GOAL-20261129-118 EC-01：回边声明原样携带（合法性已在 ingress 判定）。
+            on_result=tuple(phases[phase_id].on_result),
         )
         for phase_id in ordered
     ]
@@ -158,16 +164,12 @@ def _assemble_plan(
         role_activations=list(parts.roles.role_activations),
         phase_assignments=list(parts.roles.phase_assignments),
         agent_workspace_policies=dict(parts.roles.agent_workspace_policies),
+        worst_case_phases=parts.worst_case_phases,
     )
 
 
-def compile_protocol(
-    protocol: ProtocolDefinition,
-    catalog: CatalogSnapshot,
-    project: ProjectSettings,
-) -> CompileResult:
-    dag = compile_dag(protocol)
-    findings = [
+def _dag_findings(dag: DagResult) -> list[PreflightFinding]:
+    return [
         PreflightFinding(
             item.code,
             FindingSeverity.INFO
@@ -178,12 +180,27 @@ def compile_protocol(
         )
         for item in dag.findings
     ]
+
+
+def compile_protocol(
+    protocol: ProtocolDefinition,
+    catalog: CatalogSnapshot,
+    project: ProjectSettings,
+    *,
+    round_loops: tuple[Any, ...] = (),
+) -> CompileResult:
+    dag = compile_dag(protocol)
+    findings = _dag_findings(dag)
     blocking = [finding for finding in findings if finding.severity is FindingSeverity.ERROR]
     if blocking:
         return CompileResult(None, tuple(findings))
     gates, gate_findings = _gates(protocol)
     findings.extend(gate_findings)
     findings.extend(_validate_stop_conditions(protocol))
+    # GOAL-20261129-118 EC-01：相级回边五类拒绝 + 最坏相数（进语义摘要）。
+    # `round_loops` 缺省空 ⇒ 既有调用点逐字不变；装配面把声明传进来才判共存。
+    back_edge_findings, worst_case = validate_back_edges(protocol, dag.phase_dag, round_loops)
+    findings.extend(back_edge_findings)
     roles = resolve_roles(protocol, catalog, project)
     findings.extend(roles.findings)
     refs, ref_findings = task_contract_refs(protocol, catalog)
@@ -202,6 +219,7 @@ def compile_protocol(
         workspaces=workspaces,
         gates=gates,
         cross_phase=cross_phase,
+        worst_case_phases=worst_case,
     )
     plan = _assemble_plan(protocol, parts, catalog)
     # ERROR 使计划不可用；INFO/WARNING（如策略退化、孤立 phase）随计划携带，

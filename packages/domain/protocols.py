@@ -100,6 +100,17 @@ class CompileFindingCode(StrEnum):
     # 引用自己 / 不是上游 / 产物名不在产出方 `outputs` / 产出方不唯一 / 读取方执行体
     # 不消费声明输入）。编译期点名，不留到运行期。
     CROSS_PHASE_INPUT_INVALID = "CROSS_PHASE_INPUT_INVALID"
+    # GOAL-20261129-118 EC-01：L2 回边（`on_result`）的五类非法，各自独立点名。
+    BACK_EDGE_UNKNOWN_TARGET = "BACK_EDGE_UNKNOWN_TARGET"
+    BACK_EDGE_NOT_UPSTREAM = "BACK_EDGE_NOT_UPSTREAM"
+    BACK_EDGE_ITERATION_BOUND = "BACK_EDGE_ITERATION_BOUND"
+    BACK_EDGE_PHASE_CEILING = "BACK_EDGE_PHASE_CEILING"
+    BACK_EDGE_ROUND_LOOP_CONFLICT = "BACK_EDGE_ROUND_LOOP_CONFLICT"
+
+
+#: 一次 run 的最坏相数上限（含回边展开）。与草稿服务的 `MAX_PHASES` 同值同源
+#: （`protocol_authoring.service` 直接复用本常量）。
+MAX_PROTOCOL_PHASES = 64
 
 
 class PreflightFindingCode(StrEnum):
@@ -182,6 +193,33 @@ class StopConditions:
             raise ValueError("max_iterations must be >= 1")
 
 
+class BackEdgeWhen(StrEnum):
+    """L2 回边的触发条件**闭集**（GOAL-20261129-118 EC-01）。
+
+    一次失败只命中一条：同一相的多条回边不得声明同一个 `when`
+    （`ProtocolPhase.__post_init__` 拒绝；否则同一失败会被回退两次）。
+    """
+
+    GATE_REJECTED = "gate_rejected"
+    AUDIT_INCOMPLETE = "audit_incomplete"
+    REVIEW_UNAVAILABLE = "review_unavailable"
+
+
+@dataclass(frozen=True, slots=True)
+class PhaseBackEdge:
+    """相级回边声明（`on_result` 的一项）：判负后跳回哪个上游相、最多几次。
+
+    **只携带、不解释**（与 `run_chain_arguments` 同一纪律）：`goto` 是否上游、
+    `max_iterations` 是否合法都在编译期判定（`protocol_compile/back_edges.py`），
+    本类型不做范围校验 —— 否则「非法回边」在构造 Domain 时就消失，编译期判据没有
+    受判对象。`max_iterations=None` 表示**未声明**（必须在编译期被拒）。
+    """
+
+    when: BackEdgeWhen
+    goto: str
+    max_iterations: int | None = None
+
+
 @dataclass(frozen=True, slots=True)
 class ProtocolPhase:
     id: str
@@ -212,6 +250,9 @@ class ProtocolPhase:
     # 判定（`phase_call_arguments` 与 `retrieval_wiring` 的同一套范围规则）。
     # 缺省 `None` = **未声明**（与「声明了空字典」可区分：后者是声明了但没有键）。
     run_chain_arguments: dict[str, object] | None = None
+    # GOAL-20261129-118 EC-01：本相的 L2 回边声明（缺省空 = 判负即终态，既有语义
+    # 逐字不变）。合法性（目标存在 / 是上游 / 有界）在编译期判定。
+    on_result: list[PhaseBackEdge] = field(default_factory=list)
 
     def __post_init__(self) -> None:
         if not self.id:
@@ -227,6 +268,9 @@ class ProtocolPhase:
             refs.insert(0, self.task_contract)
         if len(refs) != len(set(refs)):
             raise ValueError("phase task contracts must be unique")
+        triggers = [edge.when for edge in self.on_result]
+        if len(triggers) != len(set(triggers)):
+            raise ValueError("phase on_result triggers must be unique (one failure hits one when)")
         object.__setattr__(self, "task_contracts", refs)
 
 
@@ -313,6 +357,9 @@ class CompiledPhase:
     # GOAL-20261103-105 EC-03：编译期**原样携带**本相的运行链调用参数（同上：只搬运）。
     # `None` = 协议未声明这一项 ⇒ 施加点回落到项目/env/默认（既有四级顺序）。
     run_chain_arguments: dict[str, object] | None = None
+    # GOAL-20261129-118 EC-01：编译期**原样携带**本相的回边声明（合法性已在
+    # `protocol_compile/back_edges.py` 判定；执行面只消费，不重新解释）。
+    on_result: tuple[PhaseBackEdge, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -351,6 +398,9 @@ class CompiledRunPlan:
     role_activations: list[RoleActivationRecord] = field(default_factory=list)
     phase_assignments: list[PhaseAssignment] = field(default_factory=list)
     agent_workspace_policies: dict[str, str] = field(default_factory=dict)
+    # GOAL-20261129-118 EC-01：基线相数 × Π(1 + max_iterations)；无回边时 == 相数。
+    # 进 `digest()`（语义摘要）⇒ 改上限 ⇒ 摘要变。
+    worst_case_phases: int = 0
 
     def __post_init__(self) -> None:
         if not self.protocol_id:

@@ -13,7 +13,9 @@ from adapters.contracts.base import (
 from packages.domain.core import Version
 from packages.domain.enums import GateType
 from packages.domain.protocols import (
+    BackEdgeWhen,
     CapabilityExecution,
+    PhaseBackEdge,
     PhaseStrategy,
     ProtocolDefinition,
     ProtocolPhase,
@@ -87,7 +89,27 @@ def _phase_from_mapping(raw: dict[str, Any]) -> ProtocolPhase:
         # **只读不解释**：值的合法性在施加点判定（与 `configured_retmax` 同一套范围规则），
         # 本层只保证声明不在这步丢掉。
         run_chain_arguments=_run_chain_arguments(raw.get("run_chain_arguments")),
+        # GOAL-20261129-118 EC-01：相级回边（缺键 ⇒ 空 = 判负即终态，既有语义不变）。
+        on_result=_on_result(raw.get("on_result", [])),
     )
+
+
+def _on_result(raw: object) -> list[PhaseBackEdge]:
+    """读取 phase 的回边声明；形状错**点名拒绝**（不静默丢弃）。"""
+    if not isinstance(raw, list):
+        raise ValueError(f"on_result must be a list, got {type(raw).__name__}")
+    edges: list[PhaseBackEdge] = []
+    for item in raw:
+        if not isinstance(item, dict):
+            raise ValueError(f"on_result entry must be a mapping, got {type(item).__name__}")
+        edges.append(
+            PhaseBackEdge(
+                when=BackEdgeWhen(str(item["when"])),
+                goto=str(item["goto"]),
+                max_iterations=item.get("max_iterations"),
+            )
+        )
+    return edges
 
 
 def _run_chain_arguments(raw: object) -> dict[str, object] | None:

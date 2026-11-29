@@ -27,7 +27,6 @@ from packages.application.ports.resource_catalog import (
 from packages.application.preflight.preflight import (
     ManifestFreezeError,
     PricingFreeze,
-    compile_and_preflight,
     freeze_manifest,
 )
 from packages.application.run_orchestration.commands import (
@@ -55,6 +54,7 @@ from packages.application.run_orchestration.phase_runner import (
     PhaseContext,
     execute_phases,
 )
+from packages.application.run_orchestration.run_compile import compile_for_run
 from packages.application.run_orchestration.run_terminals import (
     compensate_failed_resume,
     preflight_failure_message,
@@ -142,7 +142,7 @@ class RunOrchestrationService:
             protocol_body=command.protocol_body,
         )
         run = run.transition(ResearchRunState.Transition.START_COMPILE)
-        plan, report = compile_and_preflight(protocol, catalog, project, preflight_context)
+        plan, report = compile_for_run(self._deps, protocol, catalog, project, preflight_context)
         if plan is None or report.status.value == "FAIL":
             return self._fail_run(run.id.value, preflight_failure_message(report), False)
         run = run.transition(ResearchRunState.Transition.COMPILE_OK)

@@ -97,7 +97,25 @@
               "description": "How many records this phase's retrieval asks for. The range is judged at the application point (one rule, one message), so an out-of-range value is refused with a message naming the protocol phase."
             }
           }
+        },
+        "on_result": {
+          "type": "array",
+          "description": "GOAL-20261129-118 EC-01: L2 back edges. Each entry declares that when this phase ends rejected (closed trigger set), execution jumps back to an upstream phase and re-runs it, at most max_iterations times. The compiler refuses unknown/non-upstream targets, missing or non-positive max_iterations, a worst-case phase count above MAX_PHASES, and coexistence with an assembly-face RoundLoop that covers the same phases.",
+          "items": {"$ref": "#/$defs/phaseBackEdge"}
         }
+      }
+    },
+    "phaseBackEdge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["when", "goto", "max_iterations"],
+      "properties": {
+        "when": {
+          "enum": ["gate_rejected", "audit_incomplete", "review_unavailable"],
+          "description": "Closed trigger set. One failure hits exactly one when: a phase may not declare the same when twice."
+        },
+        "goto": {"type": "string", "minLength": 1},
+        "max_iterations": {"type": "integer", "minimum": 1}
       }
     },
     "sessionToolBinding": {

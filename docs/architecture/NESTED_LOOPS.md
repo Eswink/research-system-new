@@ -66,9 +66,11 @@ L3 外循环  program advance
   on_result:
     - when: gate_rejected          # 闭集条件，见 §4
       goto: manuscript             # 必须是本相的上游相（含自身重跑）
-      max_iterations: 2
-      budget: {iterations: 2}      # 与 max_iterations 同值，显式写出来供预检读
+      max_iterations: 2            # 唯一的上限来源（不再另写 budget 字段）
 ```
+
+**上限只有一个来源**：`max_iterations`。模板里不重复声明 `budget.iterations`
+——两个字段写同一个数就是两处真相，迟早不一致；预检与执行都读这一个值。
 
 **为什么必须声明而不是隐含**：编译期要能算出**最坏相数**，否则预检无法判断这次 run 的预算够不够，
 也无法证明「这个协议不会挂死」。这与本仓既有纪律一致：跳过必须可观测，循环也必须可观测。

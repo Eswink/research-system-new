@@ -30,13 +30,14 @@ from packages.application.ports.protocol_draft_store import (
     ProtocolDraftRevision,
     ProtocolDraftStore,
 )
+from packages.domain.protocols import MAX_PROTOCOL_PHASES
 
 _ROOT = Path(__file__).resolve().parents[3]
 _SCHEMA_PATH = _ROOT / "schemas" / "protocol.schema.json"
 _PROTOCOLS_DIR = _ROOT / "examples" / "protocols"
 
 MAX_YAML_BYTES = 128 * 1024
-MAX_PHASES = 64
+MAX_PHASES = MAX_PROTOCOL_PHASES
 
 _SCHEMA_CACHE: dict[str, Any] = {}
 

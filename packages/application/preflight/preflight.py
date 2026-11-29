@@ -158,13 +158,18 @@ def compile_and_preflight(
     catalog: Any,
     project: ProjectSettings,
     context: PreflightContext,
+    *,
+    round_loops: tuple[Any, ...] = (),
 ) -> tuple[CompiledRunPlan | None, PreflightReport]:
     """编译并预检的组合入口。
 
     编译失败（plan 为 None 或存在 ERROR finding）时直接返回 FAIL 报告，
     防止调用方丢弃 compile findings 后错误地冻结 Manifest。
+
+    `round_loops` 是装配面声明（GOAL-118 EC-01 的共存守卫）：缺省空 ⇒ 既有调用
+    行为逐字不变；非空时编译期拒绝「同一相集既声明回边又被循环覆盖」。
     """
-    compile_result = compile_protocol(protocol, catalog, project)
+    compile_result = compile_protocol(protocol, catalog, project, round_loops=round_loops)
     if compile_result.plan is None:
         report = PreflightReport(
             status=PreflightStatus.FAIL,
