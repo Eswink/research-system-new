@@ -44,7 +44,7 @@ memory_entries: []
 - [x] EC-01 编译期回边（五类拒绝 + `worst_case_phases` + `RoundLoop` 共存守卫）
 - [x] EC-02 `iteration_audit` 制品（判词逐字 + 改动清单 + 依据）
 - [x] EC-03 回边可观测（`phase.started/completed` 带 `iteration`）
-- [ ] EC-04 三层同账读面（零新 `ResourceType`、零新端口）
+- [x] EC-04 三层同账读面（零新 `ResourceType`、零新端口）
 - [ ] EC-05 `W-12` 走回边（`retmax=20` 下 run 到 `report` 成功）
 - [ ] EC-06 L1 重问有界且枚举（修 `W-9`）
 - [ ] EC-07 同源完成率读数（`retmax=20` × 15 次）
@@ -173,7 +173,7 @@ uv run --frozen --no-sync python -B tools/verify_goal118_closeout.py
 | EV-01 | EC-01 | test | `tests/contracts/test_protocol_back_edges.py` | PASS（11 passed；五类拒绝各一点名；最坏相数 6/64/66 手算对齐；digest 随上限变） |
 | EV-02 | EC-02 | test | `tests/application/run_orchestration/test_back_edge_execution.py`；读面 `tests/api/test_artifacts_api.py` | PASS（审计在场、判词逐字、`changes` 由快照 + 现制品独立重算一致；读面可取回） |
 | EV-03 | EC-03 | test | `test_phase_progress_events.py`、`test_run_detail_phases.py` | PASS（同相两次 = iteration [1,2]；缺字段的旧事件 = []） |
-| EV-04 | EC-04 | test | 三层读面 + `ResourceType` 成员不变 | 待填 |
+| EV-04 | EC-04 | test | `tests/api/test_run_loop_budget.py` | PASS（三层各自事实；L1/L2 互换判红；`ResourceType` 成员与端口签名逐字；零计数器类） |
 | EV-05 | EC-05 | live | 真实 run（`retmax=20`）`SUCCEEDED` | 待填 |
 | EV-06 | EC-06 | test | 重问文本一次点名两处缺失 | 待填 |
 | EV-07 | EC-07 | live | `evidence/GOAL-20261129-118-completion.json` | 待填 |
@@ -194,6 +194,7 @@ uv run --frozen --no-sync python -B tools/verify_goal118_closeout.py
 - 2026-11-29：WP-A + WP-I 完成 ⇒ EC-08 PASS（逆向包结构证据 + 四对象五维对照 + 路径核对判据）。
 - 2026-11-29：WP-B 完成 ⇒ EC-01 PASS（`on_result` schema/Domain/loader + 五类编译期拒绝 + `worst_case_phases` 进语义摘要）。
 - 2026-11-29：WP-C + WP-D 完成 ⇒ EC-02/EC-03 PASS（重入执行 + `iteration_audit` + `iteration` 事件与读面）。
+- 2026-11-29：WP-E 完成 ⇒ EC-04 PASS（三层预算同账读面，零新资源类型 / 零端口变更 / 零计数器类）。
 
 ## 影响报告
 

@@ -77,7 +77,7 @@ exit_criteria:
       读面判据断言三层字段在场且消耗等于实际发生次数；
       反证：新增 `ResourceType` 成员 ⇒ 红；新开计数器类 ⇒ 红；
       把 L2 消耗记到 L1 ⇒ 红。
-    status: PENDING
+    status: PASS
   - id: EC-05
     criterion: >-
       **GOAL-117 `W-12` 的结构性解法**：在同一 `retmax=20` 下，手稿的引用闭合失败**走 L2 回边**
@@ -249,6 +249,7 @@ EC 表见 frontmatter `exit_criteria`。设计见 `docs/architecture/NESTED_LOOP
 | 1 | PLAN-20261129-123（WP-A、WP-I） | `2dd22c4f` `76d0dd61` | `pytest tests/tooling/test_goal118_loop_landscape_sources.py -q` ⇒ 6 passed；`ruff check` / `ruff format --check` / `mypy` 均绿；Apevon 小节引用的 16 条包内路径在本机解压包内 16/16 存在 | —（未推送；批次收口统一推送） | — | **EC-08 PASS**；EC-01…07、EC-09 仍 PENDING | cycle 2 = WP-B 编译期回边（EC-01 地基） |
 | 2 | PLAN-20261129-123（WP-B） | `ce76416f` | `pytest tests/contracts/test_protocol_back_edges.py -q` ⇒ 11 passed（五类拒绝各一条反证臂 + 最坏相数手算 + digest）；`pytest tests/contracts tests/application/run_orchestration -q` ⇒ 1127 passed / 72 skipped；ruff / format / mypy / 规模门全绿 | —（未推送；批次收口统一推送） | — | **EC-01 PASS**；EC-02…07、EC-09 仍 PENDING | cycle 3 = WP-C 回边执行 + `iteration_audit`（EC-02） |
 | 3 | PLAN-20261129-123（WP-C、WP-D） | `04aa2277` | `pytest tests/application/run_orchestration/test_back_edge_execution.py -q` ⇒ 7 passed；`pytest tests/api/test_run_detail_phases.py tests/api/test_artifacts_api.py -q` ⇒ 44 passed；`pytest tests/application tests/api -q` ⇒ 2612 passed / 5 skipped；`tsc --noEmit` 绿；ruff / format / mypy / 规模门全绿 | —（未推送；批次收口统一推送） | — | **EC-02 + EC-03 PASS**；EC-04…07、EC-09 仍 PENDING；`W-12` 两个触发值暂无生产者 | cycle 4 = WP-E 三层同账读面（EC-04） |
+| 4 | PLAN-20261129-123（WP-E） | `246f372a` | `pytest tests/api/test_run_loop_budget.py -q` ⇒ 8 passed（三层各自事实 + L1/L2 互换判红 + `ResourceType`/端口逐字 + 零计数器类）；`pytest tests/api -q` ⇒ 2288 passed / 4 skipped；`tsc --noEmit` 绿；ruff / format / mypy / 规模门全绿 | —（未推送；批次收口统一推送） | — | **EC-04 PASS**；EC-05…07、EC-09 仍 PENDING | cycle 5 = WP-F L1 重问有界且枚举（EC-06） |
 
 ## 状态历史
 
@@ -269,6 +270,11 @@ EC 表见 frontmatter `exit_criteria`。设计见 `docs/architecture/NESTED_LOOP
   `iteration_audit` + 改动前快照使 `changes` 可由两版制品独立重算；
   `phase.started/completed` 带 `iteration`，`RunDetailDto.phases[].iterations` 同轮同步
   （OpenAPI 快照 + `types.ts` + e2e 夹具）。
+- 2026-11-29（cycle 4）：EC-04 PASS。`RunDetailDto.loop_budget` 三层各一行
+  `{layer, limit, consumed, source, stop_reason}`（仅详情路径；读不到 ⇒ `None` 并点名来源）；
+  L1 = 合约 `max_attempts` / usage `attempt`，L2 = `max_iterations` 之和 / `iteration`−1，
+  L3 = 程序 `max_runs` / run 序号；`ResourceType` 成员与 `BudgetLedger` 端口签名逐字钉住；
+  本面零新类、零新计数器。
 
 ## 残余与未覆盖范围
 
@@ -327,3 +333,4 @@ EC 表见 frontmatter `exit_criteria`。设计见 `docs/architecture/NESTED_LOOP
 | `76d0dd61` | —（未推送；批次收口统一推送） | — | WP-I 对照文档 + EC-08 判据 + `docs/INDEX.md` |
 | `ce76416f` | —（未推送；批次收口统一推送） | — | WP-B 编译期回边（Domain + schema + loader + 编译器 + 起跑链） |
 | `04aa2277` | —（未推送；批次收口统一推送） | — | WP-C + WP-D 回边执行 / `iteration_audit` / `iteration` 事件与读面 |
+| `246f372a` | —（未推送；批次收口统一推送） | — | WP-E 三层预算同账读面（DTO + 读面 + OpenAPI/types/e2e） |
