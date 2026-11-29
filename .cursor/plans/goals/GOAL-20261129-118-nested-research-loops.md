@@ -80,7 +80,7 @@ exit_criteria:
     status: PENDING
   - id: EC-05
     criterion: >-
-      **`W-12` 的结构性解法**：在同一 `retmax=20` 下，手稿的引用闭合失败**走 L2 回边**
+      **GOAL-117 `W-12` 的结构性解法**：在同一 `retmax=20` 下，手稿的引用闭合失败**走 L2 回边**
       （`report` 相以 `VALIDATION_FAILURE` 终态结束且失败正文逐字非空 ⇒ `when: gate_rejected`
       ⇒ `goto: manuscript` ⇒ 重写并补齐未引条目，或按回边声明删减参考表），run 到 `report` 成功；
       **不得放宽汇编器的两向闭合判据**。
@@ -92,7 +92,7 @@ exit_criteria:
   - id: EC-06
     criterion: >-
       **L1 重问有界且枚举**：重问次数由**合约声明**给出（`reask.max_retries >= 2`；
-      缺省 `1` 逐字保持既有行为）；重问时**一次列出该契约的全部形状违约**（修 `W-9`，
+      缺省 `1` 逐字保持既有行为）；重问时**一次列出该契约的全部形状违约**（修 GOAL-117 的 `W-9`，
       不再只说首个）；超限停止理由是「重试耗尽」而非「无进展」。
     verify: >-
       定向判据：第一版同时缺两块 ⇒ 重问文本同时点名两块；
@@ -171,8 +171,8 @@ EC 表见 frontmatter `exit_criteria`。设计见 `docs/architecture/NESTED_LOOP
 
 | 现象 | 根因 |
 | --- | --- |
-| `W-12`：`retmax=20` ⇒ 参考表 19 条、正文引 12 条 ⇒ 汇编拒绝 ⇒ run `FAILED` | 没有「拿判负理由改一次再评」的回路 |
-| `W-9`：重问只说首个违约 ⇒ 第二次违约又被拒 | 重问无次数声明、不枚举全部形状要求 |
+| GOAL-117 的 `W-12`：`retmax=20` ⇒ 参考表 19 条、正文引 12 条 ⇒ 汇编拒绝 ⇒ run `FAILED` | 没有「拿判负理由改一次再评」的回路 |
+| GOAL-117 的 `W-9`：重问只说首个违约 ⇒ 第二次违约又被拒 | 重问无次数声明、不枚举全部形状要求 |
 | `6/15` 那次：完成率 14/15 是 `retmax=3` 的读数 | 改一个默认值就回退 ⇒ 缺自修正层 |
 | 既有 `RoundLoop` 只做**前向重复**（`converged_no_new_ids`；覆盖全部相、不可嵌套、产品零接线） | 它不消费「判负理由」，回边是另一条轴 |
 
@@ -262,20 +262,20 @@ EC 表见 frontmatter `exit_criteria`。设计见 `docs/architecture/NESTED_LOOP
 - `W-1`（承接）采集器仍是判据侧驱动，产品面没有「从 run 库自动汇总」的命令。
 - `W-2`（承接）`plan_fallback` 是死缝：有实现、被 preflight 读、运行期从不切。
 - `W-3`（承接）外部基准只取 3 个任务：40 个里只跑 3 个 ⇒ 不代表全榜。
-- `W-12`（承接 GOAL-117）**`retmax=20` 与两向闭合相互挤压** —— 本轮的 EC-05 是它的
+- `W-4`（承接 GOAL-117 的 `W-12`）**`retmax=20` 与两向闭合相互挤压** —— 本轮的 EC-05 是它的
   结构性解法；若 EC-05 未过，此条原样保留。
-- `W-13`（承接 GOAL-117）`HypothesisSet` 没有自动落库执行体（结构成立、未接线）。
-- `W-10`（承接 GOAL-117）分析链的数据面未接通（容器内按固定 seed 生成数据）。
-- `W-11`（承接 GOAL-117）取证件把 judge 拒绝读成 0 分。
-- `W-14`（**本轮实测**）`ProtocolStopCondition.max_iterations` / `budget_exhausted`
+- `W-5`（承接 GOAL-117 的 `W-13`）`HypothesisSet` 没有自动落库执行体（结构成立、未接线）。
+- `W-6`（承接 GOAL-117 的 `W-10`）分析链的数据面未接通（容器内按固定 seed 生成数据）。
+- `W-7`（承接 GOAL-117 的 `W-11`）取证件把 judge 拒绝读成 0 分。
+- `W-8`（**本轮实测**）`ProtocolStopCondition.max_iterations` / `budget_exhausted`
   编译后运行期**零消费**（`round_loop.py:4-7` 自陈）⇒ 任何声称「协议已有迭代上限」的
   文档都是错的。本轮不改它（L2 用相级 `max_iterations`），但**不得**把它算作已有预算。
-- `W-15`（**本轮实测**）`RoundLoop` 在产品组合根**零接线**（只有测试构造），
+- `W-9`（**本轮实测**）`RoundLoop` 在产品组合根**零接线**（只有测试构造），
   且 `validate_loops` 要求覆盖全部相 ⇒ 它既没被用过，也无法与 L2 嵌套。
-- `W-16`（**本轮实测**）`GOAL-20261125-117` 停在阻塞态且 `latest_recheck` 是
+- `W-10`（**本轮实测**）`GOAL-20261125-117` 停在阻塞态且 `latest_recheck` 是
   `RECHECK-20261126-117-cycle1-blocked.md`（不通过）⇒ 无收口进展记录行，
   其 `verify_goal117_closeout.py` 也不含 `progress-records-this-goal` 断言。
-  本轮不补造那一行（会需要一条不存在的 PASS 复检），在下一轮 charter 里点名。
+  本轮不补造那一行（会需要一条不存在的通过复检），在下一轮 charter 里点名。
 
 ### 未覆盖范围
 
