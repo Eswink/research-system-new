@@ -37,7 +37,12 @@ import yaml
 
 from packages.application.deliverable.credit_roles import CREDIT_TERMS, ROLE_CREDIT
 from packages.application.deliverable.manuscript import ManuscriptError
-from packages.application.run_orchestration.artifact_lineage import latest_artifact_id
+from packages.application.run_orchestration.artifact_lineage import (
+    latest_artifact_id,
+    versioned_claim_id,
+    versioned_evidence_id,
+    versioned_origin,
+)
 from packages.application.run_orchestration.report_facts import evidence_of_run
 from packages.application.run_orchestration.submission_renderers import (
     COI_NAME,
@@ -362,7 +367,7 @@ def _register(ledger: Any, run_id: str, artifact: Artifact, name: str) -> None:
     if ledger is None:
         return
     source = SourceRecord(
-        origin=f"submission:{run_id}:{name}",
+        origin=versioned_origin("submission", run_id, name, artifact.digest),
         content_digest=str(artifact.digest),
         trust_label=TrustLabel.GENERATED,
         access_time=Timestamp.now(),
@@ -370,7 +375,7 @@ def _register(ledger: Any, run_id: str, artifact: Artifact, name: str) -> None:
     )
     ledger.register_source(source)
     evidence = Evidence(
-        id=f"evidence:{artifact.id}",
+        id=versioned_evidence_id(artifact.id, artifact.digest),
         source_ref=source.origin,
         content_digest=str(artifact.digest),
         extracted_by=artifact.created_by,
@@ -379,7 +384,7 @@ def _register(ledger: Any, run_id: str, artifact: Artifact, name: str) -> None:
         run_id=run_id,
     )
     ledger.register_evidence(evidence)
-    claim_id = f"claim:submission:{run_id}:{name}"
+    claim_id = versioned_claim_id("submission", run_id, name, artifact.digest)
     ledger.register_claim(
         Claim(
             id=claim_id,

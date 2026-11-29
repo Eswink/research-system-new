@@ -201,3 +201,44 @@ def test_two_unsuffixed_producers_stay_ambiguous() -> None:
 
     with pytest.raises(Exception, match="ambiguous"):
         producer_task_id(workflow, task, "manuscript")  # type: ignore[arg-type]
+
+
+def test_versioned_registration_accepts_two_versions_without_conflict() -> None:
+    from adapters.fakes import FakeEvidenceLedger
+    from packages.application.run_orchestration.artifact_lineage import (
+        versioned_evidence_id,
+        versioned_origin,
+    )
+    from packages.domain.core import Digest, Timestamp
+    from packages.domain.enums import TrustLabel
+    from packages.domain.evidence import Evidence, SourceRecord
+
+    ledger = FakeEvidenceLedger()
+    run_id = str(ID.generate().value)
+    artifact_id = f"{run_id}:research_report.md"
+    digests = [Digest.of_bytes(b"v1"), Digest.of_bytes(b"v2")]
+    origins: list[str] = []
+    for digest in digests + [digests[0]]:  # 再来一次同版本 ⇒ 幂等
+        origin = versioned_origin("report", run_id, "research_report.md", digest)
+        origins.append(origin)
+        ledger.register_source(
+            SourceRecord(
+                origin=origin,
+                content_digest=str(digest),
+                trust_label=TrustLabel.GENERATED,
+                access_time=Timestamp.now(),
+                parser_version="test",
+            )
+        )
+        ledger.register_evidence(
+            Evidence(
+                id=versioned_evidence_id(artifact_id, digest),
+                source_ref=origin,
+                content_digest=str(digest),
+                run_id=run_id,
+                artifact_id=artifact_id,
+            )
+        )
+
+    assert len(set(origins)) == 2, origins
+    assert all(ledger.has_source(origin) for origin in origins)

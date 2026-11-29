@@ -48,4 +48,31 @@ def latest_artifact_id(artifacts: Any, evidence: Any, suffix: str) -> str | None
     return chain_tip(artifacts, matches)
 
 
-__all__ = ["chain_tip", "latest_artifact_id"]
+def digest_tag(digest: Any) -> str:
+    """digest → 短标签（`sha256:<hex>` 的后 12 位；用于**同一制品多版本**的登记命名）。"""
+    return str(digest).rsplit(":", 1)[-1][:12]
+
+
+def versioned_origin(prefix: str, run_id: str, name: str, digest: Any) -> str:
+    """装配产物的**版本化 origin**（同源不同 digest 会撞登记冲突 ⇒ 版本进名字）。"""
+    return f"{prefix}:{run_id}:{name}:{digest_tag(digest)}"
+
+
+def versioned_evidence_id(artifact_id: str, digest: Any) -> str:
+    """装配产物的**版本化 evidence id**（同一 id 换内容以新证据登记，不覆盖旧事实）。"""
+    return f"evidence:{artifact_id}:{digest_tag(digest)}"
+
+
+def versioned_claim_id(prefix: str, run_id: str, name: str, digest: Any) -> str:
+    """装配产物的**版本化 claim id**（与 evidence 同版本，relation 才对得上）。"""
+    return f"claim:{prefix}:{run_id}:{name}:{digest_tag(digest)}"
+
+
+__all__ = [
+    "chain_tip",
+    "digest_tag",
+    "latest_artifact_id",
+    "versioned_claim_id",
+    "versioned_evidence_id",
+    "versioned_origin",
+]

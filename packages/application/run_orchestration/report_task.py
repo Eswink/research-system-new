@@ -43,6 +43,10 @@ from packages.application.ports.evidence_ledger import EvidenceLedger
 from packages.application.run_orchestration.acceptance_observation import (
     record_acceptance_evaluation,
 )
+from packages.application.run_orchestration.artifact_lineage import (
+    versioned_evidence_id,
+    versioned_origin,
+)
 from packages.application.run_orchestration.manuscript_assembly import (
     assembled_message,
     maybe_assemble_manuscript,
@@ -282,10 +286,10 @@ def _admit(
 
 
 def _register_report_evidence(deps: ReportTaskDeps, run_id: str, artifact: Artifact) -> Evidence:
-    """报告制品 → SourceRecord + Evidence（**GENERATED**：本系统汇编，不是外部取得）。"""
+    """报告制品 → SourceRecord + Evidence（GENERATED；同一制品多版本 ⇒ 版本化登记）。"""
     assert deps.ledger is not None
     source = SourceRecord(
-        origin=f"report:{run_id}:{_REPORT_NAME}",
+        origin=versioned_origin("report", run_id, _REPORT_NAME, artifact.digest),
         content_digest=str(artifact.digest),
         trust_label=TrustLabel.GENERATED,
         access_time=Timestamp.now(),
@@ -293,7 +297,7 @@ def _register_report_evidence(deps: ReportTaskDeps, run_id: str, artifact: Artif
     )
     deps.ledger.register_source(source)
     own = Evidence(
-        id=f"evidence:{artifact.id}",
+        id=versioned_evidence_id(artifact.id, artifact.digest),
         source_ref=source.origin,
         content_digest=str(artifact.digest),
         extracted_by=deps.actor,
@@ -318,10 +322,8 @@ def _register_report_claim(
     related = (own, *consumed)
     claim = Claim(
         id=claim_id,
-        statement=(
-            f"Run {run_id} assembled {_REPORT_NAME} from its persisted facts "
-            f"({len(consumed)} retrieval source(s) consumed)"
-        ),
+        statement=f"Run {run_id} assembled {_REPORT_NAME} from its persisted facts "
+        f"({len(consumed)} retrieval source(s) consumed)",
         status=ClaimStatus.PROPOSED,
         author=deps.actor,
         evidence_relations=[(item.id, EvidenceRelationType.SUPPORTS) for item in related],

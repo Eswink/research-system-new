@@ -48,6 +48,11 @@ from packages.application.deliverable.manuscript import (
 )
 from packages.application.deliverable.manuscript_quality import content_words
 from packages.application.ports.errors import InvalidInputError
+from packages.application.run_orchestration.artifact_lineage import (
+    versioned_claim_id,
+    versioned_evidence_id,
+    versioned_origin,
+)
 from packages.application.run_orchestration.manuscript_assembly import (
     ASSEMBLED_CREATOR_PREFIX,
     MANUSCRIPT_ARTIFACT_NAME,
@@ -310,7 +315,7 @@ def _register_v2(ledger: Any, run_id: str, artifact: Artifact, supersedes: str) 
     if ledger is None:
         return
     source = SourceRecord(
-        origin=f"revision:{run_id}:{MANUSCRIPT_V2_NAME}",
+        origin=versioned_origin("revision", run_id, MANUSCRIPT_V2_NAME, artifact.digest),
         content_digest=str(artifact.digest),
         trust_label=TrustLabel.GENERATED,
         access_time=Timestamp.now(),
@@ -318,7 +323,7 @@ def _register_v2(ledger: Any, run_id: str, artifact: Artifact, supersedes: str) 
     )
     ledger.register_source(source)
     evidence = Evidence(
-        id=f"evidence:{artifact.id}",
+        id=versioned_evidence_id(artifact.id, artifact.digest),
         source_ref=source.origin,
         content_digest=str(artifact.digest),
         extracted_by=artifact.created_by,
@@ -327,7 +332,7 @@ def _register_v2(ledger: Any, run_id: str, artifact: Artifact, supersedes: str) 
         run_id=run_id,
     )
     ledger.register_evidence(evidence)
-    claim_id = f"claim:revision:{run_id}"
+    claim_id = versioned_claim_id("revision", run_id, MANUSCRIPT_V2_NAME, artifact.digest)
     ledger.register_claim(
         Claim(
             id=claim_id,

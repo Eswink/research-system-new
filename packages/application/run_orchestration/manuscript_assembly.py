@@ -48,6 +48,9 @@ from packages.application.deliverable.research_report import ReportInputs
 from packages.application.run_orchestration.artifact_lineage import (
     chain_tip,
     latest_artifact_id,
+    versioned_claim_id,
+    versioned_evidence_id,
+    versioned_origin,
 )
 from packages.application.run_orchestration.manuscript_facts import manuscript_facts
 from packages.application.run_orchestration.phase_input_material import (
@@ -119,10 +122,8 @@ def assemble_manuscript(  # noqa: PLR0913
     facts = manuscript_facts(artifacts, ledger, reviews, run, run_id)
     sections = {key: str(block.get(key) or "") for key in MANUSCRIPT_KEYS}
     validate_manuscript(sections, facts.references)
-    # **品质三条**（GOAL-20261030-101 EC-01）：装配面是唯一入口 ⇒ 走产品路径的手稿一定
-    # 经过品质判据，不存在「判据只在测试里跑」的死代码形态。判负类型是
-    # `ManuscriptQualityError`（不折成 `ManuscriptError`）：失败消息因此能分开说
-    # 「写得不对」与「装不起来」。
+    # **品质三条**（GOAL-20261030-101 EC-01）：装配面是唯一入口 ⇒ 产品路径一定经过品质
+    # 判据；`ManuscriptQualityError` 与「装不起来」分开点名。
     validate_manuscript_quality(sections, facts.references)
     admission = ManuscriptAdmission(
         author=f"{ASSEMBLED_CREATOR_PREFIX}{created_by}",
@@ -238,7 +239,7 @@ def _register(
     if ledger is None:
         return
     source = SourceRecord(
-        origin=f"manuscript:{run_id}:{MANUSCRIPT_ARTIFACT_NAME}",
+        origin=versioned_origin("manuscript", run_id, MANUSCRIPT_ARTIFACT_NAME, artifact.digest),
         content_digest=str(artifact.digest),
         trust_label=TrustLabel.GENERATED,
         access_time=Timestamp.now(),
@@ -246,7 +247,7 @@ def _register(
     )
     ledger.register_source(source)
     evidence = Evidence(
-        id=f"evidence:{artifact.id}",
+        id=versioned_evidence_id(artifact.id, artifact.digest),
         source_ref=source.origin,
         content_digest=str(artifact.digest),
         extracted_by=admission.author,
@@ -255,14 +256,13 @@ def _register(
         run_id=run_id,
     )
     ledger.register_evidence(evidence)
-    claim_id = f"claim:manuscript:{run_id}"
+    claim_id = versioned_claim_id("manuscript", run_id, MANUSCRIPT_ARTIFACT_NAME, artifact.digest)
     ledger.register_claim(
         Claim(
             id=claim_id,
-            statement=(
-                f"Run {run_id} assembled {MANUSCRIPT_ARTIFACT_NAME} from {len(inputs.sources)} "
-                f"retrieved source(s) and {len(inputs.metrics)} measured metric(s)"
-            ),
+            statement=f"Run {run_id} assembled {MANUSCRIPT_ARTIFACT_NAME} from "
+            f"{len(inputs.sources)} retrieved source(s) and "
+            f"{len(inputs.metrics)} measured metric(s)",
             status=ClaimStatus.PROPOSED,
             author=admission.author,
             evidence_relations=[(evidence.id, EvidenceRelationType.SUPPORTS)],
@@ -359,7 +359,7 @@ def _register_response_letter(ledger: Any, run_id: str, artifact: Artifact, poin
     if ledger is None:
         return
     source = SourceRecord(
-        origin=f"author_response:{run_id}",
+        origin=versioned_origin("author_response", run_id, artifact.id, artifact.digest),
         content_digest=str(artifact.digest),
         trust_label=TrustLabel.GENERATED,
         access_time=Timestamp.now(),
@@ -367,7 +367,7 @@ def _register_response_letter(ledger: Any, run_id: str, artifact: Artifact, poin
     )
     ledger.register_source(source)
     evidence = Evidence(
-        id=f"evidence:{artifact.id}",
+        id=versioned_evidence_id(artifact.id, artifact.digest),
         source_ref=source.origin,
         content_digest=str(artifact.digest),
         extracted_by=artifact.created_by,
@@ -376,7 +376,7 @@ def _register_response_letter(ledger: Any, run_id: str, artifact: Artifact, poin
         run_id=run_id,
     )
     ledger.register_evidence(evidence)
-    claim_id = f"claim:author_response:{run_id}"
+    claim_id = versioned_claim_id("author_response", run_id, artifact.id, artifact.digest)
     ledger.register_claim(
         Claim(
             id=claim_id,
