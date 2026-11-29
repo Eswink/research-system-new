@@ -98,7 +98,7 @@ exit_criteria:
       定向判据：第一版同时缺两块 ⇒ 重问文本同时点名两块；
       反证：重问仍只说首个违约 ⇒ 红；声明 `max_retries: 3` 却允许第 4 次重问 ⇒ 红；
       缺省合约行为逐字不变（旧快照字节相同）。
-    status: PENDING
+    status: PASS
   - id: EC-07
     criterion: >-
       **同源完成率读数**：在**当前默认**（`retmax=20`）下跑**同一 3 方向 × 5 次**；
@@ -250,6 +250,7 @@ EC 表见 frontmatter `exit_criteria`。设计见 `docs/architecture/NESTED_LOOP
 | 2 | PLAN-20261129-123（WP-B） | `ce76416f` | `pytest tests/contracts/test_protocol_back_edges.py -q` ⇒ 11 passed（五类拒绝各一条反证臂 + 最坏相数手算 + digest）；`pytest tests/contracts tests/application/run_orchestration -q` ⇒ 1127 passed / 72 skipped；ruff / format / mypy / 规模门全绿 | —（未推送；批次收口统一推送） | — | **EC-01 PASS**；EC-02…07、EC-09 仍 PENDING | cycle 3 = WP-C 回边执行 + `iteration_audit`（EC-02） |
 | 3 | PLAN-20261129-123（WP-C、WP-D） | `04aa2277` | `pytest tests/application/run_orchestration/test_back_edge_execution.py -q` ⇒ 7 passed；`pytest tests/api/test_run_detail_phases.py tests/api/test_artifacts_api.py -q` ⇒ 44 passed；`pytest tests/application tests/api -q` ⇒ 2612 passed / 5 skipped；`tsc --noEmit` 绿；ruff / format / mypy / 规模门全绿 | —（未推送；批次收口统一推送） | — | **EC-02 + EC-03 PASS**；EC-04…07、EC-09 仍 PENDING；`W-12` 两个触发值暂无生产者 | cycle 4 = WP-E 三层同账读面（EC-04） |
 | 4 | PLAN-20261129-123（WP-E） | `246f372a` | `pytest tests/api/test_run_loop_budget.py -q` ⇒ 8 passed（三层各自事实 + L1/L2 互换判红 + `ResourceType`/端口逐字 + 零计数器类）；`pytest tests/api -q` ⇒ 2288 passed / 4 skipped；`tsc --noEmit` 绿；ruff / format / mypy / 规模门全绿 | —（未推送；批次收口统一推送） | — | **EC-04 PASS**；EC-05…07、EC-09 仍 PENDING | cycle 5 = WP-F L1 重问有界且枚举（EC-06） |
+| 5 | PLAN-20261129-123（WP-F） | `763ef2e8` | `pytest tests/application/run_orchestration/test_reask_bounded_and_enumerated.py -q` ⇒ 8 passed（全部违约一次点名 / 声明 2 恰两问、声明 3 恰三问 / 缺省恰一问且原样返回 / 出厂唯一声明者）；`pytest tests/application/run_orchestration tests/contracts -q` ⇒ 2645 passed / 72 skipped；ruff / format / mypy / 规模门 / `validate_bundle` 全绿 | —（未推送；批次收口统一推送） | — | **EC-06 PASS**；EC-05、EC-07、EC-09 仍 PENDING | cycle 6 = WP-G `W-12` 真跑（EC-05） |
 
 ## 状态历史
 
@@ -275,6 +276,10 @@ EC 表见 frontmatter `exit_criteria`。设计见 `docs/architecture/NESTED_LOOP
   L1 = 合约 `max_attempts` / usage `attempt`，L2 = `max_iterations` 之和 / `iteration`−1，
   L3 = 程序 `max_runs` / run 序号；`ResourceType` 成员与 `BudgetLedger` 端口签名逐字钉住；
   本面零新类、零新计数器。
+- 2026-11-29（cycle 5）：EC-06 PASS。`TaskContract.reask`（缺省 `None` ⇒ 既有一次重问
+  逐字不变）；声明的上限按「重问次数」计，每次一次列出**全部**违约；用尽后以
+  `reask retries exhausted (max_retries=n)` 判失败（与「无进展」分开）。出厂只有
+  `research_manuscript` 声明 `max_retries: 2`（目录当前 43 份合约，其余 42 份无声明）。
 
 ## 残余与未覆盖范围
 
@@ -334,3 +339,4 @@ EC 表见 frontmatter `exit_criteria`。设计见 `docs/architecture/NESTED_LOOP
 | `ce76416f` | —（未推送；批次收口统一推送） | — | WP-B 编译期回边（Domain + schema + loader + 编译器 + 起跑链） |
 | `04aa2277` | —（未推送；批次收口统一推送） | — | WP-C + WP-D 回边执行 / `iteration_audit` / `iteration` 事件与读面 |
 | `246f372a` | —（未推送；批次收口统一推送） | — | WP-E 三层预算同账读面（DTO + 读面 + OpenAPI/types/e2e） |
+| `763ef2e8` | —（未推送；批次收口统一推送） | — | WP-F 有界且枚举的 L1 重问（Domain + schema + loader + session_run + 出厂声明） |
