@@ -1404,7 +1404,7 @@
       },
       {
         "path": ".cursor/plans/ALL_PLAN.md",
-        "sha256": "9069e093e352b8eff64acb091d7f701c6836b2dc"
+        "sha256": "e56df90be44a5657ecb6eab8eb83a0845738b741"
       },
       {
         "path": ".cursor/plans/archive/PLAN-20260810-001-cursor-governance-bootstrap.md",
@@ -1900,15 +1900,15 @@
       },
       {
         "path": ".cursor/plans/goals/GOAL-20261120-116-benchmark-parity-and-prd.md",
-        "sha256": "348d1b1a14c6295e748cdd1398d39e406e98061d"
+        "sha256": "816b4633e547cdebadfdcfba6528413e369d1c38"
       },
       {
         "path": ".cursor/plans/goals/GOAL-20261125-117-full-stack-catch-up.md",
-        "sha256": "ca3dcd2aaf49923955f578e72f1b24353763dad3"
+        "sha256": "810cd5df75251d03a2f00a4c3f8539e93b29f8bc"
       },
       {
         "path": ".cursor/plans/goals/GOAL-20261129-118-nested-research-loops.md",
-        "sha256": "9e1dbf80225d989525724cabaae7c42ddc0fcce0"
+        "sha256": "0d0abeb6d4e2750cbbf94bac6b0ce4689d40f200"
       },
       {
         "path": ".cursor/plans/goals/MAINLINE.md",
@@ -4708,7 +4708,7 @@
       },
       {
         "path": ".cursor/plans/rechecks/RECHECK-20261129-118-nested-loops.md",
-        "sha256": "c1e7f27ce7ab2b86edc8dcc05fb5fc7c8d5684ed"
+        "sha256": "fd6c42c8ea01cbd569861c4d4bf41ecdfb9cc7b2"
       },
       {
         "path": ".cursor/plans/research_console_全站重建_9c821507.plan.md",
@@ -6200,7 +6200,7 @@
       },
       {
         "path": ".cursor/plans/tasks/PLAN-20261129-123-nested-research-loops.md",
-        "sha256": "b43452576fe1409ddaeee7e5f4a9c4d96ca4cbfe"
+        "sha256": "0b85adff6009726f23eb4d542b9ff64becab96ee"
       },
       {
         "path": ".cursor/plans/控制台高保真重建_9be64bbc.plan.md",
@@ -21203,7 +21203,7 @@
         "sha256": "73d257d05a4ece925392ad6652f96bcbe0ed9152"
       }
     ],
-    "head": "8138e6c6ad1c043ab1b047cd54fee180ab9ec04e"
+    "head": "58531c9e9d228ed2b51e8ae15ead9c676794e170"
   },
   "fingerprint_before": {
     "files": [
@@ -22609,7 +22609,7 @@
       },
       {
         "path": ".cursor/plans/ALL_PLAN.md",
-        "sha256": "9069e093e352b8eff64acb091d7f701c6836b2dc"
+        "sha256": "e56df90be44a5657ecb6eab8eb83a0845738b741"
       },
       {
         "path": ".cursor/plans/archive/PLAN-20260810-001-cursor-governance-bootstrap.md",
@@ -23105,15 +23105,15 @@
       },
       {
         "path": ".cursor/plans/goals/GOAL-20261120-116-benchmark-parity-and-prd.md",
-        "sha256": "348d1b1a14c6295e748cdd1398d39e406e98061d"
+        "sha256": "816b4633e547cdebadfdcfba6528413e369d1c38"
       },
       {
         "path": ".cursor/plans/goals/GOAL-20261125-117-full-stack-catch-up.md",
-        "sha256": "ca3dcd2aaf49923955f578e72f1b24353763dad3"
+        "sha256": "810cd5df75251d03a2f00a4c3f8539e93b29f8bc"
       },
       {
         "path": ".cursor/plans/goals/GOAL-20261129-118-nested-research-loops.md",
-        "sha256": "9e1dbf80225d989525724cabaae7c42ddc0fcce0"
+        "sha256": "0d0abeb6d4e2750cbbf94bac6b0ce4689d40f200"
       },
       {
         "path": ".cursor/plans/goals/MAINLINE.md",
@@ -25913,7 +25913,7 @@
       },
       {
         "path": ".cursor/plans/rechecks/RECHECK-20261129-118-nested-loops.md",
-        "sha256": "c1e7f27ce7ab2b86edc8dcc05fb5fc7c8d5684ed"
+        "sha256": "fd6c42c8ea01cbd569861c4d4bf41ecdfb9cc7b2"
       },
       {
         "path": ".cursor/plans/research_console_全站重建_9c821507.plan.md",
@@ -27405,7 +27405,7 @@
       },
       {
         "path": ".cursor/plans/tasks/PLAN-20261129-123-nested-research-loops.md",
-        "sha256": "b43452576fe1409ddaeee7e5f4a9c4d96ca4cbfe"
+        "sha256": "0b85adff6009726f23eb4d542b9ff64becab96ee"
       },
       {
         "path": ".cursor/plans/控制台高保真重建_9be64bbc.plan.md",
@@ -42408,11 +42408,11 @@
         "sha256": "73d257d05a4ece925392ad6652f96bcbe0ed9152"
       }
     ],
-    "head": "8138e6c6ad1c043ab1b047cd54fee180ab9ec04e"
+    "head": "58531c9e9d228ed2b51e8ae15ead9c676794e170"
   },
   "green": true,
   "note": "见证绑定的是**跑门那一刻**的树。之后任何受判文件改动都会让 tests/tooling/test_m0_witness_matches_the_tree.py 判红（除非重跑本入口）。",
-  "ran_at_head": "8138e6c6ad1c043ab1b047cd54fee180ab9ec04e",
+  "ran_at_head": "58531c9e9d228ed2b51e8ae15ead9c676794e170",
   "terminal_line": "PASS: profile=m0; 23 deterministic checks",
   "tree_changed_during_the_run": false
 }
