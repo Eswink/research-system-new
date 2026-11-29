@@ -119,9 +119,10 @@ def _body() -> ProtocolBody:
     return ProtocolBody(text=_PROTOCOL, digest=Digest.of_bytes(_PROTOCOL.encode("utf-8")))
 
 
-def _run(*, program: bool = True) -> Any:
+def _run(*, program: bool = True, state: str = "FAILED") -> Any:
     return SimpleNamespace(
         id=ID(_RUN_ID),
+        state=state,
         protocol_body=_body(),
         program_id="prog-1" if program else None,
         program_index=3 if program else None,
@@ -254,6 +255,15 @@ def test_this_module_opens_no_counter_class() -> None:
         if isinstance(value, type) and value.__module__ == module.__name__
     ]
     assert defined == []
+
+
+def test_a_successful_run_is_not_reported_as_budget_exhausted() -> None:
+    """真跑实测（EC-07 第 1 次）：成功 run 在最后一次重入里通过 ⇒ 不是「耗尽停跑」。"""
+    dto = run_loop_budget_dto(_deps(), _run(state="SUCCEEDED"), _phases())
+    layers = _layers(dto)
+    assert layers[LAYER_TASK_RETRY].stop_reason is None
+    assert layers[LAYER_PHASE_ITERATION].stop_reason is None
+    assert layers[LAYER_PHASE_ITERATION].consumed == 2
 
 
 def test_the_stop_reason_vocabulary_keeps_the_other_three_distinct() -> None:

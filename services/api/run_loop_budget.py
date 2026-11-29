@@ -38,13 +38,25 @@ STOP_REASONS: tuple[str, ...] = (
 
 
 def _exhausted(limit: int | None, consumed: int | None) -> str | None:
-    """该层已达上限 ⇒ `budget_exhausted`；否则 `None`（不推测别的理由）。"""
+    """该层已达上限 ⇒ `budget_exhausted`（**层本身**的事实；L1/L2 另由终态收窄）。"""
     if limit is not None and limit > 0 and consumed is not None and consumed >= limit:
         return STOP_BUDGET_EXHAUSTED
     return None
 
 
-def _task_layer(deps: Any, run_id: str) -> LoopLayerDto:
+def _stopped(limit: int | None, consumed: int | None, state: str | None) -> str | None:
+    """L1/L2：只有**终态非成功**且达上限才是「预算耗尽停跑」。
+
+    成功 run 也可能恰好用满某相的重入次数（在最后一次重入里通过了）——那不是「耗尽
+    停跑」。GOAL-118 EC-07 第 1 次真跑实测：`phase_iteration` 在 `SUCCEEDED` 上报了
+    `budget_exhausted`，是读面在撒谎。
+    """
+    if state in (None, "SUCCEEDED", "RUNNING", "PAUSED"):
+        return None
+    return _exhausted(limit, consumed)
+
+
+def _task_layer(deps: Any, run_id: str, state: str | None) -> LoopLayerDto:
     rows = deps.projection.list_tasks(run_id) if deps.projection is not None else ()
     declared = [(contract.id, getattr(contract, "retry_policy", None)) for _task, contract in rows]
     limits = [
@@ -61,7 +73,7 @@ def _task_layer(deps: Any, run_id: str) -> LoopLayerDto:
         limit=limit,
         consumed=consumed,
         source=source,
-        stop_reason=_exhausted(limit, consumed),
+        stop_reason=_stopped(limit, consumed, state),
     )
 
 
@@ -101,18 +113,20 @@ def _phase_layer(run: Any, phases: list[Any] | None) -> LoopLayerDto:
             layer=LAYER_PHASE_ITERATION,
             source="no parseable frozen protocol body",
         )
-    limit = sum(value for _pid, value in declared) if declared else 0
+    limit = max(value for _pid, value in declared) if declared else 0
     consumed = None
     if phases is not None:
-        consumed = sum(max(item.iterations) - 1 for item in phases if item.iterations)
+        consumed = max(
+            (max(item.iterations) - 1 for item in phases if item.iterations), default=None
+        )
     source = "on_result=" + (",".join(f"{pid}<={value}" for pid, value in declared) or "none")
-    source += "; phase.started iterations"
+    source += f"; max reentries={consumed}"
     return LoopLayerDto(
         layer=LAYER_PHASE_ITERATION,
         limit=limit,
         consumed=consumed,
         source=source,
-        stop_reason=_exhausted(limit, consumed),
+        stop_reason=_stopped(limit, consumed, getattr(run, "state", None)),
     )
 
 
@@ -145,9 +159,10 @@ def _program_layer(deps: Any, run: Any) -> LoopLayerDto:
 
 def run_loop_budget_dto(deps: Any, run: Any, phases: list[Any] | None) -> LoopBudgetDto:
     """一次 run 的三层上限与消耗（只读；`phases` 复用同一次详情读面的结果）。"""
+    run_id, state = run.id.value, getattr(run, "state", None)
     return LoopBudgetDto(
         layers=[
-            _task_layer(deps, run.id.value),
+            _task_layer(deps, run_id, state),
             _phase_layer(run, phases),
             _program_layer(deps, run),
         ]
