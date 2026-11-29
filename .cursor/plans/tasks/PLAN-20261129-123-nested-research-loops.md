@@ -41,7 +41,7 @@ memory_entries: []
 
 ## 交付面（checkbox）
 
-- [ ] EC-01 编译期回边（五类拒绝 + `worst_case_phases` + `RoundLoop` 共存守卫）
+- [x] EC-01 编译期回边（五类拒绝 + `worst_case_phases` + `RoundLoop` 共存守卫）
 - [ ] EC-02 `iteration_audit` 制品（判词逐字 + 改动清单 + 依据）
 - [ ] EC-03 回边可观测（`phase.started/completed` 带 `iteration`）
 - [ ] EC-04 三层同账读面（零新 `ResourceType`、零新端口）
@@ -170,7 +170,7 @@ uv run --frozen --no-sync python -B tools/verify_goal118_closeout.py
 | ID | 对应项 | 类型 | 引用或命令 | 结果 |
 | --- | --- | --- | --- | --- |
 | EV-00 | 建档 | doc | `docs/architecture/NESTED_LOOPS.md` | 三层定义 + 五类拒绝 + 零新计数器 |
-| EV-01 | EC-01 | test | `tests/contracts/` 回边编译期判据 | 待填 |
+| EV-01 | EC-01 | test | `tests/contracts/test_protocol_back_edges.py` | PASS（11 passed；五类拒绝各一点名；最坏相数 6/64/66 手算对齐；digest 随上限变） |
 | EV-02 | EC-02 | test | `iteration_audit` 制品 + 差异对账 | 待填 |
 | EV-03 | EC-03 | test | `phase.started` 的 `iteration` | 待填 |
 | EV-04 | EC-04 | test | 三层读面 + `ResourceType` 成员不变 | 待填 |
@@ -192,6 +192,7 @@ uv run --frozen --no-sync python -B tools/verify_goal118_closeout.py
 
 - 2026-11-29：建档（按用户四项拍板：三层固定回路 / 协议声明式 / 结构+真实读数 / 允许引用逆向片段）。
 - 2026-11-29：WP-A + WP-I 完成 ⇒ EC-08 PASS（逆向包结构证据 + 四对象五维对照 + 路径核对判据）。
+- 2026-11-29：WP-B 完成 ⇒ EC-01 PASS（`on_result` schema/Domain/loader + 五类编译期拒绝 + `worst_case_phases` 进语义摘要）。
 
 ## 影响报告
 

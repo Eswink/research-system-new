@@ -47,7 +47,7 @@ exit_criteria:
       `tests/contracts/` 新增编译期判据：合法回边编译零 finding 且 `worst_case_phases`
       与手算一致；五类非法各一条反证臂，按压后恰红并点名；`RoundLoop` 的既有判据全绿
       （行为逐字不变）。
-    status: PENDING
+    status: PASS
   - id: EC-02
     criterion: >-
       **`iteration_audit` 制品**：每次 L2 迭代产出 `iteration_audit`（JSON 落 canonical）：
@@ -247,6 +247,7 @@ EC 表见 frontmatter `exit_criteria`。设计见 `docs/architecture/NESTED_LOOP
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | （建档，无子 PLAN） | 见「CI 台账」 | 治理 `validate.py` 绿；记录面判据绿 | 见「CI 台账」 | — | EC-01…09 全 PENDING | cycle 1 = 逆向包结构 + EC-08 素材 |
 | 1 | PLAN-20261129-123（WP-A、WP-I） | `2dd22c4f` `76d0dd61` | `pytest tests/tooling/test_goal118_loop_landscape_sources.py -q` ⇒ 6 passed；`ruff check` / `ruff format --check` / `mypy` 均绿；Apevon 小节引用的 16 条包内路径在本机解压包内 16/16 存在 | —（未推送；批次收口统一推送） | — | **EC-08 PASS**；EC-01…07、EC-09 仍 PENDING | cycle 2 = WP-B 编译期回边（EC-01 地基） |
+| 2 | PLAN-20261129-123（WP-B） | `ce76416f` | `pytest tests/contracts/test_protocol_back_edges.py -q` ⇒ 11 passed（五类拒绝各一条反证臂 + 最坏相数手算 + digest）；`pytest tests/contracts tests/application/run_orchestration -q` ⇒ 1127 passed / 72 skipped；ruff / format / mypy / 规模门全绿 | —（未推送；批次收口统一推送） | — | **EC-01 PASS**；EC-02…07、EC-09 仍 PENDING | cycle 3 = WP-C 回边执行 + `iteration_audit`（EC-02） |
 
 ## 状态历史
 
@@ -258,6 +259,10 @@ EC 表见 frontmatter `exit_criteria`。设计见 `docs/architecture/NESTED_LOOP
   `.cursor/plans/goals/evidence/GOAL-20261129-118-reverse-pack-structure.md`；
   对照文档 `docs/research/nested-loop-landscape-2026-11-29.md`（四对象 × 五维）
   与定向判据 `tests/tooling/test_goal118_loop_landscape_sources.py` 同轮落树。
+- 2026-11-29（cycle 2）：EC-01 PASS。`ProtocolPhase.on_result` + schema `$defs.phaseBackEdge`；
+  编译期五类拒绝（未知目标 / 非上游 / 缺或非正 `max_iterations` / 最坏相数超
+  `MAX_PROTOCOL_PHASES` / 与装配面 `RoundLoop` 共存）；`worst_case_phases` 进
+  `CompiledRunPlan` 与语义摘要；起跑链把 `deps.round_loops` 带进编译守卫。
 
 ## 残余与未覆盖范围
 
@@ -309,3 +314,4 @@ EC 表见 frontmatter `exit_criteria`。设计见 `docs/architecture/NESTED_LOOP
 | `37be1a63` | —（未推送；批次收口统一推送） | — | 建档提交：GOAL + 子 PLAN + `NESTED_LOOPS.md` + `docs/INDEX.md`（触 `docs/` ⇒ 非 record-only，必须进台账） |
 | `2dd22c4f` | —（record-only：只改 `.cursor/`，不欠台账） | — | WP-A 逆向包结构证据 |
 | `76d0dd61` | —（未推送；批次收口统一推送） | — | WP-I 对照文档 + EC-08 判据 + `docs/INDEX.md` |
+| `ce76416f` | —（未推送；批次收口统一推送） | — | WP-B 编译期回边（Domain + schema + loader + 编译器 + 起跑链） |
