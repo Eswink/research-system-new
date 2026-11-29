@@ -31,7 +31,7 @@ verify_paths:
 
 - EC-01…EC-08 全 PASS，各自有定向判据或真跑证据；EC-05 的前向/反向与 EC-07 的 15 次读数
   都来自真实中转站的免费模型（无付费调用）。
-- EC-09 在独立审计时是 **PENDING**（未跑 m0/witness、未 push、无 run id），收口动作在
+- EC-09 在独立审计时**尚未执行**（未跑 m0/witness、未 push、无 run id），收口动作在
   本文件落树后执行；不把「准备」读成「完成」。
 - **独立审计（只读子代理）判 PASS_WITH_WARNINGS、0 条 FAIL 级发现**；10 条警告已逐条处置：
   2 条产品口径缺陷（L2 用 max 而非和；MAINLINE 旧分类）**已修**，1 条证据误用**已标注**，
@@ -52,7 +52,7 @@ verify_paths:
 | 6 | EC-06 L1 重问有界且枚举 | `test_reask_bounded_and_enumerated.py` 8 passed；一次列出全部违约；声明 2/3 恰两/三问，缺省恰一问；43 份合约仅 `research_manuscript` 声明 `max_retries: 2` | PASS |
 | 7 | EC-07 同源完成率 | `python -I` 复核 15 条：分母 15、分子 4、`arrival_rate=0.266667`、`definition` 与 GOAL-117 `rerun2` 逐字相同、`retmax=20`；失败分类见下 | PASS（有警告 A-1） |
 | 8 | EC-08 竞品回路对照 | 四对象 × 五维齐全；`test_goal118_loop_landscape_sources.py` 6 passed（含删小节/删维度/未知路径/清空路径/删 URL 按压）；本机逆向包 16/16 路径存在 | PASS |
-| 9 | EC-09 收口 | 记录定稿 → 全量 m0 + witness → 一次批次 push → tip CI 八 job 终态 + 台账 run id → 两树 `sha256` → 本验证器 0 FAIL | PENDING（收口批次执行中） |
+| 9 | EC-09 收口 | 记录定稿 → 全量 m0 + witness → 一次批次 push → tip CI 八 job 终态 + 台账 run id → 两树 `sha256` → 本验证器 0 FAIL | 收口批次执行中（本文件落树后回填） |
 
 收口验证器：`uv run --frozen --no-sync python -B tools/verify_goal118_closeout.py --root .
 --verdict-only` —— 本文件落树前只有两条记录面 FAIL（RECHECK 不存在 / `latest_recheck=null`）；
@@ -96,9 +96,9 @@ verify_paths:
 **不预设提升**：与 GOAL-117 `rerun2`（`retmax=3` 的 14/15）不是同一配置，不得并列比较。
 读数发生在 `ab3aa6aa`（L2 读面修复）之前 ⇒ evidence 的 `runs[].loop_budget` 是**修复前读数**
 （A-1），文件已加 `loop_budget_readings_note`；`arrival_rate` 不受影响，但该字段不得当
-EC-04 的 live 证据。运行时的模型层级（评审 B=`iceman`、作者=`iceman`）已登记在
-`role_bindings_at_run_time`；读数之后为恢复作者独立性把评审 B 改到 `beam-free`
-（`role_bindings_now`），**不改读数本身**。
+EC-04 的 live 证据。运行时的模型层级（评审 A=`hungerg`、评审 B=`iceman`、作者=`iceman`）已登记在
+`role_bindings_at_run_time`；读数之后为恢复作者独立性把评审 A 改到 `beam-free`、
+评审 B 改到 `hungerg-free`（`role_bindings_now`），**不改读数本身**。
 
 ## 警告（独立审计的发现与处置）
 
@@ -113,6 +113,7 @@ EC-04 的 live 证据。运行时的模型层级（评审 B=`iceman`、作者=`i
 | A-7 | `task_contracts.yaml` 注释写「其余 33 份」，实际 42 份 | **已修**：33 → 42 |
 | A-8 | `before_snapshot` 保存上一版完整制品文本，需说明 §10 边界 | 设计文档新增边界段：canonical 重算材料，不是 tracing/metrics 导出，单件上限 256 KiB |
 | A-9 | `7e24cb33` 改了三份旧 GOAL 的断言集 | 只做「落点随模块拆分」与「零价集合随上游变化」同步，语义未改；`goal038`/`goal087` 保留原事实，`goal108` 的零价集合更新为当日实查的四个；当前树三道旧断言集 0 判负 |
+| A-11 | m0 抓到 `test_two_models_judge_the_same_artifact` 依赖评审模型的**字母序**（`sorted(by_model)[0]` 曾被隐含当作 PASS 方） | 未改测试：把评审 A/B 的目标改为 `beam` / `hungerg`（四角色仍互异），恢复原有序关系；测试断言一字未动 |
 | A-10 | 缺「无重入 ⇒ 零审计」与「缺省重问字节相同」的显式用例 | 未在本轮补；代码路径正确（审计只在 `_reenter` 写、缺省重问路径逐字保留），登记为测试缺口 |
 
 **残余（GOAL 正文 `W-1`…`W-16` 为准）**：本轮新增/承接的实质残余是

@@ -293,7 +293,8 @@ EC 表见 frontmatter `exit_criteria`。设计见 `docs/architecture/NESTED_LOOP
   「代码/配置演进、判据语义不变」）：① `goal038` / `goal087` 的资产标记随 `phase_runner`
   模块拆分改指 `phase_deps` / `phase_failures`；② `goal108` 的零价集合由 `longcat` 更新为
   `hungerg`（2026-11-30 实查），并因 `beam-free` 恢复可用把评审 B 从 `iceman` 改到 `beam`
-  —— 恢复「创新点作者独立于两位评审」这条未放宽的不变量；③ 收口验证器的阶梯行从「复检」
+  —— 恢复「创新点作者独立于两位评审」这条未放宽的不变量（最终 A=beam / B=hungerg）；
+  ③ 收口验证器的阶梯行从「复检」
   改指「迭代」域（初版按上一轮形状误指）。另修正 EC-07 evidence 的 `model_tier`
   （采集脚本抄了旧名单；按运行时配置改正并登记 `role_bindings_at_run_time`）。
 - 2026-11-30（收口审计后）：独立只读审计判 **PASS_WITH_WARNINGS、0 FAIL**；按发现修
@@ -364,8 +365,9 @@ EC 表见 frontmatter `exit_criteria`。设计见 `docs/architecture/NESTED_LOOP
   `beam-free` 本区域 403 ⇒ 用户拍板把层级重映射到 `hungerg-free` / `iceman-contributor-free`；
   **2026-11-30 复测** `beam-free` 带 `x-opencode-session` 返回 200 且 `tool_calls` 正常
   （403 不复现）⇒ 零价四模型当前都可用。为恢复「创新点作者独立于写作组与两位评审」这条
-  **未放宽**的不变量，评审 B 从 `iceman` 改落 `beam`（作者仍 `iceman`，见 PRD §5.1 的
-  非 ZDR 事实）。EC-07 的 15 次读数**运行时的**层级是「评审 B=iceman」（见 evidence 的
+  **未放宽**的不变量，最终层级 = 写作组 `hy4` / 评审 A `beam` / 评审 B `hungerg` /
+  创新点评审 `beam`（与 A 同目标，既有放宽）/ 创新点作者 `iceman`（PRD §5.1 的非 ZDR 事实）。
+  EC-07 的 15 次读数**运行时的**层级是「评审 A=hungerg、评审 B=iceman」（见 evidence 的
   `role_bindings_at_run_time`），读数之后评审 B 改为 beam ⇒ **读数必须连同 tier 读**，
   且该换模发生在读数之后、不改读数本身。`hungerg-free` 仍是「限时免费」。
 - `W-16`（**本轮实测**）L2 重入的**断点**未覆盖：重入任务在进程内以新 id/幂等键生成，
@@ -414,3 +416,5 @@ EC 表见 frontmatter `exit_criteria`。设计见 `docs/architecture/NESTED_LOOP
 | `c970332b` | —（未推送；批次收口统一推送） | — | L2 聚合改为各相求和（独立审计 A-2 的真缺陷） |
 | `fb576c1f` | —（未推送；批次收口统一推送） | — | 迭代快照的 §10 边界 + 合约注释计数修正 |
 | `ad29ecbc` | —（未推送；批次收口统一推送） | — | 验证器清单随注册后仍在 450 行规模门内（topic 形状修整，零断言变化） |
+| `55918e36` | —（未推送；批次收口统一推送） | — | `PhaseStep` 显式再导出 + 评审层级最终落定（A=beam / B=hungerg） |
+| `223ad87f` | —（未推送；批次收口统一推送） | — | web e2e 夹具的 loop_budget 行换行（prettier，零语义变化） |
