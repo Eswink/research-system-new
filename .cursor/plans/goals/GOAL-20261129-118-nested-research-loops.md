@@ -108,7 +108,7 @@ exit_criteria:
       证据 JSON `.cursor/plans/goals/evidence/GOAL-20261129-118-completion.json`：
       `runs` 长度 == 15、`arrival_rate` 由文件现算；
       反证：换任务 / 改分母 / 改 `reached_report` 口径 ⇒ 红。
-    status: PENDING
+    status: PASS
   - id: EC-08
     criterion: >-
       **竞品回路对照**：`docs/research/nested-loop-landscape-2026-11-29.md`，
@@ -252,6 +252,7 @@ EC 表见 frontmatter `exit_criteria`。设计见 `docs/architecture/NESTED_LOOP
 | 4 | PLAN-20261129-123（WP-E） | `246f372a` | `pytest tests/api/test_run_loop_budget.py -q` ⇒ 8 passed（三层各自事实 + L1/L2 互换判红 + `ResourceType`/端口逐字 + 零计数器类）；`pytest tests/api -q` ⇒ 2288 passed / 4 skipped；`tsc --noEmit` 绿；ruff / format / mypy / 规模门全绿 | —（未推送；批次收口统一推送） | — | **EC-04 PASS**；EC-05…07、EC-09 仍 PENDING | cycle 5 = WP-F L1 重问有界且枚举（EC-06） |
 | 5 | PLAN-20261129-123（WP-F） | `763ef2e8` | `pytest tests/application/run_orchestration/test_reask_bounded_and_enumerated.py -q` ⇒ 8 passed（全部违约一次点名 / 声明 2 恰两问、声明 3 恰三问 / 缺省恰一问且原样返回 / 出厂唯一声明者）；`pytest tests/application/run_orchestration tests/contracts -q` ⇒ 2645 passed / 72 skipped；ruff / format / mypy / 规模门 / `validate_bundle` 全绿 | —（未推送；批次收口统一推送） | — | **EC-06 PASS**；EC-05、EC-07、EC-09 仍 PENDING | cycle 6 = WP-G `W-12` 真跑（EC-05） |
 | 6 | PLAN-20261129-123（WP-G） | `dd4dbb1a` `d6247f3d` `1a24e477` `8f826f58` `8dd1d3ca` `af7ce9df` `71262799` `51a43be0` `6c65a966` | 真跑前向（attempt 12）`SUCCEEDED`：`report` 首判负 `reference [13..19] is never cited` ⇒ 回边 ⇒ 第二版闭合 ⇒ SUCCEEDED；`iteration_audit:report:2` trigger=`gate_rejected`、判词逐字、changes 非空；反向（草稿去掉 `on_result`）`FAILED`，失败相 `report`、无审计。定向套件：`tests/application/run_orchestration` 等 2000+ passed；ruff / format / mypy / 规模门全绿 | —（未推送；批次收口统一推送） | — | **EC-05 PASS**；EC-07、EC-09 仍 PENDING；真跑抓到并修复三处真实缺陷（终态任务复用 / 多版制品裁决 / 装配登记冲突）+ 检索窗口与模型层级适配 | cycle 7 = WP-H 同源 15 次读数（EC-07） |
+| 7 | PLAN-20261129-123（WP-H） | `ab3aa6aa` | `pytest scratch` 不适用；读数脚本 `scratch/goal118_completion_15.py`（独立库、`retmax=20`、`declared_order` 写死、分母 15）⇒ **4/15 = 0.266667**；失败 10 次在 `report`（引用闭合，逐字判词在 `failure_events`）、2 次在 `manuscript`（`reask retries exhausted`）；读数由 `scratch/fix_completion_reached.py` 按 `state + report_length` 重算（采集脚本 v1 把「报告制品在场」误当 reached，已修）；`verify_goal118_closeout.py` 的 EC-07 断言全 PASS | —（未推送；批次收口统一推送） | — | **EC-07 PASS**（读数 4/15，不预设提升；较 GOAL-117 `rerun2` 的 14/15 是**不同 retmax**，不可直接比）；EC-09 收口中 | cycle 8 = 收口（RECHECK + m0/witness + 批次 push + CI + 台账） |
 
 ## 状态历史
 
@@ -324,6 +325,12 @@ EC 表见 frontmatter `exit_criteria`。设计见 `docs/architecture/NESTED_LOOP
   首跑上下文仍 12 条、**重入后缀**扩到全部检索条目（判词点名的条目首跑看不到）；
   上游免费模型集合变更（`beam-free` 区域 403 / `longcat-2.5-free` 弃用）经用户 2026-11-29
   拍板改落到 `hungerg-free` / `iceman-contributor-free`。
+
+- 2026-11-30（cycle 7）：EC-07 PASS（同源读数）。15 次（3 方向 × 5、独立 SQLite、`retmax=20`、
+  分母固定 15）⇒ **4/15 = 0.266667**。失败形态如实分类：10 次 `report` 引用闭合（判词逐字落
+  `failure_events`）、2 次 `manuscript` 的 `reask retries exhausted`（L1 重问用尽）、`state`
+  统计 4 SUCCEEDED / 11 FAILED。**不预设提升**：该读数与 GOAL-117 `rerun2`（`retmax=3` 的
+  14/15）不是同一配置，不得并列比较。
 - `W-13`（**本轮实测**）L2 回边与 `COMPLETE_THEN_JUDGE` 面板的交互未定义：
   `_run_group_task` 在 `step.rejected` 时先停组，早于组末 `panel_rejection` —— 若某协议在
   评审相声明 `on_result`，第一位判负者会先触发回边、第二位评审者不执行。本轮协议未这样
@@ -372,3 +379,4 @@ EC 表见 frontmatter `exit_criteria`。设计见 `docs/architecture/NESTED_LOOP
 | `71262799` | —（未推送；批次收口统一推送） | — | 整个重入后缀加宽（revision 同源） |
 | `51a43be0` | —（未推送；批次收口统一推送） | — | 判据函数规模门修复 |
 | `6c65a966` | —（未推送；批次收口统一推送） | — | 设计文档：证据窗口与制品谱系 |
+| `ab3aa6aa` | —（未推送；批次收口统一推送） | — | EC-04 读面如实性：成功 run 不报 budget_exhausted |
