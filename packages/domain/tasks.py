@@ -223,6 +223,22 @@ class MemoryExportSpec:
 
 
 @dataclass(frozen=True, slots=True)
+class ReaskSpec:
+    """交付物**形状违约**时的有界重问声明（GOAL-20261129-118 EC-06）。
+
+    缺省（`reask is None`）⇒ 既有行为：**恰一次**重问，第二次仍违约就原样返回、由下游
+    验收门判负（逐字不变）。声明在场 ⇒ 上限 = `max_retries`（重问次数，`>= 1`），
+    每次重问**一次列出全部**形状违约，用尽后以「重试耗尽」点名失败（与「无进展」分开）。
+    """
+
+    max_retries: int = 1
+
+    def __post_init__(self) -> None:
+        if self.max_retries < 1:
+            raise ValueError("reask max_retries must be >= 1")
+
+
+@dataclass(frozen=True, slots=True)
 class TaskContract:
     id: str
     version: str
@@ -254,6 +270,8 @@ class TaskContract:
     #: `report` 的排他校验；声明只给编排层「以 `curator_approved=True` 代表合约提交」
     #: 的授权，记忆门本身不放宽。缺省 `None` ⇒ 不晋升（既有行为逐字不变）。
     memory_export: MemoryExportSpec | None = None
+    #: GOAL-20261129-118 EC-06：交付物形状违约的有界重问（缺省 `None` ⇒ 既有的一次）。
+    reask: ReaskSpec | None = None
 
     def failure_policy_view(self) -> FailurePolicyView:
         """这份契约声明的失败策略**实际被消费**的部分（GOAL-004 cycle 3 = EC-03）。

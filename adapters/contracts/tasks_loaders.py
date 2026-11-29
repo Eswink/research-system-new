@@ -26,6 +26,7 @@ from packages.domain.tasks import (
     ExperimentExecutionSpec,
     HandoffBundle,
     MemoryExportSpec,
+    ReaskSpec,
     ReportAssemblySpec,
     RetryPolicy,
     TaskContract,
@@ -120,6 +121,7 @@ def load_task_contracts(relative_path: str) -> dict[str, TaskContract]:
             report=_load_report(raw.get("report")),
             audit=_load_audit(raw.get("audit")),
             memory_export=_load_memory_export(raw.get("memory_export")),
+            reask=_load_reask(raw.get("reask")),
         )
     return collection
 
@@ -182,6 +184,18 @@ def _load_audit(raw: object) -> AuditSpec | None:
             int(raw["timeout_seconds"]) if raw.get("timeout_seconds") is not None else None
         )
     )
+
+
+def _load_reask(raw: object) -> ReaskSpec | None:
+    """GOAL-20261129-118 EC-06：`reask` 声明（缺省 `None` ⇒ 既有的一次重问）。"""
+    if raw is None:
+        return None
+    if not isinstance(raw, dict):
+        raise ContractLoadError(f"reask must be a mapping, got {raw!r}")
+    unknown = sorted(set(raw) - {"max_retries"})
+    if unknown:
+        raise ContractLoadError(f"unsupported reask keys: {', '.join(unknown)}")
+    return ReaskSpec(max_retries=int(raw.get("max_retries", 1)))
 
 
 def _load_memory_export(raw: object) -> MemoryExportSpec | None:

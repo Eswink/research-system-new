@@ -1259,6 +1259,11 @@ task_contracts:
     # （授权来源就是本声明；`gate.py` 的 `_CURATOR_TIERS` 与 curator 判定逐字未动）。
     memory_export:
       tier: PROJECT
+    # GOAL-20261129-118 EC-06：**有界重问**（出场唯一声明者；其余 33 份缺省 `None`
+    # ⇒ 既有的一次重问逐字不变）。`max_retries: 2` 允许两次重问；每次重问**一次列出
+    # 全部**形状违约；用尽后以「重试耗尽（max_retries=2）」点名失败，与「无进展」分开。
+    reask:
+      max_retries: 2
 
   # GOAL-20261029-100 EC-02：**投稿决策**的交付物契约（`editorial` 相）。
   #

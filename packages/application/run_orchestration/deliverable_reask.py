@@ -102,28 +102,43 @@ def _cite_violation(name: str, payload: Mapping[str, Any]) -> str | None:
     )
 
 
-def structural_violation(
+def structural_violations(
     contract_id: str, structured_output: Mapping[str, Any] | None
-) -> str | None:
-    """交付物违反声明形状 ⇒ 一句**可交给模型的原因**；不违约 / 本模块不管 ⇒ `None`。"""
+) -> tuple[str, ...]:
+    """交付物违反声明形状 ⇒ **全部**违约原因（GOAL-118 EC-06：一次点名全部）。
+
+    缺块与「Results 无引用」是两条独立事实：两块都缺时两件都要点名（只报首个会让
+    下一次重问又撞同一堵墙 —— GOAL-117 的 `W-9`）。
+    """
     required = REQUIRED_BLOCKS.get(contract_id)
     if required is None:
-        return None
+        return ()
     blocks = _blocks(_model_text(structured_output))
-    for name in required:
-        if _block_value(blocks, name) is None:
-            return (
-                f"the reply carries no `{name}` block. Every task in this phase has to end with "
-                f"a fenced JSON block named `{name}`, exactly in the shape the task text shows."
-            )
+    violations: list[str] = []
+    missing = [name for name in required if _block_value(blocks, name) is None]
+    if missing:
+        names = ", ".join(f"`{name}`" for name in missing)
+        violations.append(
+            f"the reply is missing these required blocks: {names}. Every task in this phase "
+            "has to end with fenced JSON blocks with exactly those names, in the shape the "
+            "task text shows."
+        )
     cite_block = RESULTS_MUST_CITE.get(contract_id)
     if cite_block is not None:
         payload = _block_payload(blocks, cite_block)
         if payload is not None:
             violation = _cite_violation(cite_block, payload)
             if violation is not None:
-                return violation
-    return None
+                violations.append(violation)
+    return tuple(violations)
+
+
+def structural_violation(
+    contract_id: str, structured_output: Mapping[str, Any] | None
+) -> str | None:
+    """一次性可交给模型的**全部**原因（以 `; ` 连接）；不违约 / 本模块不管 ⇒ `None`。"""
+    violations = structural_violations(contract_id, structured_output)
+    return "; ".join(violations) if violations else None
 
 
 def manuscript_keys_are_the_contract_keys() -> tuple[str, ...]:
@@ -136,4 +151,5 @@ __all__ = [
     "RESULTS_MUST_CITE",
     "manuscript_keys_are_the_contract_keys",
     "structural_violation",
+    "structural_violations",
 ]

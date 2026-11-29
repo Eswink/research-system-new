@@ -23,6 +23,7 @@ from packages.application.ports.agent_runtime import (
 from packages.application.run_orchestration import session_prompts
 from packages.application.run_orchestration.deliverable_reask import structural_violation
 from packages.domain.memory import ContextSnapshot
+from packages.domain.session_state import AgentSessionState
 from packages.domain.tasks import ResearchTask, TaskContract
 
 if TYPE_CHECKING:  # 只借类型：`SessionSpecContext` 定义在 task_executor（本模块的调用方）
@@ -82,19 +83,48 @@ def reask_if_unusable(  # noqa: PLR0913 - 与 run_session 同参 + 上一版结�
     trace_id: str,
     first: AgentSessionResult,
 ) -> AgentSessionResult:
-    """交付物**违反它自己声明的形状** ⇒ 再问**一次**（W-6；不循环、不改判据）。
+    """交付物**违反它自己声明的形状** ⇒ 有界重问（GOAL-118 EC-06；不改判据）。
 
-    上限**恰为一次**：「重问」不是重试策略（那由 `retry_policy` 管，且只覆盖瞬时失败），
-    它只把「上一版为什么会被汇编器拒绝」交给同一个任务、同一个角色/模型，让模型自己修
-    形状。第二次仍违约 ⇒ 返回第二次的结果，下游照旧失败并点名。
+    - **未声明**（`contract.reask is None`）：既有行为**逐字不变** —— 恰一次重问，
+      第二次仍违约就原样返回，下游照旧失败并点名；
+    - **已声明**：最多 `max_retries` 次重问，每次把**全部**违约原因交给同一个任务、
+      同一个角色/模型；用尽后仍违约 ⇒ 返回**失败**结果并点名
+      `reask retries exhausted (max_retries=n)`（与「无进展」是两条不同的停止理由）。
+
+    「重问」不是重试策略（那由 `retry_policy` 管，只覆盖瞬时失败）。
     """
-    if first.status != "SUCCEEDED":
-        return first
-    violation = structural_violation(contract.id, first.structured_output)
-    if violation is None:
-        return first
-    corrected = replace(spec_context, correction_prompt=violation)
-    return run_session(runtime, task, contract, corrected, trace_id)
+    reask = contract.reask
+    if reask is None:
+        if first.status != "SUCCEEDED":
+            return first
+        violation = structural_violation(contract.id, first.structured_output)
+        if violation is None:
+            return first
+        corrected = replace(spec_context, correction_prompt=violation)
+        return run_session(runtime, task, contract, corrected, trace_id)
+    current = first
+    for _ in range(reask.max_retries):
+        if current.status != "SUCCEEDED":
+            return current
+        violation = structural_violation(contract.id, current.structured_output)
+        if violation is None:
+            return current
+        current = run_session(
+            runtime,
+            task,
+            contract,
+            replace(spec_context, correction_prompt=violation),
+            trace_id,
+        )
+    if current.status == "SUCCEEDED":
+        violation = structural_violation(contract.id, current.structured_output)
+        if violation is not None:
+            return replace(
+                current,
+                status=AgentSessionState.State.FAILED,
+                message=(f"reask retries exhausted (max_retries={reask.max_retries}): {violation}"),
+            )
+    return current
 
 
 def _context_snapshot(spec_context: SessionSpecContext) -> ContextSnapshot | None:

@@ -114,6 +114,9 @@
     },
     "audit": {
       "$ref": "#/$defs/auditExecution"
+    },
+    "reask": {
+      "$ref": "#/$defs/reaskSpec"
     }
   },
   "$defs": {
@@ -304,6 +307,17 @@
       "additionalProperties": false,
       "properties": {
         "timeout_seconds": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "reaskSpec": {
+      "description": "GOAL-20261129-118 EC-06: bounded re-ask after a deliverable violates its own declared shape. Absent = the existing single re-ask (verbatim). Each re-ask names all shape violations at once; exhaustion fails with a retry-exhausted message distinct from no-progress.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "max_retries": {
           "type": "integer",
           "minimum": 1
         }
