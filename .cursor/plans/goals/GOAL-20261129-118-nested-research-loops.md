@@ -1,0 +1,299 @@
+---
+id: GOAL-20261129-118
+slug: nested-research-loops
+title: 嵌套回路——一个 run 内的「评估 → 改 → 再评」，三层预算同账且回边可观测
+status: ACTIVE
+created_at: 2026-11-29
+updated_at: 2026-11-29
+owners:
+  - root-agent
+latest_recheck: null
+budget:
+  max_cycles: 30
+  per_cycle_minutes: 180
+  no_progress_stop_cycles: 2
+authorization:
+  source: user-request
+  ref: >-
+    序 86（GOAL 号 118）。用户 2026-11-29 四项拍板：
+    ① **三层固定回路**（L3 program 推进 / **L2 run 内评改重跑** / L1 任务重试），
+    **不引入树搜索**；
+    ② **协议/合约声明式落地**（深零 migration：**不新增域实体、不改 Canonical State 表结构**；
+    只在协议/合约上加**带缺省值的可选声明字段**，旧文档解码后行为逐字不变）；
+    ③ 成功 = **结构成立 + 同源真实读数**，**不预设分数提升**（低了如实记，不调阈值）；
+    ④ **ApevonScience 逆向包允许引用片段**（但只解到 gitignored 的 `scratch/`、
+    **不执行其中任何脚本**、引用逐条标源、**不复制可执行代码**）。
+    沿用用户 2026-10-29 全权限预授权；**本地优先 · 批次推送**：每 cycle 只跑本地门，
+    push 与 CI 只在收口时做**一次**批次并**回填 run id**（上轮 `P3` 不得重演）。
+    push-to-main-for-CI：只推 main、不 force、不重写历史、不推旁支。
+  prior_goal: GOAL-20261125-117
+  design_doc: docs/architecture/NESTED_LOOPS.md
+  reverse_pack: .cursor/plans/goals/evidence/GOAL-20261129-118-reverse-pack-structure.md（只记结构，不放入原文）
+objective: >-
+  给系统补上缺失的中间回路：让一个 run 在**验收判负之后**能拿判词回去改一次再评，
+  把「三层预算（L1 任务重试 / L2 迭代 / L3 跨 run）」记进同一本账，并把「这是第几次」
+  做成可观测事实；同时用 `W-12`（引用闭合失败）作为第一个真实受益场景。
+exit_criteria:
+  - id: EC-01
+    criterion: >-
+      **回边声明进编译期**：协议 YAML 支持 `on_result: {when, goto, max_iterations}`；
+      `when` 只接受闭集（`gate_rejected` / `audit_incomplete` / `review_unavailable`），
+      且一次失败只命中一条；`max_iterations >= 1`；编译产物带 `worst_case_phases` 并进语义摘要；
+      **五类非法逐一点名拒绝**：未知目标 / 非上游目标 / 缺或非法的 `max_iterations` /
+      最坏相数超 `MAX_PHASES`（64）/ 与装配面 `RoundLoop` 共存。
+      既有 `RoundLoop` 是**前向重复**（`converged_no_new_ids`，覆盖全部相、不可嵌套），
+      本轮不把它改成回边，也不让两套回路同时驱动一次 run。
+    verify: >-
+      `tests/contracts/` 新增编译期判据：合法回边编译零 finding 且 `worst_case_phases`
+      与手算一致；五类非法各一条反证臂，按压后恰红并点名；`RoundLoop` 的既有判据全绿
+      （行为逐字不变）。
+    status: PENDING
+  - id: EC-02
+    criterion: >-
+      **`iteration_audit` 制品**：每次 L2 迭代产出 `iteration_audit`（JSON 落 canonical）：
+      `phase_id` / `iteration` / `trigger` / `verdict_id` / `verdict_text`（逐字原文）/
+      `changes`（本轮改动的段落与引用）/ `basis`。
+      **判的是「改动可复核」，不是「改对了」**。
+    verify: >-
+      一次真实 L2 迭代后制品在场且可从读面取回；`changes` 与两次制品的内容差异对得上；
+      反证：摘掉制品 ⇒ 判据红；把 `changes` 恒置空 ⇒ 红。
+    status: PENDING
+  - id: EC-03
+    criterion: >-
+      **回边可观测**：`phase.started` / `phase.completed` 载荷增加 `iteration`（从 1 开始），
+      **不新造事件名**；读面能把「同一相进入 3 次」与「3 个不同相」区分开。
+    verify: >-
+      定向判据：同一 `phase_id` 回边一次 ⇒ 两条 `phase.started`，`iteration` 分别为 1 / 2；
+      反证：把 `iteration` 写成常量 ⇒ 判据红。
+    status: PENDING
+  - id: EC-04
+    criterion: >-
+      **三层预算同一本账**：一次 run 的读面能同时读到 L1（任务 `max_attempts`）/
+      L2（相 `max_iterations`）/ L3（程序 `max_runs`）**三层上限与消耗**；消耗从既有事实
+      聚合（L1 = usage 的 `attempt`；L2 = `phase.started` 的 `iteration`；L3 = 程序 run 序号），
+      **不新增 `ResourceType`、不改 `BudgetLedger` 端口**；任一层超限时停止理由逐层点名，
+      且与「无进展」「人工闸门」「判负终止」不混用。
+    verify: >-
+      读面判据断言三层字段在场且消耗等于实际发生次数；
+      反证：新增 `ResourceType` 成员 ⇒ 红；新开计数器类 ⇒ 红；
+      把 L2 消耗记到 L1 ⇒ 红。
+    status: PENDING
+  - id: EC-05
+    criterion: >-
+      **`W-12` 的结构性解法**：在同一 `retmax=20` 下，手稿的引用闭合失败**走 L2 回边**
+      （`report` 相以 `VALIDATION_FAILURE` 终态结束且失败正文逐字非空 ⇒ `when: gate_rejected`
+      ⇒ `goto: manuscript` ⇒ 重写并补齐未引条目，或按回边声明删减参考表），run 到 `report` 成功；
+      **不得放宽汇编器的两向闭合判据**。
+    verify: >-
+      一次真实 run：`failed_phase` 不再是 `report`，且 `iteration_audit` 里 `trigger`
+      为 `gate_rejected`、`verdict_text` 逐字含未被引用的编号；
+      反证：去掉回边 ⇒ 复现原 `FAILED`；把闭合判据改松 ⇒ 判据红。
+    status: PENDING
+  - id: EC-06
+    criterion: >-
+      **L1 重问有界且枚举**：重问次数由**合约声明**给出（`reask.max_retries >= 2`；
+      缺省 `1` 逐字保持既有行为）；重问时**一次列出该契约的全部形状违约**（修 `W-9`，
+      不再只说首个）；超限停止理由是「重试耗尽」而非「无进展」。
+    verify: >-
+      定向判据：第一版同时缺两块 ⇒ 重问文本同时点名两块；
+      反证：重问仍只说首个违约 ⇒ 红；声明 `max_retries: 3` 却允许第 4 次重问 ⇒ 红；
+      缺省合约行为逐字不变（旧快照字节相同）。
+    status: PENDING
+  - id: EC-07
+    criterion: >-
+      **同源完成率读数**：在**当前默认**（`retmax=20`）下跑**同一 3 方向 × 5 次**；
+      `arrival_rate` 与 GOAL-117 的 `rerun2` **同口径**、分母固定 15；
+      **不预设提升**，低于或高于都如实记。
+    verify: >-
+      证据 JSON `.cursor/plans/goals/evidence/GOAL-20261129-118-completion.json`：
+      `runs` 长度 == 15、`arrival_rate` 由文件现算；
+      反证：换任务 / 改分母 / 改 `reached_report` 口径 ⇒ 红。
+    status: PENDING
+  - id: EC-08
+    criterion: >-
+      **竞品回路对照**：`docs/research/nested-loop-landscape-2026-11-29.md`，
+      至少四个对象（Apevon 逆向包 / Sakana AI Scientist v2 / Anthropic 模式语汇 / 本仓），
+      逐条对照「回路层数 / 回边依据 / 预算 / 停止语义 / 可观测」，每条带来源路径或 URL。
+      **引用片段逐条标源，不复制可执行代码**。
+    verify: >-
+      定向判据：四对象小节齐全；Apevon 一节的每条结构声明都能在逆向包的实际文件路径里
+      被指认（按路径核对）；引用块标注来源路径。
+    status: PENDING
+  - id: EC-09
+    criterion: >-
+      **收口**：记录定稿 → 全量 m0 + witness → **一次**批次 push → 该批 tip 的
+      CI 八 job 至终态并**回填台账 run id** → 两树 `sha256` 相同 →
+      `tools/verify_goal118_closeout.py` 0 FAIL。
+      **同轮清上一轮仍然成立的记录债**：`P1`（本轮 EC-07 补 `retmax=20` 读数）、
+      `P3`（台账必须有 run id）、`P4` 的剩余项（`W-8` 残余与 `d4b75b10` 矛盾；
+      `GOAL-116` 台账写「未推送」而 `2022ba42` / `9d514178` 的 CI 已绿）。
+      注：`P4` 里的「进展表超 3 行」在 2026-11-28 已按归档惯例收回 3 行，不再欠。
+    verify: >-
+      `uv run ... python -B tools/run_m0_with_witness.py` ⇒
+      `PASS: profile=m0; 23 deterministic checks`；`verify_goal118_closeout.py` 0 FAIL；
+      两树复检两路同 `sha256`；台账每行含 `actions/runs/<id>`。
+    status: PENDING
+fix_policy:
+  same_signature_retries: 3
+  cycle_fix_retries: 10
+  forbidden:
+    - 修改 validator/门禁/快照/测试断言使其通过
+    - skip/删除测试或降低断言强度
+    - git push --force / 重写历史 / 推非 main 分支触发 CI
+    - 伪造或夸大验证证据（未实跑不得记 PASS）
+    - git add -A（并发工作树；只加显式路径）
+    - 把两向闭合判据改松（`W-12` 只能靠回边解决）
+    - 把 L2 回边写成无限循环（无 `max_iterations` 一律拒绝）
+    - 把既有 `RoundLoop` 改成回边形态；或让 `RoundLoop` 与 `on_result` 同时驱动一次 run
+    - 新增 `ResourceType` 成员或改 `BudgetLedger` 端口（三层消耗只做聚合）
+    - 改 `REVIEW_SCORE ≥ 0.8` / `panel_rejection()` / `NOT_JUDGED` 五项
+    - 把逆向包的正文或代码复制进仓库；或执行其中任何脚本
+    - 宣称「更聪明」而不给同源读数
+escalation_triggers:
+  - 需要修改 Accepted ADR / 核心安全策略 / Canonical State 边界
+  - 破坏性数据迁移或不可逆动作
+  - 新依赖/上游版本 pin 变更
+  - 同一失败签名超过 fix_policy 上限
+  - 最坏相数在任何合法回边下都超 `MAX_PHASES`（说明该层设计不成立）
+  - 真实 run 里回边逸出预算且无法归因
+child_plans:
+  - .cursor/plans/tasks/PLAN-20261129-123-nested-research-loops.md
+memory_entries: []
+---
+
+# GOAL-20261129-118 — 嵌套回路
+
+## 目标与退出标准
+
+EC 表见 frontmatter `exit_criteria`。设计见 `docs/architecture/NESTED_LOOPS.md`。
+
+**建档依据（GOAL-117 的三条实测）**
+
+| 现象 | 根因 |
+| --- | --- |
+| `W-12`：`retmax=20` ⇒ 参考表 19 条、正文引 12 条 ⇒ 汇编拒绝 ⇒ run `FAILED` | 没有「拿判负理由改一次再评」的回路 |
+| `W-9`：重问只说首个违约 ⇒ 第二次违约又被拒 | 重问无次数声明、不枚举全部形状要求 |
+| `6/15` 那次：完成率 14/15 是 `retmax=3` 的读数 | 改一个默认值就回退 ⇒ 缺自修正层 |
+| 既有 `RoundLoop` 只做**前向重复**（`converged_no_new_ids`；覆盖全部相、不可嵌套、产品零接线） | 它不消费「判负理由」，回边是另一条轴 |
+
+**如实登记（不得读成已完成）**：
+
+- **「变聪明」不保证体现在分数上**：三层回路能减少「一次判负就死」，但不保证 RCB 分数上升。
+  EC-07 只要求**同源读数**，不要求提升。
+- **L2 不是反思**：它只做「拿判词回去改」这一件可判的事，不做开放式自我批评。
+- **回边必须有界**：编译期就要算最坏相数；超出 `MAX_PHASES` 一律拒绝。
+- **逆向包是第三方的**：只解到 `scratch/`（gitignored）、**不执行其中脚本**、
+  引用标源、不复制代码；对照文档只写机制归纳。
+
+## 循环入口协议
+
+按 `.cursor/plans/goals/README.md` 的幂等恢复六条，以「迭代日志最后一行 +
+工作树实况」判定续点；**远端只在批次推送时看**。任何一步完成**立即**回写本文件。
+
+**记账的自我指涉边界**：只改 `.cursor/` 的 record-only 提交不进台账义务；
+记账提交主题**不带** `goal118`。
+
+**本地优先 · 批次推送**：每 cycle 只跑定向套件 + 静态三门 + 规模门（触及时加快照门）；
+全量 m0 按里程碑跑、并在**批次推送前**必跑一次；推送只在 GOAL 收口时做**一次**，
+且**台账必须回填 run id**。
+
+## 单 cycle SOP
+
+① derive：从剩余 EC + 上一轮「剩余差距」圈定最小可独立验收主题 → 写子 PLAN →
+② 执行（每 WP 独立 commit，**只加显式路径**）→ ③ **本地验证（cycle 门，分钟级）**：
+定向套件 + `ruff check` / `ruff format --check` / `mypy` + 规模门（50 行/450 行）
++ 触及时的快照门 → ④ 本地 commit（**不 push**）→
+⑤ 本地收口：回写 EC 状态 / 迭代日志 / `child_plans` / `latest_recheck` / 状态历史 →
+⑥ 未达终态则回到 ①（cycle+1）；**GOAL 收口时**才做**一次**批次：
+记录定稿 → 全量 m0 + witness → `git pull --ff-only` → `git push origin main`
+（只推 main）→ 轮询该批 tip 的 run 至终态 → **回填 run id** →
+⑦ CI 纠错：修复落本地 commit，与后续提交合成**同一批次**再推。
+
+**记录顺序纪律**：写记录 → 记录面判据 → **最后**跑 `tools/run_m0_with_witness.py`
+→ 之后不改树。
+
+## CI 失败分类与纠错
+
+| 分类 | 处置 |
+| --- | --- |
+| (i) 判据实现缺陷 | 改判据并在迭代日志点名；**不改产品迁就判据** |
+| (ii) 环境资源型（超时 / flake / RSS 阈值） | `rerun-failed-jobs`；**绝不动阈值** |
+| (iii) 产品真缺陷 | 修复 + 反向按压；新 commit 点名 `goal118` |
+| (iv) 基础设施 | 等窗口重跑 1 次；仍败 ⇒ BLOCKED |
+| (v) 治理/安全门禁 | 按处置文档修或登记误报；不得绕过；不得宣称安全 |
+
+## 终止与收口
+
+- **ACHIEVED**：九条 EC 全 PASS + 独立 RECHECK `PASS`/`PASS_WITH_WARNINGS` +
+  **本地全量 m0 witness 覆盖当前树** + 两树 `sha256` 相同 +
+  **收口批次 push 的 tip run 八 job 至终态且台账有 run id** + 本文件收口。
+- **BLOCKED**：连续 2 轮零 EC 推进；或命中 `escalation_triggers`；
+  或 EC-05 去掉回边仍复现同一失败（说明回边没咬住）。
+- **ABORTED**：用户叫停。
+
+## 不进入循环 / 需人工拍板
+
+| # | 事项 | 为什么不能自动做 |
+| --- | --- | --- |
+| 1 | 树搜索 / 多分支探索 | 需新状态（分支表）与新预算模型 |
+| 2 | 把 L2 扩成开放式反思/自我批评 | 不可判，会退化成叙事 |
+| 3 | 提高 RCB 分数阈值作为成功判据 | 容易变成调参；本轮只取同源读数 |
+| 4 | 引用支持判定（NLI） | 需人工标注与阈值拍板 |
+| 5 | 长时程 / 中途 steering | 重写编排语义 |
+
+## 迭代日志
+
+| # | 子 PLAN | commits | 本地验证 | CI run/结论 | 修复 | 剩余差距 | 下一轮输入 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | （建档，无子 PLAN） | 见「CI 台账」 | 治理 `validate.py` 绿；记录面判据绿 | 见「CI 台账」 | — | EC-01…09 全 PENDING | cycle 1 = 逆向包结构 + EC-08 素材 |
+
+## 状态历史
+
+- 2026-11-29：建档（序 86）。四项拍板写进 `authorization.ref`（三层固定回路 /
+  协议声明式 / 结构+真实读数 / 允许引用逆向片段）；设计文档
+  `docs/architecture/NESTED_LOOPS.md` 同轮落树。
+
+## 残余与未覆盖范围
+
+（每轮收口时追加。`tools/next_round_charter.py` 从这里读出下一轮 charter。）
+
+### 残余
+
+- `W-1`（承接）采集器仍是判据侧驱动，产品面没有「从 run 库自动汇总」的命令。
+- `W-2`（承接）`plan_fallback` 是死缝：有实现、被 preflight 读、运行期从不切。
+- `W-3`（承接）外部基准只取 3 个任务：40 个里只跑 3 个 ⇒ 不代表全榜。
+- `W-12`（承接 GOAL-117）**`retmax=20` 与两向闭合相互挤压** —— 本轮的 EC-05 是它的
+  结构性解法；若 EC-05 未过，此条原样保留。
+- `W-13`（承接 GOAL-117）`HypothesisSet` 没有自动落库执行体（结构成立、未接线）。
+- `W-10`（承接 GOAL-117）分析链的数据面未接通（容器内按固定 seed 生成数据）。
+- `W-11`（承接 GOAL-117）取证件把 judge 拒绝读成 0 分。
+- `W-14`（**本轮实测**）`ProtocolStopCondition.max_iterations` / `budget_exhausted`
+  编译后运行期**零消费**（`round_loop.py:4-7` 自陈）⇒ 任何声称「协议已有迭代上限」的
+  文档都是错的。本轮不改它（L2 用相级 `max_iterations`），但**不得**把它算作已有预算。
+- `W-15`（**本轮实测**）`RoundLoop` 在产品组合根**零接线**（只有测试构造），
+  且 `validate_loops` 要求覆盖全部相 ⇒ 它既没被用过，也无法与 L2 嵌套。
+- `W-16`（**本轮实测**）`GOAL-20261125-117` 停在阻塞态且 `latest_recheck` 是
+  `RECHECK-20261126-117-cycle1-blocked.md`（不通过）⇒ 无收口进展记录行，
+  其 `verify_goal117_closeout.py` 也不含 `progress-records-this-goal` 断言。
+  本轮不补造那一行（会需要一条不存在的 PASS 复检），在下一轮 charter 里点名。
+
+### 未覆盖范围
+
+- `U-1` 树搜索 / 多分支未做（本轮明确不做）。
+- `U-2` L2 的「改动质量」不判：`iteration_audit` 只判改动可复核。
+- `U-3` 竞品对照只到机制层，不含实现细节与性能对比。
+
+### 声称边界
+
+- `R-1` **不宣称「更聪明」**：只给同源读数（分母固定 15）。
+- `R-2` **不宣称评审质量提升**：`NOT_JUDGED` 五项逐字不动。
+- `R-3` **不宣称项目安全**（`R-M1` 未收口）。
+- `R-4` 逆向包内容为第三方材料的**结构归纳**，不代表其真实实现或文档承诺。
+
+## CI 台账
+
+（逐提交逐 job。**零 run ≠ cancelled**；判红也如实登记。）
+
+| 提交 | run | 结论 | 说明 |
+| --- | --- | --- | --- |
+| （建档提交） | —（未推送；批次收口统一推送） | — | GOAL-118 建档 + 子 PLAN + `NESTED_LOOPS.md` + MAINLINE 序 86 |

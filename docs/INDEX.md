@@ -84,6 +84,11 @@ M8-M11 为 M7 后并行组 1；M12 PASS 判定曾经 M12-R1 独立复审证伪�
 - `architecture/CONTEXT_ENGINE.md`
 - `architecture/CAPABILITY_SECURITY.md`
 - `architecture/RESEARCH_PROTOCOL.md`
+- `architecture/NESTED_LOOPS.md`（**2026-11-29 登记（GOAL-118 建档）**：三层固定回路 ——
+  L3 program 推进 / **L2 run 内「评估 → 改 → 再评」** / L1 任务重试；相级 `on_result`
+  回边声明、闭集触发条件、**五类编译期拒绝**与 `worst_case_phases`、三层预算同一本账
+  （**零新 `ResourceType`**）、`iteration` 可观测与 `iteration_audit` 制品；明确不做树搜索、
+  不放松验收门、不宣称「更聪明」。**设计文档，尚未实现**）
 - `architecture/WORKFLOW_RELIABILITY.md`
 - `architecture/BUDGET_QUOTA.md`
 - `architecture/DATA_LIFECYCLE.md`

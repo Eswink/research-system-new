@@ -1,0 +1,175 @@
+# 嵌套回路（Nested Research Loops）
+
+> **状态**：设计文档，GOAL-20261129-118 的建档产物。**尚未实现**。
+> 本文只定义结构与判据；实现落在该 GOAL 的 EC-01…EC-06。
+> 与代码冲突时以代码为准，并在同一轮修正本文。
+
+## 1. 为什么需要第三层
+
+本仓已有两层回路：
+
+| 层 | 载体 | 边界 |
+| --- | --- | --- |
+| **L3 外循环** | `ResearchProgram` + program advance（`services/api/program_advance.py`） | 跨 run 推进；`max_runs` / `continue_rule` / human gate |
+| **L1 内循环** | 任务级 retry（`TaskContract.retry_policy.max_attempts`）+ 有界重问 | 单任务；瞬时失败与交付物形状违约 |
+
+缺失的是中间那一层：**一个 run 内部的「评估 → 改 → 再评」**。
+
+**既有 `RoundLoop` 不是这一层**（建档实测，`packages/application/run_orchestration/round_loop.py`）：
+
+| 维度 | 既有 `RoundLoop` | 本轮的 L2 回边 |
+| --- | --- | --- |
+| 声明位置 | **装配面**（`OrchestrationDependencies.round_loops`），协议 YAML 里没有 | **协议相**（`on_result`） |
+| 形态 | **前向重复**：第 2 轮起把同一组相再跑一遍 | **回边**：从判负的相跳回上游相 |
+| 停止依据 | 闭集只有 `converged_no_new_ids`（`new_ids` 为空即停） | 相验收门判负 / 审计缺项 / 评审设施不可用 |
+| 上限 | `max_rounds >= 2` | `max_iterations >= 1`（相级） |
+| 失败轮 | **不重试**：非 `SUCCEEDED` 立即返回 | 由回边决定是否回退（有界） |
+| 承载力 | `validate_loops` 要求**覆盖全部相**且不得有两份循环 ⇒ **结构上无法嵌套**；`round_loop_fields` 只取 `declared[0]` | 每条回边独立、可多条 |
+| 产品接线 | **零**（只有测试构造） | 本轮接线 |
+
+另有两条装饰性声明必须点明：`ProtocolStopCondition.max_iterations` / `budget_exhausted` 编译后**运行期零消费**（`round_loop.py:4-7` 自陈），L2 不使用它们 —— L2 的上限只来自相级 `on_result.max_iterations`，不得让读者误以为旧的 `StopConditions` 已经生效。
+
+GOAL-20261125-117 的三条实测就是这条缝的证据：
+
+- `W-12`：`retmax=20` 后参考表 19 条、正文只引 12 条 ⇒ 汇编器的两向闭合拒绝 ⇒ run `FAILED`。
+  系统有能力「看见判负理由」，却没有「拿判负理由改一次再评」的回路。
+- `W-9`：重问只说**首个**违约 ⇒ 第二次违约又被拒。
+- 完成率 `14/15` 是 `retmax=3` 时的读数；改一个默认值就退回 FAILED ⇒ 缺自修正层。
+
+**结论**：L1 的重试粒度太细（一个任务），L3 的重跑粒度太粗（一整次 run）。中间缺一层。
+
+## 2. 三层定义
+
+```text
+L3 外循环  program advance
+   max_runs / continue_rule / human_gate
+     └─ L2 中循环  ONE RUN 内：gate 判负 → 回边到上游相 → 再跑
+            max_iterations（声明式）
+              └─ L1 内循环  任务级 max_attempts + 有界重问
+```
+
+| 层 | 触发 | 回边目标 | 预算字段 | 终止后去向 |
+| --- | --- | --- | --- | --- |
+| L1 | 瞬时失败 / 交付物形状违约 | 同一任务重跑 | `max_attempts`（既有） | 任务失败 → 所在相失败 |
+| **L2** | **相验收判负 / 审计不达标** | **上游相（默认 `plan` 或 `manuscript`）** | **`max_iterations`（新）** | 相失败 → run 失败 |
+| L3 | 一轮 run 终态 | 下一次 run（新 run） | `max_runs`（既有） | program 停止 |
+
+**层间关系是「内层耗尽才冒泡到外层」**，不是并行：L2 用尽迭代仍判负 ⇒ 该相失败 ⇒ run 失败 ⇒ 才轮到 L3 决定要不要再来一轮。
+
+## 3. 回边必须声明
+
+协议 YAML 里以 `on_result` 表达，**不允许代码里的隐式循环**：
+
+```yaml
+- id: manuscript
+  # …（既有字段）
+  on_result:
+    - when: gate_rejected          # 闭集条件，见 §4
+      goto: manuscript             # 必须是本相的上游相（含自身重跑）
+      max_iterations: 2
+      budget: {iterations: 2}      # 与 max_iterations 同值，显式写出来供预检读
+```
+
+**为什么必须声明而不是隐含**：编译期要能算出**最坏相数**，否则预检无法判断这次 run 的预算够不够，
+也无法证明「这个协议不会挂死」。这与本仓既有纪律一致：跳过必须可观测，循环也必须可观测。
+
+## 4. 触发条件闭集
+
+`when` 只接受闭集里的取值，**不接受自由表达式**：
+
+| 取值 | 含义 |
+| --- | --- |
+| `gate_rejected` | 该相以 `VALIDATION_FAILURE` / `REJECTED` 终态结束，且**失败正文非空**（`verdict_text` 逐字取该正文；空正文 ⇒ 不触发，点名记 `no_verdict_text`） |
+| `audit_incomplete` | `reproducibility_audit` 缺项或自检未通过（与 `gate_rejected` 分开：审计缺项不等于内容判负） |
+| `review_unavailable` | 该相依赖的评审面板设施不可用（**不**等于判负；判负走 `gate_rejected`） |
+
+不在闭集里 ⇒ 编译期拒绝。**不允许** `when: always`（那就是无限循环）。
+三态互斥：一次失败**只**命中一条 `when`，命中两条 ⇒ 编译期拒绝（避免同一失败被回退两次）。
+
+## 5. 编译期检查（五类拒绝）
+
+1. **未知目标**：`goto` 指向不存在的相。
+2. **非上游目标**：`goto` 指向下游相或无关相（会造成非法的时间旅行）。
+3. **缺 `max_iterations`**：没有上限的回边一律拒绝；`max_iterations < 1` 同样拒绝。
+4. **最坏相数不可算或超限**：基线相数 × Π(1 + max_iterations) 必须可算且 ≤ `MAX_PHASES`（`packages/application/protocol_authoring/service.py:39` = 64）。
+5. **与装配面 `RoundLoop` 共存**：同一协议既声明 `on_result`、又被装配成覆盖这些相的 `RoundLoop` ⇒ 拒绝（两套回路不得同时驱动一次 run；`RoundLoop` 已要求覆盖全部相）。
+
+编译产物要带 `worst_case_phases` 字段，供预检与预算求值；它也必须进 `CompiledRunPlan` 的语义摘要 —— 改上限 ⇒ 摘要变。
+
+## 6. 预算：三层同一本账，零新计数器
+
+| 层 | 字段 | 记在哪 |
+| --- | --- | --- |
+| L1 | `max_attempts` | 既有 `TaskContract.retry_policy` |
+| L2 | `max_iterations` | 相声明（新） |
+| L3 | `max_runs` | `ResearchProgram`（既有） |
+
+**硬约束**：三层的消耗都进同一个 `BudgetLedger`，**不得新开第二套计数器**。
+
+**落地口径（零 migration）**：**不新增 `ResourceType` 成员**（那是动域模型）。三层的消耗从**既有事实**聚合：
+
+| 层 | 上限来自 | 消耗从哪读 |
+| --- | --- | --- |
+| L1 | 冻结 manifest 里的 `TaskContract.retry_policy.max_attempts` | 既有 usage 条目的 `attempt` 字段 |
+| L2 | 编译产物的相级 `max_iterations` | 事件面 `phase.started` 的 `iteration`（EC-03） |
+| L3 | `ResearchProgram.max_runs` | 程序记录里的 run 序号（`last_index`） |
+
+读面只做**聚合**，不写新账。判据必须能证明「没有第二套计数器」：`BudgetLedger` 的端口签名与 `ResourceType` 成员集合**逐字不变**。
+
+## 7. 可观测：区分「第 n 次」与「第 n 个相」
+
+现有 `phase.started` / `phase.completed` 以 `phase_id` 为键。回边会让同一 `phase_id` 出现多次。
+
+**要求**：事件载荷增加迭代序号（`iteration`，从 1 开始），**不新造事件名**。
+读面必须能把「3 次循环」与「3 个不同相」区分开；否则「循环了」与「跑了」不可区分。
+
+## 8. `iteration_audit` 制品
+
+每次 L2 迭代产出 `iteration_audit`（JSON，落 canonical）：
+
+```json
+{
+  "run_id": "…",
+  "phase_id": "manuscript",
+  "iteration": 2,
+  "trigger": "gate_rejected",
+  "verdict_id": "…",              // 上一轮判词的 id（可回查原文）
+  "verdict_text": "…",            // 逐字引用，不摘要
+  "changes": ["新增 [13]…[19] 的引用", "删除未被引用的第 3 段"],
+  "basis": "…"                    // 本轮改动依据哪条判词
+}
+```
+
+**判的是「改动可复核」，不是「改对了」**：`changes` 必须与两次制品的内容差异对得上，
+但「改得对不对」仍由下一轮验收门判。这是本仓一贯的必要不充分口径。
+
+## 9. 与市面形态的对照（机制层，不抄实现）
+
+| 对象 | 回路形态 | 回边依据 | 预算 | 与本仓的差异 |
+| --- | --- | --- | --- | --- |
+| **本仓（设计）** | 三层固定：program → run 内评改 → 任务重试 | 验收门判负 / 审计缺项（闭集） | 三层同账 | 判据、证据、审计都是一等公民 |
+| **ApevonScience（逆向包结构）** | 技能库（`skills/` + `skills-core/`）+ 方法文档（`references/00-incremental-execution` … `06-quality-gate`）+ 取证脚本（`integrity-auditor/forensics_tools/`） | 由技能内的质量门与 references 规定 | 未见显式按层预算 | 它是**方法库**：靠文档约束 agent；本仓是**控制面**：靠协议与判据约束 |
+| **Sakana AI Scientist v2** | progressive agentic tree-search，由 dedicated experiment manager agent 管理；另有 VLM 修图回路 | 实验管理器按节点表现剪枝 | 未见逐层上限公开 | 它做**广度探索**；本仓选择**固定三层**（不引入树） |
+| **Anthropic 模式语汇** | orchestrator-workers + evaluator-optimizer | 评估者给出可执行反馈 | 建议设最大迭代数 | 同一族思路；本仓把「评估」做成可归因判词而非一次 LLM 调用 |
+
+**共性**：三层回路的核心都不是「多跑几次」，而是**「每一次为什么再跑」必须可读**。
+本仓的差异点在于把这个理由做成结构事实（判词 id + 逐字原文 + 改动清单），而不是留在上下文里。
+
+## 10. 射程边界（明确不做）
+
+- **不做树搜索 / 多分支**：需要新状态（分支表）与新预算模型；本轮只做固定三层。
+- **不放松任何验收门**：回边只改变「再试一次」的路径，不改变判据阈值。
+- **不做无限反思**：每个回边必须有 `max_iterations`，且最坏相数要在 `MAX_PHASES` 内。
+- **不宣称「更聪明」**：判的是结构成立 + 同源真实读数（`arrival_rate` 分母固定 15）。
+- **不宣称评审质量提升**：`NOT_JUDGED` 五项逐字不动。
+
+## 11. 判据落点
+
+| 约束 | 判据 |
+| --- | --- |
+| 四类非法回边被拒 + 最坏相数可算 | `tests/contracts/` 下新增编译期判据（EC-01） |
+| 迭代序号可观测 | `tests/application/run_orchestration/`（EC-03） |
+| 三层预算同账 | `BudgetLedger` 读面判据（EC-04） |
+| `iteration_audit` 与制品差异对得上 | 制品级判据（EC-02） |
+| `W-12` 走回边而不放宽闭合 | 真实 run + 反证（EC-05） |
+| 同源完成率 | `evidence/GOAL-20261129-118-completion.json`（EC-07） |
