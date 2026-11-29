@@ -313,6 +313,18 @@ EC 表见 frontmatter `exit_criteria`。设计见 `docs/architecture/NESTED_LOOP
   `review_unavailable` 已在 schema / Domain / 分类器里，但**没有生产者**给它们盖章
   （审计只按制品存在性判过；评审面板没有「设施不可用」这条既有事实）。
   本轮只接线 `gate_rejected`；另两值在执行面接通前永不命中。
+- `W-13`（**本轮实测**）L2 回边与 `COMPLETE_THEN_JUDGE` 面板的交互未定义：
+  `_run_group_task` 在 `step.rejected` 时先停组，早于组末 `panel_rejection` —— 若某协议在
+  评审相声明 `on_result`，第一位判负者会先触发回边、第二位评审者不执行。本轮协议未这样
+  声明（`report` 才声明），但执行面没有守卫阻止这种组合。
+- `W-14`（**本轮实测**）`iteration_audit` 的改动快照按 `store.list_refs()` 全表扫描后按
+  `run:<id>` 过滤；单 run 库/本机读数足够，规模化（大库）未优化。
+- `W-15`（**本轮实测**）`hungerg-free` 在上游标注为「free for a limited time」，且本轮已因
+  `beam-free` 区域不可用 / `longcat-2.5-free` 弃用而重映射过一次模型层级（用户 2026-11-29
+  拍板）。免费集合再变时需再次拍板；读数必须连同当时的模型层级一起读。
+- `W-16`（**本轮实测**）L2 重入的**断点**未覆盖：重入任务在进程内以新 id/幂等键生成，
+  run 重建路径按 fresh specs 解析（旧键）⇒ 若在重入执行中进程崩溃，续跑无法接回重入后缀
+  （durable 只有旧任务）。本轮真跑未命中该形态。
 
 ### 未覆盖范围
 
