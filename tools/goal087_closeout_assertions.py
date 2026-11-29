@@ -42,6 +42,8 @@ POLICY = "packages/domain/failure_policy.py"
 JUDGING = "packages/application/run_orchestration/review_panel_judging.py"
 RUNNER = "packages/application/run_orchestration/phase_runner.py"
 HELPERS = "packages/application/run_orchestration/task_phase_helpers.py"
+#: GOAL-20261129-118 把 `failure_step` / `PhaseStep` 拆到本模块（原在 `task_phase_helpers.py`）。
+FAILURES = "packages/application/run_orchestration/phase_failures.py"
 PANEL = "packages/application/evaluation/panel_verdict.py"
 TEST = "tests/e2e/test_a_rejecting_reviewer_does_not_cancel_the_panel.py"
 
@@ -118,7 +120,11 @@ def _visibility_verdicts(root: Path, toolbox: Any) -> list[Any]:
         verdict("dissent-is-named-on-a-tie", DISSENT_ON_TIE in panel, DISSENT_ON_TIE),
         verdict("dissent-carries-speaker-and-verdict", DISSENT_NAMED in panel, DISSENT_NAMED),
         verdict("the-panel-failure-names-everyone", PANEL_MESSAGE in judging, PANEL_MESSAGE),
-        verdict("failure-steps-carry-the-gate-verdict", VERDICT_PARAM in helpers, VERDICT_PARAM),
+        verdict(
+            "failure-steps-carry-the-gate-verdict",
+            VERDICT_PARAM in helpers or VERDICT_PARAM in _text(root, FAILURES),
+            VERDICT_PARAM,
+        ),
         verdict("the-gate-verdict-is-passed-through", GATE_VERDICT in helpers, GATE_VERDICT),
     ]
 
@@ -134,7 +140,7 @@ def _scope_verdicts(root: Path, toolbox: Any) -> list[Any]:
         ),
         verdict(
             "tolerated-semantics-untouched",
-            TOLERATED in _text(root, HELPERS),
+            TOLERATED in _text(root, HELPERS) or TOLERATED in _text(root, FAILURES),
             TOLERATED,
         ),
     ]

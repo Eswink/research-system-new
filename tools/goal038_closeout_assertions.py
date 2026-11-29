@@ -51,6 +51,9 @@ CONSUMPTION = "packages/application/run_orchestration/declared_consumption.py"
 GATE = "packages/application/run_orchestration/evaluation_gate.py"
 DEPS = "packages/application/run_orchestration/dependencies.py"
 PHASE_RUNNER = "packages/application/run_orchestration/phase_runner.py"
+#: GOAL-20261129-118 把 `PhaseRunnerDeps` 拆到本模块（原在 `phase_runner.py`）；
+#: 事实不变（deps 携带 `prior_conclusion`），只是落点跟着代码走。
+PHASE_DEPS = "packages/application/run_orchestration/phase_deps.py"
 
 #: EC-04 落点（跨轮消费被判定）。
 CONTRACTS = "examples/contracts/task_contracts.yaml"
@@ -137,7 +140,9 @@ def _ec01_02_verdicts(root: Path, toolbox: Any) -> list[Any]:
         ),
         toolbox.verdict(
             "ec03-phase-runner-carries-it",
-            "prior_conclusion" in _text(root, PHASE_RUNNER),
+            "prior_conclusion" in _text(root, PHASE_RUNNER)
+            or "prior_conclusion" in _text(root, PHASE_DEPS),
+            "phase runner deps 必须携带 prior_conclusion（模块拆分后落在 phase_deps）",
         ),
     ]
 

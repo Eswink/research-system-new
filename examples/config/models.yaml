@@ -2,9 +2,9 @@ models:
   # ===========================================================================
   # GOAL-20261119-115 EC-01：**只允许零价模型**。
   #
-  # 四个模型名来自 `GET https://opencode.ai/inference/go/v1/models` 的实测读数
-  # （2026-11-20，`cost.text.input.price == 0` 且 `cost.text.output.price == 0`）：
-  #   hy4-flash-free · longcat-2.5-free · beam-free · iceman-contributor-free
+  # 2026-11-30 实查 `GET https://opencode.ai/inference/go/v1/models`（37 个模型）：
+  # 零价集合仍恰是四个 —— hy4-flash-free · hungerg-free · beam-free ·
+  # iceman-contributor-free（`longcat-2.5-free` 已下架；2026-11-20 的旧读数里还有它）。
   # 判据 `tests/loaders/test_free_model_only_policy.py` 把这份文件与**离线夹具里的
   # 零价集合**逐字对拍：收费名进来即判红并点名。
   #
@@ -95,14 +95,16 @@ models:
       USAGE_REPORTING: *user_declared_supported
 
   # --- 评审 B（`max_instances: 2` 的评审 panel 的第二个成员）----------------
-  # 与评审 A **不同目标**（`iceman-contributor-free` vs `hungerg-free`）—— 两位评审者
+  # 与评审 A **不同目标**（`beam-free` vs `hungerg-free`）—— 两位评审者
   # 彼此也不同模型，`panel_verdict.independent` 因此在目录声明上就成立。
-  # 2026-11-29：`longcat-2.5-free` 已弃用 ⇒ 改落 `iceman-contributor-free`。
+  # 2026-11-29：`longcat-2.5-free` 已弃用，当时改落 `iceman-contributor-free`；
+  # 2026-11-30：`iceman` 与创新点作者同目标（独立性破）⇒ 评审 B 改落 `beam-free`
+  # （当日实测 200 + `tool_calls`；`iceman` 留给作者，见 PRD §5.1 的非 ZDR 事实）。
   kimi_k2_6:
     endpoint: main
-    display_name: Iceman Contributor Free (third-party reviewer B)
-    model_name: iceman-contributor-free
-    context_window_tokens: 262144
+    display_name: Beam Free (third-party reviewer B)
+    model_name: beam-free
+    context_window_tokens: 1048576
     capabilities:
       CHAT: *user_declared_supported
       STREAMING: *user_declared_supported
@@ -114,7 +116,7 @@ models:
   # **与评审 A 同目标**（`hungerg-free`）：这是 GOAL-20261111-108 由用户拍板放宽的那一面
   # （零价模型不够三方互斥 + 作者独立）。`test_the_shared_review_target_is_recorded`
   # 把它逐字登记为可读事实；`test_the_novelty_reviewer_is_not_on_the_writing_side`
-  # 守住**没有**放宽的那一面（不得落到写作组）。作者侧仍是 `iceman-contributor-free`。
+  # 守住**没有**放宽的那一面（不得落到写作组）。作者侧是 `beam-free`（见下）。
   novelty_review_model:
     endpoint: main
     display_name: HungerG Free (third-party novelty reviewer)
@@ -127,10 +129,12 @@ models:
       USAGE_REPORTING: *user_declared_supported
 
   # --- 创新点作者（`novelty_author`）--------------------------------------
-  # 必须独立于写作组与三位评审者 ⇒ 落到唯一剩下的零价模型
-  # `iceman-contributor-free`（契约：`test_the_author_agent_is_bound_to_a_fifth_distinct_model`）。
-  # **非 ZDR**：provider 明示 prompt 会用于改进模型；用户 2026-11-18 已授权，
-  # 该事实写进 `docs/product/PRD_GAP_ANALYSIS.md`（EC-07）。
+  # 必须独立于写作组与三位评审者（契约：
+  # `test_the_author_agent_is_bound_to_a_fifth_distinct_model`）。
+  # 2026-11-30：作者留在 `iceman-contributor-free`（**非 ZDR** 的产品事实见
+  # `docs/product/PRD_GAP_ANALYSIS.md` §5.1）；独立性靠**评审 B** 改落 `beam-free`
+  # 恢复（当日实测 `beam-free` 带 `x-opencode-session` 返回 200、`tool_calls` 正常，
+  # 2026-11-29 的 403 `RegionError` 已不复现）。
   # **不**声明 `STRUCTURED_OUTPUT_NATIVE`：实测 `response_format: json_schema` 被拒
   # （400 `Structured response_format is not enabled`）。
   novelty_author_model:

@@ -31,7 +31,9 @@ llm_endpoints:
       # **不在运行路径上**；但它同时是「我们只用零价模型」这条纪律的可读声明，
       # 且由 `tests/loaders/test_free_model_only_policy.py` 与配置逐字对拍。
       # 2026-11-29 实测：上游零价集合变了 —— `longcat-2.5-free` 已弃用（410），
-      # 新增 `hungerg-free`（零价、限时免费）；`beam-free` 仍是零价但本区域 403。
+      # 新增 `hungerg-free`（零价、限时免费）。
+      # 2026-11-30 复测：`beam-free` 带 `x-opencode-session` 返回 200 且 `tool_calls`
+      # 正常（前一天的 403 `RegionError` 不复现）⇒ 四个零价模型当前都可用。
       allow_models:
         - hy4-flash-free
         - hungerg-free
