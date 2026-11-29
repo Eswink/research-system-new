@@ -10,10 +10,22 @@
     "endpoint_config": "examples/config/llm_endpoints.yaml",
     "allow_models": [
       "hy4-flash-free",
-      "longcat-2.5-free",
+      "hungerg-free",
       "beam-free",
       "iceman-contributor-free"
-    ]
+    ],
+    "role_bindings_at_run_time": {
+      "writers": "hy4-flash-free",
+      "reviewer_a": "hungerg-free",
+      "reviewer_b": "iceman-contributor-free",
+      "novelty_reviewer": "hungerg-free",
+      "novelty_author": "iceman-contributor-free"
+    },
+    "note": "采集脚本 v1 的 model_tier 抄了 2026-11-20 的旧名单（含 longcat）；按运行时的实际配置修正。运行发生在 2026-11-30 02:02 起，晚于 d6247f3d 的重映射。",
+    "role_bindings_now": {
+      "reviewers_b": "beam-free",
+      "note": "读数之后（2026-11-30）为恢复「作者独立于两位评审」把评审 B 从 iceman 改到 beam；作者与写作组不变。读数按运行时的 tier 读。"
+    }
   },
   "directions": [
     {
@@ -1783,5 +1795,6 @@
   "arrival_rate": 0.266667,
   "arrival_rate_formula": "sum(reached_report) / 15",
   "updated_at": "2026-11-30T05:24:24",
-  "reached_report_correction": "recomputed from state+report_length (v1 collector used report presence only)"
+  "reached_report_correction": "recomputed from state+report_length (v1 collector used report presence only)",
+  "loop_budget_readings_note": "15 次运行发生在 `ab3aa6aa`（成功 run 不报 budget_exhausted；L2 聚合改为 sum）之前，`runs[].loop_budget` 是**修复前读面**（个别 SUCCEEDED run 也报 budget_exhausted）。`arrival_rate=4/15` 不受影响；本文件**不得**当作 EC-04 修复后的 live 读数 —— EC-04 由 `tests/api/test_run_loop_budget.py`（含两相 sum 按压）与读面判据承担。"
 }

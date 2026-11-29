@@ -1,0 +1,8 @@
+# MAINLINE 进展记录归档（GOAL-113、GOAL-114）
+
+> 从 `MAINLINE.md` 的「进展记录」原样移出（仅链接基准由 `../rechecks/` 修正为 `../../rechecks/`）。
+
+| 日期 | GOAL | 一句话结论 | 能力域 | RECHECK |
+| --- | --- | --- | --- | --- |
+| 2026-11-18 | GOAL-20261117-114 | **配对消融从「机制」变成「读数」**。先修真实缺陷：GOAL-109 的配对键在真实 run 上**永不相等**（`accepted_policy_exceptions` 每条带冻结墙钟 `accepted_at`，而 `frozen_at` 本身不在比较面）⇒ 六次真跑一根都配不上。修法：窄归一化（`NORMALIZED_NESTED_KEYS` 只剥那一个键，剔除面仍三元）+ 冻结快照带 `comparison_digest`（完整 manifest 不落库 ⇒ 事后无从复算）+ 读数→观测采集器（四列 `int`，拒 `bool`）+ 单相消融台协议。**k=3 两臂六次真实 run 全部 SUCCEEDED，六条可比键逐字相同**（`sha256:57a7b1a3…`）；四列中三列位移（`arm_count` −0.3333 / `parameter_count` −1.0 / `citation_count` +1.0），`design_block` 不动。**如实登记**：n=3 是标定下界、无采样控制 ⇒ 只判分布不判采纳；只测「计划」一格；逐字未升 bar。 | 计划 | [RECHECK-20261118-114](../../rechecks/RECHECK-20261118-114-paired-ablation-readings.md) |
+| 2026-11-15 | GOAL-20261114-113 | **记忆的最后一米**。四行装配接通（`OrchestrationDependencies.memory_gate` + 两组合根 + `runner_wiring`；此前 `PhaseRunnerDeps.memory_gate` 恒 `None` ⇒ 200 个 run 库 `m12_memory` 全 0）；写入由**合约声明**授权（`TaskContract.memory_export`，`MemoryExportSpec` 缺省 `None` ⇒ 不晋升；**实现偏离**：confidence 用 `Decimal`——声明随合约进 manifest digest，canonical 序列化拒绝 float，实测 float 让十一相链整链判红）；`promote_memory` 读声明以 `curator_approved=True` **代表合约**提交，`gate.py` 一行不改（声明是授权来源不是绕过——判据钉住 `gate.py` 不含 `memory_export`）；真实 run 后 `m12_memory` 非空且下一轮 `prior_knowledge` 渲染行逐字可读。condenser 护栏（两处 kwarg：`max_size=80` / `keep_first=4` / 复用同一 llm）+ 只读测量（`research_os.session.view_events` / `research_os.session.prompt_tokens_total`）。**如实登记**：只覆盖 1/34 份合约（设计）；压缩不改变当前行为（5–12 个 view event vs 阈值 80）；condenser span output 出口无人看守（`W-1`）。 | 复检 | [RECHECK-20261115-113](../../rechecks/RECHECK-20261115-113-memory-last-mile.md) |

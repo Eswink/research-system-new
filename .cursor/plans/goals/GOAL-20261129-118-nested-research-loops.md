@@ -7,7 +7,7 @@ created_at: 2026-11-29
 updated_at: 2026-11-29
 owners:
   - root-agent
-latest_recheck: null
+latest_recheck: .cursor/plans/rechecks/RECHECK-20261129-118-nested-loops.md
 budget:
   max_cycles: 30
   per_cycle_minutes: 180
@@ -252,7 +252,7 @@ EC 表见 frontmatter `exit_criteria`。设计见 `docs/architecture/NESTED_LOOP
 | 4 | PLAN-20261129-123（WP-E） | `246f372a` | `pytest tests/api/test_run_loop_budget.py -q` ⇒ 8 passed（三层各自事实 + L1/L2 互换判红 + `ResourceType`/端口逐字 + 零计数器类）；`pytest tests/api -q` ⇒ 2288 passed / 4 skipped；`tsc --noEmit` 绿；ruff / format / mypy / 规模门全绿 | —（未推送；批次收口统一推送） | — | **EC-04 PASS**；EC-05…07、EC-09 仍 PENDING | cycle 5 = WP-F L1 重问有界且枚举（EC-06） |
 | 5 | PLAN-20261129-123（WP-F） | `763ef2e8` | `pytest tests/application/run_orchestration/test_reask_bounded_and_enumerated.py -q` ⇒ 8 passed（全部违约一次点名 / 声明 2 恰两问、声明 3 恰三问 / 缺省恰一问且原样返回 / 出厂唯一声明者）；`pytest tests/application/run_orchestration tests/contracts -q` ⇒ 2645 passed / 72 skipped；ruff / format / mypy / 规模门 / `validate_bundle` 全绿 | —（未推送；批次收口统一推送） | — | **EC-06 PASS**；EC-05、EC-07、EC-09 仍 PENDING | cycle 6 = WP-G `W-12` 真跑（EC-05） |
 | 6 | PLAN-20261129-123（WP-G） | `dd4dbb1a` `d6247f3d` `1a24e477` `8f826f58` `8dd1d3ca` `af7ce9df` `71262799` `51a43be0` `6c65a966` | 真跑前向（attempt 12）`SUCCEEDED`：`report` 首判负 `reference [13..19] is never cited` ⇒ 回边 ⇒ 第二版闭合 ⇒ SUCCEEDED；`iteration_audit:report:2` trigger=`gate_rejected`、判词逐字、changes 非空；反向（草稿去掉 `on_result`）`FAILED`，失败相 `report`、无审计。定向套件：`tests/application/run_orchestration` 等 2000+ passed；ruff / format / mypy / 规模门全绿 | —（未推送；批次收口统一推送） | — | **EC-05 PASS**；EC-07、EC-09 仍 PENDING；真跑抓到并修复三处真实缺陷（终态任务复用 / 多版制品裁决 / 装配登记冲突）+ 检索窗口与模型层级适配 | cycle 7 = WP-H 同源 15 次读数（EC-07） |
-| 7 | PLAN-20261129-123（WP-H） | `ab3aa6aa` | `pytest scratch` 不适用；读数脚本 `scratch/goal118_completion_15.py`（独立库、`retmax=20`、`declared_order` 写死、分母 15）⇒ **4/15 = 0.266667**；失败 10 次在 `report`（引用闭合，逐字判词在 `failure_events`）、2 次在 `manuscript`（`reask retries exhausted`）；读数由 `scratch/fix_completion_reached.py` 按 `state + report_length` 重算（采集脚本 v1 把「报告制品在场」误当 reached，已修）；`verify_goal118_closeout.py` 的 EC-07 断言全 PASS | —（未推送；批次收口统一推送） | — | **EC-07 PASS**（读数 4/15，不预设提升；较 GOAL-117 `rerun2` 的 14/15 是**不同 retmax**，不可直接比）；EC-09 收口中 | cycle 8 = 收口（RECHECK + m0/witness + 批次 push + CI + 台账） |
+| 7 | PLAN-20261129-123（WP-H） | `ab3aa6aa` | `pytest scratch` 不适用；读数脚本 `scratch/goal118_completion_15.py`（独立库、`retmax=20`、`declared_order` 写死、分母 15）⇒ **4/15 = 0.266667**；失败 11 次：`report` 10（8 次「reference … is never cited」+ 1 次「shares no content word」+ 1 次 `reask retries exhausted`）、`manuscript` 1（`reask retries exhausted`，缺 `manuscript_narrative`）—— 逐字判词在 `failure_events`；读数由 `scratch/fix_completion_reached.py` 按 `state + report_length` 重算（采集脚本 v1 把「报告制品在场」误当 reached，已修）；`verify_goal118_closeout.py` 的 EC-07 断言全 PASS | —（未推送；批次收口统一推送） | — | **EC-07 PASS**（读数 4/15，不预设提升；较 GOAL-117 `rerun2` 的 14/15 是**不同 retmax**，不可直接比）；EC-09 收口中 | cycle 8 = 收口（RECHECK + m0/witness + 批次 push + CI + 台账） |
 
 ## 状态历史
 
@@ -282,6 +282,26 @@ EC 表见 frontmatter `exit_criteria`。设计见 `docs/architecture/NESTED_LOOP
   逐字不变）；声明的上限按「重问次数」计，每次一次列出**全部**违约；用尽后以
   `reask retries exhausted (max_retries=n)` 判失败（与「无进展」分开）。出厂只有
   `research_manuscript` 声明 `max_retries: 2`（目录当前 43 份合约，其余 42 份无声明）。
+- 2026-11-30（cycle 6）：EC-05 PASS（真跑）。前向 attempt 12：`retmax=20`、`report` 首判负
+  （引用闭合，未引 `[13..19]`）⇒ `gate_rejected` 回边 ⇒ 第二版双闭合 ⇒ `SUCCEEDED`；
+  反向：草稿修订去掉 `on_result` ⇒ 首判负即终态 `FAILED`（无审计）。真跑抓到并修复三处产品
+  缺陷（终态任务复用 / 多版制品谱系 / 装配登记冲突）与两处结构适配（重入窗口加宽 / 模型层级）。
+- 2026-11-30（cycle 7）：EC-07 PASS（同源读数）。15 次（3 方向 × 5、独立 SQLite、`retmax=20`、
+  分母固定 15）⇒ **4/15 = 0.266667**；失败 11 次 = `report` 10（8 引用闭合 + 1 引用不相关 +
+  1 重问耗尽）+ `manuscript` 1（重问耗尽）。不预设提升（与 GOAL-117 的 `retmax=3` 读数不可比）。
+- 2026-11-30（收口准备）：EC-01…08 全 PASS、EC-09 收口中。收口前修三处**跨轮失配**（均为
+  「代码/配置演进、判据语义不变」）：① `goal038` / `goal087` 的资产标记随 `phase_runner`
+  模块拆分改指 `phase_deps` / `phase_failures`；② `goal108` 的零价集合由 `longcat` 更新为
+  `hungerg`（2026-11-30 实查），并因 `beam-free` 恢复可用把评审 B 从 `iceman` 改到 `beam`
+  —— 恢复「创新点作者独立于两位评审」这条未放宽的不变量；③ 收口验证器的阶梯行从「复检」
+  改指「迭代」域（初版按上一轮形状误指）。另修正 EC-07 evidence 的 `model_tier`
+  （采集脚本抄了旧名单；按运行时配置改正并登记 `role_bindings_at_run_time`）。
+- 2026-11-30（收口审计后）：独立只读审计判 **PASS_WITH_WARNINGS、0 FAIL**；按发现修
+  `A-2`（L2 聚合由 `max` 改为**求和** —— 两相各重入一次曾被读成一次，违反「消耗等于
+  实际发生次数」；新增两相回边判据）、`A-6`（MAINLINE 旧失败分类与「五类拒绝」枚举）、
+  `A-7`（合约注释 33→42）；`A-1`（EC-07 evidence 的 `loop_budget` 是修复前读数）加
+  `loop_budget_readings_note`；`A-3`（反向臂同相不同签名）原样登记；`A-8`（前版快照的
+  §10 边界）写进设计文档。
 
 ## 残余与未覆盖范围
 
@@ -293,7 +313,8 @@ EC 表见 frontmatter `exit_criteria`。设计见 `docs/architecture/NESTED_LOOP
 - `W-2`（承接）`plan_fallback` 是死缝：有实现、被 preflight 读、运行期从不切。
 - `W-3`（承接）外部基准只取 3 个任务：40 个里只跑 3 个 ⇒ 不代表全榜。
 - `W-4`（承接 GOAL-117 的 `W-12`）**`retmax=20` 与两向闭合相互挤压** —— 本轮的 EC-05 是它的
-  结构性解法；若 EC-05 未过，此条原样保留。
+  结构性解法。**2026-11-30：EC-05 已过（前向真跑 + 反向失败）⇒ 本条关闭**：`retmax=20` 的
+  闭合失败由回边解决，两向闭合判据一字未改。
 - `W-5`（承接 GOAL-117 的 `W-13`）`HypothesisSet` 没有自动落库执行体（结构成立、未接线）。
 - `W-6`（承接 GOAL-117 的 `W-10`）分析链的数据面未接通（容器内按固定 seed 生成数据）。
 - `W-7`（承接 GOAL-117 的 `W-11`）取证件把 judge 拒绝读成 0 分。
@@ -327,19 +348,26 @@ EC 表见 frontmatter `exit_criteria`。设计见 `docs/architecture/NESTED_LOOP
   拍板改落到 `hungerg-free` / `iceman-contributor-free`。
 
 - 2026-11-30（cycle 7）：EC-07 PASS（同源读数）。15 次（3 方向 × 5、独立 SQLite、`retmax=20`、
-  分母固定 15）⇒ **4/15 = 0.266667**。失败形态如实分类：10 次 `report` 引用闭合（判词逐字落
-  `failure_events`）、2 次 `manuscript` 的 `reask retries exhausted`（L1 重问用尽）、`state`
-  统计 4 SUCCEEDED / 11 FAILED。**不预设提升**：该读数与 GOAL-117 `rerun2`（`retmax=3` 的
-  14/15）不是同一配置，不得并列比较。
+  分母固定 15）⇒ **4/15 = 0.266667**。失败形态如实分类（按 `failure_events` 逐字）：
+  `report` 10 次 = 8 次引用闭合（`reference [...] is never cited in the body`）+ 1 次引用
+  不相关（`shares no content word with the manuscript body`）+ 1 次重问耗尽；`manuscript`
+  1 次重问耗尽（缺 `manuscript_narrative`）；`state` 统计 4 SUCCEEDED / 11 FAILED。
+  **不预设提升**：该读数与 GOAL-117 `rerun2`（`retmax=3` 的 14/15）不是同一配置，
+  不得并列比较。
 - `W-13`（**本轮实测**）L2 回边与 `COMPLETE_THEN_JUDGE` 面板的交互未定义：
   `_run_group_task` 在 `step.rejected` 时先停组，早于组末 `panel_rejection` —— 若某协议在
   评审相声明 `on_result`，第一位判负者会先触发回边、第二位评审者不执行。本轮协议未这样
   声明（`report` 才声明），但执行面没有守卫阻止这种组合。
 - `W-14`（**本轮实测**）`iteration_audit` 的改动快照按 `store.list_refs()` 全表扫描后按
   `run:<id>` 过滤；单 run 库/本机读数足够，规模化（大库）未优化。
-- `W-15`（**本轮实测**）`hungerg-free` 在上游标注为「free for a limited time」，且本轮已因
-  `beam-free` 区域不可用 / `longcat-2.5-free` 弃用而重映射过一次模型层级（用户 2026-11-29
-  拍板）。免费集合再变时需再次拍板；读数必须连同当时的模型层级一起读。
+- `W-15`（**本轮实测**）免费集合是**易变面**：2026-11-29 `longcat-2.5-free` 弃用（410）、
+  `beam-free` 本区域 403 ⇒ 用户拍板把层级重映射到 `hungerg-free` / `iceman-contributor-free`；
+  **2026-11-30 复测** `beam-free` 带 `x-opencode-session` 返回 200 且 `tool_calls` 正常
+  （403 不复现）⇒ 零价四模型当前都可用。为恢复「创新点作者独立于写作组与两位评审」这条
+  **未放宽**的不变量，评审 B 从 `iceman` 改落 `beam`（作者仍 `iceman`，见 PRD §5.1 的
+  非 ZDR 事实）。EC-07 的 15 次读数**运行时的**层级是「评审 B=iceman」（见 evidence 的
+  `role_bindings_at_run_time`），读数之后评审 B 改为 beam ⇒ **读数必须连同 tier 读**，
+  且该换模发生在读数之后、不改读数本身。`hungerg-free` 仍是「限时免费」。
 - `W-16`（**本轮实测**）L2 重入的**断点**未覆盖：重入任务在进程内以新 id/幂等键生成，
   run 重建路径按 fresh specs 解析（旧键）⇒ 若在重入执行中进程崩溃，续跑无法接回重入后缀
   （durable 只有旧任务）。本轮真跑未命中该形态。
@@ -380,3 +408,9 @@ EC 表见 frontmatter `exit_criteria`。设计见 `docs/architecture/NESTED_LOOP
 | `51a43be0` | —（未推送；批次收口统一推送） | — | 判据函数规模门修复 |
 | `6c65a966` | —（未推送；批次收口统一推送） | — | 设计文档：证据窗口与制品谱系 |
 | `ab3aa6aa` | —（未推送；批次收口统一推送） | — | EC-04 读面如实性：成功 run 不报 budget_exhausted |
+| `7e24cb33` | —（未推送；批次收口统一推送） | — | 免费层级如实性 + 创新点作者独立性修复（配置 + 三份跨轮资产） |
+| `83cdd706` | —（未推送；批次收口统一推送） | — | 收口验证器/断言集注册 + 跨轮资产随模块拆分 |
+| `e63a9a1a` | —（未推送；批次收口统一推送） | — | 设计文档状态改为已实现 |
+| `c970332b` | —（未推送；批次收口统一推送） | — | L2 聚合改为各相求和（独立审计 A-2 的真缺陷） |
+| `fb576c1f` | —（未推送；批次收口统一推送） | — | 迭代快照的 §10 边界 + 合约注释计数修正 |
+| `ad29ecbc` | —（未推送；批次收口统一推送） | — | 验证器清单随注册后仍在 450 行规模门内（topic 形状修整，零断言变化） |
