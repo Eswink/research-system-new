@@ -310,6 +310,10 @@ EC 表见 frontmatter `exit_criteria`。设计见 `docs/architecture/NESTED_LOOP
   （tip `0616bf4cf4f73bbd73872e90c2cfb6b8a1aa86cb`）的 CI run `46321249135` 八 job 终态 success；两树复检两路判词
   `sha256` 相同；`verify_goal118_closeout.py` 78 PASS / 0 FAIL。独立复检
   `RECHECK-20261129-118-nested-loops.md` 为 PASS_WITH_WARNINGS。
+- 2026-11-30（GOAL-119 EC-08 记录修复）：`W-4` 由「本条关闭」改为**部分缓解**
+  （首跑仍只看到 12 条，GOAL-119 EC-03 修）；残余节里的两条 cycle 日志移出（内容已在
+  迭代日志 6/7 行）；CI 台账 25 个带链接行按批 tip `46321249135` 补读数（真全绿），
+  record-only 行保持 `—`。
 
 ## 残余与未覆盖范围
 
@@ -320,9 +324,10 @@ EC 表见 frontmatter `exit_criteria`。设计见 `docs/architecture/NESTED_LOOP
 - `W-1`（承接）采集器仍是判据侧驱动，产品面没有「从 run 库自动汇总」的命令。
 - `W-2`（承接）`plan_fallback` 是死缝：有实现、被 preflight 读、运行期从不切。
 - `W-3`（承接）外部基准只取 3 个任务：40 个里只跑 3 个 ⇒ 不代表全榜。
-- `W-4`（承接 GOAL-117 的 `W-12`）**`retmax=20` 与两向闭合相互挤压** —— 本轮的 EC-05 是它的
-  结构性解法。**2026-11-30：EC-05 已过（前向真跑 + 反向失败）⇒ 本条关闭**：`retmax=20` 的
-  闭合失败由回边解决，两向闭合判据一字未改。
+- `W-4`（承接 GOAL-117 的 `W-12`）**`retmax=20` 与两向闭合相互挤压** —— 本轮的 EC-05 只做到
+  **部分缓解**（回边让**重入**看到全量检索条目）；**首跑仍只看到 12 条**（提示词窗口），
+  GOAL-119 的 EC-03 修。2026-11-30 复核：本轮的 4/15 全部先经历 `report: [13..19]` ⇒
+  那 4 次不是回边的推理收益，是回边掩盖了首跑的编号不一致。
 - `W-5`（承接 GOAL-117 的 `W-13`）`HypothesisSet` 没有自动落库执行体（结构成立、未接线）。
 - `W-6`（承接 GOAL-117 的 `W-10`）分析链的数据面未接通（容器内按固定 seed 生成数据）。
 - `W-7`（承接 GOAL-117 的 `W-11`）取证件把 judge 拒绝读成 0 分。
@@ -344,24 +349,6 @@ EC 表见 frontmatter `exit_criteria`。设计见 `docs/architecture/NESTED_LOOP
   `review_unavailable` 已在 schema / Domain / 分类器里，但**没有生产者**给它们盖章
   （审计只按制品存在性判过；评审面板没有「设施不可用」这条既有事实）。
   本轮只接线 `gate_rejected`；另两值在执行面接通前永不命中。
-
-- 2026-11-30（cycle 6）：EC-05 PASS（真跑）。前向 attempt 12：`retmax=20`、
-  `report` 首判负（引用闭合，未引 `[13..19]`）⇒ `gate_rejected` 回边 ⇒ 第二版双闭合 ⇒
-  `SUCCEEDED`；反向：草稿修订去掉 `on_result` ⇒ 首判负即终态 `FAILED`（无审计）。
-  真跑抓到并修复三处**产品缺陷**：① 重入复用已终态 task id（引擎拒租约）→ 新 task id/
-  幂等键；② 多版同名制品无谱系（报告判「无法裁决」）→ `supersedes` 链 + 取尖端；
-  ③ 装配产物同源换 digest 登记冲突 → 版本化 Source/Evidence/Claim。另两处结构性适配：
-  首跑上下文仍 12 条、**重入后缀**扩到全部检索条目（判词点名的条目首跑看不到）；
-  上游免费模型集合变更（`beam-free` 区域 403 / `longcat-2.5-free` 弃用）经用户 2026-11-29
-  拍板改落到 `hungerg-free` / `iceman-contributor-free`。
-
-- 2026-11-30（cycle 7）：EC-07 PASS（同源读数）。15 次（3 方向 × 5、独立 SQLite、`retmax=20`、
-  分母固定 15）⇒ **4/15 = 0.266667**。失败形态如实分类（按 `failure_events` 逐字）：
-  `report` 10 次 = 8 次引用闭合（`reference [...] is never cited in the body`）+ 1 次引用
-  不相关（`shares no content word with the manuscript body`）+ 1 次重问耗尽；`manuscript`
-  1 次重问耗尽（缺 `manuscript_narrative`）；`state` 统计 4 SUCCEEDED / 11 FAILED。
-  **不预设提升**：该读数与 GOAL-117 `rerun2`（`retmax=3` 的 14/15）不是同一配置，
-  不得并列比较。
 - `W-13`（**本轮实测**）L2 回边与 `COMPLETE_THEN_JUDGE` 面板的交互未定义：
   `_run_group_task` 在 `step.rejected` 时先停组，早于组末 `panel_rejection` —— 若某协议在
   评审相声明 `on_result`，第一位判负者会先触发回边、第二位评审者不执行。本轮协议未这样
