@@ -105,7 +105,7 @@ exit_criteria:
     verify: >-
       `charter_parse.ci_summary(GOAL-118).verdict != 全绿` 且 `green > 0`（或明确写「未取证」）；
       GOAL-118 残余节只含 `W-NN`；`W-NN` 连续。
-    status: PENDING
+    status: PASS
   - id: EC-09
     criterion: >-
       **收口**：记录定稿 → 全量 m0 + witness → **一次**批次 push（**含** `58531c9e`、
@@ -228,6 +228,10 @@ EC 表见 frontmatter `exit_criteria`。设计背景见 `docs/architecture/NESTE
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | （建档，无子 PLAN） | 见「CI 台账」 | 治理 `validate_bundle.py` 绿；记录面判据绿 | 见「CI 台账」 | — | EC-01…09 全 PENDING | cycle 1 = WP-A 台账诚实性（EC-01） |
 | 1 | PLAN-20261130-124（WP-A） | `4b51fa3d`（判据 + 用例）、`fd248a46`（record-only：GOAL-118 台账取证补结论） | `pytest tests/tooling/test_next_round_charter.py -q` ⇒ **23 passed**；两条按压各恰 1 红（删 `green == 0` 分支 ⇒ 全 `—` 用例红；删 `unrecorded` 守卫 ⇒ 有链接无结论用例红），复原后 `sha256` 相同；`ruff check` / `ruff format --check` / `mypy` 三文件全绿；`tests/tooling/test_tooling_scripts_meet_product_gates.py` ⇒ 8 passed（`charter_parse.py` 293 行 / `next_round_charter.py` 331 行 / 用例文件 444 行，均在 450 内） | —（未推送；批次收口统一推送） | — | **EC-01 PASS**；EC-02…09 仍 PENDING。取证读数：`46321249135`（M0 八 job）与 `46321248188`（Push）均 success，`head_sha=0616bf4c`；26 个台账提交全为该 tip 祖先、无按提交的独立 run ⇒ GOAL-118 读作**真全绿**（green=25 / no_run=1 / unrecorded=0）。**记录偏离**：EC-08 的 `verdict != 全绿` 子句与上述证据互斥，用户 2026-11-30 拍板按「如实全绿 + 记录偏离」收口 ⇒ 收口验证器改断言「凡带 `actions/runs` 链接的行不得留 `—`」，不伪造非绿 | cycle 2 = EC-02 `verdict_id` 可解析（WP-B） |
+| 2 | PLAN-20261130-124（WP-B） | `f466a134` | `pytest tests/application/run_orchestration/test_verdict_id_resolves.py tests/application/run_orchestration/test_back_edge_execution.py -q` ⇒ **11 passed**；按压（删 `write_phase_rejection` 调用）恰 3 红、复原后 `sha256` 相同；`tests/application/run_orchestration` ⇒ 447 passed；ruff / format / mypy 绿 | —（未推送；批次收口统一推送） | — | **EC-02 机制成立**（每个 audit 的 `verdict_id` 在同一 store 解析到 `phase_rejection` 记录）；真 run 库的**零悬空**取证随诊断 run / EC-06（采集器逐 run 落 `dangling_verdict_ids`） | cycle 3 = EC-03 编号同源（WP-C） |
+| 3 | PLAN-20261130-124（WP-C） | `1a64e7ca` | `pytest tests/application/deliverable/test_numbering_matches_the_table.py tests/application/test_retrieval_context_widening.py tests/application/test_citation_numbers_reach_the_prompt.py -q` ⇒ 13 passed；按压（首跑窗口退回 12）恰 2 红；`tests/application` ⇒ 1881 passed；ruff / format / mypy 绿 | —（未推送；批次收口统一推送） | — | **EC-03 机制成立**：动的是**提示词侧**（首跑与重入同窗口 `WIDE_RETRIEVAL_ITEMS`；表侧与 `numbered_records` 一字未改）；19 条夹具上提示词映射 == 表映射；12 条窗口的差集恰是 13…19。真 run 首跑取证随诊断 run | cycle 4 = EC-04 判词归因（WP-D） |
+| 4 | PLAN-20261130-124（WP-D） | `8e184a3d` | `pytest tests/application/deliverable/test_revision_rejection_is_named.py tests/application/test_revision_closure.py tests/application/run_orchestration/test_back_edge_execution.py tests/application/run_orchestration/test_verdict_id_resolves.py -q` ⇒ 24 passed；按压（删 `RevisionError` 包装）恰 1 红；`tests/application tests/api` ⇒ 2666 passed / 5 skipped；ruff / format / mypy 绿 | —（未推送；批次收口统一推送） | — | **EC-04 机制成立**：修订稿被拒 ⇒ 判词点名 `revised manuscript`（无 `narrative`）、`document="revision"` 进 `iteration_audit`；孤儿编号由落盘 `author_responses` + 参考表重算且逐字相等。真 run 重算取证随诊断 run | cycle 5 = EC-05 采集器/读面 + EC-07 模型层 |
+| 5 | PLAN-20261130-124（WP-E、WP-G、WP-H） | `f52ea7db`、`34cf8562`（record-only：GOAL-118 记录修复） | `pytest tests/api/test_iteration_audit_is_readable.py tests/application/run_orchestration/test_back_edge_execution.py -q` ⇒ 14 passed；按压（删 ledger 登记）恰 2 红；`tests/application tests/api` ⇒ 2669 passed / 5 skipped；`tests/loaders/test_free_model_only_policy.py tests/contracts/test_direction_to_report_v2_independence.py` ⇒ 56 passed / 1 skipped；`tests/tooling/test_tooling_scripts_meet_product_gates.py` ⇒ 8 passed（新脚本 444 行 ≤450、函数 ≤50）；ruff / format / mypy 绿 | —（未推送；批次收口统一推送） | — | **EC-05 机制成立**（审计经 ledger 登记 ⇒ 读面可见；脚本已移入 `tools/goal119_completion_ab.py` 并登记 `IN_SCOPE`；`failure_category` 先认 `VALIDATION_FAILURE` 签名）；**EC-07 除「两臂 tier 冻结进证据」外完成**；**EC-08 PASS**（W-4 部分缓解、两条 cycle 日志移出残余节；台账结论按用户拍板记为真全绿）。真 run 取证随诊断 run | cycle 6 = 诊断 live run（EC-02/03/04/05 真 run 取证）→ EC-06 两臂 15+15 |
 
 ## 状态历史
 
@@ -237,6 +241,10 @@ EC 表见 frontmatter `exit_criteria`。设计背景见 `docs/architecture/NESTE
   结论为空）与 `no_run`（无链接：record-only / 未推送）分开；`green == 0` 不再返回「全绿」；
   `green > 0` 也不掩盖未记录行。GOAL-118 的 25 个带链接行按批 tip `0616bf4c` 的
   `46321249135`（八 job success）补 `success`，`2dd22c4f` 保持 `—`；读数 green=25 / no_run=1。
+- 2026-11-30（cycle 2–5）：**EC-02/03/04/05 的机制与判据落地**（真 run 取证待诊断 run）；
+  **EC-07 除两臂 tier 证据外完成**；**EC-08 PASS**。动法：EC-03 **动提示词侧**（首跑与重入
+  同窗口；表侧一字未改）；EC-02 选「写一条 `phase_rejection` 记录」而不是改 verdict_id 语义；
+  EC-04 用错误类上的 `document` 属性贯通到审计（不改 domain 实体）。
 
 ## 残余与未覆盖范围
 
@@ -298,3 +306,7 @@ EC 表见 frontmatter `exit_criteria`。设计背景见 `docs/architecture/NESTE
 | --- | --- | --- | --- |
 | （建档提交） | —（未推送；批次收口统一推送） | — | GOAL-119 建档 + 子 PLAN + `NESTED_LOOPS.md` §12 + MAINLINE 序 87 |
 | `4b51fa3d` | —（未推送；批次收口统一推送） | — | EC-01 判据：`CiSummary.unrecorded` + 零绿行不返回全绿 + 两条新用例与按压 |
+| `f466a134` | —（未推送；批次收口统一推送） | — | EC-02：判负记录写到 `verdict_id` 键下 + 三条可解析用例与按压 |
+| `1a64e7ca` | —（未推送；批次收口统一推送） | — | EC-03：提示词侧加宽到与参考表同窗口 + 编号映射用例与反证 |
+| `8e184a3d` | —（未推送；批次收口统一推送） | — | EC-04：`document` 归因链 + 修订稿判词 + 重算用例 |
+| `f52ea7db` | —（未推送；批次收口统一推送） | — | EC-05/EC-07：审计经 ledger 登记 + A/B 采集器进 `tools/` + live 常量 |

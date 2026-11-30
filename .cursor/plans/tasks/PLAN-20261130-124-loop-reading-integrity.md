@@ -35,13 +35,13 @@ GOAL 见 `../goals/GOAL-20261130-119-loop-reading-integrity.md`。
 ## 交付面（checkbox）
 
 - [x] EC-01 台账不许假绿（`CiSummary` 分支 + `unrecorded` + GOAL-118 取证补结论）
-- [ ] EC-02 `verdict_id` 可解析（落记录或改指真实 id）
-- [ ] EC-03 编号同源（表 == 提示词 numbered set）
-- [ ] EC-04 判词归因（修订稿正名）+ 可复算
-- [ ] EC-05 采集器经 ledger 可见 + 进 `tools/`
+- [x] EC-02 `verdict_id` 可解析（落记录或改指真实 id）
+- [x] EC-03 编号同源（表 == 提示词 numbered set）
+- [x] EC-04 判词归因（修订稿正名）+ 可复算
+- [x] EC-05 采集器经 ledger 可见 + 进 `tools/`
 - [ ] EC-06 A/B 15+15（同 tier、同题、分母 15）
 - [ ] EC-07 模型层（hungerg 保持不变；冻结 tier；修 live 常量）
-- [ ] EC-08 记录修复（GOAL-118 三处）
+- [x] EC-08 记录修复（GOAL-118 三处）
 - [ ] EC-09 收口（含两个未推提交）
 
 ## 实施清单
@@ -175,12 +175,12 @@ uv run --frozen --no-sync python -B tools/two_tree_recheck.py \
 | --- | --- | --- | --- | --- |
 | EV-00 | 建档 | test | `charter_parse.ci_summary(GOAL-118)` | `green=0 / no_run=26` ⇒ 「全绿」（待修） |
 | EV-01 | EC-01 | test | 三条 CI 台账用例 + GitHub 取证 | `23 passed`；两条按压各恰 1 红；GOAL-118 ⇒ green=25 / no_run=1 / unrecorded=0（`46321249135` 八 job success，head_sha `0616bf4c`） |
-| EV-02 | EC-02 | test | `test_verdict_id_resolves.py` | 待填 |
-| EV-03 | EC-03 | test | `test_numbering_matches_the_table.py` | 待填 |
-| EV-04 | EC-04 | test | `test_revision_rejection_is_named.py` + 真 run 重算 | 待填 |
-| EV-05 | EC-05 | test | 采集器 fixture + `IN_SCOPE` | 待填 |
+| EV-02 | EC-02 | test | `test_verdict_id_resolves.py` | `11 passed`（含反证：删 writer ⇒ 3 红）；真 run 零悬空随采集器 `dangling_verdict_ids` |
+| EV-03 | EC-03 | test | `test_numbering_matches_the_table.py` | 19 条夹具：提示词映射 == 表映射；12 条窗口差集 = 13…19（反证）；`1881 passed` |
+| EV-04 | EC-04 | test | `test_revision_rejection_is_named.py` + 真 run 重算 | 判词 `revised manuscript` / `document=revision` / 孤儿集由落盘正文重算相等；`24 passed` |
+| EV-05 | EC-05 | test | 采集器 fixture + `IN_SCOPE` | 读面可见（3 passed；删登记 ⇒ 2 红）；`tools/goal119_completion_ab.py` 444 行；`VALIDATION_FAILURE` 签名先认 |
 | EV-06 | EC-06 | live | `evidence/GOAL-20261130-119-ab-iter{2,3}.json` | 待填 |
-| EV-07 | EC-07 | test | 免费集合 + 独立性 + live 常量 | 待填 |
+| EV-07 | EC-07 | test | 免费集合 + 独立性 + live 常量 | `56 passed / 1 skipped`；live 常量 `{beam, hungerg}`；两臂 tier 冻结待 EC-06 |
 | EV-08 | EC-08 | doc | GOAL-118 三处修复 | 待填 |
 | EV-09 | EC-09 | verifier | `tools/verify_goal119_closeout.py` | 待填 |
 
@@ -198,6 +198,12 @@ uv run --frozen --no-sync python -B tools/two_tree_recheck.py \
 - 2026-11-30：建档（按用户四项拍板：15+15 / 与修复批一起推 / hungerg 不改配置 / 提示词 ≤4000）。
 - 2026-11-30（cycle 1）：WP-A 完成、EC-01 PASS（判据 + 54 行取证补结论）。EC-08 的
   `verdict != 全绿` 子句与取证互斥，用户拍板「如实全绿 + 记录偏离」（GOAL 的 `W-16`）。
+- 2026-11-30（cycle 2–5）：WP-B/C/D/E/G/H 落地。**EC-03 动的提示词侧**（首跑与重入同一
+  `WIDE_RETRIEVAL_ITEMS` 窗口；表侧与 `numbered_records` 一字未改）；**EC-02 选「写记录」**
+  （`phase_rejection` 制品落在 `verdict_id` 键下，不改 id 语义）；**EC-04 用错误类的
+  `document` 属性**贯通报告任务 → `TaskExecutionResult` → `PhaseRejection` →
+  `iteration_audit`（无新域实体、无 migration）；**EC-05** 审计登记为 GENERATED 证据 + claim
+  + relation；采集器移入 `tools/goal119_completion_ab.py`（444 行，`IN_SCOPE`）。
 
 ## 影响报告
 
