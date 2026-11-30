@@ -1,35 +1,35 @@
 models:
   # ===========================================================================
-  # GOAL-20261119-115 EC-01：**只允许零价模型**。
+  # 模型目录：**零价集合 ∪ 用户显式授权的计价模型**（2026-12-01 拍板变更）。
   #
-  # 2026-11-30 实查 `GET https://opencode.ai/inference/go/v1/models`（37 个模型）：
-  # 零价集合仍恰是四个 —— hy4-flash-free · hungerg-free · beam-free ·
-  # iceman-contributor-free（`longcat-2.5-free` 已下架；2026-11-20 的旧读数里还有它）。
-  # 判据 `tests/loaders/test_free_model_only_policy.py` 把这份文件与**离线夹具里的
-  # 零价集合**逐字对拍：收费名进来即判红并点名。
+  # 沿革：GOAL-20261119-115 EC-01 起本文件只放零价模型，判据
+  # `tests/loaders/test_free_model_only_policy.py` 与离线夹具逐字对拍。**2026-12-01 上游
+  # 下线两个零价模型**：`hy4-flash-free`（410 `ModelDeprecated`）与 `hungerg-free`
+  # （410，建议的 `step-5` 不在目录里）⇒ 零价集合只剩 `beam-free` /
+  # `iceman-contributor-free`，四个独立角色（写作组 / 评审 A / 评审 B / 创新点作者）
+  # 排不出来。用户 2026-12-01 拍板：**解禁 `deepseek-v4.1-flash` 与
+  # `muse-spark-1.3-contributor`**（两者计价：0.15/0.6 与 0.1/0.2）。
   #
   # **能力按实测声明，不按 provider 的声称**（既有纪律）：
   # | 模型 | context | tools | structured_output（实测 `response_format: json_schema`）|
   # | --- | --- | --- | --- |
-  # | hy4-flash-free | 1048576 | ✅ 标准 `tool_calls` | ✅ 只回 schema 内的键 |
-  # | longcat-2.5-free | 1000000 | ✅ | ✅ |
+  # | deepseek-v4.1-flash | 1000000 | ✅ 标准 `tool_calls` | ✅ 只回 schema 内的键 |
+  # | muse-spark-1.3-contributor | 1048576 | ✅（system 声明为工具型 agent 后实测 `tool_calls`）| 未测 |
   # | beam-free | 1048576 | ✅ | ✅（provider 也声称） |
   # | iceman-contributor-free | 262144 | ✅ | ❌ **400 Structured response_format is not enabled** |
-  # ⇒ `iceman-contributor-free` **不**声明 `STRUCTURED_OUTPUT_NATIVE`；
-  # 另外 `longcat-2.5-free` 的 `temperature` 被 provider 标为不支持（`false`）⇒
-  # 它只在不需要采样参数的角色上用。
+  # ⇒ `iceman-contributor-free` / `muse-spark-1.3-contributor` **不**声明
+  # `STRUCTURED_OUTPUT_NATIVE`。
   #
-  # 附注（实测，写在配置里是为了下一次换站能复用）：`hy4-flash-free` 是 reasoning 模型，
-  # `max_tokens=256` 时 `finish_reason: length` 且 `tool_calls` 为空 —— 给它工具面时
-  # 输出预算要 ≥ 2048（`max_tokens=2048` 实测正常返回 `tool_calls`）。
+  # 附注（实测）：reasoning 模型在 `max_tokens` 过小时会把预算烧在思考上（muse: 16/256
+  # 都无正文；2048+ 正常）。给它工具面时输出预算要 ≥ 2048。
   # ===========================================================================
 
   # --- 写作组（`research_strong` / `research_fast` 的生产侧；WRITER 面） --------
   agnes_flash:
     endpoint: main
-    display_name: Hy4 Flash Free (relay, writing/execution)
-    model_name: hy4-flash-free  # 写作组
-    context_window_tokens: 1048576  # `limit.context`（input 983040 / output 65536）
+    display_name: DeepSeek V4.1 Flash (relay, writing/execution)
+    model_name: deepseek-v4.1-flash  # 写作组（2026-12-01 拍板解禁）
+    context_window_tokens: 1000000  # `limit.context`（output 384000）
     thinking_intensity: MAX
     capabilities:
       CHAT: &user_declared_supported
@@ -46,7 +46,7 @@ models:
   research_alpha:
     endpoint: main
     display_name: Research Alpha
-    model_name: hy4-flash-free  # 写作组（writer/director/domain_a）
+    model_name: deepseek-v4.1-flash  # 写作组（writer/director/domain_a）
     capabilities:
       CHAT: *user_declared_supported
       STREAMING: *user_declared_supported
@@ -57,7 +57,7 @@ models:
   coding_beta:
     endpoint: main
     display_name: Coding Beta
-    model_name: hy4-flash-free  # 写作组
+    model_name: deepseek-v4.1-flash  # 写作组
     capabilities:
       CHAT: *user_declared_supported
       STREAMING: *user_declared_supported
@@ -65,12 +65,11 @@ models:
 
   # 轻量面（`scout_b` / `research_fast`）。**不是评审面**：它是 `model_profiles`
   # 里 `research_fast.primary` 的落点，为写作/侦察侧提供第二个执行目标。
-  # 2026-11-29：`longcat-2.5-free` 已被上游弃用（410 `ModelDeprecated`；后继
-  # `longcat-2.5` 是**付费**模型 ⇒ 用户硬约束禁用），改落在 `hungerg-free`。
+  # 2026-12-01：`hungerg-free` 被上游下线（410）⇒ 改落 `iceman-contributor-free`。
   reviewer_gamma:
     endpoint: main
-    display_name: HungerG Free (relay, light/scouting)
-    model_name: hungerg-free
+    display_name: Iceman Contributor Free (relay, light/scouting)
+    model_name: iceman-contributor-free
     capabilities:
       CHAT: *user_declared_supported
       STREAMING: *user_declared_supported
@@ -78,11 +77,10 @@ models:
       TOOL_CALLING_NATIVE: *user_declared_supported
 
   # --- 评审 A（`critic_independent.primary`）--------------------------------
-  # **底层 model_name 与生产者不同**（`beam-free` vs `hy4-flash-free`），这是
+  # **底层 model_name 与生产者不同**（`beam-free` vs `deepseek-v4.1-flash`），这是
   # 「评审独立于生产者」可判的前提（`check_heterogeneity` + 工厂判据逐对判不交）。
   # 2026-11-30：`beam-free` 带 `x-opencode-session` 复测 200 + `tool_calls`
-  # （2026-11-29 的 403 `RegionError` 不复现）⇒ 评审 A 落 `beam-free`；
-  # `hungerg-free` 让给评审 B。四个角色仍各占一个不同目标。
+  # （2026-11-29 的 403 `RegionError` 不复现）⇒ 评审 A 落 `beam-free`。
   reviewer_independent:
     endpoint: main
     display_name: Beam Free (third-party reviewer A)
@@ -96,16 +94,16 @@ models:
       USAGE_REPORTING: *user_declared_supported
 
   # --- 评审 B（`max_instances: 2` 的评审 panel 的第二个成员）----------------
-  # 与评审 A **不同目标**（`hungerg-free` vs `beam-free`）—— 两位评审者
+  # 与评审 A **不同目标**（`iceman-contributor-free` vs `beam-free`）—— 两位评审者
   # 彼此也不同模型，`panel_verdict.independent` 因此在目录声明上就成立。
-  # 2026-11-29：`longcat-2.5-free` 已弃用，当时改落 `iceman-contributor-free`；
-  # 2026-11-30：`iceman` 与创新点作者同目标（独立性破）⇒ 评审 B 改落 `hungerg-free`
-  # （零价；实测 200 + `tool_calls`）。`iceman` 留给作者，见 PRD §5.1 的非 ZDR 事实。
+  # 2026-12-01：`hungerg-free` 被上游下线（410）⇒ 评审 B 回到
+  # `iceman-contributor-free`；创新点作者改落 `muse-spark-1.3-contributor`，四个角色
+  # 仍各占一个不同目标。
   kimi_k2_6:
     endpoint: main
-    display_name: HungerG Free (third-party reviewer B)
-    model_name: hungerg-free
-    context_window_tokens: 1000000  # `limit.context`（output 65536）
+    display_name: Iceman Contributor Free (third-party reviewer B)
+    model_name: iceman-contributor-free
+    context_window_tokens: 262144  # `limit.context`（output 131072）
     capabilities:
       CHAT: *user_declared_supported
       STREAMING: *user_declared_supported
@@ -117,7 +115,7 @@ models:
   # **与评审 A 同目标**（`beam-free`）：这是 GOAL-20261111-108 由用户拍板放宽的那一面
   # （零价模型不够三方互斥 + 作者独立）。`test_the_shared_review_target_is_recorded`
   # 把它逐字登记为可读事实；`test_the_novelty_reviewer_is_not_on_the_writing_side`
-  # 守住**没有**放宽的那一面（不得落到写作组）。作者侧是 `beam-free`（见下）。
+  # 守住**没有**放宽的那一面（不得落到写作组）。作者侧是 `muse-spark-1.3-contributor`（见下）。
   novelty_review_model:
     endpoint: main
     display_name: Beam Free (third-party novelty reviewer)
@@ -130,19 +128,17 @@ models:
       USAGE_REPORTING: *user_declared_supported
 
   # --- 创新点作者（`novelty_author`）--------------------------------------
-  # 必须独立于写作组与三位评审者（契约：
+  # 必须独立于写作组与两位评审者（契约：
   # `test_the_author_agent_is_bound_to_a_fifth_distinct_model`）。
-  # 2026-11-30：作者留在 `iceman-contributor-free`（**非 ZDR** 的产品事实见
-  # `docs/product/PRD_GAP_ANALYSIS.md` §5.1）；独立性靠**评审 B** 改落 `beam-free`
-  # 恢复（当日实测 `beam-free` 带 `x-opencode-session` 返回 200、`tool_calls` 正常，
-  # 2026-11-29 的 403 `RegionError` 已不复现）。
-  # **不**声明 `STRUCTURED_OUTPUT_NATIVE`：实测 `response_format: json_schema` 被拒
-  # （400 `Structured response_format is not enabled`）。
+  # 2026-12-01：作者落在 `muse-spark-1.3-contributor`（用户拍板解禁；实测
+  # `tool_calls` 正常、`response_format: json_schema` **未测** ⇒ 不声明
+  # `STRUCTURED_OUTPUT_NATIVE`）。四个角色（写作组 deepseek / 评审 A beam /
+  # 评审 B iceman / 作者 muse）仍各占一个不同目标。
   novelty_author_model:
     endpoint: main
-    display_name: Iceman Contributor Free (novelty author)
-    model_name: iceman-contributor-free
-    context_window_tokens: 262144  # `limit.context`（output 131072；四个里最小）
+    display_name: Muse Spark 1.3 Contributor (novelty author)
+    model_name: muse-spark-1.3-contributor
+    context_window_tokens: 1048576  # `limit.context`（output 131072）
     capabilities:
       CHAT: *user_declared_supported
       STREAMING: *user_declared_supported
@@ -155,9 +151,9 @@ models:
   # `validate_bundle` 的 writer ∩ reviewer = ∅ 仍成立。
   scientific_editor_model:
     endpoint: main
-    display_name: Hy4 Flash Free (handling editor)
-    model_name: hy4-flash-free  # 编辑
-    context_window_tokens: 1048576
+    display_name: DeepSeek V4.1 Flash (handling editor)
+    model_name: deepseek-v4.1-flash  # 编辑（与写作组同模型是既有取舍）
+    context_window_tokens: 1000000
     capabilities:
       CHAT: *user_declared_supported
       STREAMING: *user_declared_supported

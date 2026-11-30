@@ -130,6 +130,14 @@ def _station_verdicts(root: Path, toolbox: Any) -> list[Any]:
     ]
 
 
+#: 用户 2026-12-01 拍板解禁的两个计价模型（与 `test_free_model_only_policy.py` 同一份
+#: 授权：上游下线 hy4/hungerg 后零价集合不够四个独立角色）。判法仍是「零价 ∪ 授权」。
+AUTHORIZED_PAID_MODELS: frozenset[str] = frozenset({
+    "deepseek-v4.1-flash",
+    "muse-spark-1.3-contributor",
+})
+
+
 def _free_model_verdicts(root: Path, toolbox: Any) -> list[Any]:
     catalog_path = root / CATALOG
     if not catalog_path.is_file():
@@ -137,12 +145,13 @@ def _free_model_verdicts(root: Path, toolbox: Any) -> list[Any]:
     free = _zero_price(json.loads(catalog_path.read_text(encoding="utf-8")))
     models = _text(root, MODELS)
     declared = re.findall(r"^\s+model_name:\s*([A-Za-z0-9._/-]+)", models, re.MULTILINE)
-    paid = sorted({name for name in declared if name not in free})
+    allowed = free | AUTHORIZED_PAID_MODELS
+    paid = sorted({name for name in declared if name not in allowed})
     return [
         toolbox.verdict(
             "free-model-set-is-non-vacuous",
-            len(free) == 4,
-            f"零价集合必须恰是 4 个，实得 {sorted(free)}",
+            len(free) == 2,
+            f"零价集合必须恰是 2 个（2026-12-01 实查），实得 {sorted(free)}",
         ),
         toolbox.verdict(
             "free-model-every-configured-name-is-zero-price",

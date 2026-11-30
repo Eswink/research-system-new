@@ -1,23 +1,29 @@
-"""EC-01：**只允许零价模型**出现在 `examples/config/models.yaml`，且端点指向新站。
+"""EC-01：**零价集合 ∪ 用户显式授权的计价模型**，且端点指向新站。
 
 **它补哪一格**（GOAL-20261119-115 建档实测）：换站之后「我们只用免费模型」这条纪律
 只写在 YAML 注释里 —— 往 `models.yaml` 加一个收费模型名，全仓没有任何判据会红，
 而后果是**真实扣费**。这不是一条"好看的门"，它是钱包边界。
 
+**2026-12-01 变更（用户拍板）**：上游下线 `hy4-flash-free` 与 `hungerg-free`（均 410
+`ModelDeprecated`）⇒ 零价集合只剩 `beam-free` / `iceman-contributor-free`，四个独立
+角色（写作组 / 评审 A / 评审 B / 创新点作者）排不出来。用户当日拍板**解禁**
+`deepseek-v4.1-flash` 与 `muse-spark-1.3-contributor`（两者计价）。规则因此从
+「只允许零价」收紧为「**零价集合 ∪ 这两个显式授权的计价模型**」；其它任何收费名
+（例如 `deepseek-v4-pro`）仍判红并点名。
+
 **判什么**（每条都指向具体字节或具体名字）：
 
-1. `models.yaml` 的每个 `model_name` ∈ **零价集合**；零价集合由
-   `GET https://opencode.ai/inference/go/v1/models` 的 `cost.text.*.price == 0`
-   推出。判据读**离线夹具**（`tests/fixtures/free_models_catalog.json`，2026-11-20 实查
-   裁剪），因此**默认零出网**；`test_the_live_catalog_still_agrees` 是那条显式开关的
-   真查用例。
+1. `models.yaml` 的每个 `model_name` ∈ **零价集合 ∪ `AUTHORIZED_PAID_MODELS`**；零价集合
+   由 `GET https://opencode.ai/inference/go/v1/models` 的 `cost.text.*.price == 0` 推出。
+   判据读**离线夹具**（`tests/fixtures/free_models_catalog.json`，2026-12-01 实查裁剪），
+   因此**默认零出网**；`test_the_live_catalog_still_agrees` 是那条显式开关的真查用例。
 2. `main.base_url` = `/inference/go/openai/v1`、`agnes-anthropic.base_url` =
    `/inference/go/anthropic/v1`（**不是** `/inference/v1` 那棵另一棵树，也不是旧站）。
-3. `main.discovery.allow_models` 恰是零价集合（声明面与实测面**逐字相同**）。
+3. `main.discovery.allow_models` 恰是「零价集合 ∪ 授权集合」（声明面与实测面逐字相同）。
 4. 两个端点都带 `x-opencode-session` 静态头：新站的推理面缺它即 400
    （2026-11-20 实测），没有它整条运行链不可用。
 
-**反证臂**（本文件自带，不靠外部脚本）：把零价集合里的名字换成夹具里的收费名
+**反证臂**（本文件自带，不靠外部脚本）：把任一 `model_name` 换成夹具里的**未授权**收费名
 （`deepseek-v4-pro`）⇒ 判据必须红且**点名**该模型；把 `extra_headers` 摘掉 ⇒ 判红。
 """
 
@@ -47,6 +53,14 @@ _OPENAI_BASE_URL = "https://opencode.ai/inference/go/openai/v1"
 _ANTHROPIC_BASE_URL = "https://opencode.ai/inference/go/anthropic/v1"
 #: 推理面必填的会话路由头（实测 400 `MissingSessionID`）。
 _SESSION_HEADER = "x-opencode-session"
+
+#: 用户 2026-12-01 拍板解禁的两个**计价**模型（上游下线两个零价模型后，四个独立角色
+#: 排不出来）。除它们之外的收费名一律判红 —— 这是钱包边界的**唯一**例外，理由与日期
+#: 写在这里，不许扩大：加名字属用户决策，不是测试可以自行放宽的面。
+AUTHORIZED_PAID_MODELS: frozenset[str] = frozenset({
+    "deepseek-v4.1-flash",
+    "muse-spark-1.3-contributor",
+})
 
 
 def catalog() -> dict[str, Any]:
@@ -91,35 +105,30 @@ def declared_model_names(path: Path | None = None) -> list[str]:
 
 
 class TestOnlyFreeModelsAreConfigured:
-    """受判面：`models.yaml` 的九个 `model_name` 全部落在零价集合里。"""
+    """受判面：`models.yaml` 的九个 `model_name` 落在零价集合 ∪ 授权集合里。"""
 
     def test_the_catalog_reading_is_non_vacuous(self) -> None:
-        """零价集合**非空**（空集合会让下面那条断言空转成永久绿）。"""
+        """零价集合**非空**，且是当下实查的两个（空集合会让下面那条断言空转成永久绿）。"""
         free = zero_price_models(catalog())
-        assert len(free) == 4, sorted(free)
-        assert free == {
-            "hy4-flash-free",
-            "hungerg-free",
-            "beam-free",
-            "iceman-contributor-free",
-        }, sorted(free)
+        assert free == {"beam-free", "iceman-contributor-free"}, sorted(free)
 
     def test_every_configured_model_name_is_zero_price(self) -> None:
         free = zero_price_models(catalog())
+        allowed = free | AUTHORIZED_PAID_MODELS
         declared = declared_model_names()
         assert declared, "models.yaml 里没有任何 model_name ⇒ 受判面不成立"
-        paid = sorted({name for name in declared if name not in free})
+        paid = sorted({name for name in declared if name not in allowed})
         assert not paid, f"这些收费模型名出现在 models.yaml 里（会真实扣费）：{paid}"
 
     def test_the_press_naming_a_paid_model_is_refused(self, tmp_path: Path) -> None:
-        """**反证臂**：把任意一个 model_name 换成夹具里的收费名 ⇒ 判据红且点名。"""
+        """**反证臂**：把任一 model_name 换成夹具里的**未授权**收费名 ⇒ 判据红且点名。"""
         text = (_ROOT / _MODELS).read_text(encoding="utf-8")
-        pressed = text.replace("model_name: hy4-flash-free", "model_name: deepseek-v4-pro", 1)
-        assert pressed != text, "按压前提失效：配置里没有 hy4-flash-free"
+        pressed = text.replace("model_name: deepseek-v4.1-flash", "model_name: deepseek-v4-pro", 1)
+        assert pressed != text, "按压前提失效：配置里没有 deepseek-v4.1-flash"
         target = tmp_path / "models.yaml"
         target.write_text(pressed, encoding="utf-8")
-        free = zero_price_models(catalog())
-        paid = sorted({name for name in declared_model_names(target) if name not in free})
+        allowed = zero_price_models(catalog()) | AUTHORIZED_PAID_MODELS
+        paid = sorted({name for name in declared_model_names(target) if name not in allowed})
         assert paid == ["deepseek-v4-pro"], paid
 
     def test_a_paid_model_really_is_absent_from_the_zero_set(self) -> None:
@@ -166,13 +175,14 @@ class TestTheEndpointsPointAtTheNewStation:
 
 
 class TestTheDiscoveryDeclarationMatchesTheReading:
-    """`allow_models` 是「只用零价」的**可读声明**；它必须与实测集合逐字相同。"""
+    """`allow_models` 是「零价 ∪ 授权」的**可读声明**；它必须与实测集合逐字相同。"""
 
-    def test_allow_models_is_exactly_the_zero_price_set(self) -> None:
+    def test_allow_models_is_exactly_the_allowed_set(self) -> None:
         endpoints = load_llm_endpoints(_ENDPOINTS)
         assert endpoints["main"].discovery is not None
         declared = set(endpoints["main"].discovery.allow_models)
-        assert declared == zero_price_models(catalog()), sorted(declared)
+        allowed = zero_price_models(catalog()) | AUTHORIZED_PAID_MODELS
+        assert declared == allowed, sorted(declared ^ allowed)
 
 
 @pytest.mark.requires_live_llm
@@ -198,13 +208,16 @@ class TestTheLiveCatalogStillAgrees:
             "零价集合与夹具读数不同：夹具已陈旧，用 tools/refresh_free_model_catalog.py 刷新"
             f"（live={sorted(live)} recorded={sorted(recorded)}）"
         )
+        live_ids = {str(item.get("id")) for item in response.json().get("data", [])}
+        missing = sorted(AUTHORIZED_PAID_MODELS - live_ids)
+        assert not missing, f"授权的计价模型已不在站点目录里：{missing}"
 
 
 def test_the_loader_points_at_the_file_this_judge_reads() -> None:
     """受判面自检：本文件判的是 `load_models` 读的那份文件（防止判据盯错路径）。"""
     loaded = load_models(_MODELS)
-    free = zero_price_models(catalog())
+    allowed = zero_price_models(catalog()) | AUTHORIZED_PAID_MODELS
     assert loaded, "load_models 读出空目录 ⇒ 受判面不成立"
-    assert all(item.model_name in free for item in loaded.values()), sorted(
+    assert all(item.model_name in allowed for item in loaded.values()), sorted(
         item.model_name for item in loaded.values()
     )

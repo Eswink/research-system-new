@@ -25,18 +25,16 @@ llm_endpoints:
     enabled: true
     discovery:
       enabled: true
-      # GOAL-20261119-115 EC-01：`GET /inference/go/v1/models` 回报 32 个模型，
-      # 其中 **cost 全零** 的恰好 4 个（按 `cost.text.*.price == 0` 判）。
       # `allow_models` 只作用于发现面（`POST /llm-endpoints/{id}/discover-models`），
-      # **不在运行路径上**；但它同时是「我们只用零价模型」这条纪律的可读声明，
+      # **不在运行路径上**；但它同时是「只用零价模型」这条纪律的可读声明，
       # 且由 `tests/loaders/test_free_model_only_policy.py` 与配置逐字对拍。
-      # 2026-11-29 实测：上游零价集合变了 —— `longcat-2.5-free` 已弃用（410），
-      # 新增 `hungerg-free`（零价、限时免费）。
-      # 2026-11-30 复测：`beam-free` 带 `x-opencode-session` 返回 200 且 `tool_calls`
-      # 正常（前一天的 403 `RegionError` 不复现）⇒ 四个零价模型当前都可用。
+      # 2026-12-01：上游下线 `hy4-flash-free` 与 `hungerg-free`（均 410
+      # `ModelDeprecated`）⇒ 零价集合只剩 beam / iceman；用户拍板**解禁两个计价模型**
+      # `deepseek-v4.1-flash` 与 `muse-spark-1.3-contributor`，以恢复四个独立角色。
+      # 判据同步为「零价集合 ∪ 显式授权的计价集合」，其它收费名仍判红。
       allow_models:
-        - hy4-flash-free
-        - hungerg-free
+        - deepseek-v4.1-flash
+        - muse-spark-1.3-contributor
         - beam-free
         - iceman-contributor-free
     circuit_breaker:

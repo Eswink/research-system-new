@@ -1,7 +1,7 @@
 {
-  "_comment": "裁剪自 2026-11-20 实查 GET https://opencode.ai/inference/go/v1/models (32 models). Kept: id + cost + limit only, so the free-model policy judge can decide offline. Regenerate with tools/refresh_free_model_catalog.py; this file is a frozen reading, not a live mirror.",
+  "_comment": "裁剪自 2026-12-01 实查 GET https://opencode.ai/inference/go/v1/models. Kept: id + cost + limit only, so the free-model policy judge can decide offline. 2026-12-01 上游下线 hy4-flash-free / hungerg-free；零价集合只剩 beam-free / iceman-contributor-free，用户同日拍板解禁 deepseek-v4.1-flash 与 muse-spark-1.3-contributor。",
   "source": "https://opencode.ai/inference/go/v1/models",
-  "read_at": "2026-11-20",
+  "read_at": "2026-12-01",
   "object": "list",
   "data": [
     {
@@ -134,26 +134,6 @@
       "limit": {
         "context": 1000000,
         "output": 384000
-      }
-    },
-    {
-      "id": "glm-5.2",
-      "cost": {
-        "text": {
-          "input": {
-            "price": 1.4,
-            "cache": {
-              "read": 0.26
-            }
-          },
-          "output": {
-            "price": 4.4
-          }
-        }
-      },
-      "limit": {
-        "context": 1000000,
-        "output": 131072
       }
     },
     {
@@ -465,28 +445,9 @@
         }
       },
       "limit": {
-        "context": 1024000,
-        "output": 64000
-      }
-    },
-    {
-      "id": "kimi-k2.7-code",
-      "cost": {
-        "text": {
-          "input": {
-            "price": 0.95,
-            "cache": {
-              "read": 0.19
-            }
-          },
-          "output": {
-            "price": 4
-          }
-        }
-      },
-      "limit": {
-        "context": 262144,
-        "output": 262144
+        "context": 1048576,
+        "input": 983040,
+        "output": 65536
       }
     },
     {
@@ -611,47 +572,6 @@
       "limit": {
         "context": 1000000,
         "output": 512000
-      }
-    },
-    {
-      "id": "longcat-2.0",
-      "cost": {
-        "text": {
-          "input": {
-            "price": 0.3,
-            "cache": {
-              "read": 0.006
-            }
-          },
-          "output": {
-            "price": 1.2
-          }
-        }
-      },
-      "limit": {
-        "context": 1000000,
-        "output": 131072
-      }
-    },
-    {
-      "id": "step-5-preview",
-      "cost": {
-        "text": {
-          "input": {
-            "price": 1,
-            "cache": {
-              "read": 0.1
-            }
-          },
-          "output": {
-            "price": 2.7
-          }
-        }
-      },
-      "limit": {
-        "context": 1000000,
-        "input": 1000000,
-        "output": 65536
       }
     },
     {
@@ -807,30 +727,20 @@
       "cost": {
         "text": {
           "input": {
-            "price": 2,
+            "price": 4,
             "cache": {
-              "read": 0.1
+              "read": 0.2
             }
           },
           "output": {
-            "price": 10
+            "price": 20
           }
         },
         "audio": {
           "input": {
-            "price": 2
+            "price": 4
           }
-        },
-        "multipliers": [
-          {
-            "when": {
-              "date": {
-                "gte": "2026-12-01"
-              }
-            },
-            "factor": 2
-          }
-        ]
+        }
       },
       "limit": {
         "context": 1048576,
@@ -849,47 +759,6 @@
           },
           "output": {
             "price": 2.501
-          }
-        }
-      },
-      "limit": {
-        "context": 1048576,
-        "input": 983010,
-        "output": 65536
-      }
-    },
-    {
-      "id": "hungerg-free",
-      "cost": {
-        "text": {
-          "input": {
-            "price": 0,
-            "cache": {
-              "read": 0
-            }
-          },
-          "output": {
-            "price": 0
-          }
-        }
-      },
-      "limit": {
-        "context": 1000000,
-        "output": 262144
-      }
-    },
-    {
-      "id": "hy4-flash-free",
-      "cost": {
-        "text": {
-          "input": {
-            "price": 0,
-            "cache": {
-              "read": 0
-            }
-          },
-          "output": {
-            "price": 0
           }
         }
       },
@@ -921,6 +790,152 @@
       "limit": {
         "context": 1000000,
         "output": 262144
+      }
+    },
+    {
+      "id": "longcat-2.5",
+      "cost": {
+        "text": {
+          "input": {
+            "price": 0.3,
+            "cache": {
+              "read": 0.006,
+              "write": 0
+            }
+          },
+          "output": {
+            "price": 1.2
+          }
+        }
+      },
+      "limit": {
+        "context": 1000000,
+        "output": 262144
+      }
+    },
+    {
+      "id": "jev-1.14",
+      "cost": {
+        "text": {
+          "input": {
+            "price": 0.042
+          },
+          "output": {
+            "price": 0
+          }
+        }
+      },
+      "limit": {
+        "context": 64000
+      }
+    },
+    {
+      "id": "gemini-decision-1",
+      "cost": {
+        "text": {
+          "input": {
+            "price": 0.1
+          },
+          "output": {
+            "price": 0
+          }
+        }
+      },
+      "limit": {
+        "context": 262144
+      }
+    },
+    {
+      "id": "gpt-6-luna-decision",
+      "cost": {
+        "text": {
+          "input": {
+            "price": 0.1,
+            "cache": {
+              "read": 0.01,
+              "write": {
+                "30m": 0.125,
+                "12h": 0.25
+              }
+            },
+            "overrides": [
+              {
+                "when": {
+                  "context": {
+                    "gt": 272000
+                  }
+                },
+                "price": 0.2,
+                "cache": {
+                  "read": 0.02,
+                  "write": {
+                    "30m": 0.25,
+                    "12h": 0.5
+                  }
+                }
+              }
+            ]
+          },
+          "output": {
+            "price": 0
+          }
+        }
+      },
+      "limit": {
+        "context": 1050000,
+        "input": 922000,
+        "output": 128000
+      }
+    },
+    {
+      "id": "text-embedding-3-small",
+      "cost": {
+        "text": {
+          "input": {
+            "price": 0.02
+          },
+          "output": {
+            "price": 0
+          }
+        }
+      },
+      "limit": {
+        "context": 8192,
+        "output": 0
+      }
+    },
+    {
+      "id": "qwen3-embedding-8b",
+      "cost": {
+        "text": {
+          "input": {
+            "price": 0.01
+          },
+          "output": {
+            "price": 0
+          }
+        }
+      },
+      "limit": {
+        "context": 32768,
+        "output": 0
+      }
+    },
+    {
+      "id": "gemini-embedding-2",
+      "cost": {
+        "text": {
+          "input": {
+            "price": 0.2
+          },
+          "output": {
+            "price": 0
+          }
+        }
+      },
+      "limit": {
+        "context": 8192,
+        "output": 3072
       }
     }
   ]

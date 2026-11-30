@@ -33,12 +33,12 @@ CONTRACTS = "examples/contracts/task_contracts.yaml"
 #: `https://opencode.ai/inference/go`，零价集合随之整组更换（四个名字见下）；
 #: 实测读数裁剪进 `tests/fixtures/free_models_catalog.json`。**判法未变**：仍然要求
 #: 配置里的每个名字逐字命中本元组，且 `allow_models` 数量相等。
-#: **2026-11-30 更新（GOAL-20261129-118）**：上游下架 `longcat-2.5-free`（410），
-#: 其零价位由 `hungerg-free` 补上；当日复测 `beam-free` 带 `x-opencode-session`
-#: 返回 200（前一天的 403 不复现）。零价集合仍是**四个**：见下。判法一字未改。
+#: **2026-12-01 更新（用户拍板）**：`hy4-flash-free` 与 `hungerg-free` 均被上游下线
+#: （410）⇒ 零价集合只剩 beam / iceman；用户拍板解禁 `deepseek-v4.1-flash` 与
+#: `muse-spark-1.3-contributor`，以恢复四个独立角色。判法一字未改（逐字命中 + 数量相等）。
 FREE_MODELS: tuple[str, ...] = (
-    "hy4-flash-free",
-    "hungerg-free",
+    "deepseek-v4.1-flash",
+    "muse-spark-1.3-contributor",
     "beam-free",
     "iceman-contributor-free",
 )
