@@ -1,0 +1,290 @@
+---
+id: GOAL-20261130-119
+slug: loop-reading-integrity
+title: 回路的读数可信 —— 台账不许假绿、判词可解析可复算、重试预算的效应量
+status: ACTIVE
+created_at: 2026-11-30
+updated_at: 2026-11-30
+owners:
+  - root-agent
+latest_recheck: null
+budget:
+  max_cycles: 30
+  per_cycle_minutes: 180
+  no_progress_stop_cycles: 2
+authorization:
+  source: user-request
+  ref: >-
+    序 87（GOAL 号 119）。用户 2026-11-30 拍板：
+    ① **A/B 用 15+15 全新跑**（两臂都用当前模型层，分母固定 15）；
+    ② GOAL-118 的两个未推提交（`58531c9e`、`ee3e9cf4`）**与修复批一起推**（只推 main、一次批次）；
+    ③ `hungerg-free` **已经允许**（`examples/config/llm_endpoints.yaml:39`、`models.yaml:73/107`、
+    `agents.yaml:54`）⇒ 本轮**不改配置**，只把运行时 tier 冻结进两臂证据并修一条过期的 live 常量；
+    ④ goal 提示词 **≤4000 字符**（已验：ZCode 的 goal objective 契约上限 = 4000 个 Unicode
+    code point，`Array.from(e).length <= 4e3`，`zcode.cjs:129`；中文按 1 计数）。
+    沿用全权限预授权；**本地优先 · 批次推送**：每 cycle 只跑本地门，push 与 CI 只在收口时一次。
+  prior_goal: GOAL-20261129-118
+  design_doc: docs/architecture/NESTED_LOOPS.md
+objective: >-
+  让 GOAL-118 的回路「读数可信」：台账不许在零绿行时说全绿；每条判负判词都能解析到记录、
+  并能由落盘制品重算；参考表与提示词编号同源（这才是 4/15 的真因）；然后才用 15+15 的
+  同源 A/B 测出 `max_iterations` 2 vs 3 的效应量。
+exit_criteria:
+  - id: EC-01
+    criterion: >-
+      **台账不许假绿**：`charter_parse.CiSummary.verdict` 在 `green == 0` 时**不得**返回「全绿」；
+      新增 `unrecorded`：run 列含 `actions/runs/<id>` 而结论为空/`—` ⇒ 点名。
+      GOAL-118 的 26 行**先取证**（GitHub REST API 或用户提供）再补结论；取不到证据就写
+      「未取证」并**保持非全绿**。
+    verify: >-
+      `tests/tooling/test_next_round_charter.py` 三条：全 `—` ⇒ 不是全绿；GOAL-091 的
+      5 success + 1 无 run ⇒ 仍是全绿（既有测试不许破）；链接 + 空结论 ⇒ `unrecorded` 点名。
+      反证：撤销 `green == 0` 分支 ⇒ 恰红。
+    status: PENDING
+  - id: EC-02
+    criterion: >-
+      **`verdict_id` 可解析**：每个 `iteration_audit.verdict_id` 都能在 canonical 解析到记录 ——
+      或写一条 `phase_rejection` 记录，或把它定义成可解析的既有 id（失败事件 / 任务）。
+      **只断言字段在场不算过**。
+    verify: >-
+      新增判据在真 run 库上解析**全部** audit 的 `verdict_id`（零悬空）；
+      反证：删掉记录 ⇒ 红；把断言改回「token 在场」⇒ 视为未过。
+    status: PENDING
+  - id: EC-03
+    criterion: >-
+      **编号同源**：给模型的 numbered set == reference table 的 entries（同一份
+      `references.numbered_records` 输入）。当前表取自**全部** tool evidence（约 19 条）、
+      提示词只渲染 `RetrievalContextView` 的 12 条 ⇒ 首跑必然「13..19 未引」。
+      修成同一份，并在迭代日志写明**动了哪一侧**（加宽提示词 / 收窄表）。
+    verify: >-
+      `test_numbering_matches_the_table.py`：两集合逐字相等；一次真 run 的首跑不再因
+      13..19 未引而拒（若仍拒，逐字记录原因）。反证：让表多一条 ⇒ 红。
+    status: PENDING
+  - id: EC-04
+    criterion: >-
+      **判词归因 + 可复算**：revision 的拒绝必须点名「修订稿」，不再报
+      `narrative ... is unusable`；`iteration_audit` 指明被拒文档（`manuscript` / `revision`）。
+      一次真 run 的拒绝判词能由落盘制品重算：孤儿编号集合逐字相等。
+    verify: >-
+      `test_revision_rejection_is_named.py` + 一次真 run 的重算取证；
+      反证：改落盘手稿 ⇒ 判词跟着变；文案仍是 `narrative` ⇒ 红。
+    status: PENDING
+  - id: EC-05
+    criterion: >-
+      **采集器 + 读面**：`write_iteration_audit` 经 ledger 注册（不只是 `store.put`/`mark`），
+      读面按证据投影看得见；`iteration_audit_ids` 非空；采集脚本从 `scratch/` 移入 `tools/`
+      并登记 `IN_SCOPE`；`failure_category` 至少认出 `VALIDATION_FAILURE`。
+    verify: >-
+      fixture 与一次真 run 上 `iteration_audit_ids` 非空、`failure_category` 不是
+      `UNKNOWN`（对该失败签名）；反证：删审计 ⇒ 空且红；只 `store.put` ⇒ 读面红。
+    status: PENDING
+  - id: EC-06
+    criterion: >-
+      **A/B 15+15**：`max_iterations` 2 vs 3，各 15 次；**同代码、同 tier、同 15 题、
+      `retmax=20`、分母固定 15**；两臂证据各一份 JSON。**不预设提升**。
+    verify: >-
+      两份 `evidence/GOAL-20261130-119-ab-iter{2,3}.json`：`runs` 长度 15、分母 15、
+      `declared_order` 与 `model_tier` 逐字相同（唯一差异是 `max_iterations`）；
+      反证：换题 / 改分母 / 跨 tier ⇒ 红。
+    status: PENDING
+  - id: EC-07
+    criterion: >-
+      **模型层**：`hungerg-free` 保持允许（**不改配置**）；两臂 tier 冻结进证据；
+      修 `tests/e2e/test_two_models_judge_the_same_artifact_live.py:63` 的过期目标常量
+      （现写 `{hungerg, iceman}`，目录已是 `{beam, hungerg}`）；免费集合与
+      作者/评审独立性判据仍绿。
+    verify: >-
+      `tests/loaders/test_free_model_only_policy.py` +
+      `tests/contracts/test_direction_to_report_v2_independence.py` 全绿；
+      live 常量与目录解析一致（或改为从目录解析）。
+    status: PENDING
+  - id: EC-08
+    criterion: >-
+      **记录修复**：GOAL-118 的 `W-4` 改为「部分缓解（首跑仍 12 条，EC-03 修）」；
+      两条 cycle 日志移出残余节；台账结论列补；charter 读 GOAL-118 不再「全绿」。
+    verify: >-
+      `charter_parse.ci_summary(GOAL-118).verdict != 全绿` 且 `green > 0`（或明确写「未取证」）；
+      GOAL-118 残余节只含 `W-NN`；`W-NN` 连续。
+    status: PENDING
+  - id: EC-09
+    criterion: >-
+      **收口**：记录定稿 → 全量 m0 + witness → **一次**批次 push（**含** `58531c9e`、
+      `ee3e9cf4` 与修复批）→ 该批 tip 的 CI 八 job 至终态、台账**结论 + run id** 都在 →
+      两树 `sha256` 相同 → `verify_goal119_closeout.py` 0 FAIL。
+    verify: >-
+      `PASS: profile=m0; 23 deterministic checks`；台账每行有 `actions/runs/<id>` 与结论；
+      两树判词同 sha256；验证器 0 FAIL。
+    status: PENDING
+fix_policy:
+  same_signature_retries: 3
+  cycle_fix_retries: 10
+  forbidden:
+    - 修改 validator/门禁/快照/测试断言使其通过
+    - skip/删除测试或降低断言强度
+    - git push --force / 重写历史 / 推非 main 分支触发 CI
+    - 伪造或夸大验证证据（未实跑不得记 PASS）
+    - git add -A（并发工作树；只加显式路径）
+    - 未独立取证就把台账结论写成 success
+    - 跨 tier 比较两臂；换题 / 改分母 / 换协议
+    - 为让首跑通过而放宽两向闭合判据
+    - 把 EC-03 实现成「两边都取并集」却仍不一致
+    - 改 `REVIEW_SCORE >= 0.8` / `panel_rejection()` / `NOT_JUDGED` 五项
+    - 新增域实体 / migration / `ResourceType` 成员 / 预算端口
+    - 把 `AUTHORED_ALLOWED_BY_DEFAULT` 打开
+escalation_triggers:
+  - 需要修改 Accepted ADR / 核心安全策略 / Canonical State 边界
+  - 破坏性数据迁移或不可逆动作
+  - 新依赖/上游版本 pin 变更
+  - 同一失败签名超过 fix_policy 上限
+  - EC-03 的修法会改变出厂协议的语义（而不只是编号集）
+  - 两臂无法在同一 tier 上跑完（免费模型下线且无等价替代）
+child_plans:
+  - .cursor/plans/tasks/PLAN-20261130-124-loop-reading-integrity.md
+memory_entries: []
+---
+
+# GOAL-20261130-119 — 回路的读数可信
+
+## 目标与退出标准
+
+EC 表见 frontmatter `exit_criteria`。设计背景见 `docs/architecture/NESTED_LOOPS.md`
+（§12 是本轮新增的「判词与编号的同源边界」）。
+
+**建档依据（全部为 2026-11-30 实测，不是推断）**
+
+| 现象 | 根因（file:line） |
+| --- | --- |
+| 下一轮 charter 会把 GOAL-118 的 CI 读成「全绿」，而 26 行台账**零个 success** | `tools/charter_parse.py:84-90`：`verdict` 在 `green == 0` 时仍返回「全绿」；`—` 落进 `no_run`，不参与结论 |
+| `iteration_audit.verdict_id` 在 run 库里**零命中** | `packages/application/run_orchestration/back_edges_runtime.py:133` 只拼字符串，**没有写者**；测试与收口验证器都只断言 token 在场 |
+| 首跑必然「13..19 未引」 | `manuscript_facts.py:47-50` 的参考表取**全部** tool evidence；`retrieval_context.py:48` 的提示词默认只渲染 **12** 条。两处都调 `numbered_records`，输入集不同 |
+| 判词说「narrative 不可用」，实际被拒的是**修订稿** | `revision_assembly.py:275-276` 校验 `author_responses.revised_manuscript`；`report_task.py:182-191` 的文案写成 `narrative ... is unusable`。run-05 实测：narrative 引全 19，修订稿漏 `[2,13,19]`，判词正是 `[2,13,19]` |
+| 15 次里 4 次成功**全部**先经历 `report: [1,2]` | 首跑被上述编号不一致判负 ⇒ 回边掩盖了它，不是补了推理能力。`4/15` 不能当「回边的效应量」 |
+
+**如实登记（不得读成已完成）**：
+
+- **本轮不改回边机制**：只修「读数」与「同源」。回路本身已在 GOAL-118 落地。
+- **A/B 的结论可能为「两臂无差别」**：若 EC-03 让首跑多数通过，2 vs 3 的差异会变小 —— 那是读数。
+- **`hungerg-free` 已在允许集**：本轮不新增模型；只冻结 tier 并修一条过期常量。
+- **台账结论必须先取证**：不许为了让 charter 变绿而回填 success。
+
+## 循环入口协议
+
+按 `.cursor/plans/goals/README.md` 的幂等恢复六条，以「迭代日志最后一行 +
+工作树实况」判定续点；**远端只在批次推送时看**。任何一步完成**立即**回写本文件。
+
+**记账的自我指涉边界**：只改 `.cursor/` 的 record-only 提交不进台账义务；
+记账提交主题**不带** `goal119`。
+
+**本地优先 · 批次推送**：每 cycle 只跑定向套件 + 静态三门 + 规模门（触及时加快照门）；
+全量 m0 按里程碑跑、并在**批次推送前**必跑一次；推送只在 GOAL 收口时做**一次**，
+台账必须**结论 + run id** 都在。
+
+## 单 cycle SOP
+
+① derive：从剩余 EC + 上一轮「剩余差距」圈定最小可独立验收主题 → 写子 PLAN →
+② 执行（每 WP 独立 commit，**只加显式路径**）→ ③ **本地验证（cycle 门，分钟级）**：
+定向套件 + `ruff check` / `ruff format --check` / `mypy` + 规模门（50 行/450 行）
++ 触及时的快照门 → ④ 本地 commit（**不 push**）→
+⑤ 本地收口：回写 EC 状态 / 迭代日志 / `child_plans` / `latest_recheck` / 状态历史 →
+⑥ 未达终态则回到 ①（cycle+1）；**GOAL 收口时**才做**一次**批次：
+记录定稿 → 全量 m0 + witness → `git pull --ff-only` → `git push origin main`
+（只推 main）→ 轮询该批 tip 的 run 至终态 → **回填 run id 与结论** →
+⑦ CI 纠错：修复落本地 commit，与后续提交合成**同一批次**再推。
+
+**记录顺序纪律**：写记录 → 记录面判据 → **最后**跑 `tools/run_m0_with_witness.py`
+→ 之后不改树。
+
+## CI 失败分类与纠错
+
+| 分类 | 处置 |
+| --- | --- |
+| (i) 判据实现缺陷 | 改判据并在迭代日志点名；**不改产品迁就判据** |
+| (ii) 环境资源型（超时 / flake / RSS 阈值） | `rerun-failed-jobs`；**绝不动阈值** |
+| (iii) 产品真缺陷 | 修复 + 反向按压；新 commit 点名 `goal119` |
+| (iv) 基础设施 | 等窗口重跑 1 次；仍败 ⇒ BLOCKED |
+| (v) 治理/安全门禁 | 按处置文档修或登记误报；不得绕过；不得宣称安全 |
+
+## 终止与收口
+
+- **ACHIEVED**：九条 EC 全 PASS + 独立 RECHECK `PASS`/`PASS_WITH_WARNINGS` +
+  **本地全量 m0 witness 覆盖当前树** + 两树 `sha256` 相同 +
+  **收口批次 push 的 tip run 八 job 至终态且台账有结论与 run id** + 本文件收口。
+- **BLOCKED**：连续 2 轮零 EC 推进；或命中 `escalation_triggers`。
+- **ABORTED**：用户叫停。
+
+## 不进入循环 / 需人工拍板
+
+| # | 事项 | 为什么不能自动做 |
+| --- | --- | --- |
+| 1 | 改回边机制本身（层数 / goto 闭集） | GOAL-118 已收口；语义变更需新 ADR |
+| 2 | 引入树搜索 / 多分支 | 需新状态与新预算模型 |
+| 3 | 用 A/B 结果反推「提高阈值」 | 只取读数，不改判据 |
+| 4 | 换掉四个零价模型中的任何一个 | 用户硬约束；tier 变更需拍板 |
+| 5 | 把 revision 的校验并入 manuscript 的结构门 | 会改变「装不起来」与「写得不对」的分类 |
+
+## 迭代日志
+
+| # | 子 PLAN | commits | 本地验证 | CI run/结论 | 修复 | 剩余差距 | 下一轮输入 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | （建档，无子 PLAN） | 见「CI 台账」 | 治理 `validate_bundle.py` 绿；记录面判据绿 | 见「CI 台账」 | — | EC-01…09 全 PENDING | cycle 1 = WP-A 台账诚实性（EC-01） |
+
+## 状态历史
+
+- 2026-11-30：建档（序 87）。四项拍板写进 `authorization.ref`；三处实测缺陷（台账假绿 /
+  `verdict_id` 悬空 / 编号不同源 + 判词错位）写进「建档依据」。
+
+## 残余与未覆盖范围
+
+（每轮收口时追加。`tools/next_round_charter.py` 从这里读出下一轮 charter。）
+
+### 残余
+
+- `W-1`（承接 GOAL-118 的 `W-2`）`plan_fallback` 是死缝：有实现、被 preflight 读、运行期从不切。
+- `W-2`（承接 GOAL-118 的 `W-3`）外部基准只取 3 个任务：40 个里只跑 3 个 ⇒ 不代表全榜。
+- `W-3`（承接 GOAL-118 的 `W-5`）`HypothesisSet` 没有自动落库执行体（结构成立、未接线）。
+- `W-4`（承接 GOAL-118 的 `W-6`）分析链的数据面未接通（容器内按固定 seed 生成数据）。
+- `W-5`（承接 GOAL-118 的 `W-7`）取证件把 judge 拒绝读成 0 分。
+- `W-6`（承接 GOAL-118 的 `W-8`）`ProtocolStopCondition.max_iterations` / `budget_exhausted`
+  编译后运行期**零消费**；不得把它算作已有预算。
+- `W-7`（承接 GOAL-118 的 `W-9`）`RoundLoop` 在产品组合根**零接线**，且要求覆盖全部相 ⇒
+  既没被用过，也无法与 L2 嵌套。
+- `W-8`（承接 GOAL-118 的 `W-10`）`GOAL-20261125-117` 停在阻塞态、`latest_recheck` 不通过 ⇒
+  无收口进展记录行；本轮不补造那一行。
+- `W-9`（承接 GOAL-118 的 `W-11`）逆向包的「路径存在性」只能在解压包在场的机器上核对；
+  CI 只核对「文档引用 ⊆ 结构证据」。
+- `W-10`（承接 GOAL-118 的 `W-12`）`on_result.when` 的 `audit_incomplete` /
+  `review_unavailable` 只有声明面，没有生产者。
+- `W-11`（承接 GOAL-118 的 `W-13`）L2 回边与 `COMPLETE_THEN_JUDGE` 面板的交互未定义：
+  第一位判负者会先触发回边、第二位评审者不执行。
+- `W-12`（承接 GOAL-118 的 `W-14`）`iteration_audit` 的改动快照按 `store.list_refs()`
+  全表扫描后按 `run:<id>` 过滤；大库未优化。
+- `W-13`（承接 GOAL-118 的 `W-15`）免费集合是**易变面**：`hungerg-free` 是限时免费；
+  tier 一变，两臂必须重跑。本轮把 tier 冻结进证据，但不保证它下轮仍在。
+- `W-14`（承接 GOAL-118 的 `W-16`）L2 重入的**断点**未覆盖：重入任务以新 id/幂等键生成，
+  进程崩溃后无法接回重入后缀。
+- `W-15`（**本轮实测**）`failed_phase` 的分类会把「重入后缀里的 manuscript 任务失败」
+  记成 `report`（GOAL-118 的 run-11 实测：失败正文点名 manuscript，`failed_phase=report`）。
+  本轮不修这条采集口径之外的归类；它影响失败直方图的可读性。
+
+### 未覆盖范围
+
+- `U-1` 树搜索 / 多分支未做（GOAL-118 明确不做，本轮不变）。
+- `U-2` L2 的「改动质量」不判：`iteration_audit` 只判改动可复核。
+- `U-3` 竞品对照只到机制层，不含实现细节与性能对比。
+- `U-4` 本轮不验证「修完编号同源后 RCB 分数是否上升」：那要另一轮的外部基准读数。
+
+### 声称边界
+
+- `R-1` **不宣称「更聪明」**：只给同源 A/B 读数（分母固定 15）。
+- `R-2` **不宣称评审质量提升**：`NOT_JUDGED` 五项逐字不动。
+- `R-3` **不宣称项目安全**（`R-M1` 未收口）。
+- `R-4` **不宣称 A/B 一定显示差异**：两臂无差别也是合法读数。
+
+## CI 台账
+
+（逐提交逐 job。**零 run ≠ cancelled**；判红也如实登记。结论列**不得**留空 ——
+空结论会被 `charter_parse` 读成「无 run」，零绿行会被读成「全绿」。）
+
+| 提交 | run | 结论 | 说明 |
+| --- | --- | --- | --- |
+| （建档提交） | —（未推送；批次收口统一推送） | —（未推送） | GOAL-119 建档 + 子 PLAN + `NESTED_LOOPS.md` §12 + MAINLINE 序 87 |

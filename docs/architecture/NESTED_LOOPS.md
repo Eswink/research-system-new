@@ -2,6 +2,8 @@
 
 > **状态**：**已实现**（GOAL-20261129-118；实现落在 EC-01…EC-06，真跑取证在 EC-05/EC-07，
 > 收口读数见 `.cursor/plans/rechecks/RECHECK-20261129-118-nested-loops.md`）。
+> **2026-11-30（GOAL-119 建档）**：新增 §12「判词与编号的同源边界」—— 那一节的约束
+> **尚未实现**，是本轮的靶子；§1…§11 的「已实现」**不含**它。
 > 本文定义结构与判据；与代码冲突时以代码为准，并在同一轮修正本文。
 > **实现边界**（不得读成更大）：L2 只做「拿判词改一次再评」，不是开放式反思；
 > `audit_incomplete` / `review_unavailable` 两个 `when` 值只有声明面、暂无生产者；
@@ -226,3 +228,46 @@ L3 读 `program_id` 对应的 `max_runs` 与 run 的 `program_index`。`stop_rea
   `direction_to_manuscript_v1.yaml` 的 `report.on_result → manuscript`（`max_iterations: 2`，
   最坏相数 12 × 3 = 36） |
 | 同源完成率 | `evidence/GOAL-20261129-118-completion.json`（EC-07） |
+
+## 12. 判词与编号的同源边界
+
+> **状态**：**尚未实现**（GOAL-20261130-119 的 EC-02 / EC-03 / EC-04）。
+> 本节只补「读数可信」的三条边界，**不改**回边机制、层数或 `goto` 闭集。
+
+GOAL-118 的回路能跑，但它的读数有三处不可复核 —— 三处都是**同源**问题：
+判词说的对象、判词指向的记录、判词用的编号，必须和真正被裁判的那一件是同一份。
+
+### 12.1 `verdict_id` 必须可解析
+
+`iteration_audit.verdict_id` 的契约是「上一轮判负的确定性 id」，读它的人应当能回去查到
+那条判负事实。当前实现只把它拼成 `<run>:phase_rejection:<phase>:<n>`，**没有任何记录写在
+这个键下** ⇒ 值在场、指向为空。
+
+**约束**：每个 `verdict_id` 必须能解析到一条 canonical 记录（判负制品，或真实的失败
+事件/任务 id）。判据从「字段在场」升级为「可解析」；删掉记录必须判红。
+
+### 12.2 被拒文档必须点名
+
+`revision` 相校验的是 `author_responses` 里的 `revised_manuscript`（渲染成
+`manuscript_v2.md`），而 `report` 的失败文案把它写成 `narrative ... is unusable`。
+同一次判负里，「判的是谁」和「说的是谁」不是同一件东西。
+
+**约束**：拒绝判词必须点名被拒文档（`manuscript` / `revision`），`iteration_audit`
+也要带同一个 `document` 字段。**判据**：一次真 run 的拒绝判词必须能由落盘制品重算，
+孤儿编号集合与 `verdict_text` 逐字相等；改落盘手稿 ⇒ 判词跟着变。
+
+### 12.3 参考表与提示词编号必须同源
+
+参考表取自 run 的**全部** tool evidence；提示词只渲染 `RetrievalContextView` 的前 N 条
+（默认 12）。两处都调 `numbered_records`，但**输入集不同** ⇒ 表里有 19 条、模型只看得到
+12 条，首跑必然出现「13..19 未引」。
+
+**约束**：给模型的 numbered set 必须等于参考表的 entries（同一份 `numbered_records`
+输入）。修法可以动任一侧（加宽提示词 / 收窄表），但必须在记录里写明动了哪一侧，
+并给出「首跑不再出现表里有、提示词里没有的编号」的读数。
+
+### 12.4 与回边的关系（不得读反）
+
+这三条**不是**「回边不够多」的补丁。若 12.3 不修，回边的实际作用是**掩盖**提示词与参考表
+的不一致：每个 run 先被误判负一次，再靠重入看到全量而通过。那种情况下
+`arrival_rate` 测的是掩盖效率，不是回边的推理收益。**先同源，再 A/B。**
