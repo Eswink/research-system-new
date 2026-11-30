@@ -57,6 +57,11 @@ from packages.application.run_orchestration.report_facts import (
     report_inputs,
     tool_evidence,
 )
+from packages.application.run_orchestration.report_failure import (
+    document_label as _document_label,
+)
+from packages.application.run_orchestration.report_failure import failed as _failed
+from packages.application.run_orchestration.report_failure import missing_faces as _missing_faces
 from packages.application.run_orchestration.report_narrative_task import narrate
 from packages.application.run_orchestration.result_handler import (
     RegistrationDeps,
@@ -234,36 +239,6 @@ def _admission_blocker(
             "RunContext entity: the report reads the run's protocol/state from it",
             FailureCategory.CONFIGURATION,
         )
-    return None
-
-
-def _failed(
-    task: ResearchTask,
-    message: str,
-    category: FailureCategory,
-    *,
-    document: str | None = None,
-) -> TaskExecutionResult:
-    return TaskExecutionResult(
-        task=task,
-        outcome="FAILED",
-        message=message,
-        failure_category=category,
-        document=document,
-    )
-
-
-def _document_label(document: str | None) -> str:
-    """被拒文档 → 判词里的主语（未知 ⇒ 沿用 `narrative`，不冒充手稿）。"""
-    labels = {"manuscript": "manuscript", "revision": "revised manuscript"}
-    return labels.get(document or "", "narrative")
-
-
-def _missing_faces(deps: ReportTaskDeps) -> str | None:
-    """缺哪件装配（点名到**字段名**；齐了返回 `None`）。"""
-    for name in ("ledger", "reviews"):
-        if getattr(deps, name) is None:
-            return name
     return None
 
 

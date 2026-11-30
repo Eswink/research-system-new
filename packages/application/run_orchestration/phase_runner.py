@@ -213,8 +213,7 @@ def _reenter(  # noqa: PLR0913 - 回边重入的完整现场
         iteration=iteration,
         goto=edge.goto,
         before=before,
-        # GOAL-119 EC-05：审计同时登记进 ledger（读面按证据投影才看得见它）。
-        ledger=deps.ledger,
+        ledger=deps.ledger,  # GOAL-119 EC-05：审计登记进 ledger（读面按证据投影可见）。
     )
     return failure
 

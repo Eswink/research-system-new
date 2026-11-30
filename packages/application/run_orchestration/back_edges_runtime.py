@@ -264,6 +264,33 @@ def write_phase_rejection(
     )
 
 
+def _register_audit_claim(  # noqa: PLR0913 - 登记面：run/制品/判负/迭代/证据 id 各一件事实
+    ledger: Any,
+    run_id: str,
+    artifact: Artifact,
+    rejection: PhaseRejection,
+    iteration: int,
+    evidence_id: str,
+) -> None:
+    """审计证据 → Claim + relation（**只登记不挂关系同样读不到** —— 既有读面口径）。"""
+    claim = Claim(
+        id=f"claim:{artifact.id}",
+        statement=(
+            f"Run {run_id} recorded {AUDIT_NAME} for phase {rejection.phase_id} "
+            f"at iteration {iteration}"
+        ),
+        status=ClaimStatus.PROPOSED,
+        author="system:iteration-audit",
+        evidence_relations=[(evidence_id, EvidenceRelationType.SUPPORTS)],
+    )
+    ledger.register_claim(claim)
+    ledger.attach_relation(
+        EvidenceRelation(
+            claim_id=claim.id, evidence_id=evidence_id, relation=EvidenceRelationType.SUPPORTS
+        )
+    )
+
+
 def _register_audit_evidence(
     ledger: Any,
     run_id: str,
@@ -271,12 +298,11 @@ def _register_audit_evidence(
     rejection: PhaseRejection,
     iteration: int,
 ) -> None:
-    """审计制品 → SourceRecord + Evidence + Claim（读面按证据投影看得见；GOAL-119 EC-05）。
+    """审计制品 → SourceRecord + Evidence（读面按证据投影看得见；GOAL-119 EC-05）。
 
     只 `store.put`/`mark` 的制品不在 evidence 投影里 ⇒ `GET /runs/{id}/artifacts` 与
     采集器的 `iteration_audit_ids` 都看不到它。登记为 **GENERATED** 自产件（不冒充检索
-    来源，`EVIDENCE_COVERAGE` 因此不把它算进来）；relation 必挂 —— 只登记不挂关系同样
-    读不到（既有读面口径）。
+    来源，`EVIDENCE_COVERAGE` 因此不把它算进来）；relation 由 `_register_audit_claim` 挂。
     """
     if ledger is None:
         return
@@ -302,22 +328,7 @@ def _register_audit_evidence(
         run_id=run_id,
     )
     ledger.register_evidence(evidence)
-    claim = Claim(
-        id=f"claim:{artifact.id}",
-        statement=(
-            f"Run {run_id} recorded {AUDIT_NAME} for phase {rejection.phase_id} "
-            f"at iteration {iteration}"
-        ),
-        status=ClaimStatus.PROPOSED,
-        author="system:iteration-audit",
-        evidence_relations=[(evidence.id, EvidenceRelationType.SUPPORTS)],
-    )
-    ledger.register_claim(claim)
-    ledger.attach_relation(
-        EvidenceRelation(
-            claim_id=claim.id, evidence_id=evidence.id, relation=EvidenceRelationType.SUPPORTS
-        )
-    )
+    _register_audit_claim(ledger, run_id, artifact, rejection, iteration, evidence.id)
 
 
 def write_iteration_audit(  # noqa: PLR0913 - 审计字段即契约
