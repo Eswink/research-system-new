@@ -27,6 +27,8 @@ from packages.domain.protocols import BackEdgeWhen, PhaseBackEdge
 AUDIT_NAME = "iteration_audit"
 AUDIT_MEDIA = "application/json"
 AUDIT_CLASSIFICATION = "iteration_audit"
+#: 判负事实自己的分类：`verdict_id` 键下的那条记录（GOAL-119 EC-02）。
+REJECTION_CLASSIFICATION = "phase_rejection"
 #: 单个制品进入前后快照的上限（超过则**不参与** diff；审计里点名缺席而不是猜内容）。
 MAX_SNAPSHOT_BYTES = 262_144
 
@@ -212,6 +214,38 @@ def _write_json(  # noqa: PLR0913 - 制品写入的参数清单
     return artifact
 
 
+def write_phase_rejection(
+    store: Any,
+    *,
+    run_id: str,
+    rejection: PhaseRejection,
+    iteration: int,
+) -> Artifact:
+    """把判负事实写到 `verdict_id` 这个键下，使审计里的引用**可解析**（GOAL-119 EC-02）.
+
+    `iteration` 是**被判负的那次执行**的序号；`iteration_audit.iteration` 是重入后的，
+    比它大 1。不读时钟：与 `iteration_audit` 同口径（run 事件流已带时间轴），
+    同输入 ⇒ 同字节。
+    """
+    payload = {
+        "run_id": run_id,
+        "phase_id": rejection.phase_id,
+        "iteration": iteration,
+        "trigger": rejection.trigger.value,
+        "verdict_id": rejection.verdict_id,
+        "verdict_text": rejection.verdict_text,
+        "task_id": rejection.task_id,
+    }
+    return _write_json(
+        store,
+        run_id=run_id,
+        artifact_id=rejection.verdict_id,
+        payload=payload,
+        source_refs=(f"task:{rejection.task_id}", f"phase:{rejection.phase_id}"),
+        classification=REJECTION_CLASSIFICATION,
+    )
+
+
 def write_iteration_audit(  # noqa: PLR0913 - 审计字段即契约
     store: Any,
     *,
@@ -227,6 +261,7 @@ def write_iteration_audit(  # noqa: PLR0913 - 审计字段即契约
     prefix = f"{run_id}:{AUDIT_NAME}:{rejection.phase_id}:{iteration}"
     refs = (f"task:{rejection.task_id}", f"phase:{rejection.phase_id}")
     snapshot_id = _write_before_snapshot(store, run_id, prefix, changes, before, refs)
+    write_phase_rejection(store, run_id=run_id, rejection=rejection, iteration=iteration - 1)
     audit = {
         "run_id": run_id,
         "phase_id": rejection.phase_id,
@@ -282,6 +317,7 @@ def _write_before_snapshot(  # noqa: PLR0913 - 快照写入的参数清单
 
 __all__ = [
     "AUDIT_NAME",
+    "REJECTION_CLASSIFICATION",
     "BackEdgeState",
     "PhaseRejection",
     "classify_rejection",
@@ -289,4 +325,5 @@ __all__ = [
     "rejection_for",
     "run_artifact_snapshot",
     "write_iteration_audit",
+    "write_phase_rejection",
 ]
