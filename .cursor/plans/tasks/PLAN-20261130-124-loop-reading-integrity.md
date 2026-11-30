@@ -34,7 +34,7 @@ GOAL 见 `../goals/GOAL-20261130-119-loop-reading-integrity.md`。
 
 ## 交付面（checkbox）
 
-- [ ] EC-01 台账不许假绿（`CiSummary` 分支 + `unrecorded` + GOAL-118 取证补结论）
+- [x] EC-01 台账不许假绿（`CiSummary` 分支 + `unrecorded` + GOAL-118 取证补结论）
 - [ ] EC-02 `verdict_id` 可解析（落记录或改指真实 id）
 - [ ] EC-03 编号同源（表 == 提示词 numbered set）
 - [ ] EC-04 判词归因（修订稿正名）+ 可复算
@@ -174,7 +174,7 @@ uv run --frozen --no-sync python -B tools/two_tree_recheck.py \
 | ID | 对应项 | 类型 | 引用或命令 | 结果 |
 | --- | --- | --- | --- | --- |
 | EV-00 | 建档 | test | `charter_parse.ci_summary(GOAL-118)` | `green=0 / no_run=26` ⇒ 「全绿」（待修） |
-| EV-01 | EC-01 | test | 三条 CI 台账用例 + GitHub 取证 | 待填 |
+| EV-01 | EC-01 | test | 三条 CI 台账用例 + GitHub 取证 | `23 passed`；两条按压各恰 1 红；GOAL-118 ⇒ green=25 / no_run=1 / unrecorded=0（`46321249135` 八 job success，head_sha `0616bf4c`） |
 | EV-02 | EC-02 | test | `test_verdict_id_resolves.py` | 待填 |
 | EV-03 | EC-03 | test | `test_numbering_matches_the_table.py` | 待填 |
 | EV-04 | EC-04 | test | `test_revision_rejection_is_named.py` + 真 run 重算 | 待填 |
@@ -196,6 +196,8 @@ uv run --frozen --no-sync python -B tools/two_tree_recheck.py \
 ## 状态历史
 
 - 2026-11-30：建档（按用户四项拍板：15+15 / 与修复批一起推 / hungerg 不改配置 / 提示词 ≤4000）。
+- 2026-11-30（cycle 1）：WP-A 完成、EC-01 PASS（判据 + 54 行取证补结论）。EC-08 的
+  `verdict != 全绿` 子句与取证互斥，用户拍板「如实全绿 + 记录偏离」（GOAL 的 `W-16`）。
 
 ## 影响报告
 

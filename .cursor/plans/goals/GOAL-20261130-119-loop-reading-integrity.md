@@ -40,7 +40,7 @@ exit_criteria:
       `tests/tooling/test_next_round_charter.py` 三条：全 `—` ⇒ 不是全绿；GOAL-091 的
       5 success + 1 无 run ⇒ 仍是全绿（既有测试不许破）；链接 + 空结论 ⇒ `unrecorded` 点名。
       反证：撤销 `green == 0` 分支 ⇒ 恰红。
-    status: PENDING
+    status: PASS
   - id: EC-02
     criterion: >-
       **`verdict_id` 可解析**：每个 `iteration_audit.verdict_id` 都能在 canonical 解析到记录 ——
@@ -227,11 +227,16 @@ EC 表见 frontmatter `exit_criteria`。设计背景见 `docs/architecture/NESTE
 | # | 子 PLAN | commits | 本地验证 | CI run/结论 | 修复 | 剩余差距 | 下一轮输入 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | （建档，无子 PLAN） | 见「CI 台账」 | 治理 `validate_bundle.py` 绿；记录面判据绿 | 见「CI 台账」 | — | EC-01…09 全 PENDING | cycle 1 = WP-A 台账诚实性（EC-01） |
+| 1 | PLAN-20261130-124（WP-A） | `4b51fa3d`（判据 + 用例）、`fd248a46`（record-only：GOAL-118 台账取证补结论） | `pytest tests/tooling/test_next_round_charter.py -q` ⇒ **23 passed**；两条按压各恰 1 红（删 `green == 0` 分支 ⇒ 全 `—` 用例红；删 `unrecorded` 守卫 ⇒ 有链接无结论用例红），复原后 `sha256` 相同；`ruff check` / `ruff format --check` / `mypy` 三文件全绿；`tests/tooling/test_tooling_scripts_meet_product_gates.py` ⇒ 8 passed（`charter_parse.py` 293 行 / `next_round_charter.py` 331 行 / 用例文件 444 行，均在 450 内） | —（未推送；批次收口统一推送） | — | **EC-01 PASS**；EC-02…09 仍 PENDING。取证读数：`46321249135`（M0 八 job）与 `46321248188`（Push）均 success，`head_sha=0616bf4c`；26 个台账提交全为该 tip 祖先、无按提交的独立 run ⇒ GOAL-118 读作**真全绿**（green=25 / no_run=1 / unrecorded=0）。**记录偏离**：EC-08 的 `verdict != 全绿` 子句与上述证据互斥，用户 2026-11-30 拍板按「如实全绿 + 记录偏离」收口 ⇒ 收口验证器改断言「凡带 `actions/runs` 链接的行不得留 `—`」，不伪造非绿 | cycle 2 = EC-02 `verdict_id` 可解析（WP-B） |
 
 ## 状态历史
 
 - 2026-11-30：建档（序 87）。四项拍板写进 `authorization.ref`；三处实测缺陷（台账假绿 /
   `verdict_id` 悬空 / 编号不同源 + 判词错位）写进「建档依据」。
+- 2026-11-30（cycle 1）：**EC-01 PASS**。`CiSummary.unrecorded`（有 `actions/runs` 链接而
+  结论为空）与 `no_run`（无链接：record-only / 未推送）分开；`green == 0` 不再返回「全绿」；
+  `green > 0` 也不掩盖未记录行。GOAL-118 的 25 个带链接行按批 tip `0616bf4c` 的
+  `46321249135`（八 job success）补 `success`，`2dd22c4f` 保持 `—`；读数 green=25 / no_run=1。
 
 ## 残余与未覆盖范围
 
@@ -265,6 +270,10 @@ EC 表见 frontmatter `exit_criteria`。设计背景见 `docs/architecture/NESTE
 - `W-15`（**本轮实测**）`failed_phase` 的分类会把「重入后缀里的 manuscript 任务失败」
   记成 `report`（GOAL-118 的 run-11 实测：失败正文点名 manuscript，`failed_phase=report`）。
   本轮不修这条采集口径之外的归类；它影响失败直方图的可读性。
+- `W-16`（**本轮实测**）EC-08 的 `verdict != 全绿` 子句与 EC-01 的取证互斥：GOAL-118 的
+  25 个带 `actions/runs` 链接的行都能由批 tip `0616bf4c` 的 run `46321249135`（八 job
+  success）取证 ⇒ 如实补完就是**真全绿**。用户 2026-11-30 拍板「如实全绿 + 记录偏离」；
+  收口验证器据此断言「带链接的行不得留 `—`」，不把一行确定事实写成未识别。
 
 ### 未覆盖范围
 
@@ -287,4 +296,5 @@ EC 表见 frontmatter `exit_criteria`。设计背景见 `docs/architecture/NESTE
 
 | 提交 | run | 结论 | 说明 |
 | --- | --- | --- | --- |
-| （建档提交） | —（未推送；批次收口统一推送） | —（未推送） | GOAL-119 建档 + 子 PLAN + `NESTED_LOOPS.md` §12 + MAINLINE 序 87 |
+| （建档提交） | —（未推送；批次收口统一推送） | — | GOAL-119 建档 + 子 PLAN + `NESTED_LOOPS.md` §12 + MAINLINE 序 87 |
+| `4b51fa3d` | —（未推送；批次收口统一推送） | — | EC-01 判据：`CiSummary.unrecorded` + 零绿行不返回全绿 + 两条新用例与按压 |
