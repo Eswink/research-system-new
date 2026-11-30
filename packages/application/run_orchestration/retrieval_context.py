@@ -44,11 +44,12 @@ from packages.domain.memory import ContextSnapshot
 
 #: 逐条摘录的**字符**上限（§10 的有界口径：内容进上下文但不进完整正文）。
 DEFAULT_MAX_CHARS = 240
-#: 最多几条进上下文（条数上限同样是 §10 的一部分）。
+#: `build_retrieval_context` **直接调用**时的条数上限（GOAL-119 EC-03 起：产品路径
+#: `with_retrieval_context` 改取 `WIDE_RETRIEVAL_ITEMS` —— 参考表不设 12 条上限，
+#: 提示词若只给 12 条，表里第 13…n 条在提示词里不可见 ⇒ 首跑必然漏引）。
 DEFAULT_MAX_ITEMS = 12
-#: **L2 重入**时的条数上限：判词点名了「未被引用的条目」，首跑的有界上下文里模型可能
-#: 根本看不到它们 ⇒ 重入把窗口扩到**全部检索条目**（`retmax` 上限 100 + 余量）。
-#: 这是回边机制的一部分，不是默认值（默认仍是 12，§10 口径逐字不变）。
+#: 进上下文/提示词的条数上限：**首跑与 L2 重入同一窗口**（GOAL-119 EC-03），使参考表
+#: 的全部条目在提示词里可见。`retmax` 的合法上界是 100 ⇒ 这里留余量。
 WIDE_RETRIEVAL_ITEMS = 128
 #: 只认工具结果的制品前缀（与 `tool_evidence._spilled_artifact_id` 同源）。
 _TOOL_RESULT_PREFIX = "tool-result:"
@@ -316,16 +317,19 @@ def with_retrieval_context(deps: Any, task: Any, spec_context: Any) -> Any:
         return spec_context
     from dataclasses import replace
 
-    wide = getattr(spec_context, "retrieval_max_items", None)
+    requested = getattr(spec_context, "retrieval_max_items", None)
     artifacts = getattr(deps, "artifacts", None)
     ledger = getattr(deps, "ledger", None)
-    if wide is not None and artifacts is not None and ledger is not None:
-        # GOAL-118 EC-05：L2 重入的**加宽**窗口（默认 12 逐字不变）。
+    if artifacts is not None and ledger is not None:
+        # GOAL-119 EC-03：**首跑也取全部检索条目**。参考表不设 12 条上限（它从全部 tool
+        # evidence 取条目），提示词若只渲 12 条，表里第 13…n 条在提示词里不可见 ⇒ 首跑
+        # 必然「表里有、提示词里没有」（GOAL-118 的 4/15 真因）。重入仍是同一窗口。
+        window = WIDE_RETRIEVAL_ITEMS if requested is None else int(requested)
         view = build_retrieval_context(
             cast(ArtifactStore, artifacts),
             cast(EvidenceLedger, ledger),
             str(task.run_id.value),
-            max_items=wide,
+            max_items=window,
         )
     else:
         view = build(str(task.run_id.value))

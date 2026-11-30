@@ -1,7 +1,10 @@
-"""GOAL-20261129-118 EC-05：L2 重入的**检索上下文加宽**（默认上限逐字不变）。
+"""GOAL-20261129-118 EC-05 / GOAL-20261130-119 EC-03：上下文窗口必须覆盖参考表这一层。
 
-首跑按 §10 的条数上限（12）给上下文；判词点名「未被引用的条目」后，重入把窗口扩到全部
-检索条目（`WIDE_RETRIEVAL_ITEMS`）—— 否则模型仍看不到它被要求引用的那些记录。
+GOAL-118 的 EC-05 把**重入**窗口扩到全部检索条目（判词点名的条目首跑看不到）。
+GOAL-119 的 EC-03 发现**首跑本身**也必须取全部条目：参考表从全部 tool evidence 取条目、
+不设 12 条上限，提示词只给 12 条 ⇒ 首跑必然「表里有、提示词里没有」。因此产品路径的
+首跑与重入**同一窗口**（`WIDE_RETRIEVAL_ITEMS`）；`build_retrieval_context` 的直接
+默认仍是 12（该函数还有别的调用面）。
 """
 
 from __future__ import annotations
@@ -98,6 +101,12 @@ def test_the_default_window_stays_bounded_at_twelve() -> None:
 
 
 def test_a_reentry_widens_the_window_to_every_retrieved_record() -> None:
+    """GOAL-119 EC-03：**首跑与重入同一窗口**（参考表不设 12 条上限）。
+
+    首跑只给 12 条时，表里第 13…n 条在提示词里不可见 ⇒ 首跑必然「表里有、提示词里没有」
+    （GOAL-118 的 4/15 真因）。模块的 `build_retrieval_context` 默认仍是 12；产品路径
+    `with_retrieval_context` 两个分支都取 `WIDE_RETRIEVAL_ITEMS`。
+    """
     store, ledger, run_id, _task = _assets(19)
     task = SimpleNamespace(run_id=ID(run_id), id=ID(str(ID.generate().value)), contract=None)
     deps = SimpleNamespace(
@@ -106,11 +115,11 @@ def test_a_reentry_widens_the_window_to_every_retrieved_record() -> None:
         ledger=ledger,
     )
 
-    narrow = with_retrieval_context(deps, task, _context(False))
-    wide = with_retrieval_context(deps, task, _context(True))
+    first = with_retrieval_context(deps, task, _context(False))
+    reentry = with_retrieval_context(deps, task, _context(True))
 
-    assert len(narrow.retrieval_context.entries) == 12
-    assert len(wide.retrieval_context.entries) == 19
+    assert len(first.retrieval_context.entries) == 19
+    assert len(reentry.retrieval_context.entries) == 19
 
 
 def test_the_wide_constant_covers_the_retrieval_ceiling() -> None:
