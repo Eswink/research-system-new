@@ -22,6 +22,12 @@ authorization:
     `agents.yaml:54`）⇒ 本轮**不改配置**，只把运行时 tier 冻结进两臂证据并修一条过期的 live 常量；
     ④ goal 提示词 **≤4000 字符**（已验：ZCode 的 goal objective 契约上限 = 4000 个 Unicode
     code point，`Array.from(e).length <= 4e3`，`zcode.cjs:129`；中文按 1 计数）。
+    ⑤ **2026-12-01 追加拍板（臂 A 之后、臂 B 之前实测）**：上游下线 `hy4-flash-free` 与
+    `hungerg-free`（均 410 `ModelDeprecated`）⇒ 严格零价集合只剩 `beam-free` /
+    `iceman-contributor-free`，四个独立角色排不满。用户**解禁**
+    `deepseek-v4.1-flash` 与 `muse-spark-1.3-contributor`（两者计价），接受
+    **两臂全部重跑**；旧臂 A 的 `7/15` 只作「已退役 tier」的部分读数，**不得**与新 tier
+    并列。零价纪律的判据同步为「零价集合 ∪ 这**两个**显式授权」。
     沿用全权限预授权；**本地优先 · 批次推送**：每 cycle 只跑本地门，push 与 CI 只在收口时一次。
   prior_goal: GOAL-20261129-118
   design_doc: docs/architecture/NESTED_LOOPS.md
@@ -282,6 +288,12 @@ EC 表见 frontmatter `exit_criteria`。设计背景见 `docs/architecture/NESTE
   25 个带 `actions/runs` 链接的行都能由批 tip `0616bf4c` 的 run `46321249135`（八 job
   success）取证 ⇒ 如实补完就是**真全绿**。用户 2026-11-30 拍板「如实全绿 + 记录偏离」；
   收口验证器据此断言「带链接的行不得留 `—`」，不把一行确定事实写成未识别。
+- `W-17`（**本轮实测**）**上游零价集合是易变面**：2026-12-01 臂 A 之后，
+  `hy4-flash-free` 与 `hungerg-free` 同时被下线（410 `ModelDeprecated`；`step-5` 也不在
+  目录里）。严格零价只剩 `beam-free` / `iceman-contributor-free` ⇒ 四个独立角色排不满。
+  用户当日拍板**解禁** `deepseek-v4.1-flash`（0.15/0.6）与
+  `muse-spark-1.3-contributor`（0.1/0.2）并接受**两臂全部重跑**。判据改为「零价集合 ∪
+  这两个显式授权」（其它收费名仍红）；臂 A 的 `7/15` 只作已退役 tier 的部分读数。
 
 ### 未覆盖范围
 
