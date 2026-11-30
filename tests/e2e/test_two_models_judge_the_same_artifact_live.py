@@ -60,7 +60,10 @@ _RUN_ID = "run-goal091-ec04-dual-review"
 #: （原先是上一个站点的 `glm-5.3` / `kimi-k2.6`；那两个名字在新站是**收费**模型，
 #: 不得出现在配置里）。这条常量必须随目录演进 —— 它判的是「这次 run 的两位评审
 #: 是不是目录里声明的那两个不同目标」，不是「某个接入商的某个产品名」。
-_EXPECTED_TARGETS = {"main/hungerg-free", "main/iceman-contributor-free"}
+#: GOAL-20261130-119 EC-07：2026-11-30 的层级重映射把评审 A 落到 `beam-free`、评审 B
+#: 落到 `hungerg-free`（`models.yaml` 的 `reviewer_independent` / `kimi_k2_6`）——
+#: 旧常量 `{hungerg, iceman}` 过期（`iceman` 现在只留给创新点作者）。
+_EXPECTED_TARGETS = {"main/beam-free", "main/hungerg-free"}
 _SAMPLE = Path("scratch") / "goal091-ec04-dual-review.json"
 
 

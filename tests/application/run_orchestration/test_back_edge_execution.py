@@ -89,6 +89,7 @@ def _deps(
     published: list[tuple[EventType, dict[str, object]]],
     store: FakeArtifactStore,
     state: BackEdgeState | None,
+    ledger: Any = None,
 ) -> PhaseRunnerDeps:
     def publish(
         event_type: EventType,
@@ -106,6 +107,7 @@ def _deps(
         artifacts=store,
         publish=publish,
         back_edges=state,
+        ledger=ledger,
     )
 
 

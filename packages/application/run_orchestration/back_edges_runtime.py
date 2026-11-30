@@ -19,9 +19,21 @@ import re
 from dataclasses import dataclass, field
 from typing import Any
 
+from packages.application.run_orchestration.artifact_lineage import (
+    versioned_evidence_id,
+    versioned_origin,
+)
 from packages.domain.artifacts import Artifact
-from packages.domain.core import Digest
-from packages.domain.enums import ArtifactState, FailureCategory
+from packages.domain.core import Digest, Timestamp
+from packages.domain.enums import ArtifactState, FailureCategory, TrustLabel
+from packages.domain.evidence import (
+    Claim,
+    ClaimStatus,
+    Evidence,
+    EvidenceRelation,
+    EvidenceRelationType,
+    SourceRecord,
+)
 from packages.domain.protocols import BackEdgeWhen, PhaseBackEdge
 
 AUDIT_NAME = "iteration_audit"
@@ -252,6 +264,62 @@ def write_phase_rejection(
     )
 
 
+def _register_audit_evidence(
+    ledger: Any,
+    run_id: str,
+    artifact: Artifact,
+    rejection: PhaseRejection,
+    iteration: int,
+) -> None:
+    """审计制品 → SourceRecord + Evidence + Claim（读面按证据投影看得见；GOAL-119 EC-05）。
+
+    只 `store.put`/`mark` 的制品不在 evidence 投影里 ⇒ `GET /runs/{id}/artifacts` 与
+    采集器的 `iteration_audit_ids` 都看不到它。登记为 **GENERATED** 自产件（不冒充检索
+    来源，`EVIDENCE_COVERAGE` 因此不把它算进来）；relation 必挂 —— 只登记不挂关系同样
+    读不到（既有读面口径）。
+    """
+    if ledger is None:
+        return
+    origin = versioned_origin(
+        AUDIT_NAME, run_id, f"{rejection.phase_id}:{iteration}", artifact.digest
+    )
+    ledger.register_source(
+        SourceRecord(
+            origin=origin,
+            content_digest=str(artifact.digest),
+            trust_label=TrustLabel.GENERATED,
+            access_time=Timestamp.now(),
+            parser_version="iteration-audit-v1",
+        )
+    )
+    evidence = Evidence(
+        id=versioned_evidence_id(artifact.id, artifact.digest),
+        source_ref=origin,
+        content_digest=str(artifact.digest),
+        extracted_by="system:iteration-audit",
+        captured_at=Timestamp.now(),
+        artifact_id=artifact.id,
+        run_id=run_id,
+    )
+    ledger.register_evidence(evidence)
+    claim = Claim(
+        id=f"claim:{artifact.id}",
+        statement=(
+            f"Run {run_id} recorded {AUDIT_NAME} for phase {rejection.phase_id} "
+            f"at iteration {iteration}"
+        ),
+        status=ClaimStatus.PROPOSED,
+        author="system:iteration-audit",
+        evidence_relations=[(evidence.id, EvidenceRelationType.SUPPORTS)],
+    )
+    ledger.register_claim(claim)
+    ledger.attach_relation(
+        EvidenceRelation(
+            claim_id=claim.id, evidence_id=evidence.id, relation=EvidenceRelationType.SUPPORTS
+        )
+    )
+
+
 def write_iteration_audit(  # noqa: PLR0913 - 审计字段即契约
     store: Any,
     *,
@@ -260,6 +328,7 @@ def write_iteration_audit(  # noqa: PLR0913 - 审计字段即契约
     iteration: int,
     goto: str,
     before: dict[str, str],
+    ledger: Any = None,
 ) -> Artifact:
     """重入执行完之后落 `iteration_audit`（+ 改动前快照），返回审计制品。"""
     after = run_artifact_snapshot(store, run_id)
@@ -285,7 +354,7 @@ def write_iteration_audit(  # noqa: PLR0913 - 审计字段即契约
         "before_snapshot_id": snapshot_id,
         "after_digests": {item["artifact_id"]: item["digest_after"] for item in changes},
     }
-    return _write_json(
+    artifact = _write_json(
         store,
         run_id=run_id,
         artifact_id=prefix,
@@ -293,6 +362,8 @@ def write_iteration_audit(  # noqa: PLR0913 - 审计字段即契约
         source_refs=refs,
         classification=AUDIT_CLASSIFICATION,
     )
+    _register_audit_evidence(ledger, run_id, artifact, rejection, iteration)
+    return artifact
 
 
 def _write_before_snapshot(  # noqa: PLR0913 - 快照写入的参数清单

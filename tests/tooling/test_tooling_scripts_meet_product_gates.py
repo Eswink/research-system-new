@@ -269,6 +269,7 @@ IN_SCOPE: tuple[str, ...] = (
     "tools/goal116_closeout_assertions.py",
     # GOAL-20261125-117 EC-03：审计制品的 `recheck_command` 指向的复检脚本。
     "tools/verify_run_reproducibility.py",
+    "tools/goal119_completion_ab.py",  # GOAL-20261130-119 EC-06：A/B 读数（交付型）
 )
 
 
