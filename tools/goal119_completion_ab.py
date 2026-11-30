@@ -135,7 +135,9 @@ def _git_state() -> dict[str, Any]:
             ["git", *args], cwd=ROOT, capture_output=True, text=True, check=False
         ).stdout.strip()
 
-    dirty = [line for line in run("status", "--porcelain").splitlines() if line]
+    dirty = [
+        line for line in run("status", "--porcelain", "--untracked-files=no").splitlines() if line
+    ]
     return {"head": run("rev-parse", "HEAD"), "dirty_files": len(dirty)}
 
 
