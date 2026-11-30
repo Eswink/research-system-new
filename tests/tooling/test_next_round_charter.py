@@ -354,6 +354,35 @@ def test_the_ci_ledger_is_read_not_assumed() -> None:
     assert red.red == 1 and red.verdict.startswith("有判红"), red
 
 
+#: GOAL-119 EC-01 的两个靶子形态：零绿行（GOAL-118 的 26 行全 `—`）与「有链接但空结论」。
+_LEDGER_ALL_DASHES = (
+    "## CI 台账\n\n| 提交 | run | 结论 |\n| --- | --- | --- |\n"
+    "| `a` | —（未推送） | — |\n| `b` | —（record-only） | — |\n"
+)
+_LEDGER_LINK_NO_CONCLUSION = (
+    "## CI 台账\n\n| 提交 | run | 结论 |\n| --- | --- | --- |\n"
+    "| `a` | [1](https://github.com/o/r/actions/runs/1) | **八 job 全 success** |\n"
+    "| `b` | [2](https://github.com/o/r/actions/runs/2) | — |\n"
+)
+
+
+def test_a_ledger_with_no_green_row_is_not_all_green() -> None:
+    """**反证**：零绿行 ⇒ 不是「全绿」；撤销 `green == 0` 分支 ⇒ 本用例恰红。"""
+    summary = _parse().ci_summary(_LEDGER_ALL_DASHES)
+    assert (summary.green, summary.no_run, summary.red) == (0, 2, 0), summary
+    assert summary.verdict != "全绿", summary.verdict
+    assert "无判绿行（2 行" in summary.verdict, summary.verdict
+
+
+def test_a_linked_run_without_a_conclusion_is_named_unrecorded() -> None:
+    """有 `actions/runs` 链接而结论为空 ⇒ 点名 `unrecorded`（不是 no_run，也不被邻行染绿）。"""
+    summary = _parse().ci_summary(_LEDGER_LINK_NO_CONCLUSION)
+    assert (summary.green, summary.no_run) == (1, 0), summary
+    assert len(summary.unrecorded) == 1 and "b ⇒" in summary.unrecorded[0], summary.unrecorded
+    assert summary.verdict != "全绿", summary.verdict
+    assert "未记录结论（1 行" in summary.verdict, summary.verdict
+
+
 def test_the_parsing_agrees_with_the_charter_judges() -> None:
     """口径同源：与宪章判据对同一份宪章给出同一组阶梯行、同样多的进展行。"""
     judge = _load(LADDER_JUDGE, "goal092_ladder_judge")

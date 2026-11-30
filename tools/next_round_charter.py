@@ -237,16 +237,17 @@ def _ladder_lines(matches: Sequence[Any]) -> list[str]:
 
 
 def _ci_lines(summary: Any) -> list[str]:
-    total = summary.green + summary.no_run + summary.red + len(summary.unknown)
+    total = summary.total
     lines = [
         "## 四、CI 台账结论（机械读数，不是独立取证）",
         "",
         f"- 结论：**{summary.verdict}**",
         f"- 行数：{total}（全 success {summary.green} / 无 run {summary.no_run} / "
-        f"判红 {summary.red}）",
+        f"判红 {summary.red} / 未记录结论 {len(summary.unrecorded)}）",
         f"- 最后一条：{summary.last}",
     ]
     lines.extend(f"- 未识别行：{item}" for item in summary.unknown)
+    lines.extend(f"- 未记录结论：{item}" for item in summary.unrecorded)
     lines.append("")
     return lines
 

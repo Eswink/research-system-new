@@ -79,7 +79,12 @@ class CiSummary:
     no_run: int
     red: int
     unknown: tuple[str, ...]
+    unrecorded: tuple[str, ...]
     last: str
+
+    @property
+    def total(self) -> int:
+        return self.green + self.no_run + self.red + len(self.unknown) + len(self.unrecorded)
 
     @property
     def verdict(self) -> str:
@@ -87,6 +92,12 @@ class CiSummary:
             return f"有判红（{self.red} 行）"
         if self.unknown:
             return f"未能判定（{len(self.unknown)} 行未识别）"
+        # 零绿行不是「全绿」（GOAL-119 EC-01 实测：GOAL-118 的 26 行全是 `—` 却读出全绿）。
+        if self.green == 0:
+            return f"无判绿行（{self.total} 行；未记录结论 {len(self.unrecorded)} 行）"
+        # 有链接却空结论的行不能被 green 行盖住（点名不等于判定）。
+        if self.unrecorded:
+            return f"有未记录结论（{len(self.unrecorded)} 行；判绿 {self.green} 行）"
         return "全绿"
 
 
@@ -225,29 +236,38 @@ def ladder_matches(charter: str, goal_id: str) -> tuple[LadderMatch, ...]:
 
 
 def ci_summary(text: str) -> CiSummary:
-    """CI 台账的逐行分类（`success` / 无 run / 判红 / 未识别）。"""
+    """CI 台账的逐行分类（`success` / 无 run / 判红 / 有链接无结论 / 未识别）。
+
+    **`unrecorded` 与 `no_run` 是两种事实**（GOAL-119 EC-01）：行里点了
+    `actions/runs/<id>` 而结论为 `—` ⇒ 这条 run 存在但结论没写；行里没有链接
+    （record-only / 未推送）⇒ 本来就不欠 run。前者是**读数缺口**，后者是合法形态。
+    """
     body = section_lines(text, CI_HEADING)
     if body is None:
         raise Refusal("CI_SECTION_MISSING", f"GOAL 缺少小节 {CI_HEADING!r}")
     green = no_run = red = 0
     unknown: list[str] = []
+    unrecorded: list[str] = []
     last = ""
     for row in table_rows(body):
         if len(row) < 3:
             continue
-        conclusion = row[2]
+        run_cell, conclusion = row[1], row[2]
         if _RED_CONCLUSION.search(conclusion):
             red += 1
         elif _OK_CONCLUSION.search(conclusion):
             green += 1
         elif conclusion in ("—", "-", ""):
-            no_run += 1
+            if "actions/runs/" in run_cell:
+                unrecorded.append(f"{row[0]} ⇒ {run_cell} 的结论为空")
+            else:
+                no_run += 1
         else:
             unknown.append(f"{row[0]} ⇒ {conclusion}")
         last = f"{row[0]} ⇒ {conclusion}"
     if not last:
         raise Refusal("CI_SECTION_MISSING", f"{CI_HEADING} 里没有任何数据行 ⇒ 台账只是标题")
-    return CiSummary(green, no_run, red, tuple(unknown), last)
+    return CiSummary(green, no_run, red, tuple(unknown), tuple(unrecorded), last)
 
 
 __all__ = [
