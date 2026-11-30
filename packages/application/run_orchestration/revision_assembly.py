@@ -83,9 +83,13 @@ _CITABLE_NAME = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.-]*\.(?:md|json)\b")
 class RevisionError(ManuscriptError):
     """改稿闭环不可装配（正文不可用 / 父指针不可解析）—— **点名**，不回落。
 
-    继承 `ManuscriptError`（它是 `NarrativeError` 的子类）：报告任务把那一家族折成
-    `EXECUTION_FAILURE` —— 改稿的每一种点名拒绝与手稿同一条收敛，不需要第二张网。
+    继承 `ManuscriptError`（它是 `NarrativeError` 的子类）：报告任务把 `ManuscriptError`
+    折成 `VALIDATION_FAILURE`（L2 回边按此触发）—— 改稿的每一种点名拒绝与手稿同一条
+    收敛，不需要第二张网。`document` 覆盖父类的值（GOAL-119 EC-04）：被拒的是**修订稿**，
+    判词与 `iteration_audit.document` 都据此点名，不再复用 `narrative`。
     """
+
+    document = "revision"
 
 
 def manuscript_v2_artifact_id(run_id: str) -> str:
@@ -273,8 +277,13 @@ def _assemble_v2(  # noqa: PLR0913 - 装配面：五个 Port + 正文 + 归属�
 
     facts = manuscript_facts(artifacts, ledger, reviews, run, run_id)
     sections = {key: str(revised.get(key) or "") for key in MANUSCRIPT_KEYS}
-    validate_manuscript(sections, facts.references)
-    validate_manuscript_quality(sections, facts.references)
+    try:
+        validate_manuscript(sections, facts.references)
+        validate_manuscript_quality(sections, facts.references)
+    except ManuscriptError as error:
+        # GOAL-119 EC-04：**被拒的是修订稿**，不是报告叙述。原样把原因带上去，由报告任务
+        # 用 `RevisionError.document` 点名「revised manuscript」—— 不再被写成 `narrative`。
+        raise RevisionError(str(error)) from error
     admission = ManuscriptAdmission(
         author=f"{ASSEMBLED_CREATOR_PREFIX}{created_by}",
         returned_model=str(revised.get("returned_model") or ""),

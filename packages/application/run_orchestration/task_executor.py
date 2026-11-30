@@ -67,6 +67,9 @@ class TaskExecutionResult:
     attempts: int = 1
     failure_category: FailureCategory | None = None
     message: str = ""
+    #: 被拒文档（`manuscript` / `revision`；GOAL-119 EC-04）：判词「说谁就点谁」，
+    #: 回边拒绝把这同一个值带进 `iteration_audit.document`。缺省 `None` ⇒ 无文档归属。
+    document: str | None = None
     # 这次失败**不是终局**：durable 侧已经是 RETRY_SCHEDULED，下一次尝试要等
     # deadline，由派发方（run 级：resume / 控制面；worker 级：claim）再来取。
     # run 级据此把 run 停在 PAUSED 而不是判失败——FAILED 是终态，会把声明的重排

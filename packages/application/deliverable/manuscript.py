@@ -102,6 +102,10 @@ CITATION_PATTERN = re.compile(r"\[(\d+)\]")
 class ManuscriptError(NarrativeError):
     """手稿不可用（缺键 / 正文含数字 / 引用越界 / 孤儿条目）—— **点名**，不改写不丢弃。"""
 
+    #: 被拒文档（GOAL-119 EC-04）：报告任务据此把判词写成「说谁就点谁」，并把同一个值
+    #: 带进 `iteration_audit.document`。子类（改稿）必须覆盖它。
+    document = "manuscript"
+
 
 @dataclass(frozen=True, slots=True)
 class ManuscriptAdmission:

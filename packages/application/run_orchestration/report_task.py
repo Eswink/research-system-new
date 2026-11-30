@@ -180,14 +180,18 @@ def execute_report_task(
         admission = _admit(deps, task, inputs, report, narrative)
         manuscript = maybe_assemble_manuscript(deps, task, spec_context)
     except NarrativeError as error:
-        # 手稿的点名拒绝（缺键 / 正文含数字 / 引用不闭合）是对**产物**的校验失败；
-        # 其余叙述错误仍是执行失败。分类让 L2 回边能按事实匹配（GOAL-118 EC-05）。
+        # 手稿 / 修订稿的点名拒绝（缺键 / 正文含数字 / 引用不闭合）是对**产物**的校验
+        # 失败；其余叙述错误仍是执行失败。分类让 L2 回边能按事实匹配（GOAL-118 EC-05）。
+        # `document` 让判词与审计**说谁就点谁**（GOAL-119 EC-04：改稿被拒不再写成
+        # `narrative ... is unusable`；同一个值进 `iteration_audit.document`）。
+        document = getattr(error, "document", None)
         return _failed(
             task,
-            f"narrative for run {task.run_id.value} is unusable: {error}",
+            f"{_document_label(document)} for run {task.run_id.value} is unusable: {error}",
             FailureCategory.VALIDATION_FAILURE
             if isinstance(error, ManuscriptError)
             else FailureCategory.EXECUTION_FAILURE,
+            document=document,
         )
     except (ReportBuildError, ValueError, KeyError) as error:
         return _failed(
@@ -233,10 +237,26 @@ def _admission_blocker(
     return None
 
 
-def _failed(task: ResearchTask, message: str, category: FailureCategory) -> TaskExecutionResult:
+def _failed(
+    task: ResearchTask,
+    message: str,
+    category: FailureCategory,
+    *,
+    document: str | None = None,
+) -> TaskExecutionResult:
     return TaskExecutionResult(
-        task=task, outcome="FAILED", message=message, failure_category=category
+        task=task,
+        outcome="FAILED",
+        message=message,
+        failure_category=category,
+        document=document,
     )
+
+
+def _document_label(document: str | None) -> str:
+    """被拒文档 → 判词里的主语（未知 ⇒ 沿用 `narrative`，不冒充手稿）。"""
+    labels = {"manuscript": "manuscript", "revision": "revised manuscript"}
+    return labels.get(document or "", "narrative")
 
 
 def _missing_faces(deps: ReportTaskDeps) -> str | None:

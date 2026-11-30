@@ -45,6 +45,9 @@ class PhaseRejection:
     verdict_id: str
     verdict_text: str
     task_id: str
+    #: 被拒文档（`manuscript` / `revision`；GOAL-119 EC-04）：审计据此指明「拒的是哪一份」。
+    #: `None` ⇒ 这次判负没有文档归属（例如重问耗尽 / 验收门拒绝）。
+    document: str | None = None
 
 
 @dataclass(slots=True)
@@ -112,7 +115,7 @@ def classify_rejection(  # noqa: ARG001, PLR0913 - 闭集五事实 + 两个未�
     return None
 
 
-def rejection_for(  # noqa: PLR0913 - 判定输入即契约（相/任务/判词/两类事实）
+def rejection_for(  # noqa: PLR0913 - 判定输入即契约（相/任务/判词/两类事实/文档）
     state: BackEdgeState | None,
     *,
     run_id: str,
@@ -121,6 +124,7 @@ def rejection_for(  # noqa: PLR0913 - 判定输入即契约（相/任务/判词/
     verdict_text: str,
     gate_rejected: bool = False,
     failure_category: str | None = None,
+    document: str | None = None,
 ) -> PhaseRejection | None:
     """可回边 ⇒ `PhaseRejection`；不可（无声明 / 空正文 / 超限）⇒ `None`。"""
     if state is None or not state.declarations.get(phase_id) or not verdict_text.strip():
@@ -135,6 +139,7 @@ def rejection_for(  # noqa: PLR0913 - 判定输入即契约（相/任务/判词/
         verdict_id=f"{run_id}:phase_rejection:{phase_id}:{entry}",
         verdict_text=verdict_text,
         task_id=task_id,
+        document=document,
     )
 
 
@@ -235,6 +240,7 @@ def write_phase_rejection(
         "verdict_id": rejection.verdict_id,
         "verdict_text": rejection.verdict_text,
         "task_id": rejection.task_id,
+        "document": rejection.document,
     }
     return _write_json(
         store,
@@ -269,6 +275,8 @@ def write_iteration_audit(  # noqa: PLR0913 - 审计字段即契约
         "trigger": rejection.trigger.value,
         "verdict_id": rejection.verdict_id,
         "verdict_text": rejection.verdict_text,
+        # GOAL-119 EC-04：被拒文档（`manuscript` / `revision`；无归属 ⇒ `null`）。
+        "document": rejection.document,
         "changes": changes,
         "basis": (
             f"{rejection.trigger.value} at iteration {iteration - 1} "

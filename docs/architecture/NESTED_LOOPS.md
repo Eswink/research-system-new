@@ -252,7 +252,10 @@ GOAL-118 的回路能跑，但它的读数有三处不可复核 —— 三处都
 
 `revision` 相校验的是 `author_responses` 里的 `revised_manuscript`（渲染成
 `manuscript_v2.md`），而 `report` 的失败文案把它写成 `narrative ... is unusable`。
-同一次判负里，「判的是谁」和「说的是谁」不是同一件东西。
+同一次判负里，「判的是谁」和「说的是谁」不是同一件东西。**2026-11-30（GOAL-119 EC-04）
+已实现**：`ManuscriptError.document = "manuscript"`、`RevisionError.document = "revision"`；
+报告任务按 `document` 写判词（`manuscript` / `revised manuscript` / 无归属才是
+`narrative`），并把同一个值带进 `iteration_audit.document`（`null` = 无文档归属）。
 
 **约束**：拒绝判词必须点名被拒文档（`manuscript` / `revision`），`iteration_audit`
 也要带同一个 `document` 字段。**判据**：一次真 run 的拒绝判词必须能由落盘制品重算，
