@@ -37,6 +37,7 @@ from services.api.protocol_source import (
     protocol_source_of,
 )
 from services.api.routers.run_events import events_of
+from services.api.session_tool_support import implemented_session_tools_for_runtime
 
 
 @dataclass(frozen=True, slots=True)
@@ -154,6 +155,7 @@ def _live_preflight(
     URL 裁决（EC-02 门链第一环）与 health 同源地在这里取——两者都必须在**同一次**
     请求内对同一份合并目录求值，否则「探了什么」与「拒了什么」可能不是同一组 endpoint。
     """
+    substrate = runtime_substrate(deps)
     return PreflightContext(
         catalog=catalog,
         project=project,
@@ -164,8 +166,15 @@ def _live_preflight(
         workspace_available={},
         budget_ledger=deps.budget,
         policy_evaluator=build_policy_evaluator(catalog),
-        execution_substrate=runtime_substrate(deps),
+        execution_substrate=substrate,
         runtime_fingerprints=runtime_fingerprints(deps),
+        # GOAL-120 EC-03：会话工具「已实现」集合（与出厂注册面同一判据：实例 + 声明都在场）。
+        # 只有按名解析 SDK 工具的 runtime 才声明该面（fake 不建 SDK 会话 ⇒ None ⇒ 不判）。
+        implemented_session_tools=implemented_session_tools_for_runtime(
+            runtime_substrate=substrate,
+            provider_specs=catalog.tool_providers,
+            extra_providers=deps.tool_providers,
+        ),
     )
 
 

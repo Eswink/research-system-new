@@ -30,6 +30,7 @@ from services.api.preflight_support import (
     runtime_fingerprints,
     runtime_substrate,
 )
+from services.api.session_tool_support import implemented_session_tools_for_runtime
 
 
 def build_preflight_context(
@@ -38,6 +39,7 @@ def build_preflight_context(
     project: ProjectSettings,
 ) -> PreflightContext:
     """preflight context：真实 credential/health/policy 接线（B3.3/B3.4）。"""
+    substrate = runtime_substrate(deps)
     return PreflightContext(
         catalog=catalog,
         project=project,
@@ -48,8 +50,15 @@ def build_preflight_context(
         workspace_available={},
         budget_ledger=None,
         policy_evaluator=build_policy_evaluator(catalog),
-        execution_substrate=runtime_substrate(deps),
+        execution_substrate=substrate,
         runtime_fingerprints=runtime_fingerprints(deps),
+        # GOAL-120 EC-03：与 run 启动路径同一判据（team 预检也要 fail-closed；
+        # 只有按名解析 SDK 工具的 runtime 才声明该面）。
+        implemented_session_tools=implemented_session_tools_for_runtime(
+            runtime_substrate=substrate,
+            provider_specs=catalog.tool_providers,
+            extra_providers=deps.tool_providers,
+        ),
     )
 
 

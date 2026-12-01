@@ -273,6 +273,16 @@ class TaskContract:
     #: GOAL-20261129-118 EC-06：交付物形状违约的有界重问（缺省 `None` ⇒ 既有的一次）。
     reask: ReaskSpec | None = None
 
+    @property
+    def runs_a_session(self) -> bool:
+        """三个执行体声明**全缺席** ⇒ 本任务由**会话**执行（GOAL-120 EC-03）。
+
+        这是 `task_dispatch.dispatch_task_execution` 最后那条分支的**同一判据**：报告 /
+        实验 / 审计任一在场都由对应执行体接管，会话只是缺省。预检读它来回答「这个相
+        真的会建会话吗」—— 不真的建会话的相，其会话工具面不构成运行期风险面。
+        """
+        return self.report is None and self.experiment is None and self.audit is None
+
     def failure_policy_view(self) -> FailurePolicyView:
         """这份契约声明的失败策略**实际被消费**的部分（GOAL-004 cycle 3 = EC-03）。
 

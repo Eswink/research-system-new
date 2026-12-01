@@ -2,18 +2,23 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
+
 from packages.application.model_relay.eligibility import decide_eligibility
 from packages.application.ports import InvalidInputError, PreflightContext
+from packages.application.session_tool_face import session_tool_face
 from packages.domain.core import Digest
 from packages.domain.enums import EndpointHealth, RiskClass, TrustLevel
 from packages.domain.models import ModelDefinition
 from packages.domain.protocols import (
+    CompiledPhase,
     CompiledRunPlan,
     FindingSeverity,
     ModelEligibilityRecord,
     PreflightFinding,
     PreflightFindingCode,
 )
+from packages.domain.tasks import TaskContract
 from packages.domain.tools import ToolProviderSpec, classify_risk
 
 
@@ -246,6 +251,111 @@ def _provider_health_findings(provider_id: str, health: EndpointHealth) -> list[
             )
         ]
     return []
+
+
+def _session_contract(
+    phase: CompiledPhase, contracts: Mapping[str, TaskContract]
+) -> TaskContract | None:
+    """本相**真的会建会话**吗（判据与 `task_dispatch` 的最后一条分支同源）。
+
+    报告 / 实验 / 审计三个执行体任一在场 ⇒ 该相不建会话 ⇒ 会话工具面不构成运行期
+    风险面（`direction_to_manuscript_v1` 的 `experiment` / `report` / `audit` 三相就是
+    这种：`capability_execution` 仍是缺省 `session`，但它们从不建会话）。
+    """
+    refs = phase.task_contract_refs
+    if not refs:
+        return None
+    contract = contracts.get(refs[0])
+    if contract is None or not contract.runs_a_session:
+        return None
+    return contract
+
+
+def _declared_capabilities(provider_id: str, context: PreflightContext) -> str:
+    provider = context.catalog.tool_providers.get(provider_id)
+    if provider is None:
+        return "provider is not declared in the catalog"
+    return f"provider declares: {', '.join(sorted(provider.capabilities))}"
+
+
+def check_session_tool_coverage(
+    plan: CompiledRunPlan, context: PreflightContext
+) -> list[PreflightFinding]:
+    """会话工具面**能力-实现 fail-closed**（GOAL-120 EC-03）。
+
+    `check_tools` 只判「能力有 provider、且该 provider 信任与健康」；它**不判**这个
+    provider 在会话里会不会解析出一个真有实现的名字。实测两种运行期失败形态都绕过了它：
+
+    1. **未绑定的 provider**：`ToolDefinition '<provider id>' is not registered`
+       （provider id 不是 SDK 工具名）；
+    2. **绑到没有实现的工具名**：`ToolDefinition '<工具名>' is not registered`。
+
+    本检查把两条都提前到 preflight：对每个**会建会话**的相，其会话工具面
+    （冻结集 − 本相 run-chain 排除）上的每个 provider，都必须解析到
+    `implemented_session_tools` 里的名字（绑定名，未绑定则 provider id）。
+    绑定越出本相工具面同样点名（`session_tool_bindings` 会在运行期抛错，这里提前判）。
+
+    `implemented_session_tools is None` = 注入方未声明该面（单测/fixture）⇒ 不产生
+    finding（与 `provider_health` 未注入 key 的既有口径一致）。
+    """
+    implemented = context.implemented_session_tools
+    if implemented is None:
+        return []
+    findings: list[PreflightFinding] = []
+    for phase in plan.phases:
+        if _session_contract(phase, context.catalog.task_contracts) is None:
+            continue
+        bindings = {item.provider_id: item.tool_name for item in phase.session_tool_bindings}
+        face = session_tool_face(plan, phase.id)
+        findings.extend(_unresolved_face_findings(phase.id, face, bindings, implemented, context))
+        findings.extend(_out_of_face_findings(phase.id, face, bindings))
+    return findings
+
+
+def _unresolved_face_findings(
+    phase_id: str,
+    face: tuple[str, ...],
+    bindings: Mapping[str, str],
+    implemented: frozenset[str],
+    context: PreflightContext,
+) -> list[PreflightFinding]:
+    """会话面上解析不到实现的名字（绑定名，未绑定则 provider id）。"""
+    findings: list[PreflightFinding] = []
+    for provider_id in face:
+        tool_name = bindings.get(provider_id, provider_id)
+        if tool_name in implemented:
+            continue
+        findings.append(
+            _finding(
+                PreflightFindingCode.TOOL_UNAVAILABLE.value,
+                f"session phase {phase_id} would expose provider {provider_id} as tool "
+                f"{tool_name!r}, but this assembly has no implementation for that name "
+                f"({_declared_capabilities(provider_id, context)}); bind it to an "
+                "implemented capability name in session_tool_bindings",
+                f"phase:{phase_id}",
+            )
+        )
+    return findings
+
+
+def _out_of_face_findings(
+    phase_id: str, face: tuple[str, ...], bindings: Mapping[str, str]
+) -> list[PreflightFinding]:
+    """绑定越出本相工具面（运行期 `session_tool_bindings` 会抛错，这里提前判）。"""
+    findings: list[PreflightFinding] = []
+    for provider_id, tool_name in sorted(bindings.items()):
+        if provider_id in face:
+            continue
+        findings.append(
+            _finding(
+                PreflightFindingCode.TOOL_UNAVAILABLE.value,
+                f"session phase {phase_id} binds provider {provider_id} to session tool "
+                f"{tool_name!r}, but that provider is not on this phase's session tool "
+                "face (the binding does not describe this assembly)",
+                f"phase:{phase_id}",
+            )
+        )
+    return findings
 
 
 def check_workspaces(plan: CompiledRunPlan, context: PreflightContext) -> list[PreflightFinding]:

@@ -198,6 +198,7 @@ def preflight_override(deps: Any) -> Any:
     from packages.application.ports.resource_catalog import PreflightContext
     from packages.domain.enums import EndpointHealth
     from services.api.catalog_merge import merged_catalog_snapshot, merged_project_settings
+    from services.api.session_tool_support import production_implemented_session_tools
 
     catalog = merged_catalog_snapshot(deps)
     project = merged_project_settings(deps, "example-project")
@@ -211,6 +212,13 @@ def preflight_override(deps: Any) -> Any:
         provider_health={
             provider_id: EndpointHealth.HEALTHY for provider_id in catalog.tool_providers
         },
+        # GOAL-120 EC-03：live 取证走的是**显式运维上下文**，但「已实现会话工具」这条
+        # 事实与生产根同一来源（实例 + 声明都在场）——否则活实验的预检会静默跳过
+        # 能力-实现 fail-closed。
+        implemented_session_tools=production_implemented_session_tools(
+            provider_specs=catalog.tool_providers,
+            extra_providers=getattr(deps, "tool_providers", None),
+        ),
     )
 
 

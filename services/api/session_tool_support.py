@@ -27,11 +27,14 @@ tool_id」这件事必须在组合层说清楚（照 `runtime_support.build_agen
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from typing import Any
 
 from adapters.openhands.session_tool_invocation import SessionToolSpec, make_tool_invoker
 from adapters.openhands.session_tools import SessionToolInvoker, build_session_tools
+
+#: 出厂读面实例在 `_provider_instances` 里的两个别名（同一实例，两套声明）。
+_CANONICAL_INSTANCE_ALIASES: tuple[str, ...] = ("m12_artifact", "openhands_workspace")
 
 #: 出厂绑定：SDK 工具名（= **能力名**，与 `policy.yaml` 同源）→ (provider id, provider 侧 tool id)。
 #:
@@ -103,6 +106,65 @@ def session_tool_invokers(
             policy=policy,
         )
     return invokers
+
+
+def implemented_session_tool_names(
+    *,
+    provider_ids: Iterable[str],
+    provider_specs: Mapping[str, Any],
+) -> frozenset[str]:
+    """本装配**已实现**的会话工具名（GOAL-120 EC-03 的 preflight 输入）。
+
+    与 `session_tool_invokers` **同一判据**（实例与声明都在场），只是不需要 Port 依赖：
+    预检只问「这个名字有没有实现」，不问它桥到哪。
+    """
+    available = set(provider_ids)
+    return frozenset(
+        tool_name
+        for tool_name, provider_id, _tool_id in DEFAULT_SESSION_TOOL_BINDINGS
+        if provider_id in available and provider_id in provider_specs
+    )
+
+
+def production_session_provider_ids(extra: Mapping[str, Any] | None) -> frozenset[str]:
+    """生产装配**拥有实例**的 provider id 集合（canonical 读面别名 + 组合根手里的实例）。
+
+    与 `_provider_instances` 同源：读面的两个别名总是有实例；`extra_providers`
+    （组合根手里已有的实例，例：出厂检索面）原样并入。
+    """
+    return frozenset(_CANONICAL_INSTANCE_ALIASES) | frozenset(extra or {})
+
+
+def production_implemented_session_tools(
+    *, provider_specs: Mapping[str, Any], extra_providers: Mapping[str, Any] | None
+) -> frozenset[str]:
+    """两条生产控制面路径共用的「已实现会话工具名」计算入口。"""
+    return implemented_session_tool_names(
+        provider_ids=production_session_provider_ids(extra_providers),
+        provider_specs=provider_specs,
+    )
+
+
+def implemented_session_tools_for_runtime(
+    *,
+    runtime_substrate: str | None,
+    provider_specs: Mapping[str, Any],
+    extra_providers: Mapping[str, Any] | None,
+) -> frozenset[str] | None:
+    """按**执行基质**决定是否声明「已实现会话工具」这一面（GOAL-120 EC-03）。
+
+    只有真的按名解析 SDK 工具的 runtime（`openhands`）才需要这条闭合性：受控 demo
+    执行体（`fake`）不建 SDK 会话、不解析任何工具名 ⇒ 对它判「未绑定」是把另一套
+    执行体的约束套上去。返 `None` = 未声明该面（preflight 不判），与 `provider_health`
+    的「未注入即不判」同口径。
+    """
+    from services.api.runtime_support import OPENHANDS_RUNTIME
+
+    if runtime_substrate != OPENHANDS_RUNTIME:
+        return None
+    return production_implemented_session_tools(
+        provider_specs=provider_specs, extra_providers=extra_providers
+    )
 
 
 def session_tool_register(
@@ -235,8 +297,8 @@ def _provider_instances(  # noqa: PLR0913 - 与注册面同一组 Port（收成�
         memory_store=memory_store,
     )
     return {
-        "m12_artifact": canonical_reader,
-        "openhands_workspace": canonical_reader,
+        _CANONICAL_INSTANCE_ALIASES[0]: canonical_reader,
+        _CANONICAL_INSTANCE_ALIASES[1]: canonical_reader,
         **(dict(extra_providers) if extra_providers else {}),
     }
 
@@ -296,6 +358,10 @@ def canonical_read_register(  # noqa: PLR0913 - 装配面：Port 依赖就这么
 __all__ = [
     "DEFAULT_SESSION_TOOL_BINDINGS",
     "canonical_read_register",
+    "implemented_session_tool_names",
+    "implemented_session_tools_for_runtime",
+    "production_implemented_session_tools",
+    "production_session_provider_ids",
     "session_tool_face",
     "sqlite_session_tools",
     "session_tool_invokers",

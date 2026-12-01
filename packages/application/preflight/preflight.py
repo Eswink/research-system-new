@@ -14,7 +14,12 @@ from packages.application.cost.pricing import PricingTable
 from packages.application.ports import PreflightContext, ProjectSettings
 from packages.application.ports.pricing_snapshot_store import PricingSnapshotStore
 from packages.application.preflight.budget import BudgetCheck, check_budget, reserve_budget
-from packages.application.preflight.checks import check_models, check_tools, check_workspaces
+from packages.application.preflight.checks import (
+    check_models,
+    check_session_tool_coverage,
+    check_tools,
+    check_workspaces,
+)
 from packages.application.preflight.dry_run import (
     DryRunProjection as DryRunProjection,
 )
@@ -78,6 +83,8 @@ def _resource_checks(
     findings = list(compile_findings)
     findings.extend(check_models(plan, context))
     findings.extend(check_tools(plan, context))
+    # GOAL-120 EC-03：能力-实现 fail-closed（会话面的绑定 + 实现集合；未声明该面 ⇒ 不判）。
+    findings.extend(check_session_tool_coverage(plan, context))
     findings.extend(check_workspaces(plan, context))
     findings.extend(check_team(plan, context))
     policy_findings, risks = check_policy(plan, context)

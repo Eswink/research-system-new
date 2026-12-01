@@ -142,3 +142,9 @@ class PreflightContext:
     # 命名保持中性：本包有 provider token 门禁（test_provider_types_do_not_leak_from_ports）。
     execution_substrate: str | None = None
     runtime_fingerprints: Mapping[str, object] = field(default_factory=dict)
+    #: 本装配**已实现**的会话工具名集合（GOAL-120 EC-03：能力-实现 fail-closed）。
+    #: `None` = 注入方未声明该面（单测/fixture；与 `provider_health` 的「未声明即不判」
+    #: 同口径）⇒ 该检查不产生 finding；两条生产控制面路径总是注入（由出厂绑定表与
+    #: 组合根手里的 provider 实例算出）。非 None 时：每个**会建会话**的相，其会话工具面
+    #: 上的每个 provider 都必须解析到一个在此集合里的名字，否则 preflight 点名 FAIL。
+    implemented_session_tools: frozenset[str] | None = None
