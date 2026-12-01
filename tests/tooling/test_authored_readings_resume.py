@@ -214,3 +214,37 @@ class TestTheCollectorResumes:
         payload = json.loads(out.read_text(encoding="utf-8"))
         assert len(payload["runs"]) == 15
         assert payload["columns"]["denominator"] == 15
+
+
+class TestARefusedRowIsAReadingNotARetry:
+    """`--resume` 不得重跑**被拒**行（k=15 的分母固定 ⇒ 重摇就是改读数）。"""
+
+    def test_a_create_refused_row_is_skipped_on_resume(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        collector = importlib.import_module("goal121_authored_readings")
+        refused = {
+            "index": 1,
+            "create_status": 422,
+            "create_error": "the plan artifact carries no 'experiment_design' block",
+            "run_id": "",
+            "state": None,
+            "failure_class": "create_refused",
+            "first_shot_success": False,
+            "after_repair_success": False,
+        }
+        assert collector.row_is_done(refused) is True, "被拒行也是已有读数，不得重跑"
+        ok = {
+            "index": 2,
+            "run_id": "run-2",
+            "state": "SUCCEEDED",
+            "create_status": 200,
+            "failure_class": None,
+            "first_shot_success": True,
+            "after_repair_success": True,
+        }
+        assert collector.row_is_done(ok) is True
+        paused = dict(ok, state="PAUSED")
+        assert collector.row_is_done(paused) is True, "停车态也算已有读数"
+        blank = collector.blank_row(3, {"id": "A3", "field": "f", "text": "t"}, 1, tmp_path)
+        assert collector.row_is_done(blank) is False

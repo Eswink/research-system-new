@@ -31,7 +31,7 @@ _TOOLS_DIR = Path(__file__).resolve().parent
 if str(_TOOLS_DIR) not in sys.path:  # 直接以脚本运行 ⇒ 同级 import 可用
     sys.path.insert(0, str(_TOOLS_DIR))
 
-from goal120_live_config import is_completed, load_rows  # noqa: E402
+from goal120_live_config import load_rows  # noqa: E402
 from goal120_run_support import _settle  # noqa: E402
 from goal121_readings_support import (  # noqa: E402
     DECLARED_ORDER,
@@ -386,7 +386,7 @@ def main(argv: list[str] | None = None) -> int:
     completed = 0
     for index, (direction_id, repetition) in enumerate(DECLARED_ORDER, start=1):
         row = existing.get(index)
-        if is_completed(row):
+        if row_is_done(row):
             runs.append(row)  # type: ignore[arg-type]
             completed += 1
             continue
@@ -412,6 +412,25 @@ def main(argv: list[str] | None = None) -> int:
     dump(args.out, payload)
     print(json.dumps({"columns": payload["columns"]}, ensure_ascii=False), flush=True)
     return 0
+
+
+#: 一次 run 的终态闭集（PAUSED = 用尽恢复后的停车态，也算**已有读数**）。
+TERMINAL_STATES = frozenset({"SUCCEEDED", "FAILED", "CANCELLED", "PAUSED"})
+
+
+def row_is_done(row: dict[str, Any] | None) -> bool:
+    """这一行是否**已经有读数**（`--resume` 只跳过这种）。
+
+    被拒（`create_status` 非 200）**也是一次读数**：重跑它等于重摇一次骰子，而 k=15
+    的分母固定 ⇒ 「失败的行下次再试」会静默改写成功率。GOAL-120 的
+    `is_completed` 只认「终态 + run id」，被拒行因此在 resume 时会被重跑 —— 本采集器
+    不沿用那条口径（GOAL-121 实测：一行 422 被 resume 重跑后变成了成功）。
+    """
+    if not row:
+        return False
+    if row.get("create_status") not in (None, 200):
+        return True
+    return bool(row.get("run_id")) and str(row.get("state")) in TERMINAL_STATES
 
 
 def _previous(path: Path, resume: bool) -> dict[str, Any]:
