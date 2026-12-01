@@ -42,6 +42,8 @@ def test_the_sqlite_root_wires_the_lease_surface_and_the_write_tool(tmp_path: Pa
             session_workspaces=deps.session_workspaces,
         )
         assert "workspace.write.code" in implemented, sorted(implemented)
+        assert "code.execute" in implemented, sorted(implemented)
+        assert catalog.tool_providers["code_exec"].capabilities == ["code.execute"]
     finally:
         deps.close()
 

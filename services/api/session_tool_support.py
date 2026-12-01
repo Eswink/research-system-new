@@ -78,6 +78,8 @@ DEFAULT_SESSION_TOOL_BINDINGS: tuple[tuple[str, str, str], ...] = (
     # provider id 独立（一个 provider 只能绑一个工具名，见 `session_resolution`）。
     # 实例由组合根经租约分配面构造（`services/api/workspace_wiring.py`）。
     ("workspace.write.code", "authoring_write", "workspace_write"),
+    # GOAL-20261201-120 EC-02：**执行**面的会话实现（argv-only；沙箱参数由工具面施加）。
+    ("code.execute", "code_exec", "code_execute"),
 )
 
 
@@ -141,7 +143,7 @@ def production_session_provider_ids(
     """
     ids = set(_CANONICAL_INSTANCE_ALIASES) | set(extra or {})
     if session_workspaces is not None:
-        ids.add("authoring_write")
+        ids.update({"authoring_write", "code_exec"})
     return frozenset(ids)
 
 
@@ -326,9 +328,10 @@ def _provider_instances(  # noqa: PLR0913 - 与注册面同一组 Port（收成�
         **(dict(extra_providers) if extra_providers else {}),
     }
     if session_workspaces is not None:
-        from services.api.workspace_wiring import authoring_write_provider
+        from services.api.workspace_wiring import authoring_write_provider, code_exec_provider
 
         instances["authoring_write"] = authoring_write_provider(session_workspaces, artifacts)
+        instances["code_exec"] = code_exec_provider(session_workspaces, artifacts)
     return instances
 
 
@@ -355,8 +358,9 @@ def canonical_read_register(  # noqa: PLR0913 - 装配面：Port 依赖就这么
     评审者一旦用到 `literature.read` 就撞 `ToolDefinition 'literature.read' is not
     registered`（真实 run 实测）。传进来的实例与运行链共用**同一批**（同一次构造）。
 
-    `session_workspaces`（GOAL-120 EC-01）：租约分配面；在场 ⇒ 写面 provider
-    （`authoring_write`）由它构造并进实例表（与 `production_session_provider_ids` 同源）。
+    `session_workspaces`（GOAL-120 EC-01/02）：租约分配面；在场 ⇒ 写面与执行面 provider
+    （`authoring_write` / `code_exec`）由它构造并进实例表（与
+    `production_session_provider_ids` 同源）。
 
     实例在这儿造（而不是各组合根各造一份）的理由见 `_canonical_reader` 的说明；
     provider 的**声明**取自出厂目录（`tool_providers.yaml`）：目录里没有的 id **不进表**

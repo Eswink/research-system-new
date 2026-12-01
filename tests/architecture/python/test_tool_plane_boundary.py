@@ -190,3 +190,39 @@ def test_session_spec_rejects_in_place_rewrite() -> None:
     with pytest.raises(dataclasses.FrozenInstanceError):
         setattr(spec, "frozen_tool_set", ())
     assert spec.frozen_tool_set == ("m12_artifact",)
+
+
+def test_no_production_face_launches_through_a_shell() -> None:
+    """argv-only 执行面（GOAL-120 EC-02）：生产源码不得出现 `shell=True` / `os.system(`。
+
+    结构判据（AST），不是字面量 grep：`adapters/execution/gpu_probe.py` 里那段
+    `subprocess.run(...)` 是**容器内脚本的字符串**，AST 里它是 `Constant`，不会被误报。
+    """
+    offenders: list[str] = []
+    for path in _production_files():
+        for node in ast.walk(_parse(path)):
+            if not isinstance(node, ast.Call):
+                continue
+            for keyword in node.keywords:
+                if (
+                    keyword.arg == "shell"
+                    and isinstance(keyword.value, ast.Constant)
+                    and keyword.value.value is True
+                ):
+                    offenders.append(f"{path.relative_to(ROOT)}:{node.lineno} shell=True")
+            func = node.func
+            if (
+                isinstance(func, ast.Attribute)
+                and isinstance(func.value, ast.Name)
+                and func.value.id == "os"
+                and func.attr == "system"
+            ):
+                offenders.append(f"{path.relative_to(ROOT)}:{node.lineno} os.system(")
+    assert offenders == [], offenders
+
+
+def test_the_execution_tool_never_builds_a_shell_command() -> None:
+    """执行面自身不得出现 `/bin/sh` 或字符串命令拼接（argv 原样交给后端）。"""
+    source = (ROOT / "adapters" / "execution" / "code_exec_provider.py").read_text(encoding="utf-8")
+    assert "/bin/sh" not in source
+    assert "shell=True" not in source

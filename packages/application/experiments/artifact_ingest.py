@@ -37,10 +37,12 @@ def store_log_artifact(
     filename: str,
     declared_digest: Digest | None,
 ) -> str | None:
+    from packages.application.experiments.log_files import read_log_bytes
+
     path = workspace_path / filename
     if not path.exists():
         return None
-    content = path.read_bytes()
+    content = read_log_bytes(workspace_path, filename)
     actual = Digest.of_bytes(content)
     if declared_digest is not None and actual != declared_digest:
         raise InvalidInputError(

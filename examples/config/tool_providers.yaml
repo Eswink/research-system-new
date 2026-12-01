@@ -5,7 +5,6 @@ tool_providers:
     capabilities:
       - workspace.read
       - workspace.write.notes
-      - code.execute
       - git.diff
     effect_class: EXECUTE
 
@@ -20,6 +19,15 @@ tool_providers:
     trust_level: BUILT_IN
     capabilities:
       - workspace.write.code
+    effect_class: EXECUTE
+
+  # GOAL-20261201-120 EC-02：`code.execute` 的**会话执行面**（argv-only、沙箱容器、
+  # 输出落 artifact）。与写面分开一个 provider id 的理由同 `authoring_write`。
+  code_exec:
+    kind: NATIVE
+    trust_level: BUILT_IN
+    capabilities:
+      - code.execute
     effect_class: EXECUTE
 
   m12_artifact:

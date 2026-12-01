@@ -10,12 +10,10 @@ ExecutionStatus.TIMED_OUT 而不是异常；compute usage 以摘要返回，不�
 - 网络 none、非 privileged、capability 全 drop、no-new-privileges；
 - readonly rootfs + /tmp tmpfs（noexec/nosuid/size 64m）；
 - CPU/memory/pids 限额来自 profiles.resolve_resource_profile；
-- 不挂 Docker socket / host shell / home，不枚举 secret，环境变量由
-  调用方（application use case）白名单构造后经 spec.environment 传入。
+- 不挂 Docker socket / host shell / home；环境变量由调用方白名单构造后传入。
 
 非职责：不管理文件布局与 Lease（WorkspaceBackend）；不记账（BudgetLedger）。
-image 供应链：image 必须可 pin；每次 execute 解析实际 digest 写入
-ExecutionRun.compute_usage_summary["image_digest"] 供 ReproducibilityAudit。
+image 供应链：image 必须可 pin；每次 execute 解析的 digest 进 usage summary。
 """
 
 from __future__ import annotations
@@ -294,7 +292,7 @@ class DockerExecutionBackend(ExecutionBackend):
         cancelled: Callable[[], bool] | None = None,
     ) -> ExecutionRun:
         self._ensure_open()
-        if not spec.command:
+        if not spec.command and not spec.argv:  # argv 形式同样合法（GOAL-120 EC-02）
             raise InvalidInputError("execution command must not be empty")
         limits = resolve_resource_profile(spec.resource_profile)
         workspace = _resolve_workspace_dir(spec.workspace_path)
@@ -378,10 +376,9 @@ class DockerExecutionBackend(ExecutionBackend):
             "Memory": limits.memory_bytes,
             "PidsLimit": limits.pids_limit,
         }
-        # M17 WP3b: DeviceRequests is the ONLY GPU delta (WP0 T2/T4 evidence).
-        # Everything else — network none, CapDrop ALL, readonly rootfs,
-        # no-new-privileges, tmpfs, limits — stays identical to CPU profiles
-        # (asserted by the WP7b security suite).
+        # M17 WP3b: DeviceRequests is the ONLY GPU delta; every other sandbox knob
+        # (network none, CapDrop ALL, readonly rootfs, no-new-privileges, tmpfs,
+        # limits) stays identical to CPU profiles — asserted by the WP7b suite.
         if is_gpu_profile(spec.resource_profile):
             host_config["DeviceRequests"] = [
                 {"Driver": "nvidia", "Count": 1, "Capabilities": [["gpu", "compute", "utility"]]}
@@ -389,9 +386,11 @@ class DockerExecutionBackend(ExecutionBackend):
         environment = dict(spec.environment)
         if is_gpu_profile(spec.resource_profile):
             environment.update(_gpu_assert_environment(spec))
+        # argv 参数数组直接启动（不经 shell）；否则保持既有 `/bin/sh -c` 语义。
+        command = list(spec.argv) if spec.argv else ["/bin/sh", "-c", spec.command]
         container = self._api.create_container(
             image=self._image,
-            command=["/bin/sh", "-c", spec.command],
+            command=command,
             host_config=host_config,
             environment=environment,
             working_dir=spec.workdir,
@@ -434,14 +433,15 @@ class DockerExecutionBackend(ExecutionBackend):
         return bytes(stdout), bytes(stderr)
 
     def _write_workspace_logs(self, workspace: Path, stdout: bytes, stderr: bytes) -> None:
-        """执行输出契约：stdout/stderr 全文写入挂载工作区根目录。
+        """执行输出契约：stdout/stderr 全文写入挂载工作区根目录（WORKSPACE_RUNTIME.md §8）。
 
-        实验 use case（packages/application/experiments）据此把日志作为
-        内容寻址 Artifact 落库，且文件进入 post-snapshot 构成可复现性
-        绑定（WORKSPACE_RUNTIME.md §8）。
+        **原子替换目录项**（GOAL-120 EC-02）：容器可在可写工作区里造同名符号链接，
+        `write_bytes` 会跟随它写到宿主目标；`replace` 替换的是链接本身。
         """
-        (workspace / STDOUT_LOG).write_bytes(stdout)
-        (workspace / STDERR_LOG).write_bytes(stderr)
+        from packages.application.experiments.log_files import write_log_atomically
+
+        write_log_atomically(workspace, STDOUT_LOG, stdout)
+        write_log_atomically(workspace, STDERR_LOG, stderr)
 
     def _remove_container(self, container_id: str) -> None:
         try:

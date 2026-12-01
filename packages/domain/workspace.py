@@ -68,18 +68,27 @@ class WorkspaceSnapshot:
 @dataclass(frozen=True, slots=True)
 class ExecutionSpec:
     backend_kind: str
-    command: str
+    command: str = ""
     resource_profile: str | None = None
     environment_digest: str | None = None
     workspace_path: str | None = None
     environment: Mapping[str, str] = field(default_factory=dict)
     workdir: str = "/workspace"
+    #: GOAL-20261201-120 EC-02：**argv 形式**的执行（`command` 走 `/bin/sh -c`，argv 不走
+    #: shell）。两者互斥：`argv` 非空时后端必须以**参数数组**直接启动进程，不得拼接或
+    #: 经过 shell 解析。缺省 `None` ⇒ 既有 `command` 语义逐字不变。
+    argv: tuple[str, ...] | None = None
 
     def __post_init__(self) -> None:
         if not self.backend_kind:
             raise ValueError("backend_kind must not be empty")
-        if not self.command:
+        if not self.command and not self.argv:
             raise ValueError("command must not be empty")
+        if self.argv is not None:
+            if self.command:
+                raise ValueError("command and argv are mutually exclusive")
+            if not self.argv or any(not item for item in self.argv):
+                raise ValueError("argv must be a non-empty list of non-empty strings")
         if not self.workdir.startswith("/"):
             raise ValueError("workdir must be an absolute path")
 

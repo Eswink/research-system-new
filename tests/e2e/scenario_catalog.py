@@ -192,6 +192,13 @@ def _providers() -> dict[str, ToolProviderSpec]:
             capabilities=["workspace.write.code"],
             effect_class=EffectClass.WRITE,
         ),
+        "code_exec": ToolProviderSpec(
+            id="code_exec",
+            kind=ProviderType.NATIVE,
+            trust_level=TrustLevel.BUILT_IN,
+            capabilities=["code.execute"],
+            effect_class=EffectClass.WRITE,
+        ),
         "m12_artifact": ToolProviderSpec(
             id="m12_artifact",
             kind=ProviderType.NATIVE,

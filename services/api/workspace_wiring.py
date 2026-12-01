@@ -42,9 +42,27 @@ def authoring_write_provider(allocator: SessionWorkspaceAllocator, artifacts: An
     return AuthoringWriteProvider(allocator, artifacts)
 
 
+def code_exec_provider(allocator: SessionWorkspaceAllocator, artifacts: Any) -> Any:
+    """`code.execute` 的执行面（argv-only；**惰性**连接 Docker：装配期零连接）。
+
+    镜像与实验缝同一个沙箱镜像（`DEFAULT_EXPERIMENT_IMAGE`）：执行面只有一份镜像决策，
+    否则「实验跑的镜像」与「模型跑代码的镜像」会分叉。
+    """
+    from adapters.execution.code_exec_provider import CodeExecProvider
+    from services.api.executor_wiring import DEFAULT_EXPERIMENT_IMAGE
+
+    def _backend() -> Any:
+        from adapters.execution.docker_backend import DockerExecutionBackend
+
+        return DockerExecutionBackend(image=DEFAULT_EXPERIMENT_IMAGE)
+
+    return CodeExecProvider(allocator, artifacts, backend_factory=_backend)
+
+
 __all__ = [
     "SESSION_WORKSPACE_ROOT",
     "authoring_write_provider",
+    "code_exec_provider",
     "session_workspace_allocator",
     "snapshot_reader",
 ]

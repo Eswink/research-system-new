@@ -40,8 +40,9 @@ class FakeExecutionBackend(FakeBase):
         *,
         cancelled: Callable[[], bool] | None = None,
     ) -> ExecutionRun:
-        self._enter("execute", spec.command)
-        if not spec.command:
+        label = " ".join(spec.argv) if spec.argv else spec.command
+        self._enter("execute", label)
+        if not spec.command and not spec.argv:
             self._record("execute", "", error="InvalidInputError")
             raise InvalidInputError("execution command must not be empty")
         self._counter += 1
@@ -66,5 +67,5 @@ class FakeExecutionBackend(FakeBase):
             failure_category=category,
             compute_usage_summary=dict(self._compute_usage_summary),
         )
-        self._record("execute", spec.command, result=status.value)
+        self._record("execute", label, result=status.value)
         return run

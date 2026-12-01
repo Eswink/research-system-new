@@ -48,6 +48,7 @@ _PROVIDERS = "examples/config/tool_providers.yaml"
 _TOOL_SURFACES: tuple[str, ...] = (
     "adapters/canonical/read_surface.py",
     "adapters/canonical/authoring_write_provider.py",
+    "adapters/execution/code_exec_provider.py",
 )
 
 #: 射程**内**的能力（本 GOAL 承接的）：逐条写死 —— 下界由本清单给出（承 MEM-160）。
@@ -118,7 +119,7 @@ _OUT_OF_SCOPE_REASONS: dict[str, str] = {
     "literature.read": "已承接（ncbi_eutils / europe_pmc）—— GOAL-027 射程",
     "citation.inspect": "已承接（ncbi_eutils）—— GOAL-027 射程",
     "artifact.write": "已承接（m12_artifact）—— 写面，属既有射程",
-    "code.execute": "已承接（openhands_workspace）—— 执行面，属既有射程",
+    "code.execute": "已承接（code_exec，GOAL-120 EC-02 会话执行面）",
     "git.diff": "已承接（openhands_workspace）—— 属既有射程",
     "network.academic": (
         "策略面 allow（approved_domains）；无独立 provider 承接"
@@ -145,9 +146,6 @@ _DECLARED_WITHOUT_IMPLEMENTATION: dict[str, str] = {
     ),
     "evidence.write": (
         "写能力：同上（证据写入经 application 层的证据登记面，不走 ToolProvider 工具面）"
-    ),
-    "code.execute": (
-        "执行能力：由 openhands_workspace 的**沙箱执行缝**承担（不经本读 provider 的工具面）"
     ),
     "git.diff": "工作区能力：由 openhands_workspace 的 adapter 承担（不在本读 provider 的工具面）",
     "workspace.write.notes": "工作区写：由 openhands_workspace 的 adapter 承担（要 lease，属写面）",

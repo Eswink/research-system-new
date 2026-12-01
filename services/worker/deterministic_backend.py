@@ -59,8 +59,10 @@ class DeterministicExecutionBackend:
         workspace.mkdir(parents=True, exist_ok=True)
         stdout = f"ok {spec.command}\n".encode("utf-8")
         stderr = b""
-        (workspace / _STDOUT_LOG).write_bytes(stdout)
-        (workspace / _STDERR_LOG).write_bytes(stderr)
+        from packages.application.experiments.log_files import write_log_atomically
+
+        write_log_atomically(workspace, _STDOUT_LOG, stdout)
+        write_log_atomically(workspace, _STDERR_LOG, stderr)
         return ExecutionRun(
             run_id=f"dexec-{uuid4().hex}",
             spec=spec,
