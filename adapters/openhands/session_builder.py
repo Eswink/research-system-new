@@ -40,6 +40,25 @@ from packages.application.ports.policy_evaluator import PolicyEvaluator
 from packages.application.run_orchestration.retrieval_prompt import compose_prompt
 
 
+def _headline(spec: AgentSessionSpec) -> str:
+    """会话首条消息：合约文本 + 各段（拼法与顺序由 `compose_prompt` **唯一**决定）。
+
+    各段的在场性由调用方经 `spec` 声明（缺省 `None` ⇒ 逐字回到既有形态）；
+    本函数只把**已渲染好的 str** 交进去 —— 不在 adapter 里做检索/记忆解释。
+    """
+    return compose_prompt(
+        spec.task_contract.purpose,
+        direction=spec.direction_prompt,
+        prior_knowledge=spec.prior_knowledge_prompt,
+        retrieval=spec.retrieval_prompt,
+        review_outcome=spec.review_outcome_prompt,
+        review_points=spec.review_points_prompt,
+        review_material=spec.review_material_prompt,
+        correction=spec.correction_prompt,
+        phase_rejection=spec.phase_rejection_prompt,
+    )
+
+
 class SessionBuilder:
     """adapter 的会话装配面（依赖经构造注入，避免 adapter 参数爆炸）。"""
 
@@ -89,27 +108,7 @@ class SessionBuilder:
             persistence_dir=self._persistence_dir,
             callbacks=self._callbacks,
         )
-        # GOAL-20261016-081 EC-01：合约文本 + **检索摘录那一段**（缺省无那段 ⇒ 逐字不变）。
-        # GOAL-20261018-082 EC-01：**前序知识那一段**与之**并列**（先前序、后检索）。
-        # 两段的顺序与拼法由 `retrieval_prompt.compose_prompt` **唯一**决定；
-        # 本层只把**已渲染好的 str** 送进去 —— 不在 adapter 里做检索/记忆解释。
-        # GOAL-20261019-089 EC-02：**方向那一段**在最前（「被要求研究什么」）。
-        # GOAL-20261020-091 EC-02：**被评对象那一段**（评审者才挂；缺省无那段 ⇒ 逐字不变）。
-        # GOAL-20261022-093：**上一轮评审结论那一段**（缺省无那段 ⇒ 逐字不变）。
-        # GOAL-20261029-100 EC-03：**本次评审的逐条点表那一段**（缺省无那段 ⇒ 逐字不变）。
-        headline = compose_prompt(
-            spec.task_contract.purpose,
-            direction=spec.direction_prompt,
-            prior_knowledge=spec.prior_knowledge_prompt,
-            retrieval=spec.retrieval_prompt,
-            review_outcome=spec.review_outcome_prompt,
-            review_points=spec.review_points_prompt,
-            review_material=spec.review_material_prompt,
-            # GOAL-20261125-117 EC-02 / W-6：**一次有界重问**的修正说明（缺省 None ⇒ 逐字不变）。
-            correction=spec.correction_prompt,
-            # GOAL-20261129-118 EC-05：**本相上一版被判负的逐字正文**（L2 重入时才挂）。
-            phase_rejection=spec.phase_rejection_prompt,
-        )
+        headline = _headline(spec)
         conversation.send_message(headline)
         # GOAL-20261201-121 EC-01：会话 → run 归属登记（桥在调用期按 conversation.id 取回，
         # 制品来源因此能写 `run:<id>`）。spec.run_id 缺省 None ⇒ 不登记（既有语义不变）。

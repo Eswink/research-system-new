@@ -208,28 +208,37 @@ class ExperimentExecutor:
         )
         return execution_run, lease, snapshot_before, workspace_path
 
+    def _store_logs(
+        self,
+        request: ExperimentExecutionRequest,
+        workspace_path: Path,
+        execution_run: ExecutionRun,
+    ) -> tuple[str | None, str | None]:
+        """stdout / stderr 各落一件制品（超限就被 `store_log_artifact` 拒，不静默截断）。"""
+        pairs = (
+            (STDOUT_LOG, execution_run.stdout_digest),
+            (STDERR_LOG, execution_run.stderr_digest),
+        )
+        stored = [
+            store_log_artifact(
+                self._artifacts,
+                request.run_id,
+                workspace_path,
+                name,
+                digest,
+                research_run_id=request.research_run_id,
+            )
+            for name, digest in pairs
+        ]
+        return stored[0], stored[1]
+
     def _collect_outputs(
         self,
         request: ExperimentExecutionRequest,
         workspace_path: Path,
         execution_run: ExecutionRun,
     ) -> _Collected:
-        stdout_id = store_log_artifact(
-            self._artifacts,
-            request.run_id,
-            workspace_path,
-            STDOUT_LOG,
-            execution_run.stdout_digest,
-            research_run_id=request.research_run_id,
-        )
-        stderr_id = store_log_artifact(
-            self._artifacts,
-            request.run_id,
-            workspace_path,
-            STDERR_LOG,
-            execution_run.stderr_digest,
-            research_run_id=request.research_run_id,
-        )
+        stdout_id, stderr_id = self._store_logs(request, workspace_path, execution_run)
         result_artifact_id: str | None = None
         metric_values: tuple[MetricValue, ...] = ()
         metrics_digest: Digest | None = None

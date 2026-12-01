@@ -50,6 +50,8 @@ PARAMETERS = "packages/application/experiments/plan_parameters.py"
 ARMS = "packages/application/experiments/arms.py"
 COMPARISON = "packages/application/experiments/arm_comparison.py"
 SUPPORT = "services/api/experiment_support.py"
+#: 请求装配已搬到这一模块（GOAL-121 规模门）；判据的**扫描面**随搬迁扩大，强度不变。
+REQUEST_SUPPORT = "services/api/experiment_request_support.py"
 SCRIPT = "examples/experiments/exact_match_index_benchmark.py"
 PARAM_SUITE = "tests/application/test_experiment_parameters.py"
 ARMS_SUITE = "tests/application/test_experiment_arms.py"
@@ -144,7 +146,7 @@ def _ec01_verdicts(root: Path, toolbox: Any) -> list[Any]:
     """EC-01：白名单 + 命名空间不相交 + 脚本**真读**声明 + 判据在树。"""
     parameters = _text(root, PARAMETERS)
     script = _text(root, SCRIPT)
-    support = _text(root, SUPPORT)
+    support = _text(root, SUPPORT) + _text(root, REQUEST_SUPPORT)
     return [
         toolbox.verdict(
             "ec01-the-whitelist-is-in-tree",

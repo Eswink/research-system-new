@@ -103,6 +103,7 @@ uv run --frozen --no-sync python -B tools/closeout_recheck_assertions.py --root 
 读数采集器与收口复检入口同样自愿遵守上述四道门（本页点名即进射程）：
 
 - `tools/goal121_authored_readings.py` —— authored 实验的 k=15 读数（可断点续跑）；
-- `tools/goal121_readings_support.py` —— 该采集器的读数口径与纯函数（两列 / 分类 / 成本合并）。
+- `tools/goal121_readings_support.py` —— 该采集器的读数口径与纯函数（两列 / 分类 / 成本合并）；
+- `tools/goal121_repair_probe.py` —— 修复回路的候选方向与命中断言（不命中如实记）。
 - `tools/verify_goal121_closeout.py` —— 本轮收口复检入口（标准断言集 + EC 读数面）；
 - `tools/goal121_closeout_assertions.py` —— 七条 EC 的机械核对（不重跑 live）。

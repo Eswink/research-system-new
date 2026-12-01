@@ -218,11 +218,9 @@ def cost_rollup(rows: list[dict[str, Any]]) -> dict[str, Any]:
     }
     worst = next((name for name in statuses if name in blocking), None)
     complete = bool(costs) and worst is None and len(versions) == 1
-    total = (
-        sum(item["minor_units"] for item in amounts if isinstance(item.get("minor_units"), int))
-        if complete
-        else None
-    )
+    present = [item["minor_units"] for item in amounts if isinstance(item.get("minor_units"), int)]
+    subtotal = sum(present) if present else None
+    total = subtotal if complete else None
     return {
         "runs_with_cost": len(costs),
         "pricing_pairs": sorted(
@@ -232,6 +230,9 @@ def cost_rollup(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "per_run_status": statuses,
         "worst_status": worst,
         "total_minor": total,
+        # 不完整时**仍给出已计量小计**（可读），同时 total_minor=None（不冒充总额）。
+        "known_subtotal_minor": subtotal,
+        "summed_runs": len(present),
         "currency": next((item.get("currency") for item in amounts if item.get("currency")), None),
         "complete": complete,
         "note": (

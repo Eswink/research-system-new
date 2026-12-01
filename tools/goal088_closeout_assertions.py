@@ -39,6 +39,8 @@ PRIOR_JUDGES: tuple[str, ...] = (
 RETRIEVAL = "packages/application/experiments/design_from_retrieval.py"
 PLAN = "packages/application/experiments/design_from_plan.py"
 SUPPORT = "services/api/experiment_support.py"
+#: 请求装配已搬到这一模块（GOAL-121 规模门）⇒ 扫描面取两处，强度不变。
+REQUEST_SUPPORT = "services/api/experiment_request_support.py"
 TEST = "tests/application/test_experiment_design_from_retrieval.py"
 
 #: EC-01/EC-02 的形态。
@@ -110,7 +112,7 @@ def _reader_verdicts(root: Path, toolbox: Any) -> list[Any]:
 def _declaration_verdicts(root: Path, toolbox: Any) -> list[Any]:
     """EC-03：声明面是**并列新增**的，`plan` 分支逐字仍在。"""
     verdict = toolbox.verdict
-    support = _text(root, SUPPORT)
+    support = _text(root, SUPPORT) + _text(root, REQUEST_SUPPORT)
     return [
         verdict("support-declares-the-second-source", SOURCE_CONST in support, SOURCE_CONST),
         verdict("support-lists-both-sources", SOURCES_TUPLE in support, SOURCES_TUPLE),

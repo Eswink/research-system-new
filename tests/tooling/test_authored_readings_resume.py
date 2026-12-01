@@ -169,6 +169,9 @@ class TestTheCostRollupDoesNotDoubleCount:
         assert rollup["total_minor"] is None
         assert rollup["worst_status"] in {"PARTIALLY_METERED", "MONETARY_UNAVAILABLE"}
         assert rollup["complete"] is False
+        # 可读但**不冒充总额**：已计量小计照给。
+        assert rollup["known_subtotal_minor"] == 1
+        assert rollup["summed_runs"] == 1
 
     def test_unknown_cost_is_never_zero(self, readings: Any) -> None:
         rollup = readings.cost_rollup([_row(cost=self._cost(None, "MONETARY_UNAVAILABLE"))])

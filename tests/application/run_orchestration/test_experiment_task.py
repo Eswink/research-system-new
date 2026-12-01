@@ -220,7 +220,7 @@ def test_a_failed_experiment_verdict_names_the_exit_code_and_the_redacted_stderr
     (tmp_path / "stderr.log").write_text(
         "Traceback (most recent call last):\n"
         "ValueError: metric 'p' is missing\n"
-        "Authorization: Bearer sk-live-abcdefghijklmnop\n",
+        "Authorization: Bearer PLACEHOLDER-NOT-A-KEY\n",
         encoding="utf-8",
     )
     deps, _, _ = _make_deps(
@@ -235,7 +235,7 @@ def test_a_failed_experiment_verdict_names_the_exit_code_and_the_redacted_stderr
     assert result.failure_category is not None
     assert "execution failed (exit code 2)" in result.message
     assert "ValueError: metric 'p' is missing" in result.message
-    assert "sk-live-abcdefghijklmnop" not in result.message
+    assert "PLACEHOLDER-NOT-A-KEY" not in result.message
     assert "***REDACTED***" in result.message
     # GOAL-121 EC-05：判负文档归属（进 `iteration_audit.document`）。
     assert result.document == "experiment"

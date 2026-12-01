@@ -57,6 +57,7 @@ from packages.application.preflight.policy_check import policy_scope_for
 from packages.application.run_orchestration.phase_call_arguments import (
     apply_retmax,
     arguments_for,
+    operation_key,
     retmax_for_phase,
 )
 from packages.application.run_orchestration.phase_call_arguments import (
@@ -382,9 +383,9 @@ def _tool_call(
     args: Mapping[str, object],
 ) -> ToolCallRecord:
     """参数经 ArtifactStore 传递（provider 按 `argument_digest` 重算校验，防篡改）。"""
-    operation_key = _operation_key(call, args)
+    key = operation_key(call, args)
     content = json.dumps(dict(args), ensure_ascii=False, sort_keys=True).encode("utf-8")
-    artifact_id = f"{ARGS_ARTIFACT_PREFIX}{task.id.value}:{operation_key}"
+    artifact_id = f"{ARGS_ARTIFACT_PREFIX}{task.id.value}:{key}"
     deps.artifacts.put(
         Artifact(
             id=artifact_id,
@@ -400,7 +401,7 @@ def _tool_call(
     return ToolCallRecord(
         task_id=task.id.value,
         attempt=1,
-        operation_key=operation_key,
+        operation_key=key,
         tool_id=call.tool_id,
         capability=call.capability,
         argument_digest=Digest.of_bytes(content),
@@ -410,17 +411,6 @@ def _tool_call(
         # （会话路径由 `ToolExecutionContext.run_id` 带下来）。
         run_id=task.run_id.value,
     )
-
-
-def _operation_key(call: RunChainCall, args: Mapping[str, object]) -> str:
-    """操作键（幂等键）：工具 id + **本次调用的真实标识**——外部标识因此在证据链里可读。
-
-    例：读取 PMID 39612345 的那次调用，其 evidence id / source_ref 都含 `39612345`。
-    """
-    ids = args.get("ids")
-    if isinstance(ids, list) and ids:
-        return f"{call.tool_id}:{'+'.join(str(item) for item in ids)}"
-    return call.tool_id
 
 
 def _payload(

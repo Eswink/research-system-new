@@ -170,6 +170,7 @@ _VERIFIERS: tuple[str, ...] = (
     "tools/verify_goal118_closeout.py",
     "tools/verify_goal119_closeout.py",
     "tools/verify_goal120_closeout.py",
+    "tools/verify_goal121_closeout.py",
 )
 #: 断言**内联**的旧一代验证器（逐条登记 + 理由非空；与 `_VERIFIERS` 的分区判据同形）。
 LEGACY_INLINE: tuple[tuple[str, str], ...] = (
@@ -185,7 +186,6 @@ LEGACY_INLINE: tuple[tuple[str, str], ...] = (
 )
 #: 清单下界（射程非空 ⇒ 断言不空转；与全仓「受判面非空」同一条纪律）。
 _MIN_VERIFIERS = 22
-
 pytestmark = pytest.mark.filterwarnings("ignore::UserWarning")
 
 

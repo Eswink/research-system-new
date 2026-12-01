@@ -20,6 +20,17 @@ if TYPE_CHECKING:  # 只为类型：避免导入环
     from packages.application.run_orchestration.phase_capabilities import RunChainCall, _StepInputs
 
 
+def operation_key(call: Any, args: Mapping[str, object]) -> str:
+    """操作键（幂等键）：工具 id + **本次调用的真实标识**——外部标识因此在证据链里可读。
+
+    例：读取 PMID 39612345 的那次调用，其 evidence id / source_ref 都含 `39612345`。
+    """
+    ids = args.get("ids")
+    if isinstance(ids, list) and ids:
+        return f"{str(call.tool_id)}:{'+'.join(str(item) for item in ids)}"
+    return str(call.tool_id)
+
+
 def lookup_path(material: Mapping[str, object], path: str) -> object:
     """点分路径取值（如 `retrieval.query`）；任一层缺失 ⇒ 抛错（fail closed，不猜）。"""
     current: object = material
@@ -149,4 +160,11 @@ def retmax_for_phase(spec: Any, deps: Any) -> int | None:
     return from_phase if from_phase is not None else getattr(deps, "retmax", None)
 
 
-__all__ = ["apply_retmax", "arguments_for", "declared_retmax", "lookup_path", "retmax_for_phase"]
+__all__ = [
+    "apply_retmax",
+    "arguments_for",
+    "declared_retmax",
+    "lookup_path",
+    "operation_key",
+    "retmax_for_phase",
+]
