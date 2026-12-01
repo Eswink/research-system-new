@@ -97,3 +97,10 @@ uv run --frozen --no-sync python -B tools/closeout_recheck_assertions.py --root 
   射程 = **判据源码里的必备清单**（`IN_SCOPE`）∪ **本页点名的 `tools/**.py`** ——
   所以**本页点名的脚本会被纳入射程**；其余历史遗留以「清单 + 理由」逐条登记（不纳入射程）。
   整体口径不变：这是**有界射程里有机器门**，**不是**「`tools/` 已被门覆盖」。
+
+## 本轮（GOAL-20261201-121）新增的受判脚本
+
+读数采集器与收口复检入口同样自愿遵守上述四道门（本页点名即进射程）：
+
+- `tools/goal121_authored_readings.py` —— authored 实验的 k=15 读数（可断点续跑）；
+- `tools/goal121_readings_support.py` —— 该采集器的读数口径与纯函数（两列 / 分类 / 成本合并）。
