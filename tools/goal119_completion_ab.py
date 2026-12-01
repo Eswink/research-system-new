@@ -116,12 +116,20 @@ DEFINITION = {
 
 
 def _arm_text(iterations: int) -> str:
-    """基础协议正文，仅把 `max_iterations: 2` 那一行改成 `iterations`（唯一差异）。"""
+    """基础协议正文，仅把 `max_iterations` 那一行改成 `iterations`（唯一差异）。
+
+    GOAL-120 EC-09 把出厂默认从 2 改成 3 ⇒ 这里不再写死基准值，只要求**恰好一处**
+    `max_iterations:` —— 两臂的差异仍然只有这一行。
+    """
+    import re
+
     text = (ROOT / BASE_PROTOCOL).read_text(encoding="utf-8")
     lines = text.splitlines(keepends=True)
-    hits = [index for index, line in enumerate(lines) if line.strip() == "max_iterations: 2"]
-    assert len(hits) == 1, f"基础协议里 `max_iterations: 2` 不唯一：{len(hits)} 处（口径变了）"
-    lines[hits[0]] = lines[hits[0]].replace("max_iterations: 2", f"max_iterations: {iterations}")
+    pattern = re.compile(r"^\s*max_iterations:\s*\d+\s*$")
+    hits = [index for index, line in enumerate(lines) if pattern.match(line)]
+    assert len(hits) == 1, f"基础协议里 max_iterations 不唯一：{len(hits)} 处（口径变了）"
+    indent = lines[hits[0]][: len(lines[hits[0]]) - len(lines[hits[0]].lstrip())]
+    lines[hits[0]] = f"{indent}max_iterations: {iterations}\n"
     return "".join(lines)
 
 

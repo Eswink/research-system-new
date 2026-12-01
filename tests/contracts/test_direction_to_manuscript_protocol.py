@@ -134,8 +134,9 @@ def test_the_protocol_compiles_with_zero_errors() -> None:
     assert errors == [], [f.message for f in errors]
     assert result.plan is not None
     assert [phase.id for phase in result.plan.phases] == list(_PHASES)
-    # GOAL-20261129-118 EC-05：L2 回边进编译产物 —— 12 相 × (1+2) = 36。
-    assert result.plan.worst_case_phases == 36
+    # GOAL-20261129-118 EC-05：L2 回边进编译产物；GOAL-120 EC-09：默认 2→3 ⇒
+    # 12 相 × (1+3) = 48（依据是 GOAL-119 的同源 A/B：7/15 → 14/15）。
+    assert result.plan.worst_case_phases == 48
 
 
 def test_the_report_phase_declares_the_l2_back_edge() -> None:
@@ -144,11 +145,12 @@ def test_the_report_phase_declares_the_l2_back_edge() -> None:
 
     report = _phases()["report"]
     edges = report.get("on_result")
-    assert edges == [{"when": "gate_rejected", "goto": "manuscript", "max_iterations": 2}]
+    # GOAL-120 EC-09：出厂回边上限 2 → 3（同源 A/B 依据在协议注释里）。
+    assert edges == [{"when": "gate_rejected", "goto": "manuscript", "max_iterations": 3}]
     protocol = load_protocol(f"examples/protocols/{_PROTOCOL}")
     loaded = {phase.id: phase for phase in protocol.phases}["report"]
     assert [(edge.when, edge.goto, edge.max_iterations) for edge in loaded.on_result] == [
-        (BackEdgeWhen.GATE_REJECTED, "manuscript", 2)
+        (BackEdgeWhen.GATE_REJECTED, "manuscript", 3)
     ]
 
 

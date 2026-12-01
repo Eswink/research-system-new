@@ -177,8 +177,9 @@ class TestRegistration:
             "europe_pmc",
             # GOAL-20261006-031 EC-02：新增承接 provider（纯追加；既有四条逐字未改）
             "ncbi_citation",
-            # GOAL-20261201-120 EC-01：新增会话写面 provider（纯追加；NATIVE，无 pin 面）
+            # GOAL-20261201-120 EC-01/02：新增会话写面与执行面 provider（纯追加；NATIVE）
             "authoring_write",
+            "code_exec",
         }
         ncbi = catalog["ncbi_eutils"]
         assert ncbi.capabilities == ["literature.search", "literature.read", "citation.inspect"]

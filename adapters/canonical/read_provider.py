@@ -1,9 +1,8 @@
 """Canonical 读面 ToolProvider：把 canonical state（PG 域实体）接成**可执行**的工具。
 
-**它解决什么**：`examples/config/tool_providers.yaml` 声明了 NATIVE provider 的读能力，
-但**全仓没有实现**（只有 `FakeToolProvider` 与两个 REST adapter）⇒ 声明了能力却没有
-可执行的承接面。本模块把 canonical 里**已经有**的数据接成真去读的 provider：零新增依赖、
-零凭据、零许可风险（AGENTS.md §6：数据都在 canonical）。
+**它解决什么**：`tool_providers.yaml` 声明了 NATIVE provider 的读能力却**全仓没有实现**
+⇒ 声明了能力而没有可执行的承接面。本模块把 canonical 里**已经有**的数据接成真去读的
+provider：零新增依赖、零凭据、零许可风险（AGENTS.md §6）。
 
 **边界**：参数经 `tool-args` 制品传递（与 `ncbi` / MCP 同口径，`argument_digest` 重算校验）；
 结果经 `spill_large_result` 落盘；**不**判定能力是否被允许（那是策略面）；**不**编造数据
@@ -16,6 +15,7 @@ import json
 from typing import Any
 
 # 工具面描述子（纯声明；与执行实现分列以守住文件规模门）
+from adapters.canonical.artifact_lookup import resolve_artifact_reference
 from adapters.canonical.read_projection import project_run
 from adapters.canonical.read_surface import (
     _DELIVERABLE_ARTIFACT,
@@ -41,7 +41,6 @@ _ToolContext = ToolExecutionContext | None
 
 #: `spill_threshold_bytes` **默认 1**（即「内容必须可取回」）的取值理由 —— 不是
 #: `spill_large_result` 的 32 KiB 缺省，理由是**消费者的要求**（与运行链同一条）：
-#:
 #: - 会话工具桥（`adapters/openhands/session_tool_invocation.py`）**必须把内容交回模型**，
 #:   因此结果必须落在 ArtifactStore 里可被 `fetch_spilled_result` 取回；
 #: - 低于阈值的结果**不落盘**（`spill_large_result` 只返回 digest）⇒ 桥拿不到内容，
@@ -50,8 +49,7 @@ _ToolContext = ToolExecutionContext | None
 #: - 同一约定在运行链侧的既有表述：`tests/e2e/literature_chain_support.py` 的
 #:   `spill_threshold_bytes=1`（"运行链证据要求内容在场（准入会重算 digest）"）。
 #:
-#: 「大结果不进模型上下文」的治理目标由**调用方**（会话工具面的返回长度、运行链的
-#: chaining 语义）承担，不由本阈值承担 —— 在这里省掉落盘只会让工具**不可用**。
+#: 「大结果不进模型上下文」由**调用方**承担；在这里省掉落盘只会让工具**不可用**。
 _SPILL_RATIONALE = True
 
 
@@ -158,9 +156,11 @@ class CanonicalReadProvider:
 
     def _artifact_read(self, args: dict[str, object]) -> dict[str, object]:
         """读一个 artifact：元数据 + 内容（未知 id ⇒ 点名拒绝，不返回空壳）。"""
-        artifact_id = str(args.get("artifact_id") or "").strip()
-        if not artifact_id:
+        reference = str(args.get("artifact_id") or "").strip()
+        if not reference:
             raise InvalidInputError("artifact_read requires a non-empty artifact_id")
+        # GOAL-120 EC-06：内容摘要别名（1:N / 零命中 ⇒ 点名拒绝）。
+        artifact_id = resolve_artifact_reference(self._artifacts, reference)
         meta = self._artifacts.meta(artifact_id)
         if meta is None:
             raise InvalidInputError(f"artifact {artifact_id!r} is not in the canonical store")
