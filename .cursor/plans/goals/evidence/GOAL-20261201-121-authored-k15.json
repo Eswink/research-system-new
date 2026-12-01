@@ -236,7 +236,7 @@
     }
   ],
   "definition": {
-    "first_shot_success": "run terminal state is SUCCEEDED and the experiment phase was entered exactly once (the plan's script ran correctly on the first try)",
+    "first_shot_success": "run terminal state is SUCCEEDED and the experiment phase has exactly one entry (the plan's script ran correctly on the first try)",
     "after_repair_success": "run terminal state is SUCCEEDED, regardless of how many experiment entries it took (bounded by the protocol's max_iterations=2)",
     "experiment_iterations": "number of phase.started entries recorded for the experiment phase",
     "failure_class": "create_refused: POST /runs returned non-200; plan_failed: the plan phase ended FAILED/CANCELLED; metrics_invalid: the experiment run was scientific but the run failed at the acceptance gate; experiment_timeout / experiment_missing_result / experiment_exit: derived from the experiment rows' failure_reason; no_tool_call: the experiment phase failed and the run has no experiment row at all (the plan produced nothing runnable); unknown: nothing above fits (never guessed into a named class)",

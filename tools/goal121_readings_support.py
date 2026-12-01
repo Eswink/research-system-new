@@ -78,7 +78,7 @@ FAILURE_CLASSES = (
 
 DEFINITION = {
     "first_shot_success": (
-        "run terminal state is SUCCEEDED and the experiment phase was entered exactly once "
+        "run terminal state is SUCCEEDED and the experiment phase has exactly one entry "
         "(the plan's script ran correctly on the first try)"
     ),
     "after_repair_success": (

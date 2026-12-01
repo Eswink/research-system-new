@@ -208,6 +208,12 @@ uv run --frozen --no-sync python -B tools/two_tree_recheck.py \
 - `AUTHORED_ALLOWED_BY_DEFAULT=False`、两道门、每 run acceptance 逐字不变；
 - 全量 m0 witness 绿 + 两树 `sha256` 相同 + 批次 tip 在远端是终态且台账有结论与 run id。
 
+## 工程记忆
+
+- 无可复用事实：本计划的运行事实全部记录于 `RECHECK-20261202-121` 与
+  `evidence/GOAL-20261201-121-authored-k15.json`；读面 / 回边 / 采集器的结构事实
+  已由代码与回归判据承载，不再单独写 `.cursor/memory/`（不创建伪记忆）。
+
 ## 状态历史
 
 - 2026-12-02：DONE。七条 EC 全 PASS；两列读数 12/15 与 14/15；残余 W-1…W-34。
