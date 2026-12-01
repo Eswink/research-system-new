@@ -41,9 +41,9 @@ GOAL 见 `../goals/GOAL-20261201-120-live-experiments.md`。
 
 ## 交付面（checkbox）
 
-- [ ] EC-01 `workspace.write.code`（端口写 + 租约 + 前缀 + 上限）
+- [x] EC-01 `workspace.write.code`（端口写 + 租约 + 前缀 + 上限）
 - [ ] EC-02 `code.execute`（argv、无 shell、沙箱、上限、artifact_refs）
-- [ ] EC-03 能力-实现 fail-closed（preflight）
+- [x] EC-03 能力-实现 fail-closed（preflight；工具面约束随 EC-02 收口）
 - [ ] EC-04 authored 实验（计划块 `script_text` + `code_digest`）
 - [ ] EC-05 成本可读（`PricingTable` + `unit_scale` + 拆 token）
 - [ ] EC-06 `artifact_read` 认 digest（1:N fail-closed）
@@ -219,9 +219,9 @@ uv run --frozen --no-sync python -B tools/two_tree_recheck.py \
 | ID | 对应项 | 类型 | 引用或命令 | 结果 |
 | --- | --- | --- | --- | --- |
 | EV-00 | 建档 | trace | 三条代码追踪（工具面 / authored / 价目） | 实现通道已修正 |
-| EV-01 | EC-01 | test | `test_session_write_tool.py` | 待填 |
+| EV-01 | EC-01 | test | `test_session_write_tool.py` + `test_file_backend.py::TestWriteFile` + `test_authoring_write_is_wired_in_the_product_roots.py` | 8 passed；写面接线与拒绝面全绿 |
 | EV-02 | EC-02 | test | `test_session_exec_tool.py` + AST 门 | 待填 |
-| EV-03 | EC-03 | test | `test_preflight_capability_has_binding.py` | 待填 |
+| EV-03 | EC-03 | test | `test_preflight_session_tool_bindings.py` | 8 passed；真协议正向 + 删绑定反向 |
 | EV-04 | EC-04 | live | 计划块 authored → 沙箱 → metrics + `code_digest` | 待填 |
 | EV-05 | EC-05 | test/live | `test_pricing_snapshot_freeze.py` + 真 run 读数 | 待填 |
 | EV-06 | EC-06 | test | 唯一 / 重复 / 未知 digest 三态 | 待填 |

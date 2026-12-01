@@ -43,7 +43,7 @@ exit_criteria:
     verify: >-
       会话面出现该工具且参数 schema 有 `path` / `content`；写 `/code/...` 成功；
       反证：写 `../x`、`/etc/x`、指向工作区外的符号链接、超大小上限、**无租约** ⇒ 各点名拒。
-    status: PENDING
+    status: PASS
   - id: EC-02
     criterion: >-
       **执行工具面**：新增会话工具 `code.execute`：只接受 `argv: list[str]`（字符串命令一律拒）；
@@ -259,9 +259,22 @@ EC 表见 frontmatter `exit_criteria`。设计背景见 `docs/architecture/TOOL_
 | # | 子 PLAN | commits | 本地验证 | CI run/结论 | 修复 | 剩余差距 | 下一轮输入 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | （建档，无子 PLAN） | 见「CI 台账」 | 治理 `validate_bundle.py` 绿；记录面判据绿 | 见「CI 台账」 | — | EC-01…09 全 PENDING | cycle 1 = WP-A 能力-实现 fail-closed（EC-03） |
+| 1 | PLAN-20261201-125 / WP-A | `62a81c96` | 定向：`tests/application/preflight`、`tests/architecture/python`、`tests/contracts`、`tests/loaders`、`tests/adapters`、`tests/api` 全绿；ruff/format/mypy/规模门绿 | —（未推送；批次收口统一推送） | — | EC-03 预检面 PASS（工具面约束随 EC-01/02） | cycle 2 = WP-B 写入工具面 |
+| 2 | PLAN-20261201-125 / WP-B | 见下一条提交 | 定向：`tests/application`、`tests/adapters`、`tests/architecture/python`、`tests/contracts`、`tests/loaders`、`tests/api`、`tests/tooling`、`tests/e2e` 全绿（e2e 411 passed / 25 skipped）；ruff/format/mypy/规模门绿 | —（未推送；批次收口统一推送） | — | EC-01 PASS；EC-03 工具面约束已对写面生效 | cycle 3 = WP-C 执行工具面（EC-02） |
 
 ## 状态历史
 
+- 2026-12-01：**cycle 1–2 完成（WP-A EC-03 的预检面 / WP-B EC-01）**。WP-A：新增
+  `check_session_tool_coverage`（会话面的绑定 + 实现集合，只对真的建会话的相判；两条生产
+  preflight 路径注入同一来源的集合，仅 openhands 基质启用）；`session_tool_face` 三个纯函数
+  下移到 application 顶层以免 preflight → run_orchestration 的导入环。WP-B：workspace 端口
+  得到 `write_file`（活动租约 + 相对路径 + 无符号链接组件）；`AgentSessionSpec.workspace_lease`
+  首次被填充（`SessionWorkspaceAllocator` 按 `run:phase:agent` 分配，缺租约且策略要求 ⇒
+  装配即拒）；`ToolExecutionContext` 把 `ALLOW_WITH_CONSTRAINTS` 的约束交给 provider；
+  新 provider `authoring_write`（workspace_write）承接 `workspace.write.code`，两个组合根都
+  接线并把「已实现会话工具」集合喂给预检。**一处结构性顺带修正**：`tool_requirements` 不再为
+  「不建会话的相」派生契约能力 —— 否则新写面 provider 会漏进所有 run-chain 相的工具面
+  （实测 `research_report_chain_v1` 的 `plan` 相面变成 `('authoring_write',)`）；相级声明仍派生。
 - 2026-12-01：建档（序 88）。五项拍板写进 `authorization.ref`；建档期三条代码追踪
   改写了实现通道：① 实验沙箱是独立 workspace ⇒ authored 正文走**计划制品块**；
   ② workspace 端口无写操作且会话无租约 ⇒ 写工具需先补端口与租约事实；
