@@ -262,7 +262,7 @@ EC 表见 frontmatter `exit_criteria`。前情：GOAL-120 交付了写/执行工
 | 3 | WP-C（EC-04） | `a45412f5` | 1329 passed / 72 skipped（experiments+orchestration+contracts+e2e） | —（未推送） | 单臂实验 id 改由 task+attempt 派生；plan 查找加「本次任务优先 / supersedes 尖端」 | EC-04 代码+判据完成；**两版脚本真跑待 k=15 批次** | EC-05 |
 | 4 | WP-D（EC-05） | `317487aa` | back-edge/audit 34 passed（重复三次稳定） | —（未推送） | 重入写**新**计划制品 ⇒ 脚本「前/后」拆在不同条目 ⇒ 增 `script_change` 配对读数 | EC-05 同上 | EC-03/EC-07（k=15 采集器） |
 | 5 | WP-E（EC-03/EC-07） | `b7eec64f`、`02d5ff62`、`56767806` | 定向套件全绿（含 readings 19 条）；真 k=15 跑完 | —（批次待推） | 三个实现/方法缺陷：F-1 读面收窄、F-3 resume 重摇被拒行、F-4 计划缺设计块 422（未修） | 读数：首跑 12/15、修复后 14/15（两次真修复）；成本 14 行、小计 16、`PARTIALLY_METERED` 如实 | EC-06 记录与收口 |
-| 6 | WP-F/G（EC-06） | `cbc866e2`、`d17a2d63` + 收口批次 | `verify_goal121` 0 FAIL + 两树判词相同 + 全量 m0 witness | 见「CI 台账」 | — | 七条 EC 全 PASS；残余 W-1…W-34（W-19/W-20 关闭） | —（收口） |
+| 6 | WP-F/G（EC-06） | `cbc866e2`、`d17a2d63`、`91ac4333` + 收口批次 | `verify_goal121` 0 FAIL + 两树判词相同 + 全量 m0 witness | 见「CI 台账」 | — | 七条 EC 全 PASS；残余 W-1…W-34（W-19/W-20 关闭） | —（收口） |
 
 ## 状态历史
 
@@ -399,3 +399,4 @@ EC 表见 frontmatter `exit_criteria`。前情：GOAL-120 交付了写/执行工
 | `02d5ff62` | —（批次待推） | —（待回填） | 采集器：被拒行不重跑（`row_is_done`） |
 | `cbc866e2` | —（批次待推） | —（待回填） | 收口：W-19/W-20 关闭 + `W-33`/`W-34` |
 | `d17a2d63` | —（批次待推） | —（待回填） | 规模门：五个文件/三个函数拆到既有归属（行为不变） |
+| `91ac4333` | —（批次待推） | —（待回填） | 首封三项红：词面/重导出/工程记忆声明（均不改判据强度） |
