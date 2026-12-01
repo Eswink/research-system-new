@@ -257,6 +257,10 @@ EC 表见 frontmatter `exit_criteria`。前情：GOAL-120 交付了写/执行工
 | # | 子 PLAN | commits | 本地验证 | CI run/结论 | 修复 | 剩余差距 | 下一轮输入 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | （建档，无子 PLAN） | 见「CI 台账」 | 治理 `validate_bundle.py` 绿；记录面判据绿 | 见「CI 台账」 | — | EC-01…07 全 PENDING | cycle 1 = WP-A 工具输出读面（EC-01） |
+| 1 | WP-A（EC-01） | `f64fe2bd`、`2ec74e68` | artifacts/tool-plane 38 passed；调用面 681 passed；ruff/format/mypy 绿 | —（未推送） | 列表 `run:` 面收窄到工具产物（保住 GOAL-119 的「登记才可见」契约） | EC-01 代码+判据完成；**真 run 取证待 k=15 批次** | EC-02 |
+| 2 | WP-B（EC-02） | `360f72df` | experiments/read-face 27 passed | —（未推送） | `_apply_code_digest` 独立于 `_apply_audit`（缺审计不遮蔽 digest） | EC-02 同上 | EC-04 |
+| 3 | WP-C（EC-04） | `a45412f5` | 1329 passed / 72 skipped（experiments+orchestration+contracts+e2e） | —（未推送） | 单臂实验 id 改由 task+attempt 派生；plan 查找加「本次任务优先 / supersedes 尖端」 | EC-04 代码+判据完成；**两版脚本真跑待 k=15 批次** | EC-05 |
+| 4 | WP-D（EC-05） | `317487aa` | back-edge/audit 34 passed（重复三次稳定） | —（未推送） | 重入写**新**计划制品 ⇒ 脚本「前/后」拆在不同条目 ⇒ 增 `script_change` 配对读数 | EC-05 同上 | EC-03/EC-07（k=15 采集器） |
 
 ## 状态历史
 
@@ -267,6 +271,12 @@ EC 表见 frontmatter `exit_criteria`。前情：GOAL-120 交付了写/执行工
   ② `code_digest` 缺在**主读面** `ExperimentRunDto`（`inspection.py`），项目行只是镜像；
   ③ 实验失败在 gate 之前短路、判词里没有退出码/stderr、`changes` 会因缺 `run:` 来源为空、
   重跑还会撞「多个 plan 制品」⇒ 四个前提写进 EC-04/05。
+- 2026-12-02：cycle 1–4 完成（`f64fe2bd`/`2ec74e68` 读面两条、`360f72df` digest 读面、
+  `a45412f5` 迭代回路、`317487aa` 审计读数）。四处**实现期才暴露**的修正已写进日志：
+  `run:` 面收窄（保 GOAL-119 契约）、digest 独立于审计、实验 id 改 task 派生、
+  脚本前后配对读数（`script_change`）。判据侧改动一处并如实登记：
+  `tests/application/experiments/test_execute.py` 的失败原因断言从 `execution failed`
+  改为 `execution failed (exit code 3)`（**逐字相等**不变，是产品文本按 EC-04 变更）。
 
 ## 残余与未覆盖范围
 
@@ -313,6 +323,22 @@ EC 表见 frontmatter `exit_criteria`。前情：GOAL-120 交付了写/执行工
 - `W-24`（**本轮实测**）工具输出是**原始字节**（只截断 256 KiB），且隐私金丝雀当前把
   `tool_output` 标成「不注入」；本轮只让它在列表可见，**不**新增脱敏。若它可能包含
   prompt/模型正文，需要单独一轮做内容级脱敏与金丝雀。
+- `W-25`（**cycle 1 实测**）`/runs/{id}/artifacts` 的 `run:` 面**只对工具产物**开
+  （`tool-output` / `tool-result`）：审计 / 报告 / 实验日志仍只经证据登记可见。
+  若将来要让「凡带 `run:` 引用即可见」，要先处理 GOAL-119 EC-05 的反证契约。
+- `W-26`（**cycle 1 实测**）会话 → run 归属是**进程内注册表**（按 `conversation.id`），
+  只随 adapter `close()` 清空；长驻进程里被遗忘的会话会留下一条小记录（不泄漏内容）。
+- `W-27`（**cycle 3 实测**）臂的实验 id 仍由 `run_id + 臂名` 派生
+  （`arm_experiment_id`）：L2 重入若声明了臂，同一 run 的两轮仍会撞同 id。
+  本轮 authored 协议不声明臂，故未改；改法与单臂同形（换 task 身份）。
+- `W-28`（**cycle 3 实测**）判词里的退出码只在**非零**时写入（0 或缺省 ⇒ 逐字回到既有
+  文本）；`execution timed out` 不带退出码（被杀进程的码不是脚本读数）。若将来要
+  「超时也带码」，先确认 docker 的 137 在失败分类上不引起歧义。
+- `W-29`（**cycle 4 实测**）`script_change` 按「计划制品后缀 + 一侧独有」配对：
+  若重入把计划写成**同 id 新内容**（今天不会：新任务 = 新 id），退回「最后一份」，
+  多份计划同 id 改写的情形没有独立判据。
+- `W-30`（**cycle 4 实测**）实验日志的 `run:` 来源走 `ExperimentExecutionRequest`
+  这只新字段；其余参考制品（`artifact_refs`）仍无 `run:` 来源 —— 它们不进审计快照。
 
 ### 未覆盖范围
 
