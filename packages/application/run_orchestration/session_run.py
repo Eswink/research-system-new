@@ -87,6 +87,10 @@ def run_session(
         direction_prompt=session_prompts.direction_prompt(spec_context),
         endpoint=spec_context.endpoint,
         model=spec_context.model,
+        # GOAL-20261201-121 EC-01：**run 归属**随 spec 进会话装配（此前从未被填充）
+        # ⇒ 会话工具调用能把 `run:<id>` 写进制品来源，`GET /runs/{id}/artifacts` 才看得见
+        # `tool-output:` / `tool-result:`。缺省不填 ⇒ 与既有形态逐字节一致。
+        run_id=task.run_id.value,
         # GOAL-20261125-117 EC-02 / W-6：一次有界重问的修正说明（缺省 None ⇒ 逐字不变）。
         correction_prompt=spec_context.correction_prompt,
     )

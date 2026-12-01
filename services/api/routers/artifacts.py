@@ -73,16 +73,28 @@ def _artifact_dto(artifact: Any, verified: bool | None = None) -> ArtifactDto:
 
 
 def _run_artifact_ids(deps: ApiDeps, store: Any, run_id: str) -> list[str]:
-    """run 作用域 artifact：evidence ledger 引用 ∪ source_refs/id 任务约定。"""
+    """run 作用域 artifact：evidence ledger 引用 ∪ **run 归属** ∪ 任务约定。
+
+    三个选择面（GOAL-20261201-121 EC-01 补了前两个里缺的那个）：
+
+    - evidence ledger 里 `run_id` 命中的证据；
+    - `source_refs` 含 `run:<run_id>` 的制品 —— **会话工具调用**写下的
+      `tool-output:` / `tool-result:` 只在这一面下可见（它的 `task_id` 是参数制品
+      命名空间 `session-<conversation>`，不是投影 task）；
+    - 投影任务的 `task:` 引用与 id 任务段（既有语义）。
+    """
     ids: set[str] = set()
     for evidence in _run_evidence(deps, run_id):
         if evidence.artifact_id:
             ids.add(evidence.artifact_id)
     task_ids = _run_task_ids(deps, run_id)
+    run_ref = f"run:{run_id}"
     for artifact in store.list_refs():
         refs = set(artifact.source_refs)
-        if any(ref in {f"task:{t}" for t in task_ids} for ref in refs) or _task_prefixed(
-            artifact.id, task_ids
+        if (
+            run_ref in refs
+            or any(ref in {f"task:{t}" for t in task_ids} for ref in refs)
+            or _task_prefixed(artifact.id, task_ids)
         ):
             ids.add(artifact.id)
     return sorted(ids)
@@ -113,9 +125,28 @@ def _run_task_ids(deps: ApiDeps, run_id: str) -> set[str]:
     return {task.id.value for task, _contract in deps.projection.list_tasks(run_id)}
 
 
+#: 工具制品 id 的两个官方前缀（`tool-output:` / `tool-result:`）；第二段是 task id。
+_TOOL_ARTIFACT_PREFIXES = ("tool-output", "tool-result")
+
+
 def _task_prefixed(artifact_id: str, task_ids: set[str]) -> bool:
-    prefix = artifact_id.split(":", 1)[0]
-    return prefix in task_ids
+    """制品 id 的**任务段**是否属于本 run 的投影任务（GOAL-20261201-121 EC-01）。
+
+    两种写法都认：
+
+    - `{task_id}:...`（制品 id 以任务 id 开头，既有语义）；
+    - `tool-output:{task_id}:...` / `tool-result:{task_id}:...`（**第二段**是任务 id）。
+
+    为什么第二种必须有：`code_exec_provider` 的工具输出 id 以 `tool-output` 开头，
+    旧判据只看**第一段** ⇒ 运行链工具的 stdout/stderr 制品在列表上不可见。
+    只对两个官方工具前缀放行 ⇒ 不让任意 `x:{task_id}:...` 混进来（收窄，不放宽）。
+    """
+    head, _, rest = artifact_id.partition(":")
+    if head in task_ids:
+        return True
+    if head not in _TOOL_ARTIFACT_PREFIXES:
+        return False
+    return rest.split(":", 1)[0] in task_ids
 
 
 @router.get("/runs/{run_id}/artifacts", response_model=list[ArtifactDto])

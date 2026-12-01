@@ -42,6 +42,33 @@ ARGS_ARTIFACT_PREFIX = "tool-args:"
 #: 进程内自增序号：同一会话里同名工具的多次调用各有自己的参数制品（见 `_tool_call`）。
 _CALL_SEQUENCE = count(1)
 
+#: conversation id → run id（会话级 **run 归属**；GOAL-20261201-121 EC-01）。
+#:
+#: 为什么需要这张表：`register_session_tools` 是**进程级**回调（每个工具名一个桥），
+#: 桥在装配期构造时还不知道任何会话/run；而 run 归属只在**建会话时**可见
+#: （`AgentSessionSpec.run_id`）。会话装配面因此在建会话后登记一行，桥在调用期按
+#: `conversation.id` 取回。与既有的 `register_policy_context` 同一手法（同一生命周期：
+#: adapter `close()` 时清空），不引入新的配置面。
+_RUN_BY_CONVERSATION: dict[str, str] = {}
+
+
+def register_conversation_run(conversation_id: str | None, run_id: str | None) -> None:
+    """登记一个会话的 run 归属（缺任一 ⇒ 什么都不做，不伪造归属）。"""
+    if conversation_id and run_id:
+        _RUN_BY_CONVERSATION[str(conversation_id)] = str(run_id)
+
+
+def forget_conversation_runs() -> None:
+    """清空会话 → run 归属（adapter 释放时调用，与策略上下文同一条清理路径）。"""
+    _RUN_BY_CONVERSATION.clear()
+
+
+def _run_for(conversation: object) -> str | None:
+    conversation_id = getattr(conversation, "id", None)
+    if not conversation_id:
+        return None
+    return _RUN_BY_CONVERSATION.get(str(conversation_id))
+
 
 @dataclass(frozen=True, slots=True)
 class SessionToolSpec:
@@ -87,9 +114,7 @@ def make_tool_invoker(  # noqa: PLR0913 - 装配面：tool 三件事实 + 四个
                 f"session tool provider {provider_id!r} has no registered instance in this assembly"
             )
         session_context = _session_context(conversation)
-        record = _tool_call(
-            _scope_id(conversation, tool.tool_id), tool, artifacts, arguments, actor
-        )
+        record = _tool_call(conversation, tool, artifacts, arguments, actor)
         outcome = execute_tool_call(
             provider, provider_spec, record, scoped_policy, actor, context=session_context
         )
@@ -119,11 +144,14 @@ def _session_context(conversation: object) -> ToolExecutionContext | None:
     session_id = getattr(conversation, "id", None)
     workspace = getattr(conversation, "workspace", None)
     root = getattr(workspace, "working_dir", None)
-    if not session_id and not root:
+    run_id = _run_for(conversation)
+    if not session_id and not root and not run_id:
         return None
     return ToolExecutionContext(
         session_id=str(session_id) if session_id else None,
         workspace_root=str(root) if root else None,
+        # GOAL-20261201-121 EC-01：run 归属随上下文进 provider，制品来源写 `run:<id>`。
+        run_id=run_id,
     )
 
 
@@ -136,7 +164,7 @@ def _scope_id(conversation: object, tool_id: str) -> str:
 
 
 def _tool_call(
-    task_id: str,
+    conversation: object,
     tool: SessionToolSpec,
     artifacts: ArtifactStore,
     arguments: Mapping[str, object],
@@ -149,7 +177,12 @@ def _tool_call(
     而 `argument_digest` 按**新**参数算 ⇒ provider 侧 `tool args digest mismatch`
     ⇒ 模型永远无法在同一个会话里用不同参数调第二次（搜索一次、再细化一次就死）。
     现在 key 带进程内自增序号：每次调用都有自己的制品，digest 与内容必然一致。
+
+    `conversation` 同时给出两件事实：参数制品命名空间（`_scope_id`）与 run 归属
+    （`_run_for`，GOAL-20261201-121 EC-01）。
     """
+    task_id = _scope_id(conversation, tool.tool_id)
+    run_id = _run_for(conversation)
     content = json.dumps(dict(arguments), ensure_ascii=False, sort_keys=True).encode("utf-8")
     operation_key = f"session:{tool.tool_id}:{next(_CALL_SEQUENCE)}"
     artifact_id = f"{ARGS_ARTIFACT_PREFIX}{task_id}:{operation_key}"
@@ -160,7 +193,7 @@ def _tool_call(
             size_bytes=len(content),
             media_type="application/json",
             created_by=actor,
-            source_refs=[f"task:{task_id}"],
+            source_refs=[f"task:{task_id}"] + ([f"run:{run_id}"] if run_id else []),
             classification="tool-args",
         ),
         content,
@@ -174,6 +207,8 @@ def _tool_call(
         argument_digest=Digest.of_bytes(content),
         status=ToolCallStatus.REQUESTED,
         recorded_at=Timestamp.now(),
+        # GOAL-20261201-121 EC-01：run 归属（会话建会话时才可见；缺省 None ⇒ 只写 task:）。
+        run_id=run_id,
     )
 
 
@@ -183,4 +218,10 @@ def _as_text(payload: object) -> str:
     return json.dumps(payload, ensure_ascii=False, sort_keys=True)
 
 
-__all__ = ["ARGS_ARTIFACT_PREFIX", "SessionToolSpec", "make_tool_invoker"]
+__all__ = [
+    "ARGS_ARTIFACT_PREFIX",
+    "SessionToolSpec",
+    "forget_conversation_runs",
+    "make_tool_invoker",
+    "register_conversation_run",
+]

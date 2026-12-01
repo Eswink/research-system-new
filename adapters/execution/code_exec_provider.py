@@ -35,6 +35,7 @@ from packages.application.experiments.log_files import read_log_bytes
 from packages.application.experiments.types import STDERR_LOG, STDOUT_LOG
 from packages.application.ports.errors import InvalidInputError, PermanentPortError
 from packages.application.ports.tool_provider import ToolExecutionContext
+from packages.application.tool_plane.results import artifact_source_refs
 from packages.domain.artifacts import Artifact, verify_artifact_content
 from packages.domain.core import Digest
 from packages.domain.enums import ArtifactState, EndpointHealth, FailureCategory, ProviderType
@@ -228,7 +229,7 @@ def _output(
         size_bytes=len(data),
         media_type="text/plain",
         created_by=f"tool:{call.tool_id}",
-        source_refs=[f"task:{call.task_id}"],
+        source_refs=artifact_source_refs(call),
         classification="tool-output",
     )
     if not verify_artifact_content(artifact, data):

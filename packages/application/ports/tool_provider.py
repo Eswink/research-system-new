@@ -47,6 +47,10 @@ class ToolExecutionContext:
     session_id: str | None = None
     workspace_root: str | None = None
     constraints: Mapping[str, object] = field(default_factory=dict)
+    #: 本会话**属于哪个 run**（GOAL-20261201-121 EC-01）。会话工具调用由此把 run 归属
+    #: 带进 `ToolCallRecord.run_id`，制品来源因此能写 `run:<id>` —— 读面靠它把同一 run 的
+    #: `tool-output:` / `tool-result:` 制品列出来。缺省 `None` ⇒ 不声明归属（不伪造）。
+    run_id: str | None = None
 
 
 @runtime_checkable

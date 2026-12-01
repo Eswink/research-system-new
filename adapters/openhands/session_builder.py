@@ -19,6 +19,7 @@ from adapters.openhands.policy_enforcing_agent import (
     PolicyEnforcingAgent,
     register_policy_context,
 )
+from adapters.openhands.session_tool_invocation import register_conversation_run
 from adapters.openhands.session_types import _SessionEntry
 from adapters.openhands.tool_mapping import bind_session_tools, session_tool_ids
 from adapters.openhands.tool_names import model_tool_name
@@ -59,10 +60,13 @@ class SessionBuilder:
 
     def release_policy_contexts(self) -> None:
         from adapters.openhands.policy_enforcing_agent import unregister_policy_context
+        from adapters.openhands.session_tool_invocation import forget_conversation_runs
 
         for context_id in self._policy_context_ids:
             unregister_policy_context(context_id)
         self._policy_context_ids.clear()
+        # 会话 → run 归属与策略上下文同一条清理路径（GOAL-20261201-121 EC-01）。
+        forget_conversation_runs()
 
     def build_session(self, session_id: str, spec: AgentSessionSpec) -> _SessionEntry:
         workspace = self._build_workspace(spec.workspace_lease, session_id)
@@ -107,6 +111,9 @@ class SessionBuilder:
             phase_rejection=spec.phase_rejection_prompt,
         )
         conversation.send_message(headline)
+        # GOAL-20261201-121 EC-01：会话 → run 归属登记（桥在调用期按 conversation.id 取回，
+        # 制品来源因此能写 `run:<id>`）。spec.run_id 缺省 None ⇒ 不登记（既有语义不变）。
+        register_conversation_run(str(conversation.id), spec.run_id)
         return _SessionEntry(
             session_id=session_id,
             spec=spec,
@@ -169,7 +176,10 @@ class SessionBuilder:
         tool_ids = session_tool_ids(effective.frozen_tool_set, effective.run_chain_tool_ids)
         self._register_tools(tool_ids)
         agent = self.assemble_agent(llm, effective, new_id, tool_ids)
-        return entry.conversation.fork(agent=agent)
+        forked = entry.conversation.fork(agent=agent)
+        # fork 也是同一 run 的会话：新会话 id 单独登记（GOAL-121 EC-01）。
+        register_conversation_run(str(forked.id), effective.run_id)
+        return forked
 
     @staticmethod
     def spec_with_overrides(spec: AgentSessionSpec, fork: ForkSpec) -> AgentSessionSpec:
@@ -200,6 +210,9 @@ class SessionBuilder:
             retrieval_prompt=spec.retrieval_prompt,
             budget_reservation=spec.budget_reservation,
             manifest_ref=fork.manifest_revision_ref or spec.manifest_ref,
+            # GOAL-20261201-121 EC-01：run 归属是**本次 run 的事实**，fork 不改它
+            # （逐字段重建 spec 时漏掉它 ⇒ 分叉会话的制品又没了归属）。
+            run_id=spec.run_id,
         )
 
     def record_usage(self, entry: _SessionEntry, on_failure: Any) -> None:

@@ -334,6 +334,14 @@ class ToolCallRecord:
     argument_digest: Digest
     status: ToolCallStatus = ToolCallStatus.REQUESTED
     recorded_at: object | None = None
+    #: 本次调用**属于哪个 run**（GOAL-20261201-121 EC-01）。
+    #:
+    #: 为什么单列一格：会话工具调用的 `task_id` 是**参数制品的命名空间**
+    #: （`session-<conversation>`），不是投影 task ⇒ 制品来源里没有可被
+    #: `GET /runs/{id}/artifacts` 认出的任务引用。run 归属是**执行期才知道**的事实
+    #: （与 `RunChainCall.run_id_argument` 同层），因此由构造方经上下文带下来。
+    #: 缺省 `None` ⇒ 既有调用路径逐字节不变，制品来源只写 `task:`（不伪造归属）。
+    run_id: str | None = None
 
     def __post_init__(self) -> None:
         if not self.tool_id:

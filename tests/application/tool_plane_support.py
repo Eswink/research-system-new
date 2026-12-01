@@ -76,6 +76,7 @@ def make_call(
     tool_id: str = "lit_search",
     capability: str = "search.academic",
     operation_key: str = "op-1",
+    run_id: str | None = None,
 ) -> ToolCallRecord:
     return ToolCallRecord(
         task_id="task-1",
@@ -84,4 +85,5 @@ def make_call(
         tool_id=tool_id,
         capability=capability,
         argument_digest=Digest.of_bytes(b"{}"),
+        run_id=run_id,
     )

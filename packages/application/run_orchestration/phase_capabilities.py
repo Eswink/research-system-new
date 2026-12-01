@@ -406,6 +406,9 @@ def _tool_call(
         argument_digest=Digest.of_bytes(content),
         status=ToolCallStatus.REQUESTED,
         recorded_at=Timestamp.now(),
+        # GOAL-20261201-121 EC-01：运行链调用由**运行链**执行，run 归属当场可见
+        # （会话路径由 `ToolExecutionContext.run_id` 带下来）。
+        run_id=task.run_id.value,
     )
 
 

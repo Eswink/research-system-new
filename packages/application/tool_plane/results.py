@@ -30,6 +30,20 @@ def _artifact_id(call: ToolCallRecord) -> str:
     return f"tool-result:{call.task_id}:{call.operation_key}:{call.tool_id}"
 
 
+def artifact_source_refs(call: ToolCallRecord) -> list[str]:
+    """工具产物的来源引用：`task:` 总是写；`run:` **只在归属已声明时**写（GOAL-121 EC-01）。
+
+    为什么必须有 `run:`：读面 `GET /runs/{id}/artifacts` 的既有选择面只认
+    evidence ledger 与**投影 task** 引用；会话工具调用的 `task_id` 是参数制品命名空间
+    （`session-<conversation>`）⇒ 不写 run 归属，工具输出在读面上不可见。
+    缺省不写 ⇒ 既有调用路径逐字节不变（不伪造归属，不回填历史制品）。
+    """
+    refs = [f"task:{call.task_id}"]
+    if call.run_id:
+        refs.append(f"run:{call.run_id}")
+    return refs
+
+
 def _result_record(
     call: ToolCallRecord,
     output_digest: Digest,
@@ -63,6 +77,7 @@ def spill_large_result(
         size_bytes=len(payload),
         media_type=MEDIA_TYPE_JSON,
         created_by=f"tool:{call.tool_id}",
+        source_refs=artifact_source_refs(call),
         classification="tool-result",
     )
     if not verify_artifact_content(artifact, payload):

@@ -283,6 +283,21 @@ class TestResults:
         with pytest.raises(ValueError):
             spill_large_result(FakeArtifactStore(), make_call(), b"{}", threshold_bytes=0)
 
+    def test_spilled_result_carries_run_ownership_only_when_declared(self) -> None:
+        """GOAL-121 EC-01：声明的 run 归属进制品来源；未声明 ⇒ 不伪造 `run:`。"""
+        store = FakeArtifactStore()
+        owned = spill_large_result(
+            store, make_call(run_id="run-9"), b"z" * 4096, threshold_bytes=1024
+        )
+        assert owned.artifact_ref is not None
+        meta = store.meta(owned.artifact_ref)
+        assert meta is not None
+        assert meta.source_refs == ["task:task-1", "run:run-9"]
+        unowned = spill_large_result(store, make_call(), b"y" * 4096, threshold_bytes=1024)
+        assert unowned.artifact_ref is not None
+        plain = store.meta(unowned.artifact_ref)
+        assert plain is not None and plain.source_refs == ["task:task-1"]
+
 
 class TestPreflightRiskWiring:
     """preflight check_tools 的 effect/risk 挂接（M8）。"""

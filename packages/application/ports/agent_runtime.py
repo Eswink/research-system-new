@@ -89,6 +89,10 @@ class AgentSessionSpec:
     manifest_ref: str | None = None
     endpoint: LLMEndpoint | None = None
     model: ModelDefinition | None = None
+    #: 本会话**属于哪个 run**（GOAL-20261201-121 EC-01）。任务投影带 `run_id`，会话
+    #: 此前只带 `task_id` ⇒ 会话工具写下的制品没有 run 归属，读面列不出来。
+    #: 缺省 `None` ⇒ 不声明归属（既有路径逐字节不变，制品来源只写 `task:`）。
+    run_id: str | None = None
 
 
 @dataclass(frozen=True, slots=True)

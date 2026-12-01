@@ -7,6 +7,8 @@ ledger 是 run→artifact 的正式关联来源。
 from __future__ import annotations
 
 import hashlib
+import json
+from types import SimpleNamespace
 from typing import Any, cast
 
 from fastapi.testclient import TestClient
@@ -134,6 +136,82 @@ def test_unknown_artifact_is_404(client: TestClient) -> None:
     _deps(client).artifacts = FakeArtifactStore()
     assert client.get("/artifacts/nope").status_code == 404
     assert client.get("/artifacts/nope/content").status_code == 404
+
+
+def _tool_output(run_refs: list[str], stream: str = "stdout") -> Artifact:
+    body = f"line from the sandbox {stream}\n".encode()
+    return Artifact(
+        id=f"tool-output:session-abc:code_execute:1:{stream}",
+        digest=Digest.of_bytes(body),
+        size_bytes=len(body),
+        media_type="text/plain",
+        source_refs=run_refs,
+        classification="tool-output",
+    )
+
+
+def test_tool_output_is_listed_by_run_ownership_and_content_is_not_inlined(
+    client: TestClient,
+) -> None:
+    """GOAL-121 EC-01：会话工具输出靠 `run:<id>` 归属进列表；全文仍只走 content 路由。
+
+    会话工具调用的 `task_id` 是 `session-<conversation>`（参数制品命名空间），不是投影
+    task ⇒ 没有 run 归属时这份 stdout 制品在读面上**不可见**（旧行为）。列表只回元数据：
+    正文里的沙箱文本不得出现在列表响应里。
+    """
+    store = FakeArtifactStore()
+    _deps(client).artifacts = store
+    run_id = _seed_run(client)
+    artifact = _tool_output(["task:session-abc", f"run:{run_id}"])
+    store.put(artifact, b"line from the sandbox stdout\n")
+    rows = client.get(f"/runs/{run_id}/artifacts").json()
+    assert [row["id"] for row in rows] == [artifact.id]
+    assert rows[0]["classification"] == "tool-output"
+    assert f"run:{run_id}" in rows[0]["source_refs"]
+    assert "line from the sandbox" not in json.dumps(rows)
+    content = client.get(f"/artifacts/{artifact.id}/content")
+    assert content.status_code == 200
+    assert content.content == b"line from the sandbox stdout\n"
+
+
+def test_tool_output_without_run_ownership_is_not_listed(client: TestClient) -> None:
+    """反证臂：同一制品去掉 `run:` 归属 ⇒ 列表里没有它（旧缺陷的形态）。"""
+    store = FakeArtifactStore()
+    _deps(client).artifacts = store
+    run_id = _seed_run(client)
+    artifact = _tool_output(["task:session-abc"])
+    store.put(artifact, b"line from the sandbox stdout\n")
+    assert client.get(f"/runs/{run_id}/artifacts").json() == []
+
+
+def test_tool_output_second_segment_task_is_recognized(client: TestClient) -> None:
+    """`tool-output:{task_id}:…` 的**第二段**是本 run 的投影任务 ⇒ 也进列表。"""
+    store = FakeArtifactStore()
+    _deps(client).artifacts = store
+    run_id = _seed_run(client)
+    task_id = str(ID.generate().value)
+    _deps(client).projection = _Projection([task_id])
+    payload = b"stdout of a run-chain tool\n"
+    artifact = Artifact(
+        id=f"tool-output:{task_id}:code_execute:stdout",
+        digest=Digest.of_bytes(payload),
+        size_bytes=len(payload),
+        media_type="text/plain",
+        classification="tool-output",
+    )
+    store.put(artifact, payload)
+    rows = client.get(f"/runs/{run_id}/artifacts").json()
+    assert [row["id"] for row in rows] == [artifact.id]
+
+
+class _Projection:
+    """只回答 `list_tasks`：路由只读 `task.id.value`（`_run_task_ids`）。"""
+
+    def __init__(self, task_ids: list[str]) -> None:
+        self._task_ids = task_ids
+
+    def list_tasks(self, run_id: str) -> list[tuple[Any, Any]]:
+        return [(SimpleNamespace(id=ID(task_id)), None) for task_id in self._task_ids]
 
 
 def test_tombstoned_artifact_content_is_410(client: TestClient) -> None:

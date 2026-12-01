@@ -188,6 +188,8 @@ class FakeAgentRuntime(FakeBase):
                 context_snapshot=source.context_snapshot,
                 budget_reservation=source.budget_reservation,
                 manifest_ref=spec.manifest_revision_ref or source.manifest_ref,
+                # GOAL-20261201-121 EC-01：run 归属随 fork 继承（与真实 adapter 同一条）。
+                run_id=source.run_id,
             )
         else:
             self._specs[forked.session_id] = source

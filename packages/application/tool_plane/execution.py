@@ -96,11 +96,16 @@ def _guard(decision: PolicyDecision, call: ToolCallRecord, op: Any) -> None:
 def _provider_context(
     evaluation: PolicyEvaluation, context: ToolExecutionContext | None
 ) -> ToolExecutionContext:
-    """把**策略约束**与会话事实合并成 provider 看到的执行期上下文（缺省空约束）。"""
+    """把**策略约束**与会话事实合并成 provider 看到的执行期上下文（缺省空约束）。
+
+    `run_id`（GOAL-20261201-121 EC-01）**原样透传**：它是调用方声明的执行期事实，
+    不是策略产物；丢了它，会话工具就没法把制品的 run 归属写下来。
+    """
     return ToolExecutionContext(
         session_id=context.session_id if context is not None else None,
         workspace_root=context.workspace_root if context is not None else None,
         constraints=dict(evaluation.constraints),
+        run_id=context.run_id if context is not None else None,
     )
 
 
