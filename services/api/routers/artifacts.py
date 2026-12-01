@@ -78,9 +78,10 @@ def _run_artifact_ids(deps: ApiDeps, store: Any, run_id: str) -> list[str]:
     三个选择面（GOAL-20261201-121 EC-01 补了前两个里缺的那个）：
 
     - evidence ledger 里 `run_id` 命中的证据；
-    - `source_refs` 含 `run:<run_id>` 的制品 —— **会话工具调用**写下的
-      `tool-output:` / `tool-result:` 只在这一面下可见（它的 `task_id` 是参数制品
-      命名空间 `session-<conversation>`，不是投影 task）；
+    - `source_refs` 含 `run:<run_id>` 的**工具产物**（`tool-output:` / `tool-result:`）——
+      **会话工具调用**写下的 stdout/stderr 只在这一面下可见（它的 `task_id` 是参数制品
+      命名空间 `session-<conversation>`，不是投影 task）。分类收窄到工具产物：其余类别
+      的可见性仍由**证据登记**决定（GOAL-119 EC-05 的既有契约不因此放宽）；
     - 投影任务的 `task:` 引用与 id 任务段（既有语义）。
     """
     ids: set[str] = set()
@@ -92,12 +93,19 @@ def _run_artifact_ids(deps: ApiDeps, store: Any, run_id: str) -> list[str]:
     for artifact in store.list_refs():
         refs = set(artifact.source_refs)
         if (
-            run_ref in refs
+            _owned_by_run(artifact, run_ref)
             or any(ref in {f"task:{t}" for t in task_ids} for ref in refs)
             or _task_prefixed(artifact.id, task_ids)
         ):
             ids.add(artifact.id)
     return sorted(ids)
+
+
+def _owned_by_run(artifact: Any, run_ref: str) -> bool:
+    """工具产物按 `run:` 归属进列表（分类收窄见 `_RUN_REF_CLASSIFICATIONS`）。"""
+    return (
+        run_ref in set(artifact.source_refs) and artifact.classification in _RUN_REF_CLASSIFICATIONS
+    )
 
 
 def _run_evidence(deps: ApiDeps, run_id: str) -> list[Any]:
@@ -127,6 +135,13 @@ def _run_task_ids(deps: ApiDeps, run_id: str) -> set[str]:
 
 #: 工具制品 id 的两个官方前缀（`tool-output:` / `tool-result:`）；第二段是 task id。
 _TOOL_ARTIFACT_PREFIXES = ("tool-output", "tool-result")
+#: **run 归属面**只放行的制品分类（GOAL-20261201-121 EC-01）。
+#:
+#: 为什么收窄到工具产物：`run:` 引用是**工具面**缺的那一格（会话工具调用的 `task_id`
+#: 是参数制品命名空间，不在投影任务里）。其余制品（审计 / 报告 / 实验日志）的可见性
+#: 仍由既有契约决定 —— **证据登记**（GOAL-119 EC-05 的反证臂逐字断言「不接 ledger ⇒
+#: 读面看不见」）。放宽成任意 `run:` 会让那条契约静默失效。
+_RUN_REF_CLASSIFICATIONS = ("tool-output", "tool-result")
 
 
 def _task_prefixed(artifact_id: str, task_ids: set[str]) -> bool:

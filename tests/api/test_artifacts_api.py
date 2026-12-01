@@ -184,6 +184,33 @@ def test_tool_output_without_run_ownership_is_not_listed(client: TestClient) -> 
     assert client.get(f"/runs/{run_id}/artifacts").json() == []
 
 
+def test_a_non_tool_artifact_with_a_run_ref_still_needs_registration(
+    client: TestClient,
+) -> None:
+    """`run:` 面**只为工具产物**开（GOAL-119 EC-05 的契约不因此放宽）。
+
+    审计 / 报告一类的制品带 `run:` 引用是常态（它们本来就这么写来源）；若列表仅凭
+    `run:` 就放行它们，「可见性来自证据登记」那条既有契约会静默失效 ⇒ 这里钉住：
+    没有登记 ⇒ 不可见。
+    """
+    store = FakeArtifactStore()
+    _deps(client).artifacts = store
+    run_id = _seed_run(client)
+    payload = b'{"note": "audit"}'
+    store.put(
+        Artifact(
+            id=f"{run_id}:iteration_audit:report:2",
+            digest=Digest.of_bytes(payload),
+            size_bytes=len(payload),
+            media_type="application/json",
+            source_refs=[f"run:{run_id}", "phase:report"],
+            classification="iteration_audit",
+        ),
+        payload,
+    )
+    assert client.get(f"/runs/{run_id}/artifacts").json() == []
+
+
 def test_tool_output_second_segment_task_is_recognized(client: TestClient) -> None:
     """`tool-output:{task_id}:…` 的**第二段**是本 run 的投影任务 ⇒ 也进列表。"""
     store = FakeArtifactStore()
