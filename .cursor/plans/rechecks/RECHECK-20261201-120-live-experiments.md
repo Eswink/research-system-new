@@ -76,7 +76,7 @@ verify_paths:
 | 面 | 命令 | 读数 |
 | --- | --- | --- |
 | 收口验证器（当前树） | `uv run … tools/verify_goal120_closeout.py --root . --verdict-only` | 全部 PASS（`SUMMARY failed=0`，见两树证据文件） |
-| 两树复检 | `uv run … tools/two_tree_recheck.py --script tools/verify_goal120_closeout.py --root . --base-ref HEAD --verdict-current … --verdict-clean …` | 两树 `SUMMARY failed=0`，见 `evidence/GOAL-20261201-120-two-tree-*.txt` |
+| 两树复检 | `uv run … tools/two_tree_recheck.py --script tools/verify_goal120_closeout.py --root . --base-ref HEAD --verdict-current … --verdict-clean …` | **TWO-TREE PASS**：两树各 `verdicts=95`、`sha256=1f6f6add…` 相同（`identical=True`），见 `evidence/GOAL-20261201-120-two-tree-*.txt` |
 | 定向套件 | `pytest tests/application tests/adapters tests/architecture/python tests/contracts tests/loaders tests/api tests/tooling tests/e2e` | 范围内全绿（e2e 411 passed / 25 skipped 的一次全量；后续增量按面复跑） |
 | 静态三门 + 规模门 | `ruff check` / `ruff format --check` / `mypy` / `test_python_source_limits.py` | 全绿；新增/搬家模块均在 450 行与 50 行门内 |
 | 真实 authored run | `scratch/goal120_authored_live.py --protocol authored_experiment_v1.yaml` | `SUCCEEDED`；两相 SUCCEEDED；code_digest == 正文 sha256；18 metrics；cost 1 minor |
