@@ -204,7 +204,7 @@ IN_SCOPE: tuple[str, ...] = (
     "tools/goal095_closeout_assertions.py",
     "tools/verify_goal095_closeout.py",
     "tools/goal098_closeout_assertions.py",  # GOAL-098 EC-05（纯收紧）
-    # GOAL-20261119-115 cycle 1：拆出的模型独立性判据（被 goal098 断言集按路径加载 ⇒ 必须同在这张清单）。
+    # GOAL-20261119-115 cycle 1：模型独立性判据（被 goal098 断言集按路径加载 ⇒ 必须在此清单）。
     "tools/goal098_model_independence.py",
     # GOAL-20261119-115 EC-08：收口断言集（换站 / 零价 / 四类失败模式 / 三次读数 / advisory）
     "tools/goal115_closeout_assertions.py",
