@@ -76,7 +76,6 @@ IN_SCOPE: tuple[str, ...] = (
     # GOAL-037 EC-05：收口验证器 + 它复用的本轮断言集（纯收紧 ⇒ 只增不删）。
     "tools/goal037_closeout_assertions.py",
     "tools/verify_goal037_closeout.py",
-    # GOAL-031…20261021 收口验证器 / 断言集 / 读取器：同一纪律（纯收紧 ⇒ 只增不删）。
     "tools/goal038_closeout_assertions.py",
     "tools/verify_goal038_closeout.py",
     "tools/goal039_closeout_assertions.py",
@@ -250,22 +249,18 @@ IN_SCOPE: tuple[str, ...] = (
     # ZCode 侧门禁：技能正文只经 Skill 工具加载（纯收紧 ⇒ 只增不删）。
     "tools/zcode-hooks/skill_invocation_guard.py",
     "tools/zcode-hooks/skill_index_context.py",
-    # GOAL-20261120-116 EC-02：外部基准（ResearchClawBench）适配器 —— 交付面脚本，
-    # 离线契约由 `tests/benchmarks/test_rcb_agent_contract.py` 钉住。
+    # GOAL-20261120-116 EC-02：外部基准适配器（契约见 tests/benchmarks/…）。
     "tools/rcb_agent.py",
-    # GOAL-20261125-117 EC-01：完成率基线读数（驱动 + 它复用的装配/取数支持件）。
-    # 读数本身是证据文件；这两件是**交付型工具**：跑真模型、逐次落盘、可续跑。
+    # GOAL-20261125-117 EC-01：完成率基线读数（交付型：跑真模型、逐次落盘、可续跑）。
     "tools/goal117_baseline_support.py",
     "tools/goal117_completion_baseline.py",
-    # GOAL-20261125-117 EC-09：收口验证器 + 它复用的断言集（纯收紧 ⇒ 只增不删）。
-    "tools/goal117_closeout_assertions.py",
+    "tools/goal117_closeout_assertions.py",  # GOAL-20261125-117 EC-09：收口验证器 + 断言集。
     "tools/verify_goal116_closeout.py",
     "tools/verify_goal117_closeout.py",
     "tools/goal118_closeout_assertions.py",
     "tools/verify_goal118_closeout.py",
     "tools/goal116_closeout_assertions.py",
-    # GOAL-20261125-117 EC-03：审计制品的 `recheck_command` 指向的复检脚本。
-    "tools/verify_run_reproducibility.py",
+    "tools/verify_run_reproducibility.py",  # GOAL-117 EC-03：审计制品的 recheck_command。
     "tools/goal119_completion_ab.py",  # GOAL-20261130-119 EC-06：A/B 读数（交付型）
     "tools/goal119_closeout_assertions.py",  # GOAL-20261130-119 EC-09：读数面断言集
     "tools/verify_goal119_closeout.py",
