@@ -256,6 +256,12 @@ jobs:
         # Same-source sentence (judged): "CI 每轮至多有一次受控外部下载".
         run: uv run --frozen --no-sync python -c "import litellm"
 
+      - name: Prepare the runtime data roots
+        # Docker creates missing bind-mount sources as root:root. The session-workspace
+        # root (GOAL-20261201-120 EC-01) lives next to `data/otel`, so pre-create both as
+        # the runner user before compose runs; otherwise the PG e2e tests cannot mkdir.
+        run: mkdir -p data/otel data/session-workspaces
+
       - name: Start postgres + pinned OTel collector
         run: >-
           docker compose
