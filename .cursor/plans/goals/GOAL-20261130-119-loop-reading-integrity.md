@@ -2,7 +2,7 @@
 id: GOAL-20261130-119
 slug: loop-reading-integrity
 title: 回路的读数可信 —— 台账不许假绿、判词可解析可复算、重试预算的效应量
-status: ACTIVE
+status: ACHIEVED
 created_at: 2026-11-30
 updated_at: 2026-11-30
 owners:
@@ -120,7 +120,7 @@ exit_criteria:
     verify: >-
       `PASS: profile=m0; 23 deterministic checks`；台账每行有 `actions/runs/<id>` 与结论；
       两树判词同 sha256；验证器 0 FAIL。
-    status: PENDING
+    status: PASS
 fix_policy:
   same_signature_retries: 3
   cycle_fix_retries: 10
@@ -233,7 +233,7 @@ EC 表见 frontmatter `exit_criteria`。设计背景见 `docs/architecture/NESTE
 
 | # | 子 PLAN | commits | 本地验证 | CI run/结论 | 修复 | 剩余差距 | 下一轮输入 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | （建档，无子 PLAN） | 见「CI 台账」 | 治理 `validate_bundle.py` 绿；记录面判据绿 | 见「CI 台账」 | — | EC-01…09 全 PENDING | cycle 1 = WP-A 台账诚实性（EC-01） |
+| 0 | （建档，无子 PLAN） | `32f91d77` | 治理 `validate_bundle.py` 绿；记录面判据绿 | 见「CI 台账」 | — | EC-01…09 全 PENDING | cycle 1 = WP-A 台账诚实性（EC-01） |
 | 1 | PLAN-20261130-124（WP-A） | `4b51fa3d`（判据 + 用例）、`fd248a46`（record-only：GOAL-118 台账取证补结论） | `pytest tests/tooling/test_next_round_charter.py -q` ⇒ **23 passed**；两条按压各恰 1 红（删 `green == 0` 分支 ⇒ 全 `—` 用例红；删 `unrecorded` 守卫 ⇒ 有链接无结论用例红），复原后 `sha256` 相同；`ruff check` / `ruff format --check` / `mypy` 三文件全绿；`tests/tooling/test_tooling_scripts_meet_product_gates.py` ⇒ 8 passed（`charter_parse.py` 293 行 / `next_round_charter.py` 331 行 / 用例文件 444 行，均在 450 内） | —（未推送；批次收口统一推送） | — | **EC-01 PASS**；EC-02…09 仍 PENDING。取证读数：`46321249135`（M0 八 job）与 `46321248188`（Push）均 success，`head_sha=0616bf4c`；26 个台账提交全为该 tip 祖先、无按提交的独立 run ⇒ GOAL-118 读作**真全绿**（green=25 / no_run=1 / unrecorded=0）。**记录偏离**：EC-08 的 `verdict != 全绿` 子句与上述证据互斥，用户 2026-11-30 拍板按「如实全绿 + 记录偏离」收口 ⇒ 收口验证器改断言「凡带 `actions/runs` 链接的行不得留 `—`」，不伪造非绿 | cycle 2 = EC-02 `verdict_id` 可解析（WP-B） |
 | 2 | PLAN-20261130-124（WP-B） | `f466a134` | `pytest tests/application/run_orchestration/test_verdict_id_resolves.py tests/application/run_orchestration/test_back_edge_execution.py -q` ⇒ **11 passed**；按压（删 `write_phase_rejection` 调用）恰 3 红、复原后 `sha256` 相同；`tests/application/run_orchestration` ⇒ 447 passed；ruff / format / mypy 绿 | —（未推送；批次收口统一推送） | — | **EC-02 机制成立**（每个 audit 的 `verdict_id` 在同一 store 解析到 `phase_rejection` 记录）；真 run 库的**零悬空**取证随诊断 run / EC-06（采集器逐 run 落 `dangling_verdict_ids`） | cycle 3 = EC-03 编号同源（WP-C） |
 | 3 | PLAN-20261130-124（WP-C） | `1a64e7ca` | `pytest tests/application/deliverable/test_numbering_matches_the_table.py tests/application/test_retrieval_context_widening.py tests/application/test_citation_numbers_reach_the_prompt.py -q` ⇒ 13 passed；按压（首跑窗口退回 12）恰 2 红；`tests/application` ⇒ 1881 passed；ruff / format / mypy 绿 | —（未推送；批次收口统一推送） | — | **EC-03 机制成立**：动的是**提示词侧**（首跑与重入同窗口 `WIDE_RETRIEVAL_ITEMS`；表侧与 `numbered_records` 一字未改）；19 条夹具上提示词映射 == 表映射；12 条窗口的差集恰是 13…19。真 run 首跑取证随诊断 run | cycle 4 = EC-04 判词归因（WP-D） |
@@ -241,7 +241,7 @@ EC 表见 frontmatter `exit_criteria`。设计背景见 `docs/architecture/NESTE
 | 5 | PLAN-20261130-124（WP-E、WP-G、WP-H） | `f52ea7db`、`34cf8562`（record-only：GOAL-118 记录修复） | `pytest tests/api/test_iteration_audit_is_readable.py tests/application/run_orchestration/test_back_edge_execution.py -q` ⇒ 14 passed；按压（删 ledger 登记）恰 2 红；`tests/application tests/api` ⇒ 2669 passed / 5 skipped；`tests/loaders/test_free_model_only_policy.py tests/contracts/test_direction_to_report_v2_independence.py` ⇒ 56 passed / 1 skipped；`tests/tooling/test_tooling_scripts_meet_product_gates.py` ⇒ 8 passed（新脚本 444 行 ≤450、函数 ≤50）；ruff / format / mypy 绿 | —（未推送；批次收口统一推送） | — | **EC-05 机制成立**（审计经 ledger 登记 ⇒ 读面可见；脚本已移入 `tools/goal119_completion_ab.py` 并登记 `IN_SCOPE`；`failure_category` 先认 `VALIDATION_FAILURE` 签名）；**EC-07 除「两臂 tier 冻结进证据」外完成**；**EC-08 PASS**（W-4 部分缓解、两条 cycle 日志移出残余节；台账结论按用户拍板记为真全绿）。真 run 取证随诊断 run | cycle 6 = 诊断 live run（EC-02/03/04/05 真 run 取证）→ EC-06 两臂 15+15 |
 | 6 | PLAN-20261130-124（tier 处置 + 诊断） | `6ffb9a3a`、`7d469c72`、`869c0990`（record-only） | `pytest tests/loaders tests/contracts/test_direction_to_report_v2_independence.py tests/contracts/test_direction_to_report_v2_novelty.py tests/tooling/test_closeout_verifiers_run_their_own_assertions.py tests/tooling/test_tooling_scripts_meet_product_gates.py` ⇒ 64 passed / 1 skipped；`tests/application tests/api tests/contracts tests/loaders tests/domain tests/adapters tests/tooling tests/architecture` ⇒ 6886 passed / 82 skipped；新 tier 诊断 run `9265e88b…` 十二相 SUCCEEDED（2 条审计零悬空，muse 作创新点作者正常） | —（未推送；批次收口统一推送） | — | **tier 失效已处置**：上游下线 `hy4-flash-free` / `hungerg-free`（410）；用户拍板解禁 `deepseek-v4.1-flash` / `muse-spark-1.3-contributor`；判据改「零价 ∪ 两个显式授权」；旧臂 A 作废（`W-17`） | cycle 7 = 两臂 15+15 重跑 |
 | 7 | PLAN-20261130-124（A/B + EC-04 重算） | 采集器 `f52ea7db`；证据 `GOAL-20261130-119-ab-iter{2,3}.json` | 两臂同 HEAD `869c0990`、同 tier、同 `declared_order`、`retmax=20`：**臂 A 7/15 = 0.466667**、**臂 B 14/15 = 0.933333**；26 条审计零悬空；EC-04 重算：新 tier 1 次引用类拒绝 `[18]` == 重算 `[18]`（retired tier 9 次归档） | —（未推送；批次收口统一推送） | — | **EC-06 PASS**（读数 +7 次，n=15/臂，不宣称稳定率）；两臂各有 1 次 `POST /runs` 422（`W-18`）；新 tier 拒绝签名以数字禁例 / 评审点 `-` / 重问耗尽为主（`W-19`） | cycle 8 = 收口 |
-| 8 | PLAN-20261130-124（收口） | `d818a7c4`（验证器 + 两处注册）、`5e61861b`（注释压回 100 列）；record-only 记录提交见「CI 台账」 | 本地验证：`pytest` 记录面判据 + **全量 m0 + witness**（23/23）+ `verify_goal119_closeout.py` ⇒ 0 FAIL；两树判词 sha256 相同（本地） | 批次 push 后回填（见「CI 台账」） | — | **EC-09** 的本地面全绿；只差批次 push 的 CI 八 job 终态与台账回填 | 无（GOAL 收口） |
+| 8 | PLAN-20261130-124（收口） | `d818a7c4`（验证器 + 两处注册）、`5e61861b`（注释压回 100 列）；record-only 记录提交见「CI 台账」 | 本地验证：`pytest` 记录面判据 + **全量 m0 + witness**（23/23）+ `verify_goal119_closeout.py` ⇒ 0 FAIL；两树判词 sha256 相同（本地） | [46569285819](https://github.com/Eswink/research-system-new/actions/runs/46569285819)（covered_by: `8b749e7eefb594b84dea83add71e4ce8588b636e`）：M0 **八 job success** + Push/CodeQL 三 job success | — | **EC-09** 的本地面全绿；只差批次 push 的 CI 八 job 终态与台账回填 | 无（GOAL 收口） |
 
 ## 状态历史
 
@@ -260,6 +260,13 @@ EC 表见 frontmatter `exit_criteria`。设计背景见 `docs/architecture/NESTE
   `muse-spark-1.3-contributor`（判据改为「零价 ∪ 两个显式授权」，其它收费名仍红）。
   新 tier 诊断 run 十二相 SUCCEEDED；两臂同 HEAD `869c0990` 重跑：**7/15 vs 14/15**
   （`max_iterations` 2 vs 3；n=15/臂，不宣称稳定率）。26 条审计零悬空。
+
+- 2026-12-01（收口）：**ACHIEVED**。全量 m0 + witness：`PASS: profile=m0; 23 deterministic
+  checks`（tree changed: False）；一次批次 push `0616bf4c..8b749e7e`（含 `58531c9e`、
+  `ee3e9cf4` 与全部修复批）；该批 tip 的 CI `46569285819` **八 job 全 success**
+  （Push/CodeQL `46569283227` 三 job success）；`verify_goal119_closeout.py` 0 FAIL；
+  两树复检在收口提交上复跑（判词见收口报告）。**
+
 
 ## 残余与未覆盖范围
 
@@ -333,14 +340,14 @@ EC 表见 frontmatter `exit_criteria`。设计背景见 `docs/architecture/NESTE
 
 | 提交 | run | 结论 | 说明 |
 | --- | --- | --- | --- |
-| （建档提交） | —（未推送；批次收口统一推送） | — | GOAL-119 建档 + 子 PLAN + `NESTED_LOOPS.md` §12 + MAINLINE 序 87 |
-| `4b51fa3d` | —（未推送；批次收口统一推送） | — | EC-01 判据：`CiSummary.unrecorded` + 零绿行不返回全绿 + 两条新用例与按压 |
-| `f466a134` | —（未推送；批次收口统一推送） | — | EC-02：判负记录写到 `verdict_id` 键下 + 三条可解析用例与按压 |
-| `1a64e7ca` | —（未推送；批次收口统一推送） | — | EC-03：提示词侧加宽到与参考表同窗口 + 编号映射用例与反证 |
-| `8e184a3d` | —（未推送；批次收口统一推送） | — | EC-04：`document` 归因链 + 修订稿判词 + 重算用例 |
-| `f52ea7db` | —（未推送；批次收口统一推送） | — | EC-05/EC-07：审计经 ledger 登记 + A/B 采集器进 `tools/` + live 常量 |
-| `6ffb9a3a` | —（未推送；批次收口统一推送） | — | tier 重映射：配置 / 判据 / 离线夹具 / live 常量（用户 2026-12-01 解禁） |
-| `7d469c72` | —（未推送；批次收口统一推送） | — | 规模门拆分：`report_failure.py` + 审计 claim 登记拆分 |
+| （建档提交 `32f91d77`） | [46569285819](https://github.com/Eswink/research-system-new/actions/runs/46569285819)（covered_by: `8b749e7eefb594b84dea83add71e4ce8588b636e`） | **八 job 全 `success`** | GOAL-119 建档 + 子 PLAN + `NESTED_LOOPS.md` §12 + MAINLINE 序 87 |
+| `4b51fa3d` | [46569285819](https://github.com/Eswink/research-system-new/actions/runs/46569285819)（covered_by: `8b749e7eefb594b84dea83add71e4ce8588b636e`） | **八 job 全 `success`** | EC-01 判据：`CiSummary.unrecorded` + 零绿行不返回全绿 + 两条新用例与按压 |
+| `f466a134` | [46569285819](https://github.com/Eswink/research-system-new/actions/runs/46569285819)（covered_by: `8b749e7eefb594b84dea83add71e4ce8588b636e`） | **八 job 全 `success`** | EC-02：判负记录写到 `verdict_id` 键下 + 三条可解析用例与按压 |
+| `1a64e7ca` | [46569285819](https://github.com/Eswink/research-system-new/actions/runs/46569285819)（covered_by: `8b749e7eefb594b84dea83add71e4ce8588b636e`） | **八 job 全 `success`** | EC-03：提示词侧加宽到与参考表同窗口 + 编号映射用例与反证 |
+| `8e184a3d` | [46569285819](https://github.com/Eswink/research-system-new/actions/runs/46569285819)（covered_by: `8b749e7eefb594b84dea83add71e4ce8588b636e`） | **八 job 全 `success`** | EC-04：`document` 归因链 + 修订稿判词 + 重算用例 |
+| `f52ea7db` | [46569285819](https://github.com/Eswink/research-system-new/actions/runs/46569285819)（covered_by: `8b749e7eefb594b84dea83add71e4ce8588b636e`） | **八 job 全 `success`** | EC-05/EC-07：审计经 ledger 登记 + A/B 采集器进 `tools/` + live 常量 |
+| `6ffb9a3a` | [46569285819](https://github.com/Eswink/research-system-new/actions/runs/46569285819)（covered_by: `8b749e7eefb594b84dea83add71e4ce8588b636e`） | **八 job 全 `success`** | tier 重映射：配置 / 判据 / 离线夹具 / live 常量（用户 2026-12-01 解禁） |
+| `7d469c72` | [46569285819](https://github.com/Eswink/research-system-new/actions/runs/46569285819)（covered_by: `8b749e7eefb594b84dea83add71e4ce8588b636e`） | **八 job 全 `success`** | 规模门拆分：`report_failure.py` + 审计 claim 登记拆分 |
 | `869c0990` | —（record-only：只改 `.cursor/`，不欠台账） | — | tier 决策记录（`W-17`） |
-| `d818a7c4` | —（未推送；批次收口统一推送） | — | EC-09：收口验证器 + 断言集 + `IN_SCOPE` / `_VERIFIERS` 注册 |
-| `5e61861b` | —（未推送；批次收口统一推送） | — | 产品 lint：`IN_SCOPE` 注释压回 100 列 |
+| `d818a7c4` | [46569285819](https://github.com/Eswink/research-system-new/actions/runs/46569285819)（covered_by: `8b749e7eefb594b84dea83add71e4ce8588b636e`） | **八 job 全 `success`** | EC-09：收口验证器 + 断言集 + `IN_SCOPE` / `_VERIFIERS` 注册 |
+| `5e61861b` | [46569285819](https://github.com/Eswink/research-system-new/actions/runs/46569285819)（covered_by: `8b749e7eefb594b84dea83add71e4ce8588b636e`） | **八 job 全 `success`** | 产品 lint：`IN_SCOPE` 注释压回 100 列 |

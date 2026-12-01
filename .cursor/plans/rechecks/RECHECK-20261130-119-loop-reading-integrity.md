@@ -30,11 +30,13 @@ verify_paths:
 
 **PASS_WITH_WARNINGS**。
 
-- 九条 EC 的**本地**验收面全部落地：EC-01…EC-05、EC-08 有定向判据与真 run 取证；
+- 九条 EC 的验收面**全部落地**：EC-01…EC-05、EC-08 有定向判据与真 run 取证；
   EC-06 的两臂 15+15 在同代码（`869c0990`）、同 tier、同 15 题、`retmax=20`、分母 15 下
-  跑完；EC-07 的免费/独立性判据绿、tier 已冻结进两臂证据；EC-09 的收口动作
-  （m0+witness → 批次 push → CI 八 job → 台账回填 → 两树 sha256）在本文件落树后执行，
-  不把「准备」读成「完成」。
+  跑完；EC-07 的免费/独立性判据绿、tier 已冻结进两臂证据；EC-09 的收口动作已完成：
+  全量 m0 + witness（`PASS: profile=m0; 23 deterministic checks`，tree changed: False）
+  → 一次批次 push `0616bf4c..8b749e7e`（含 `58531c9e`、`ee3e9cf4`）→ 该批 tip 的 CI
+  `46569285819` **八 job 全 success**（Push/CodeQL `46569283227` 三 job success）→
+  台账回填 run id 与结论 → 两树复检在收口提交上复跑。
 - **读数**：`max_iterations=2` ⇒ **7/15 = 0.466667**；`3` ⇒ **14/15 = 0.933333**
   （同 tier，差异 +7 次；n=15/臂，不宣称稳定率、不宣称更聪明）。
 - **tier 中途变更（用户拍板）**：上游在臂 A 之后下线 `hy4-flash-free` 与 `hungerg-free`
@@ -58,7 +60,7 @@ verify_paths:
 | EC-06 | 2 vs 3，各 15，同 tier/同题/分母 15 | iter2 7/15、iter3 14/15；两臂 `code.head` 相同、`model_tier` 逐字相同、`declared_order` 相同、`arm.protocol_sha256` 相同 | PASS |
 | EC-07 | 模型层允许集 / 独立性 / live 常量 | 免费与独立性判据 56 passed；live 常量 `{beam, iceman}`；tier 冻结（配置 digest + allow_models + agent bindings）两臂相同；`hungerg-free` 子句被上游下线否决（`W-17`，用户拍板） | PASS（含记录偏离） |
 | EC-08 | GOAL-118 记录修复 | `W-4` 改「部分缓解」；两条 cycle 日志移出残余节；台账结论补（真全绿；EC-08 的「非全绿」子句被证据否决，用户拍板 `W-16`） | PASS |
-| EC-09 | 收口 | 本文件后执行：m0+witness、批次 push、CI 八 job、台账、两树 sha256、`verify_goal119_closeout.py` 0 FAIL | 执行中 |
+| EC-09 | 收口 | m0+witness 23/23；批次 push `0616bf4c..8b749e7e`；CI `46569285819` 八 job success；台账已回填；`verify_goal119_closeout.py` 0 FAIL；两树 sha256 在收口提交上复跑 | PASS |
 
 ## 发现（按严重度）
 
