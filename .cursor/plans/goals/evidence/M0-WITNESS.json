@@ -1916,7 +1916,7 @@
       },
       {
         "path": ".cursor/plans/goals/GOAL-20261130-119-loop-reading-integrity.md",
-        "sha256": "f4767e59666927a2b0db4b999c3fb8fe2864c57c"
+        "sha256": "b9b5b0d96b993e60facd41ceae228c56081c0d3a"
       },
       {
         "path": ".cursor/plans/goals/MAINLINE.md",
@@ -4732,7 +4732,7 @@
       },
       {
         "path": ".cursor/plans/rechecks/RECHECK-20261130-119-loop-reading-integrity.md",
-        "sha256": "53e6a0e1e8969018163199b2247dbb9dde952883"
+        "sha256": "68435d66e87fd8a60ac7778ecec7b7ac658415a3"
       },
       {
         "path": ".cursor/plans/research_console_全站重建_9c821507.plan.md",
@@ -21263,7 +21263,7 @@
         "sha256": "73d257d05a4ece925392ad6652f96bcbe0ed9152"
       }
     ],
-    "head": "22a5744c4756acc7929cde33b6e6f0ea9c0e17d4"
+    "head": "7a59e4d57930368e43528fbeb040a35216898577"
   },
   "fingerprint_before": {
     "files": [
@@ -23181,7 +23181,7 @@
       },
       {
         "path": ".cursor/plans/goals/GOAL-20261130-119-loop-reading-integrity.md",
-        "sha256": "f4767e59666927a2b0db4b999c3fb8fe2864c57c"
+        "sha256": "b9b5b0d96b993e60facd41ceae228c56081c0d3a"
       },
       {
         "path": ".cursor/plans/goals/MAINLINE.md",
@@ -25997,7 +25997,7 @@
       },
       {
         "path": ".cursor/plans/rechecks/RECHECK-20261130-119-loop-reading-integrity.md",
-        "sha256": "53e6a0e1e8969018163199b2247dbb9dde952883"
+        "sha256": "68435d66e87fd8a60ac7778ecec7b7ac658415a3"
       },
       {
         "path": ".cursor/plans/research_console_全站重建_9c821507.plan.md",
@@ -42528,11 +42528,11 @@
         "sha256": "73d257d05a4ece925392ad6652f96bcbe0ed9152"
       }
     ],
-    "head": "22a5744c4756acc7929cde33b6e6f0ea9c0e17d4"
+    "head": "7a59e4d57930368e43528fbeb040a35216898577"
   },
   "green": true,
   "note": "见证绑定的是**跑门那一刻**的树。之后任何受判文件改动都会让 tests/tooling/test_m0_witness_matches_the_tree.py 判红（除非重跑本入口）。",
-  "ran_at_head": "22a5744c4756acc7929cde33b6e6f0ea9c0e17d4",
+  "ran_at_head": "7a59e4d57930368e43528fbeb040a35216898577",
   "terminal_line": "PASS: profile=m0; 23 deterministic checks",
   "tree_changed_during_the_run": false
 }
