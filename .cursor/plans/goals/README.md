@@ -118,9 +118,11 @@ GOAL 的契约是**文件驱动、驱动无关**：驱动只决定"谁把循环�
   **只 commit，不 push。**
 - **⑤ 本地收口**：更新 EC 状态 / 迭代日志 / child_plans / 状态历史；
   未达终态 → 回到 ①（cycle+1）；触顶预算 → BLOCKED。
-- **⑥ 批次推送（只在 GOAL 收口时做一次）**：记录定稿 → 全量 m0 + witness →
-  `git pull --ff-only origin main` → `git push origin main`（仅 main；授权见 frontmatter）
-  → 轮询该批 tip 的 run 至终态 → 回填台账。
+- **⑥ 批次推送（只在 GOAL 收口时做一次）**：记录定稿（含 **EC 状态与收口 RECHECK**）
+  → 全量 m0 + witness → **翻 GOAL 终态** → `git pull --ff-only origin main` →
+  `git push origin main`（仅 main；授权见 frontmatter）→ 轮询该批 tip 的 run 至终态 →
+  回填台账。**顺序不得颠倒**：先 push 再翻状态会让远端 tip 停在 `ACTIVE`
+  （GOAL-118/119 连续两轮复发；`EC-08` 的 verify 就是「远端 tip 解析出的 GOAL 状态 = 终态」）。
 - **⑦ CI 纠错**：按「CI 失败分类与纠错」处置；修复以独立 commit 落本地，
   与后续提交合成**同一批次**再推。超过 fix_policy 上限或命中 escalation_triggers
   → status=BLOCKED。
@@ -161,6 +163,10 @@ record-only —— 它们本不该产生任何台账义务。
 | 里程碑（建议每 3–4 个 EC） | 全量 m0 | 抓「定向绿、全量红」那类判据自身缺陷 |
 | **批次推送前（一次）** | 全量 m0 + witness | **未推送树的权威证书** |
 | **批次推送后（一次）** | 该批 tip 的 CI 八 job 至终态 | **批次证书**；两种证书不得互相顶替 |
+
+**收口顺序（GOAL-120 EC-08 修正）**：记录定稿 → 全量 m0 + witness → **翻 GOAL 终态并复检定稿**
+→ `git pull --ff-only` → `git push origin main`。push 之后只允许 record-only 追加 run id /
+结论（第 1 条边界照旧）；**远端 tip 上的 GOAL `status` 必须是终态**，否则收口不算完成。
 
 **台账写法**：未推送时 `run` 列写 **`—（未推送；批次收口统一推送）`**。
 **不要写 `待回填`** —— `tools/charter_parse.py` 把 `待回填` 归为 `unknown`

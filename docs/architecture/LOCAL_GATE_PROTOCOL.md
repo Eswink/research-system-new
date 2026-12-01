@@ -108,6 +108,11 @@ plan / recheck / goal 结构检查）。缺陷**不在扫描面，而在时刻**
 > 两种证书**不得互相顶替**：本地 witness 不能证明 CI 环境成立，CI 也不能证明未推送树。
 > 每个 cycle 只要求本地定向门；全量 m0 按里程碑跑、批次推送前必跑一次
 > （见 `.cursor/plans/goals/README.md`「本地优先 · 批次推送」）。
+>
+> **收口顺序（GOAL-120 EC-08）**：记录定稿（EC 状态 + 收口 RECHECK）→ 全量 m0 + witness
+> → **翻 GOAL 终态** → 批次 push。`push` **之后**只允许 record-only 回填 run id / 结论；
+> **远端 tip 解析出的 GOAL 状态必须是终态**——先 push 再翻状态会让远端停在 `ACTIVE`
+> （GOAL-118/119 连续两轮的实际形态）。
 
 ### (iii) 门禁 scoping ⇒ **只登记**（去决策简报）
 
