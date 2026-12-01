@@ -91,6 +91,7 @@ def _encode(table: PricingTable) -> dict[str, Any]:
                 "resource_key": entry.resource_key,
                 "unit": entry.unit,
                 "unit_price_minor": entry.unit_price_minor,
+                "unit_scale": entry.unit_scale,
             }
             for entry in table.prices
         ],

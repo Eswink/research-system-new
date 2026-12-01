@@ -105,3 +105,50 @@ def test_missing_frozen_snapshot_is_explicitly_degraded_not_repriced() -> None:
     assert resolution.pricing is None
     assert resolution.degraded_reason is not None
     assert "missing from store" in resolution.degraded_reason
+
+
+def test_the_frozen_snapshot_keeps_the_unit_scale() -> None:
+    """GOAL-120 EC-05（真 run 抓到的缺陷）：快照编码曾丢掉 `unit_scale` ⇒ 冻结后按 10^0 计价。
+
+    0.15 USD / 1M tokens 的条目在**读当期表**时是正确的 1 minor；但若快照丢字段，
+    历史投影会变成 `15 × quantity`（实测把 $0.01 报成 $12,194.10）。快照往返必须保住它。
+    """
+    from packages.application.cost.pricing import unpriced_table
+
+    store = SqlitePricingSnapshotStore(":memory:")
+    table = PricingTable(
+        version="scaled-v1",
+        currency="USD",
+        effective_from="2026-12-01",
+        prices=(
+            PriceEntry(PriceDimension.MODEL, "agnes_flash", "input-tokens", 15, unit_scale=6),
+            PriceEntry(PriceDimension.MODEL, "agnes_flash", "output-tokens", 60, unit_scale=6),
+        ),
+    )
+    store.put(table)
+    run = ResearchRun(
+        id=ID.generate(),
+        project_id="project",
+        protocol_id="protocol",
+        pricing_version=table.version,
+        pricing_digest=table.pricing_digest(),
+    )
+    resolution = resolve_run_pricing(run, store, current=unpriced_table())
+    assert resolution.pricing is not None
+    restored = resolution.pricing.price_for(PriceDimension.MODEL, "agnes_flash", "input-tokens")
+    assert restored is not None
+    assert restored.unit_scale == 6
+    amount = project_entry_cost(
+        _entry().__class__(
+            entry_id="usage:run-a:scaled",
+            resource_type=ResourceType.MODEL_TOKENS,
+            quantity=1_000_000,
+            unit="input-tokens",
+            cost_status=LedgerCostStatus.UNKNOWN,
+            source="test",
+            occurred_at=_NOW,
+            model_id="agnes_flash",
+        ),
+        resolution.pricing,
+    )
+    assert amount.minor_units == 15, "1M tokens × 0.15 USD/M = $0.15 = 15 minor"
