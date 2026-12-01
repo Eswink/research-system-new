@@ -2,12 +2,12 @@
 id: GOAL-20261201-121
 slug: authored-readings
 title: 活实验的读数与迭代 —— 读面补全、k=15 成功率、失败脚本可改一版
-status: ACTIVE
+status: ACHIEVED
 created_at: 2026-12-01
-updated_at: 2026-12-01
+updated_at: 2026-12-02
 owners:
   - root-agent
-latest_recheck: null
+latest_recheck: .cursor/plans/rechecks/RECHECK-20261202-121-authored-readings.md
 budget:
   max_cycles: 30
   per_cycle_minutes: 180
@@ -47,7 +47,7 @@ exit_criteria:
       一次真 run 的 `tool-output:…:stdout` 可从列表取回 id、再从 content 路由取全文；
       反证：列表缺该 id ⇒ 红；全文进列表 ⇒ 红；把 `run:` 来源删掉 ⇒ 红；
       隐私普查/金丝雀对 `tool-output` 的「不注入」分类若被打破 ⇒ 红。
-    status: PENDING
+    status: PASS
   - id: EC-02
     criterion: >-
       **`code_digest` 读面（`W-20`）**：**主读面**是 `ExperimentRunDto`
@@ -61,7 +61,7 @@ exit_criteria:
     verify: >-
       真 run 的 `code_digest` 等于脚本正文的 `sha256`；旧行返回 `None`；
       反证：旧行猜一个值 ⇒ 红；digest 与正文不符 ⇒ 红；只改行 DTO 不改主 DTO ⇒ 红。
-    status: PENDING
+    status: PASS
   - id: EC-03
     criterion: >-
       **authored k=15 读数**：`authored_experiment_v1` 同配置 **5 方向 × 3 次**、
@@ -78,7 +78,7 @@ exit_criteria:
       证据 JSON `.cursor/plans/goals/evidence/GOAL-20261201-121-authored-k15.json`：
       `runs` 长度 15、两列由文件现算、分类不猜；反证：换题 / 改分母 / 跨 tier ⇒ 红；
       把 `unknown` 硬塞进某个命名类 ⇒ 红。
-    status: PENDING
+    status: PASS
   - id: EC-04
     criterion: >-
       **代码迭代回路**：`authored_experiment_v1.yaml` 的 `experiment` 相声明
@@ -102,7 +102,7 @@ exit_criteria:
       反证：去掉 `on_result` ⇒ 失败即终态；空判词 ⇒ 不触发；`CONFIGURATION` /
       `WORKSPACE_FAILURE` ⇒ 不触发；未声明该 `when` 的相 ⇒ 不误触发；
       `metrics` 校验失败仍走 `gate_rejected`；重跑不撞多 plan 制品、不撞同 id 制品。
-    status: PENDING
+    status: PASS
   - id: EC-05
     criterion: >-
       **迭代可观测**：`iteration_audit` 覆盖 `experiment` 相（`document=experiment`）；
@@ -114,7 +114,7 @@ exit_criteria:
       真 run 的 audit 在 canonical store 与读面都能取回，`changes` 非空且前后 digest 与
       落盘脚本一致；反证：删 audit ⇒ 红；digest 未变却声称改动 ⇒ 红；`document` 缺失 ⇒ 红；
       补 `run:` 来源前 `changes` 为空这件事必须被判据抓住。
-    status: PENDING
+    status: PASS
   - id: EC-06
     criterion: >-
       **记录与收口**：`W-19` / `W-20` 关闭；读数证据 JSON；**先翻终态 + 复检定稿 →
@@ -122,7 +122,7 @@ exit_criteria:
     verify: >-
       验证器 0 FAIL；批次 tip 在远端解析为终态；台账有结论与 `actions/runs/<id>`；
       反证：远端 tip 非终态 / 台账缺一项 ⇒ 红。
-    status: PENDING
+    status: PASS
   - id: EC-07
     criterion: >-
       **成本**：15 次的单次成本与总成本可读；`PARTIALLY_METERED` 如实标；
@@ -132,7 +132,7 @@ exit_criteria:
       只对同一 `(pricing_version, pricing_digest)` 求和，并传播最差状态。
     verify: >-
       成本由证据文件现算；反证：记 0 / 双计 / 未定价记成 0 / 把部分和标成完整 ⇒ 红。
-    status: PENDING
+    status: PASS
 fix_policy:
   same_signature_retries: 3
   cycle_fix_retries: 10
@@ -256,11 +256,13 @@ EC 表见 frontmatter `exit_criteria`。前情：GOAL-120 交付了写/执行工
 
 | # | 子 PLAN | commits | 本地验证 | CI run/结论 | 修复 | 剩余差距 | 下一轮输入 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | （建档，无子 PLAN） | 见「CI 台账」 | 治理 `validate_bundle.py` 绿；记录面判据绿 | 见「CI 台账」 | — | EC-01…07 全 PENDING | cycle 1 = WP-A 工具输出读面（EC-01） |
+| 0 | （建档，无子 PLAN） | `ae1a4fd7` | 治理 `validate_bundle.py` 绿；记录面判据绿 | 见「CI 台账」 | — | EC-01…07 全 PENDING | cycle 1 = WP-A 工具输出读面（EC-01） |
 | 1 | WP-A（EC-01） | `f64fe2bd`、`2ec74e68` | artifacts/tool-plane 38 passed；调用面 681 passed；ruff/format/mypy 绿 | —（未推送） | 列表 `run:` 面收窄到工具产物（保住 GOAL-119 的「登记才可见」契约） | EC-01 代码+判据完成；**真 run 取证待 k=15 批次** | EC-02 |
 | 2 | WP-B（EC-02） | `360f72df` | experiments/read-face 27 passed | —（未推送） | `_apply_code_digest` 独立于 `_apply_audit`（缺审计不遮蔽 digest） | EC-02 同上 | EC-04 |
 | 3 | WP-C（EC-04） | `a45412f5` | 1329 passed / 72 skipped（experiments+orchestration+contracts+e2e） | —（未推送） | 单臂实验 id 改由 task+attempt 派生；plan 查找加「本次任务优先 / supersedes 尖端」 | EC-04 代码+判据完成；**两版脚本真跑待 k=15 批次** | EC-05 |
 | 4 | WP-D（EC-05） | `317487aa` | back-edge/audit 34 passed（重复三次稳定） | —（未推送） | 重入写**新**计划制品 ⇒ 脚本「前/后」拆在不同条目 ⇒ 增 `script_change` 配对读数 | EC-05 同上 | EC-03/EC-07（k=15 采集器） |
+| 5 | WP-E（EC-03/EC-07） | `b7eec64f`、`02d5ff62`、`56767806` | 定向套件全绿（含 readings 19 条）；真 k=15 跑完 | —（批次待推） | 三个实现/方法缺陷：F-1 读面收窄、F-3 resume 重摇被拒行、F-4 计划缺设计块 422（未修） | 读数：首跑 12/15、修复后 14/15（两次真修复）；成本 14 行、小计 16、`PARTIALLY_METERED` 如实 | EC-06 记录与收口 |
+| 6 | WP-F/G（EC-06） | `cbc866e2`、`d17a2d63` + 收口批次 | `verify_goal121` 0 FAIL + 两树判词相同 + 全量 m0 witness | 见「CI 台账」 | — | 七条 EC 全 PASS；残余 W-1…W-34（W-19/W-20 关闭） | —（收口） |
 
 ## 状态历史
 
@@ -277,6 +279,10 @@ EC 表见 frontmatter `exit_criteria`。前情：GOAL-120 交付了写/执行工
   脚本前后配对读数（`script_change`）。判据侧改动一处并如实登记：
   `tests/application/experiments/test_execute.py` 的失败原因断言从 `execution failed`
   改为 `execution failed (exit code 3)`（**逐字相等**不变，是产品文本按 EC-04 变更）。
+- 2026-12-02（收口）：七条 EC 全 PASS。最终读数：authored k=15 **首跑 12/15**、
+  **修复后 14/15**，1 次 `create_refused`（计划缺 `experiment_design` ⇒ 422）；两次真修复
+  （205→215 行、209→146 行）；EC-01 探针的 `tool-output:…:stdout` 进列表且 content 可取。
+  收口顺序：记录定稿 → 全量 m0 + witness → 翻终态 → 一次批次 push → 回填 run id。
 
 ## 残余与未覆盖范围
 
@@ -382,4 +388,14 @@ EC 表见 frontmatter `exit_criteria`。前情：GOAL-120 交付了写/执行工
 
 | 提交 | run | 结论 | 说明 |
 | --- | --- | --- | --- |
-| （建档提交） | —（未推送；批次收口统一推送） | —（未推送） | GOAL-121 建档 + 子 PLAN + MAINLINE 序 89 |
+| （建档提交 `ae1a4fd7`） | —（未推送；批次收口统一推送） | —（未推送） | GOAL-121 建档 + 子 PLAN + MAINLINE 序 89 |
+| `f64fe2bd` | —（批次待推） | —（待回填） | EC-01 工具输出的 run 归属与列表读面 |
+| `360f72df` | —（批次待推） | —（待回填） | EC-02 `code_digest` 进两处实验读面 |
+| `2ec74e68` | —（批次待推） | —（待回填） | EC-01 收窄：`run:` 面只对工具产物开 |
+| `a45412f5` | —（批次待推） | —（待回填） | EC-04 `experiment_failed` 回边 + 退出码/stderr 判词 + task 派生身份 |
+| `317487aa` | —（批次待推） | —（待回填） | EC-05 审计的脚本前后读数（`script_change`） |
+| `b7eec64f` | —（批次待推） | —（待回填） | EC-03/EC-07 采集器（两列 / 分类 / 成本合并） |
+| `56767806` | —（批次待推） | —（待回填） | 修复探针多候选方向 |
+| `02d5ff62` | —（批次待推） | —（待回填） | 采集器：被拒行不重跑（`row_is_done`） |
+| `cbc866e2` | —（批次待推） | —（待回填） | 收口：W-19/W-20 关闭 + `W-33`/`W-34` |
+| `d17a2d63` | —（批次待推） | —（待回填） | 规模门：五个文件/三个函数拆到既有归属（行为不变） |

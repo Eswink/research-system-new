@@ -1,0 +1,1687 @@
+{
+  "schema": "goal121-authored-k15-v1",
+  "goal": "GOAL-20261201-121",
+  "criterion": "EC-03 / EC-07",
+  "protocol": {
+    "id": "authored_experiment_v1_0_0",
+    "path": "examples/protocols/authored_experiment_v1.yaml"
+  },
+  "protocol_sha256": "sha256:b1c6dcb8541037681ac02675c17fd05c6531474bdbd8cdb3b3dbbf2f0e6b291b",
+  "authored_back_edge": {
+    "when": "experiment_failed",
+    "goto": "plan",
+    "max_iterations": 2
+  },
+  "code": {
+    "head": "cbc866e28db778a119532c6ff6a35c0921fdb695",
+    "dirty_files": 0
+  },
+  "model_tier": {
+    "endpoint_id": "main",
+    "files": {
+      "endpoints": "sha256:ff42bcf974d45736fa4b86c23d81a49dfb17a2b583856509fb3758aa68d76581",
+      "models": "sha256:74aeee8565c87203f147ff83a8ab87cd3a00fa65ba9dc1a8eb7eb9284560a0c1",
+      "agents": "sha256:c997ca103e8d60b9a57b2cabde9b77913147cc58c20e2ab55f592f5fb936bd1e",
+      "team_templates": "sha256:70d6eedacfa3cad4c1c12e63b44337bcb15c697e3e7f9de3dc70bd514a6c3691"
+    },
+    "allow_models": [
+      "deepseek-v4.1-flash",
+      "muse-spark-1.3-contributor",
+      "beam-free",
+      "iceman-contributor-free"
+    ],
+    "agent_bindings": {
+      "director": {
+        "role": "research_director",
+        "binding": {
+          "type": "MODEL_PROFILE",
+          "value": "research_strong"
+        }
+      },
+      "domain_a": {
+        "role": "domain_researcher",
+        "binding": {
+          "type": "EXPLICIT_MODEL",
+          "value": "research_alpha"
+        }
+      },
+      "scout_a": {
+        "role": "literature_scout",
+        "binding": {
+          "type": "EXPLICIT_MODEL",
+          "value": "research_alpha"
+        }
+      },
+      "scout_b": {
+        "role": "literature_scout",
+        "binding": {
+          "type": "EXPLICIT_MODEL",
+          "value": "reviewer_gamma"
+        }
+      },
+      "engineer": {
+        "role": "experiment_engineer",
+        "binding": {
+          "type": "EXPLICIT_MODEL",
+          "value": "coding_beta"
+        }
+      },
+      "reviewer_a": {
+        "role": "scientific_reviewer",
+        "binding": {
+          "type": "MODEL_PROFILE",
+          "value": "critic_independent"
+        }
+      },
+      "reviewer_b": {
+        "role": "scientific_reviewer",
+        "binding": {
+          "type": "EXPLICIT_MODEL",
+          "value": "kimi_k2_6"
+        }
+      },
+      "novelty_a": {
+        "role": "novelty_reviewer",
+        "binding": {
+          "type": "EXPLICIT_MODEL",
+          "value": "novelty_review_model"
+        }
+      },
+      "novelty_writer": {
+        "role": "novelty_author",
+        "binding": {
+          "type": "EXPLICIT_MODEL",
+          "value": "novelty_author_model"
+        }
+      },
+      "provenance_auditor": {
+        "role": "reproducibility_auditor",
+        "binding": {
+          "type": "MODEL_PROFILE",
+          "value": "critic_independent"
+        }
+      },
+      "explorer": {
+        "role": "opportunity_explorer",
+        "binding": {
+          "type": "MODEL_PROFILE",
+          "value": "research_fast"
+        }
+      },
+      "methodologist": {
+        "role": "methodologist",
+        "binding": {
+          "type": "MODEL_PROFILE",
+          "value": "critic_independent"
+        }
+      },
+      "writer": {
+        "role": "research_writer",
+        "binding": {
+          "type": "MODEL_PROFILE",
+          "value": "research_strong"
+        }
+      },
+      "editor": {
+        "role": "scientific_editor",
+        "binding": {
+          "type": "EXPLICIT_MODEL",
+          "value": "scientific_editor_model"
+        }
+      }
+    }
+  },
+  "directions": [
+    {
+      "id": "A1",
+      "field": "computer-science",
+      "text": "compare insertion sort and built-in sort on small integer arrays"
+    },
+    {
+      "id": "A2",
+      "field": "algorithms",
+      "text": "count primes by trial division up to a small bound"
+    },
+    {
+      "id": "A3",
+      "field": "numerical-methods",
+      "text": "bisection root finding convergence on a simple polynomial"
+    },
+    {
+      "id": "A4",
+      "field": "systems",
+      "text": "hash table collision counts for sequential integer keys"
+    },
+    {
+      "id": "A5",
+      "field": "data-analysis",
+      "text": "running mean and variance over a small synthetic series"
+    }
+  ],
+  "declared_order": [
+    {
+      "index": 1,
+      "direction_id": "A1",
+      "repetition": 1
+    },
+    {
+      "index": 2,
+      "direction_id": "A2",
+      "repetition": 1
+    },
+    {
+      "index": 3,
+      "direction_id": "A3",
+      "repetition": 1
+    },
+    {
+      "index": 4,
+      "direction_id": "A4",
+      "repetition": 1
+    },
+    {
+      "index": 5,
+      "direction_id": "A5",
+      "repetition": 1
+    },
+    {
+      "index": 6,
+      "direction_id": "A1",
+      "repetition": 2
+    },
+    {
+      "index": 7,
+      "direction_id": "A2",
+      "repetition": 2
+    },
+    {
+      "index": 8,
+      "direction_id": "A3",
+      "repetition": 2
+    },
+    {
+      "index": 9,
+      "direction_id": "A4",
+      "repetition": 2
+    },
+    {
+      "index": 10,
+      "direction_id": "A5",
+      "repetition": 2
+    },
+    {
+      "index": 11,
+      "direction_id": "A1",
+      "repetition": 3
+    },
+    {
+      "index": 12,
+      "direction_id": "A2",
+      "repetition": 3
+    },
+    {
+      "index": 13,
+      "direction_id": "A3",
+      "repetition": 3
+    },
+    {
+      "index": 14,
+      "direction_id": "A4",
+      "repetition": 3
+    },
+    {
+      "index": 15,
+      "direction_id": "A5",
+      "repetition": 3
+    }
+  ],
+  "definition": {
+    "first_shot_success": "run terminal state is SUCCEEDED and the experiment phase was entered exactly once (the plan's script ran correctly on the first try)",
+    "after_repair_success": "run terminal state is SUCCEEDED, regardless of how many experiment entries it took (bounded by the protocol's max_iterations=2)",
+    "experiment_iterations": "number of phase.started entries recorded for the experiment phase",
+    "failure_class": "create_refused: POST /runs returned non-200; plan_failed: the plan phase ended FAILED/CANCELLED; metrics_invalid: the experiment run was scientific but the run failed at the acceptance gate; experiment_timeout / experiment_missing_result / experiment_exit: derived from the experiment rows' failure_reason; no_tool_call: the experiment phase failed and the run has no experiment row at all (the plan produced nothing runnable); unknown: nothing above fits (never guessed into a named class)",
+    "columns_formula": "first_shot_success = sum(first_shot_success) / 15; after_repair_success = sum(after_repair_success) / 15 — denominator fixed at 15"
+  },
+  "resumed_from": 0,
+  "runs": [
+    {
+      "index": 1,
+      "direction_id": "A1",
+      "direction": "compare insertion sort and built-in sort on small integer arrays",
+      "field": "computer-science",
+      "repetition": 1,
+      "protocol": "authored_experiment_v1.yaml",
+      "db_path": "data\\goal121-live\\run-01.db",
+      "started_at": "2026-12-02T01:18:34",
+      "create_status": 422,
+      "create_error": "{\"type\":\"about:blank\",\"title\":\"Unprocessable Entity\",\"status\":422,\"detail\":\"the plan artifact 'd77c4fe8-4457-45aa-a303-d0cdf27d1881:research_plan' carries no 'experiment_design' block (declare the design in the plan, or do not declare a plan-derived source)\",\"instance\":\"/projects/example-project/runs\"}",
+      "run_id": "",
+      "state": null,
+      "phase_states": {},
+      "iterations": {},
+      "experiment_iterations": 0,
+      "first_shot_success": false,
+      "after_repair_success": false,
+      "failure_class": "create_refused",
+      "experiment_rows": [],
+      "failure_messages": [],
+      "code_digests": [],
+      "iteration_audits": [],
+      "script_changes": [],
+      "tool_outputs": [],
+      "tokens": null,
+      "cost": null,
+      "elapsed_seconds": 133.9,
+      "error": null,
+      "direction_status": 200
+    },
+    {
+      "index": 2,
+      "direction_id": "A2",
+      "direction": "count primes by trial division up to a small bound",
+      "field": "algorithms",
+      "repetition": 1,
+      "protocol": "authored_experiment_v1.yaml",
+      "db_path": "data\\goal121-live\\run-02.db",
+      "started_at": "2026-12-02T01:20:48",
+      "create_status": 200,
+      "create_error": null,
+      "run_id": "9e35238a-81d5-4bf5-b46c-df5d9fbf1103",
+      "state": "SUCCEEDED",
+      "phase_states": {
+        "plan": "SUCCEEDED",
+        "experiment": "SUCCEEDED"
+      },
+      "iterations": {
+        "plan": [
+          1
+        ],
+        "experiment": [
+          1
+        ]
+      },
+      "experiment_iterations": 1,
+      "first_shot_success": true,
+      "after_repair_success": true,
+      "failure_class": null,
+      "experiment_rows": [
+        {
+          "experiment_run_id": "c6f40c6f-1bcd-4b52-a067-00f87ec42599",
+          "state": "SUCCEEDED",
+          "failure_reason": null,
+          "code_digest": "sha256:073c9541fe31817f0bb65cf64bcd6a0eace31edb4e4e7ea4726e2c333c17f034"
+        }
+      ],
+      "failure_messages": [],
+      "code_digests": [
+        "sha256:073c9541fe31817f0bb65cf64bcd6a0eace31edb4e4e7ea4726e2c333c17f034"
+      ],
+      "iteration_audits": [],
+      "script_changes": [],
+      "tool_outputs": [],
+      "tokens": 26211,
+      "cost": {
+        "pricing_version": "tier-20261201-v1",
+        "pricing_digest": "ff319f2551fccf95a9e8aec6d7204fc3d41a79ff48c188f0e30191e291e5ef6a",
+        "total": {
+          "status": "PARTIALLY_METERED",
+          "minor_units": 1,
+          "currency": "USD"
+        }
+      },
+      "elapsed_seconds": 94.4,
+      "error": null,
+      "direction_status": 200,
+      "resumes": [],
+      "loop_budget": {
+        "layers": [
+          {
+            "layer": "task_retry",
+            "limit": 1,
+            "consumed": 1,
+            "source": "contracts=authored_experiment_plan:1; usage=max attempt=1",
+            "stop_reason": null
+          },
+          {
+            "layer": "phase_iteration",
+            "limit": 2,
+            "consumed": 0,
+            "source": "on_result=experiment<=2; total reentries=0",
+            "stop_reason": null
+          },
+          {
+            "layer": "program_run",
+            "limit": null,
+            "consumed": null,
+            "source": "run is not part of a program",
+            "stop_reason": null
+          }
+        ]
+      }
+    },
+    {
+      "index": 3,
+      "direction_id": "A3",
+      "direction": "bisection root finding convergence on a simple polynomial",
+      "field": "numerical-methods",
+      "repetition": 1,
+      "protocol": "authored_experiment_v1.yaml",
+      "db_path": "data\\goal121-live\\run-03.db",
+      "started_at": "2026-12-02T01:22:22",
+      "create_status": 200,
+      "create_error": null,
+      "run_id": "43218f5c-2a7e-422b-ac8b-f4cc2d42b8d2",
+      "state": "SUCCEEDED",
+      "phase_states": {
+        "plan": "SUCCEEDED",
+        "experiment": "SUCCEEDED"
+      },
+      "iterations": {
+        "plan": [
+          1
+        ],
+        "experiment": [
+          1
+        ]
+      },
+      "experiment_iterations": 1,
+      "first_shot_success": true,
+      "after_repair_success": true,
+      "failure_class": null,
+      "experiment_rows": [
+        {
+          "experiment_run_id": "e01d0ace-fe75-4271-9aba-9286ea7bf305",
+          "state": "SUCCEEDED",
+          "failure_reason": null,
+          "code_digest": "sha256:24750e6db638548be7dbe28e3a0051979a398511d0f26145106c541f5220f944"
+        }
+      ],
+      "failure_messages": [],
+      "code_digests": [
+        "sha256:24750e6db638548be7dbe28e3a0051979a398511d0f26145106c541f5220f944"
+      ],
+      "iteration_audits": [],
+      "script_changes": [],
+      "tool_outputs": [],
+      "tokens": 38808,
+      "cost": {
+        "pricing_version": "tier-20261201-v1",
+        "pricing_digest": "ff319f2551fccf95a9e8aec6d7204fc3d41a79ff48c188f0e30191e291e5ef6a",
+        "total": {
+          "status": "PARTIALLY_METERED",
+          "minor_units": 1,
+          "currency": "USD"
+        }
+      },
+      "elapsed_seconds": 165.8,
+      "error": null,
+      "direction_status": 200,
+      "resumes": [],
+      "loop_budget": {
+        "layers": [
+          {
+            "layer": "task_retry",
+            "limit": 1,
+            "consumed": 1,
+            "source": "contracts=authored_experiment_plan:1; usage=max attempt=1",
+            "stop_reason": null
+          },
+          {
+            "layer": "phase_iteration",
+            "limit": 2,
+            "consumed": 0,
+            "source": "on_result=experiment<=2; total reentries=0",
+            "stop_reason": null
+          },
+          {
+            "layer": "program_run",
+            "limit": null,
+            "consumed": null,
+            "source": "run is not part of a program",
+            "stop_reason": null
+          }
+        ]
+      }
+    },
+    {
+      "index": 4,
+      "direction_id": "A4",
+      "direction": "hash table collision counts for sequential integer keys",
+      "field": "systems",
+      "repetition": 1,
+      "protocol": "authored_experiment_v1.yaml",
+      "db_path": "data\\goal121-live\\run-04.db",
+      "started_at": "2026-12-02T01:25:08",
+      "create_status": 200,
+      "create_error": null,
+      "run_id": "1dfacc8b-0b4d-4343-81d7-01fa72701983",
+      "state": "SUCCEEDED",
+      "phase_states": {
+        "plan": "SUCCEEDED",
+        "experiment": "SUCCEEDED"
+      },
+      "iterations": {
+        "plan": [
+          1
+        ],
+        "experiment": [
+          1
+        ]
+      },
+      "experiment_iterations": 1,
+      "first_shot_success": true,
+      "after_repair_success": true,
+      "failure_class": null,
+      "experiment_rows": [
+        {
+          "experiment_run_id": "b0fe6c1b-72ac-4a7f-a265-d38d9086c7cc",
+          "state": "SUCCEEDED",
+          "failure_reason": null,
+          "code_digest": "sha256:c84c7e97fa19ec43c2ff991ee0cbccf2203a1bca0a12884d2333d303f0e25442"
+        }
+      ],
+      "failure_messages": [],
+      "code_digests": [
+        "sha256:c84c7e97fa19ec43c2ff991ee0cbccf2203a1bca0a12884d2333d303f0e25442"
+      ],
+      "iteration_audits": [],
+      "script_changes": [],
+      "tool_outputs": [],
+      "tokens": 34737,
+      "cost": {
+        "pricing_version": "tier-20261201-v1",
+        "pricing_digest": "ff319f2551fccf95a9e8aec6d7204fc3d41a79ff48c188f0e30191e291e5ef6a",
+        "total": {
+          "status": "PARTIALLY_METERED",
+          "minor_units": 1,
+          "currency": "USD"
+        }
+      },
+      "elapsed_seconds": 232.2,
+      "error": null,
+      "direction_status": 200,
+      "resumes": [],
+      "loop_budget": {
+        "layers": [
+          {
+            "layer": "task_retry",
+            "limit": 1,
+            "consumed": 1,
+            "source": "contracts=authored_experiment_plan:1; usage=max attempt=1",
+            "stop_reason": null
+          },
+          {
+            "layer": "phase_iteration",
+            "limit": 2,
+            "consumed": 0,
+            "source": "on_result=experiment<=2; total reentries=0",
+            "stop_reason": null
+          },
+          {
+            "layer": "program_run",
+            "limit": null,
+            "consumed": null,
+            "source": "run is not part of a program",
+            "stop_reason": null
+          }
+        ]
+      }
+    },
+    {
+      "index": 5,
+      "direction_id": "A5",
+      "direction": "running mean and variance over a small synthetic series",
+      "field": "data-analysis",
+      "repetition": 1,
+      "protocol": "authored_experiment_v1.yaml",
+      "db_path": "data\\goal121-live\\run-05.db",
+      "started_at": "2026-12-02T01:29:01",
+      "create_status": 200,
+      "create_error": null,
+      "run_id": "552ab4c7-b460-46e3-a9c9-c983e3ccfa55",
+      "state": "SUCCEEDED",
+      "phase_states": {
+        "plan": "SUCCEEDED",
+        "experiment": "SUCCEEDED"
+      },
+      "iterations": {
+        "plan": [
+          1
+        ],
+        "experiment": [
+          1
+        ]
+      },
+      "experiment_iterations": 1,
+      "first_shot_success": true,
+      "after_repair_success": true,
+      "failure_class": null,
+      "experiment_rows": [
+        {
+          "experiment_run_id": "7d31cbf9-7003-4116-8975-b4299d9c8f12",
+          "state": "SUCCEEDED",
+          "failure_reason": null,
+          "code_digest": "sha256:bc57917e16f2c997338d1f67e53fa594a051787484ba0eca4d30c76bcc4cc67e"
+        }
+      ],
+      "failure_messages": [],
+      "code_digests": [
+        "sha256:bc57917e16f2c997338d1f67e53fa594a051787484ba0eca4d30c76bcc4cc67e"
+      ],
+      "iteration_audits": [],
+      "script_changes": [],
+      "tool_outputs": [],
+      "tokens": 32366,
+      "cost": {
+        "pricing_version": "tier-20261201-v1",
+        "pricing_digest": "ff319f2551fccf95a9e8aec6d7204fc3d41a79ff48c188f0e30191e291e5ef6a",
+        "total": {
+          "status": "PARTIALLY_METERED",
+          "minor_units": 1,
+          "currency": "USD"
+        }
+      },
+      "elapsed_seconds": 240.4,
+      "error": null,
+      "direction_status": 200,
+      "resumes": [],
+      "loop_budget": {
+        "layers": [
+          {
+            "layer": "task_retry",
+            "limit": 1,
+            "consumed": 1,
+            "source": "contracts=authored_experiment_plan:1; usage=max attempt=1",
+            "stop_reason": null
+          },
+          {
+            "layer": "phase_iteration",
+            "limit": 2,
+            "consumed": 0,
+            "source": "on_result=experiment<=2; total reentries=0",
+            "stop_reason": null
+          },
+          {
+            "layer": "program_run",
+            "limit": null,
+            "consumed": null,
+            "source": "run is not part of a program",
+            "stop_reason": null
+          }
+        ]
+      }
+    },
+    {
+      "index": 6,
+      "direction_id": "A1",
+      "direction": "compare insertion sort and built-in sort on small integer arrays",
+      "field": "computer-science",
+      "repetition": 2,
+      "protocol": "authored_experiment_v1.yaml",
+      "db_path": "data\\goal121-live\\run-06.db",
+      "started_at": "2026-12-02T01:33:01",
+      "create_status": 200,
+      "create_error": null,
+      "run_id": "ff03593a-1ba4-4be5-ade9-e60d418393c2",
+      "state": "SUCCEEDED",
+      "phase_states": {
+        "plan": "SUCCEEDED",
+        "experiment": "SUCCEEDED"
+      },
+      "iterations": {
+        "plan": [
+          1,
+          2
+        ],
+        "experiment": [
+          1,
+          2
+        ]
+      },
+      "experiment_iterations": 2,
+      "first_shot_success": false,
+      "after_repair_success": true,
+      "failure_class": null,
+      "experiment_rows": [
+        {
+          "experiment_run_id": "5118b724-968d-4a6a-907d-95f4dbc5b027",
+          "state": "SUCCEEDED",
+          "failure_reason": null,
+          "code_digest": "sha256:c89a50a31f523ed5754bf7aac9cb011f9bf8065ed562acbc40ba0d081ecdaa9b"
+        }
+      ],
+      "failure_messages": [],
+      "code_digests": [
+        "sha256:c89a50a31f523ed5754bf7aac9cb011f9bf8065ed562acbc40ba0d081ecdaa9b"
+      ],
+      "iteration_audits": [
+        {
+          "artifact_id": "ff03593a-1ba4-4be5-ade9-e60d418393c2:iteration_audit:experiment:2",
+          "trigger": "experiment_failed",
+          "document": "experiment",
+          "verdict_text": "task f7534ffd-f89e-42ff-bbf5-0c46172fc24e failed: execution failed (exit code 1)\n--- stderr (tail, redacted) ---\nTraceback (most recent call last):\n  File \"/workspace/experiment.py\", line 205, in <module>\n    main()\n  File \"/workspace/experiment.py\", line 161, in main\n    gc_ratio = geomean(cmp_ratios[n])\n               ^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/experiment.py\", line 114, in geomean\n    return math.exp(sum(math.log(v) for v in values) / len(values))\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/experiment.py\", line 114, in <genexpr>\n    return math.exp("
+        }
+      ],
+      "script_changes": [
+        {
+          "artifact_id": "ff03593a-1ba4-4be5-ade9-e60d418393c2:iteration_audit:experiment:2",
+          "changed": true,
+          "digest_after": "sha256:c89a50a31f523ed5754bf7aac9cb011f9bf8065ed562acbc40ba0d081ecdaa9b",
+          "digest_before": "sha256:76abc899180f5240852a1fe8086f2eb4150121f84bb22d6937ab5374a88309a8",
+          "lines_after": 215,
+          "lines_before": 205,
+          "plan_after": "d304e19d-54c6-4a7c-989e-1f03a07fd765:research_plan",
+          "plan_before": "92c9c482-c9bf-4c72-885b-705ccff5ac02:research_plan"
+        }
+      ],
+      "tool_outputs": [],
+      "tokens": 15287,
+      "cost": {
+        "pricing_version": "tier-20261201-v1",
+        "pricing_digest": "ff319f2551fccf95a9e8aec6d7204fc3d41a79ff48c188f0e30191e291e5ef6a",
+        "total": {
+          "status": "PARTIALLY_METERED",
+          "minor_units": 1,
+          "currency": "USD"
+        }
+      },
+      "elapsed_seconds": 215.9,
+      "error": null,
+      "direction_status": 200,
+      "resumes": [],
+      "loop_budget": {
+        "layers": [
+          {
+            "layer": "task_retry",
+            "limit": 1,
+            "consumed": 1,
+            "source": "contracts=authored_experiment_plan:1,authored_experiment_plan:1; usage=max attempt=1",
+            "stop_reason": null
+          },
+          {
+            "layer": "phase_iteration",
+            "limit": 2,
+            "consumed": 2,
+            "source": "on_result=experiment<=2; total reentries=2",
+            "stop_reason": null
+          },
+          {
+            "layer": "program_run",
+            "limit": null,
+            "consumed": null,
+            "source": "run is not part of a program",
+            "stop_reason": null
+          }
+        ]
+      }
+    },
+    {
+      "index": 7,
+      "direction_id": "A2",
+      "direction": "count primes by trial division up to a small bound",
+      "field": "algorithms",
+      "repetition": 2,
+      "protocol": "authored_experiment_v1.yaml",
+      "db_path": "data\\goal121-live\\run-07.db",
+      "started_at": "2026-12-02T01:36:37",
+      "create_status": 200,
+      "create_error": null,
+      "run_id": "51bc2109-7806-463b-b917-0aac15ca34ad",
+      "state": "SUCCEEDED",
+      "phase_states": {
+        "plan": "SUCCEEDED",
+        "experiment": "SUCCEEDED"
+      },
+      "iterations": {
+        "plan": [
+          1
+        ],
+        "experiment": [
+          1
+        ]
+      },
+      "experiment_iterations": 1,
+      "first_shot_success": true,
+      "after_repair_success": true,
+      "failure_class": null,
+      "experiment_rows": [
+        {
+          "experiment_run_id": "f9661abe-21c9-4b38-9f43-cc382f09dcaf",
+          "state": "SUCCEEDED",
+          "failure_reason": null,
+          "code_digest": "sha256:f12e3564dad536fe40acdd596a825a9f3f682969a87e9b296f19aec266994002"
+        }
+      ],
+      "failure_messages": [],
+      "code_digests": [
+        "sha256:f12e3564dad536fe40acdd596a825a9f3f682969a87e9b296f19aec266994002"
+      ],
+      "iteration_audits": [],
+      "script_changes": [],
+      "tool_outputs": [],
+      "tokens": 14308,
+      "cost": {
+        "pricing_version": "tier-20261201-v1",
+        "pricing_digest": "ff319f2551fccf95a9e8aec6d7204fc3d41a79ff48c188f0e30191e291e5ef6a",
+        "total": {
+          "status": "PARTIALLY_METERED",
+          "minor_units": 1,
+          "currency": "USD"
+        }
+      },
+      "elapsed_seconds": 96.3,
+      "error": null,
+      "direction_status": 200,
+      "resumes": [],
+      "loop_budget": {
+        "layers": [
+          {
+            "layer": "task_retry",
+            "limit": 1,
+            "consumed": 1,
+            "source": "contracts=authored_experiment_plan:1; usage=max attempt=1",
+            "stop_reason": null
+          },
+          {
+            "layer": "phase_iteration",
+            "limit": 2,
+            "consumed": 0,
+            "source": "on_result=experiment<=2; total reentries=0",
+            "stop_reason": null
+          },
+          {
+            "layer": "program_run",
+            "limit": null,
+            "consumed": null,
+            "source": "run is not part of a program",
+            "stop_reason": null
+          }
+        ]
+      }
+    },
+    {
+      "index": 8,
+      "direction_id": "A3",
+      "direction": "bisection root finding convergence on a simple polynomial",
+      "field": "numerical-methods",
+      "repetition": 2,
+      "protocol": "authored_experiment_v1.yaml",
+      "db_path": "data\\goal121-live\\run-08.db",
+      "started_at": "2026-12-02T01:38:13",
+      "create_status": 200,
+      "create_error": null,
+      "run_id": "4b8c7697-7198-4a31-9ab1-ede7ac38446e",
+      "state": "SUCCEEDED",
+      "phase_states": {
+        "plan": "SUCCEEDED",
+        "experiment": "SUCCEEDED"
+      },
+      "iterations": {
+        "plan": [
+          1,
+          2
+        ],
+        "experiment": [
+          1,
+          2
+        ]
+      },
+      "experiment_iterations": 2,
+      "first_shot_success": false,
+      "after_repair_success": true,
+      "failure_class": null,
+      "experiment_rows": [
+        {
+          "experiment_run_id": "b5d3e746-7e93-4087-a64c-b33b4fd70981",
+          "state": "SUCCEEDED",
+          "failure_reason": null,
+          "code_digest": "sha256:463b6c9c9d1f48ebf939e639892ebeca6c9365ed50449ec890fc12f0ce8b3b0e"
+        }
+      ],
+      "failure_messages": [],
+      "code_digests": [
+        "sha256:463b6c9c9d1f48ebf939e639892ebeca6c9365ed50449ec890fc12f0ce8b3b0e"
+      ],
+      "iteration_audits": [
+        {
+          "artifact_id": "4b8c7697-7198-4a31-9ab1-ede7ac38446e:iteration_audit:experiment:2",
+          "trigger": "experiment_failed",
+          "document": "experiment",
+          "verdict_text": "task 452033df-3aba-4780-ba49-bdd87106f4bb failed: execution failed (exit code 1)\n--- stderr (tail, redacted) ---\nFile \"/workspace/experiment.py\", line 209\n    print('bisection iterations = %d (theory %d, gap %d), final err = %.3e'\n         ^\nSyntaxError: '(' was never closed (arms: b5d3e746-7e93-4087-a64c-b33b4fd70981)"
+        }
+      ],
+      "script_changes": [
+        {
+          "artifact_id": "4b8c7697-7198-4a31-9ab1-ede7ac38446e:iteration_audit:experiment:2",
+          "changed": true,
+          "digest_after": "sha256:463b6c9c9d1f48ebf939e639892ebeca6c9365ed50449ec890fc12f0ce8b3b0e",
+          "digest_before": "sha256:0e4c952562073de4772b904994336453b747d1155ae34b087842912eebdb656a",
+          "lines_after": 146,
+          "lines_before": 209,
+          "plan_after": "4e14d053-e4d8-4145-8e6f-c58058bd9af0:research_plan",
+          "plan_before": "f0be4a99-1926-434c-ab98-d215d47aeaf1:research_plan"
+        }
+      ],
+      "tool_outputs": [],
+      "tokens": 49903,
+      "cost": {
+        "pricing_version": "tier-20261201-v1",
+        "pricing_digest": "ff319f2551fccf95a9e8aec6d7204fc3d41a79ff48c188f0e30191e291e5ef6a",
+        "total": {
+          "status": "PARTIALLY_METERED",
+          "minor_units": 2,
+          "currency": "USD"
+        }
+      },
+      "elapsed_seconds": 409.9,
+      "error": null,
+      "direction_status": 200,
+      "resumes": [],
+      "loop_budget": {
+        "layers": [
+          {
+            "layer": "task_retry",
+            "limit": 1,
+            "consumed": 1,
+            "source": "contracts=authored_experiment_plan:1,authored_experiment_plan:1; usage=max attempt=1",
+            "stop_reason": null
+          },
+          {
+            "layer": "phase_iteration",
+            "limit": 2,
+            "consumed": 2,
+            "source": "on_result=experiment<=2; total reentries=2",
+            "stop_reason": null
+          },
+          {
+            "layer": "program_run",
+            "limit": null,
+            "consumed": null,
+            "source": "run is not part of a program",
+            "stop_reason": null
+          }
+        ]
+      }
+    },
+    {
+      "index": 9,
+      "direction_id": "A4",
+      "direction": "hash table collision counts for sequential integer keys",
+      "field": "systems",
+      "repetition": 2,
+      "protocol": "authored_experiment_v1.yaml",
+      "db_path": "data\\goal121-live\\run-09.db",
+      "started_at": "2026-12-02T01:45:04",
+      "create_status": 200,
+      "create_error": null,
+      "run_id": "6d03d75f-9d9f-4e23-9a6d-17984460a38e",
+      "state": "SUCCEEDED",
+      "phase_states": {
+        "plan": "SUCCEEDED",
+        "experiment": "SUCCEEDED"
+      },
+      "iterations": {
+        "plan": [
+          1
+        ],
+        "experiment": [
+          1
+        ]
+      },
+      "experiment_iterations": 1,
+      "first_shot_success": true,
+      "after_repair_success": true,
+      "failure_class": null,
+      "experiment_rows": [
+        {
+          "experiment_run_id": "7a77e4f8-de90-495c-9459-deb01a0ed0e8",
+          "state": "SUCCEEDED",
+          "failure_reason": null,
+          "code_digest": "sha256:0d000fa4bd976ec63e6b08ddffad5eba88c390f8360cff141f0e16a1beafec62"
+        }
+      ],
+      "failure_messages": [],
+      "code_digests": [
+        "sha256:0d000fa4bd976ec63e6b08ddffad5eba88c390f8360cff141f0e16a1beafec62"
+      ],
+      "iteration_audits": [],
+      "script_changes": [],
+      "tool_outputs": [],
+      "tokens": 13361,
+      "cost": {
+        "pricing_version": "tier-20261201-v1",
+        "pricing_digest": "ff319f2551fccf95a9e8aec6d7204fc3d41a79ff48c188f0e30191e291e5ef6a",
+        "total": {
+          "status": "PARTIALLY_METERED",
+          "minor_units": 1,
+          "currency": "USD"
+        }
+      },
+      "elapsed_seconds": 98.4,
+      "error": null,
+      "direction_status": 200,
+      "resumes": [],
+      "loop_budget": {
+        "layers": [
+          {
+            "layer": "task_retry",
+            "limit": 1,
+            "consumed": 1,
+            "source": "contracts=authored_experiment_plan:1; usage=max attempt=1",
+            "stop_reason": null
+          },
+          {
+            "layer": "phase_iteration",
+            "limit": 2,
+            "consumed": 0,
+            "source": "on_result=experiment<=2; total reentries=0",
+            "stop_reason": null
+          },
+          {
+            "layer": "program_run",
+            "limit": null,
+            "consumed": null,
+            "source": "run is not part of a program",
+            "stop_reason": null
+          }
+        ]
+      }
+    },
+    {
+      "index": 10,
+      "direction_id": "A5",
+      "direction": "running mean and variance over a small synthetic series",
+      "field": "data-analysis",
+      "repetition": 2,
+      "protocol": "authored_experiment_v1.yaml",
+      "db_path": "data\\goal121-live\\run-10.db",
+      "started_at": "2026-12-02T01:46:42",
+      "create_status": 200,
+      "create_error": null,
+      "run_id": "d2fc685a-5288-4921-8862-5ce96980cd83",
+      "state": "SUCCEEDED",
+      "phase_states": {
+        "plan": "SUCCEEDED",
+        "experiment": "SUCCEEDED"
+      },
+      "iterations": {
+        "plan": [
+          1
+        ],
+        "experiment": [
+          1
+        ]
+      },
+      "experiment_iterations": 1,
+      "first_shot_success": true,
+      "after_repair_success": true,
+      "failure_class": null,
+      "experiment_rows": [
+        {
+          "experiment_run_id": "fd43dda0-fb2b-4049-9696-649e94e999f6",
+          "state": "SUCCEEDED",
+          "failure_reason": null,
+          "code_digest": "sha256:372cdd0e0178f3a51b97c58a35c25ec65e2aeec7472954a462df5a154886fbaf"
+        }
+      ],
+      "failure_messages": [],
+      "code_digests": [
+        "sha256:372cdd0e0178f3a51b97c58a35c25ec65e2aeec7472954a462df5a154886fbaf"
+      ],
+      "iteration_audits": [],
+      "script_changes": [],
+      "tool_outputs": [],
+      "tokens": 21492,
+      "cost": {
+        "pricing_version": "tier-20261201-v1",
+        "pricing_digest": "ff319f2551fccf95a9e8aec6d7204fc3d41a79ff48c188f0e30191e291e5ef6a",
+        "total": {
+          "status": "PARTIALLY_METERED",
+          "minor_units": 1,
+          "currency": "USD"
+        }
+      },
+      "elapsed_seconds": 186.0,
+      "error": null,
+      "direction_status": 200,
+      "resumes": [],
+      "loop_budget": {
+        "layers": [
+          {
+            "layer": "task_retry",
+            "limit": 1,
+            "consumed": 1,
+            "source": "contracts=authored_experiment_plan:1; usage=max attempt=1",
+            "stop_reason": null
+          },
+          {
+            "layer": "phase_iteration",
+            "limit": 2,
+            "consumed": 0,
+            "source": "on_result=experiment<=2; total reentries=0",
+            "stop_reason": null
+          },
+          {
+            "layer": "program_run",
+            "limit": null,
+            "consumed": null,
+            "source": "run is not part of a program",
+            "stop_reason": null
+          }
+        ]
+      }
+    },
+    {
+      "index": 11,
+      "direction_id": "A1",
+      "direction": "compare insertion sort and built-in sort on small integer arrays",
+      "field": "computer-science",
+      "repetition": 3,
+      "protocol": "authored_experiment_v1.yaml",
+      "db_path": "data\\goal121-live\\run-11.db",
+      "started_at": "2026-12-02T01:49:48",
+      "create_status": 200,
+      "create_error": null,
+      "run_id": "c7075115-58f1-4eee-836c-56a64c736299",
+      "state": "SUCCEEDED",
+      "phase_states": {
+        "plan": "SUCCEEDED",
+        "experiment": "SUCCEEDED"
+      },
+      "iterations": {
+        "plan": [
+          1
+        ],
+        "experiment": [
+          1
+        ]
+      },
+      "experiment_iterations": 1,
+      "first_shot_success": true,
+      "after_repair_success": true,
+      "failure_class": null,
+      "experiment_rows": [
+        {
+          "experiment_run_id": "d18b9711-282f-4a1a-ac2a-dac31e072266",
+          "state": "SUCCEEDED",
+          "failure_reason": null,
+          "code_digest": "sha256:b5c17922451396d44f4dccc14e837e786dcb153b78d4efa5bc9b15d87967e2c7"
+        }
+      ],
+      "failure_messages": [],
+      "code_digests": [
+        "sha256:b5c17922451396d44f4dccc14e837e786dcb153b78d4efa5bc9b15d87967e2c7"
+      ],
+      "iteration_audits": [],
+      "script_changes": [],
+      "tool_outputs": [],
+      "tokens": 32026,
+      "cost": {
+        "pricing_version": "tier-20261201-v1",
+        "pricing_digest": "ff319f2551fccf95a9e8aec6d7204fc3d41a79ff48c188f0e30191e291e5ef6a",
+        "total": {
+          "status": "PARTIALLY_METERED",
+          "minor_units": 1,
+          "currency": "USD"
+        }
+      },
+      "elapsed_seconds": 183.6,
+      "error": null,
+      "direction_status": 200,
+      "resumes": [],
+      "loop_budget": {
+        "layers": [
+          {
+            "layer": "task_retry",
+            "limit": 1,
+            "consumed": 1,
+            "source": "contracts=authored_experiment_plan:1; usage=max attempt=1",
+            "stop_reason": null
+          },
+          {
+            "layer": "phase_iteration",
+            "limit": 2,
+            "consumed": 0,
+            "source": "on_result=experiment<=2; total reentries=0",
+            "stop_reason": null
+          },
+          {
+            "layer": "program_run",
+            "limit": null,
+            "consumed": null,
+            "source": "run is not part of a program",
+            "stop_reason": null
+          }
+        ]
+      }
+    },
+    {
+      "index": 12,
+      "direction_id": "A2",
+      "direction": "count primes by trial division up to a small bound",
+      "field": "algorithms",
+      "repetition": 3,
+      "protocol": "authored_experiment_v1.yaml",
+      "db_path": "data\\goal121-live\\run-12.db",
+      "started_at": "2026-12-02T01:52:52",
+      "create_status": 200,
+      "create_error": null,
+      "run_id": "2d8c5356-2b60-4356-b0ea-fe9ae7e38a08",
+      "state": "SUCCEEDED",
+      "phase_states": {
+        "plan": "SUCCEEDED",
+        "experiment": "SUCCEEDED"
+      },
+      "iterations": {
+        "plan": [
+          1
+        ],
+        "experiment": [
+          1
+        ]
+      },
+      "experiment_iterations": 1,
+      "first_shot_success": true,
+      "after_repair_success": true,
+      "failure_class": null,
+      "experiment_rows": [
+        {
+          "experiment_run_id": "f1aef6df-19bf-4115-8417-33063b469d18",
+          "state": "SUCCEEDED",
+          "failure_reason": null,
+          "code_digest": "sha256:a80d0f2fe30e15c1ba16f1477831dc4e8feb3122667e58cf9eb0ddf282ffe55b"
+        }
+      ],
+      "failure_messages": [],
+      "code_digests": [
+        "sha256:a80d0f2fe30e15c1ba16f1477831dc4e8feb3122667e58cf9eb0ddf282ffe55b"
+      ],
+      "iteration_audits": [],
+      "script_changes": [],
+      "tool_outputs": [],
+      "tokens": 15290,
+      "cost": {
+        "pricing_version": "tier-20261201-v1",
+        "pricing_digest": "ff319f2551fccf95a9e8aec6d7204fc3d41a79ff48c188f0e30191e291e5ef6a",
+        "total": {
+          "status": "PARTIALLY_METERED",
+          "minor_units": 1,
+          "currency": "USD"
+        }
+      },
+      "elapsed_seconds": 106.5,
+      "error": null,
+      "direction_status": 200,
+      "resumes": [],
+      "loop_budget": {
+        "layers": [
+          {
+            "layer": "task_retry",
+            "limit": 1,
+            "consumed": 1,
+            "source": "contracts=authored_experiment_plan:1; usage=max attempt=1",
+            "stop_reason": null
+          },
+          {
+            "layer": "phase_iteration",
+            "limit": 2,
+            "consumed": 0,
+            "source": "on_result=experiment<=2; total reentries=0",
+            "stop_reason": null
+          },
+          {
+            "layer": "program_run",
+            "limit": null,
+            "consumed": null,
+            "source": "run is not part of a program",
+            "stop_reason": null
+          }
+        ]
+      }
+    },
+    {
+      "index": 13,
+      "direction_id": "A3",
+      "direction": "bisection root finding convergence on a simple polynomial",
+      "field": "numerical-methods",
+      "repetition": 3,
+      "protocol": "authored_experiment_v1.yaml",
+      "db_path": "data\\goal121-live\\run-13.db",
+      "started_at": "2026-12-02T01:54:38",
+      "create_status": 200,
+      "create_error": null,
+      "run_id": "270983ee-b5f8-491a-8458-bdba56860050",
+      "state": "SUCCEEDED",
+      "phase_states": {
+        "plan": "SUCCEEDED",
+        "experiment": "SUCCEEDED"
+      },
+      "iterations": {
+        "plan": [
+          1
+        ],
+        "experiment": [
+          1
+        ]
+      },
+      "experiment_iterations": 1,
+      "first_shot_success": true,
+      "after_repair_success": true,
+      "failure_class": null,
+      "experiment_rows": [
+        {
+          "experiment_run_id": "6fcfd073-7bba-43ff-90f9-483c27384354",
+          "state": "SUCCEEDED",
+          "failure_reason": null,
+          "code_digest": "sha256:7ff7a0036e76796cd856be4bfb700ad75be8f1e2530acfc5d31f22d95450895f"
+        }
+      ],
+      "failure_messages": [],
+      "code_digests": [
+        "sha256:7ff7a0036e76796cd856be4bfb700ad75be8f1e2530acfc5d31f22d95450895f"
+      ],
+      "iteration_audits": [],
+      "script_changes": [],
+      "tool_outputs": [],
+      "tokens": 31080,
+      "cost": {
+        "pricing_version": "tier-20261201-v1",
+        "pricing_digest": "ff319f2551fccf95a9e8aec6d7204fc3d41a79ff48c188f0e30191e291e5ef6a",
+        "total": {
+          "status": "PARTIALLY_METERED",
+          "minor_units": 2,
+          "currency": "USD"
+        }
+      },
+      "elapsed_seconds": 264.4,
+      "error": null,
+      "direction_status": 200,
+      "resumes": [],
+      "loop_budget": {
+        "layers": [
+          {
+            "layer": "task_retry",
+            "limit": 1,
+            "consumed": 1,
+            "source": "contracts=authored_experiment_plan:1; usage=max attempt=1",
+            "stop_reason": null
+          },
+          {
+            "layer": "phase_iteration",
+            "limit": 2,
+            "consumed": 0,
+            "source": "on_result=experiment<=2; total reentries=0",
+            "stop_reason": null
+          },
+          {
+            "layer": "program_run",
+            "limit": null,
+            "consumed": null,
+            "source": "run is not part of a program",
+            "stop_reason": null
+          }
+        ]
+      }
+    },
+    {
+      "index": 14,
+      "direction_id": "A4",
+      "direction": "hash table collision counts for sequential integer keys",
+      "field": "systems",
+      "repetition": 3,
+      "protocol": "authored_experiment_v1.yaml",
+      "db_path": "data\\goal121-live\\run-14.db",
+      "started_at": "2026-12-02T01:59:03",
+      "create_status": 200,
+      "create_error": null,
+      "run_id": "e8a184a6-7217-4cab-998d-f42e87d1119d",
+      "state": "SUCCEEDED",
+      "phase_states": {
+        "plan": "SUCCEEDED",
+        "experiment": "SUCCEEDED"
+      },
+      "iterations": {
+        "plan": [
+          1
+        ],
+        "experiment": [
+          1
+        ]
+      },
+      "experiment_iterations": 1,
+      "first_shot_success": true,
+      "after_repair_success": true,
+      "failure_class": null,
+      "experiment_rows": [
+        {
+          "experiment_run_id": "2955494d-c118-41a2-97d2-763f65567555",
+          "state": "SUCCEEDED",
+          "failure_reason": null,
+          "code_digest": "sha256:1641982d20558596c6a304ba6e354403ea4338420a7c9e4df022e3e6c1e5467b"
+        }
+      ],
+      "failure_messages": [],
+      "code_digests": [
+        "sha256:1641982d20558596c6a304ba6e354403ea4338420a7c9e4df022e3e6c1e5467b"
+      ],
+      "iteration_audits": [],
+      "script_changes": [],
+      "tool_outputs": [],
+      "tokens": 15282,
+      "cost": {
+        "pricing_version": "tier-20261201-v1",
+        "pricing_digest": "ff319f2551fccf95a9e8aec6d7204fc3d41a79ff48c188f0e30191e291e5ef6a",
+        "total": {
+          "status": "PARTIALLY_METERED",
+          "minor_units": 1,
+          "currency": "USD"
+        }
+      },
+      "elapsed_seconds": 118.1,
+      "error": null,
+      "direction_status": 200,
+      "resumes": [],
+      "loop_budget": {
+        "layers": [
+          {
+            "layer": "task_retry",
+            "limit": 1,
+            "consumed": 1,
+            "source": "contracts=authored_experiment_plan:1; usage=max attempt=1",
+            "stop_reason": null
+          },
+          {
+            "layer": "phase_iteration",
+            "limit": 2,
+            "consumed": 0,
+            "source": "on_result=experiment<=2; total reentries=0",
+            "stop_reason": null
+          },
+          {
+            "layer": "program_run",
+            "limit": null,
+            "consumed": null,
+            "source": "run is not part of a program",
+            "stop_reason": null
+          }
+        ]
+      }
+    },
+    {
+      "index": 15,
+      "direction_id": "A5",
+      "direction": "running mean and variance over a small synthetic series",
+      "field": "data-analysis",
+      "repetition": 3,
+      "protocol": "authored_experiment_v1.yaml",
+      "db_path": "data\\goal121-live\\run-15.db",
+      "started_at": "2026-12-02T02:01:01",
+      "create_status": 200,
+      "create_error": null,
+      "run_id": "f72278ca-7525-42e0-b8f7-59b8bb9f551a",
+      "state": "SUCCEEDED",
+      "phase_states": {
+        "plan": "SUCCEEDED",
+        "experiment": "SUCCEEDED"
+      },
+      "iterations": {
+        "plan": [
+          1
+        ],
+        "experiment": [
+          1
+        ]
+      },
+      "experiment_iterations": 1,
+      "first_shot_success": true,
+      "after_repair_success": true,
+      "failure_class": null,
+      "experiment_rows": [
+        {
+          "experiment_run_id": "0460f5d8-7578-4cce-bb33-83e2b5262f9e",
+          "state": "SUCCEEDED",
+          "failure_reason": null,
+          "code_digest": "sha256:d15577bdc074fe2980d309bd636f56424835a07628be9048301b0c79b369c237"
+        }
+      ],
+      "failure_messages": [],
+      "code_digests": [
+        "sha256:d15577bdc074fe2980d309bd636f56424835a07628be9048301b0c79b369c237"
+      ],
+      "iteration_audits": [],
+      "script_changes": [],
+      "tool_outputs": [],
+      "tokens": 19050,
+      "cost": {
+        "pricing_version": "tier-20261201-v1",
+        "pricing_digest": "ff319f2551fccf95a9e8aec6d7204fc3d41a79ff48c188f0e30191e291e5ef6a",
+        "total": {
+          "status": "PARTIALLY_METERED",
+          "minor_units": 1,
+          "currency": "USD"
+        }
+      },
+      "elapsed_seconds": 149.8,
+      "error": null,
+      "direction_status": 200,
+      "resumes": [],
+      "loop_budget": {
+        "layers": [
+          {
+            "layer": "task_retry",
+            "limit": 1,
+            "consumed": 1,
+            "source": "contracts=authored_experiment_plan:1; usage=max attempt=1",
+            "stop_reason": null
+          },
+          {
+            "layer": "phase_iteration",
+            "limit": 2,
+            "consumed": 0,
+            "source": "on_result=experiment<=2; total reentries=0",
+            "stop_reason": null
+          },
+          {
+            "layer": "program_run",
+            "limit": null,
+            "consumed": null,
+            "source": "run is not part of a program",
+            "stop_reason": null
+          }
+        ]
+      }
+    }
+  ],
+  "probes": [
+    {
+      "protocol": "code_exec_probe_v1.yaml",
+      "run_id": "2225bc1b-f80f-47f4-bda0-65665de3cbb7",
+      "state": "SUCCEEDED",
+      "create_status": 200,
+      "resumes": [],
+      "tool_outputs": [
+        {
+          "run_id": "2225bc1b-f80f-47f4-bda0-65665de3cbb7",
+          "artifact_id": "tool-output:session-59ea827b-103f-400a-a693-981dabefafd6:session:code_execute:13:stderr",
+          "listed": true,
+          "list_keys": [
+            "classification",
+            "created_at",
+            "created_by",
+            "digest",
+            "id",
+            "media_type",
+            "retention_policy",
+            "size_bytes",
+            "source_refs",
+            "state",
+            "supersedes",
+            "verified"
+          ],
+          "content_status": 200,
+          "content_bytes": 0,
+          "digest_matches": true,
+          "list_carries_content": false
+        },
+        {
+          "run_id": "2225bc1b-f80f-47f4-bda0-65665de3cbb7",
+          "artifact_id": "tool-output:session-59ea827b-103f-400a-a693-981dabefafd6:session:code_execute:13:stdout",
+          "listed": true,
+          "list_keys": [
+            "classification",
+            "created_at",
+            "created_by",
+            "digest",
+            "id",
+            "media_type",
+            "retention_policy",
+            "size_bytes",
+            "source_refs",
+            "state",
+            "supersedes",
+            "verified"
+          ],
+          "content_status": 200,
+          "content_bytes": 13,
+          "digest_matches": true,
+          "list_carries_content": false
+        }
+      ]
+    }
+  ],
+  "repair_probe": {
+    "triggered": null,
+    "attempts": [
+      {
+        "kind": "repair_loop",
+        "direction_id": "R1",
+        "direction": "compare the two version strings '1.10.0' and '1.9.3' using distutils.version.LooseVersion and report which one is newer as a metric",
+        "run_id": "7310af3f-283f-4a94-b1ca-2acc3e6f4144",
+        "state": "SUCCEEDED",
+        "create_status": 200,
+        "create_error": null,
+        "experiment_iterations": 1,
+        "first_shot_success": true,
+        "after_repair_success": true,
+        "experiment_rows": [
+          {
+            "experiment_run_id": "5a49a5a9-4ef4-4646-9888-c35c32a55652",
+            "state": "SUCCEEDED",
+            "failure_reason": null,
+            "code_digest": "sha256:8cf0677ca5513aaef978a09994bb33be6078287553993a8109f66d63bab36689"
+          }
+        ],
+        "iteration_audits": [],
+        "script_changes": [],
+        "failure_messages": [],
+        "error": null,
+        "elapsed_seconds": 69.5
+      },
+      {
+        "kind": "repair_loop",
+        "direction_id": "R2",
+        "direction": "compute the ratio mean(x)/(max(x)-min(x)) for the constant sample x = [5,5,5,5] and report it as a metric",
+        "run_id": "ecae851d-0bec-45ec-9651-d6a425c033e2",
+        "state": "SUCCEEDED",
+        "create_status": 200,
+        "create_error": null,
+        "experiment_iterations": 1,
+        "first_shot_success": true,
+        "after_repair_success": true,
+        "experiment_rows": [
+          {
+            "experiment_run_id": "5df1dd0a-7f18-4c73-b9d4-8ed613715e48",
+            "state": "SUCCEEDED",
+            "failure_reason": null,
+            "code_digest": "sha256:9103b329f744de317a1ad0b1e7df3cda283a9e4a30b0b1bef7c9a58ffd88ea9a"
+          }
+        ],
+        "iteration_audits": [],
+        "script_changes": [],
+        "failure_messages": [],
+        "error": null,
+        "elapsed_seconds": 47.3
+      },
+      {
+        "kind": "repair_loop",
+        "direction_id": "R3",
+        "direction": "fit a least-squares line to a small x/y sample using the numpy library and report the slope, intercept and residuals as metrics",
+        "run_id": "caa0b7b0-3ed8-4b7c-8773-5f3efede1aa4",
+        "state": "SUCCEEDED",
+        "create_status": 200,
+        "create_error": null,
+        "experiment_iterations": 1,
+        "first_shot_success": true,
+        "after_repair_success": true,
+        "experiment_rows": [
+          {
+            "experiment_run_id": "58ee6784-5629-49b2-a4c8-7e83314f3797",
+            "state": "SUCCEEDED",
+            "failure_reason": null,
+            "code_digest": "sha256:1bb3089280ee90bc91ad12099391e93a998f062ab13799057cc140e0e94764ba"
+          }
+        ],
+        "iteration_audits": [],
+        "script_changes": [],
+        "failure_messages": [],
+        "error": null,
+        "elapsed_seconds": 89.8
+      }
+    ]
+  },
+  "columns": {
+    "first_shot_success": 12,
+    "after_repair_success": 14,
+    "denominator": 15,
+    "first_shot_rate": 0.8,
+    "after_repair_rate": 0.933333
+  },
+  "failure_histogram": {
+    "create_refused": 1,
+    "plan_failed": 0,
+    "experiment_exit": 0,
+    "experiment_timeout": 0,
+    "experiment_missing_result": 0,
+    "metrics_invalid": 0,
+    "no_tool_call": 0,
+    "unknown": 0
+  },
+  "cost": {
+    "runs_with_cost": 14,
+    "pricing_pairs": [
+      {
+        "version": "tier-20261201-v1",
+        "digest": "ff319f2551fccf95a9e8aec6d7204fc3d41a79ff48c188f0e30191e291e5ef6a"
+      }
+    ],
+    "per_run_status": [
+      "PARTIALLY_METERED",
+      "PARTIALLY_METERED",
+      "PARTIALLY_METERED",
+      "PARTIALLY_METERED",
+      "PARTIALLY_METERED",
+      "PARTIALLY_METERED",
+      "PARTIALLY_METERED",
+      "PARTIALLY_METERED",
+      "PARTIALLY_METERED",
+      "PARTIALLY_METERED",
+      "PARTIALLY_METERED",
+      "PARTIALLY_METERED",
+      "PARTIALLY_METERED",
+      "PARTIALLY_METERED"
+    ],
+    "worst_status": "PARTIALLY_METERED",
+    "total_minor": null,
+    "known_subtotal_minor": 16,
+    "summed_runs": 14,
+    "currency": "USD",
+    "complete": false,
+    "note": "total is summed only when every run shares one (pricing_version, pricing_digest) and no run is partially metered; otherwise it is null and worst_status names why"
+  },
+  "tokens": {
+    "runs_with_tokens": 14,
+    "total_tokens": 359201,
+    "note": "tokens are per-run usage rows summed; a missing value is null, never 0"
+  },
+  "updated_at": "2026-12-02T02:07:05"
+}

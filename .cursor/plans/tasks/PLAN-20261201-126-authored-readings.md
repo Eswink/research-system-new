@@ -2,14 +2,14 @@
 id: PLAN-20261201-126
 slug: authored-readings
 title: GOAL-121 子计划 —— 读面补全、k=15 成功率、失败脚本可改一版
-status: IN_PROGRESS
+status: DONE
 created_at: 2026-12-01
-updated_at: 2026-12-01
+updated_at: 2026-12-02
 parent_goal: GOAL-20261201-121
 owners:
   - root-agent
 subagent_parallel_limit: 3
-latest_recheck: null
+latest_recheck: .cursor/plans/rechecks/RECHECK-20261202-121-authored-readings.md
 memory_entries: []
 ---
 
@@ -43,13 +43,13 @@ memory_entries: []
 
 ## 交付面（checkbox）
 
-- [ ] EC-01 工具输出读面（`run:<id>` 来源 + 列表认它 + 隐私分类）
-- [ ] EC-02 `code_digest` 读面（DTO + OpenAPI + types + e2e）
-- [ ] EC-03 k=15 两列读数
-- [ ] EC-04 代码迭代回路（`experiment_failed` + stderr 判词 + max_iterations=2）
-- [ ] EC-05 迭代可观测（`document=experiment` + 脚本 digest）
-- [ ] EC-06 记录与收口
-- [ ] EC-07 成本读数
+- [x] EC-01 工具输出读面（`run:<id>` 来源 + 列表认它 + 隐私分类）
+- [x] EC-02 `code_digest` 读面（DTO + OpenAPI + types + e2e）
+- [x] EC-03 k=15 两列读数
+- [x] EC-04 代码迭代回路（`experiment_failed` + stderr 判词 + max_iterations=2）
+- [x] EC-05 迭代可观测（`document=experiment` + 脚本 digest）
+- [x] EC-06 记录与收口
+- [x] EC-07 成本读数
 
 ## 实施清单
 
@@ -191,13 +191,13 @@ uv run --frozen --no-sync python -B tools/two_tree_recheck.py \
 | ID | 对应项 | 类型 | 引用或命令 | 结果 |
 | --- | --- | --- | --- | --- |
 | EV-00 | 建档 | trace | 读面 / 回边 / 采集器三条追踪 | 落点已固定 |
-| EV-01 | EC-01 | test | `test_artifacts_api` 列表含 tool-output | 待填 |
-| EV-02 | EC-02 | test | DTO + 真 run digest | 待填 |
-| EV-03 | EC-03 | live | `evidence/GOAL-20261201-121-authored-k15.json` | 待填 |
-| EV-04 | EC-04 | test/live | 先失败→plan 收判词→改后成功 | 待填 |
-| EV-05 | EC-05 | test | audit `document=experiment` + 脚本 digest | 待填 |
-| EV-06 | EC-06 | verifier | `verify_goal121` 0 FAIL + 两树 | 待填 |
-| EV-07 | EC-07 | live | 15 次成本汇总 | 待填 |
+| EV-01 | EC-01 | test | `test_artifacts_api` 列表含 tool-output | `tests/api/test_artifacts_api.py`（run: 面三条）+ 探针真 run |
+| EV-02 | EC-02 | test | DTO + 真 run digest | DTO/OpenAPI/types 四条 + 真 run `code_digest` |
+| EV-03 | EC-03 | live | `evidence/GOAL-20261201-121-authored-k15.json` | `evidence/GOAL-20261201-121-authored-k15.json`（12/15、14/15） |
+| EV-04 | EC-04 | test/live | 先失败→plan 收判词→改后成功 | 批次第 6、8 行的两次真修复（205→215、209→146 行） |
+| EV-05 | EC-05 | test | audit `document=experiment` + 脚本 digest | 两次审计 `document=experiment` + `script_change` 前后 digest |
+| EV-06 | EC-06 | verifier | `verify_goal121` 0 FAIL + 两树 | `verify_goal121` 0 FAIL + 两树判词相同 + witness |
+| EV-07 | EC-07 | live | 15 次成本汇总 | 14 行同定价表；小计 16；`PARTIALLY_METERED` 如实；tokens 359,201 |
 
 ## 验收条件
 
@@ -209,6 +209,8 @@ uv run --frozen --no-sync python -B tools/two_tree_recheck.py \
 - 全量 m0 witness 绿 + 两树 `sha256` 相同 + 批次 tip 在远端是终态且台账有结论与 run id。
 
 ## 状态历史
+
+- 2026-12-02：DONE。七条 EC 全 PASS；两列读数 12/15 与 14/15；残余 W-1…W-34。
 
 - 2026-12-01：建档。按用户四项拍板（k=15 / max_iterations=2 / 一批两列 / 提示词 ≤4000）
   + GOAL-120 的两条残余（`W-19`/`W-20`）与「失败脚本无第二次机会」。
