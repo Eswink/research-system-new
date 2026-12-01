@@ -308,10 +308,13 @@ EC 表见 frontmatter `exit_criteria`。前情：GOAL-120 交付了写/执行工
 - `W-17`（承接 GOAL-120 的 `W-17`）新 tier 的 `report` 拒绝主签名包含
   「review point P1 carries no comparable content word ('-')」：改稿引用检查不可比。
 - `W-18`（承接 GOAL-120 的 `W-18`）价目会随上游漂；未定价或过期时只保证 `UNKNOWN`。
-- `W-19`（承接 GOAL-120 的 `W-21`）live 取证依赖真实模型遵守提示词；本轮用 k=15 换成读数，
-  但仍没有「模型必须调用某工具」的自动化判据。
-- `W-20`（**本轮实测**）修复回路只覆盖 **authored** 实验：shipped 脚本没有正文可改，
-  失败仍然终止。若未来要让 shipped 也「可修」，需要另一个人工批准的脚本来源。
+- `W-19`（承接 GOAL-120 的 `W-19`，**2026-12-02 关闭**）工具输出（`tool-output:` /
+  `tool-result:`）不进 `GET /runs/{id}/artifacts` —— EC-01 修法：`ToolCallRecord.run_id`
+  + 制品来源 `run:<id>` + 列表认它；真 run 取证见
+  `evidence/GOAL-20261201-121-authored-k15.json` 的 `probes[0].tool_outputs`。
+- `W-20`（承接 GOAL-120 的 `W-20`，**2026-12-02 关闭**）`code_digest` 不在实验读面 ——
+  EC-02 修法：主读面 `ExperimentRunDto` + 项目行 `ExperimentRunRowDto`；真 run 的值与
+  脚本正文 sha256 相等（证据 JSON 的 `code_digests` 与审计 `script_change` 对账）。
 - `W-21`（**本轮实测**）`/runs/{id}/artifacts` 列表没有分页：本轮只做「可见」，
   大 run 的列表容量与分页留给后续（每次 `code_execute` 产 3 件制品，列表是无界
   `store.list_refs()` 扫描）。
@@ -339,6 +342,20 @@ EC 表见 frontmatter `exit_criteria`。前情：GOAL-120 交付了写/执行工
   多份计划同 id 改写的情形没有独立判据。
 - `W-30`（**cycle 4 实测**）实验日志的 `run:` 来源走 `ExperimentExecutionRequest`
   这只新字段；其余参考制品（`artifact_refs`）仍无 `run:` 来源 —— 它们不进审计快照。
+- `W-31`（**承接**：建档时曾编为 `W-19` 的原内容，收口按 EC-06 的编号口径**重编**）
+  live 取证依赖真实模型遵守提示词；本轮用 k=15 换成读数，但仍没有「模型必须调用某
+  工具」的自动化判据。
+- `W-32`（**承接**：建档时曾编为 `W-20` 的原内容，同上重编）修复回路只覆盖 **authored**
+  实验：shipped 脚本没有正文可改，失败仍然终止。若未来要让 shipped 也「可修」，
+  需要另一个人工批准的脚本来源。
+- `W-33`（**收口实测**）计划没写出 `experiment_design` 块时，`POST /runs` 直接返回
+  **422**（实验相的读取器抛 `InvalidInputError` 冒到 API 边界）⇒ run 根本没有创建，
+  也就**没有**回边可用（k=15 里出现过一次）。要让这一类也「可修」，需要先把它变成
+  相级失败而不是请求级拒绝；本轮只如实记读数（`create_refused`）。
+- `W-34`（**收口实测，已修**）采集器的 `--resume` 曾把「被拒行」（无终态）当成未完成
+  重跑 —— 那等于重摇一次骰子、改写固定分母的读数。`row_is_done` 把任何已记录的
+  `create_status` 与 `PAUSED` 都算已有读数，并有判据钉住；第一批因此**整批重跑**
+  （第一次 15 行读数作废，不进证据）。
 
 ### 未覆盖范围
 

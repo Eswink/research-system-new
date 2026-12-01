@@ -33,7 +33,7 @@ PROGRAM_SEQ = 89
 LADDER_GOAL = "GOAL-20261201-121"
 LADDER_ROW = "| 实验 |"
 
-RESIDUAL_MARKERS: tuple[str, ...] = tuple(f"`W-{n}`" for n in range(1, 31))
+RESIDUAL_MARKERS: tuple[str, ...] = tuple(f"`W-{n}`" for n in range(1, 35))
 UNCOVERED_MARKERS: tuple[str, ...] = tuple(f"`U-{n}`" for n in range(1, 7))
 CLAIM_BOUNDARIES: tuple[str, ...] = ("`R-1`", "`R-2`", "`R-3`", "`R-4`")
 

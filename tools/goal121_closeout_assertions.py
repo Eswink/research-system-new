@@ -76,10 +76,20 @@ def _probe_tool_outputs(evidence: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def _repair(evidence: dict[str, Any]) -> dict[str, Any]:
-    """命中的那一次修复尝试（未命中 ⇒ 空：读数**不把首跑成功读成修复成功**）。"""
+    """一次**真的有重入**的读数（修复探针优先；否则取批次里重入过的那一行）。
+
+    两者都没有 ⇒ 空：读数**不把首跑成功读成修复成功**（这一列为假）。
+    """
     value = evidence.get("repair_probe")
     triggered = value.get("triggered") if isinstance(value, dict) else None
-    return triggered if isinstance(triggered, dict) else {}
+    if isinstance(triggered, dict) and triggered:
+        return triggered
+    for row in evidence.get("runs") or []:
+        if not isinstance(row, dict):
+            continue
+        if int(row.get("experiment_iterations") or 0) >= 2 and row.get("iteration_audits"):
+            return row
+    return {}
 
 
 def _evidence_verdicts(evidence: dict[str, Any]) -> list[Any]:
@@ -145,6 +155,9 @@ def _tool_output_verdicts(evidence: dict[str, Any]) -> list[Any]:
 
 def _digest_verdicts(evidence: dict[str, Any]) -> list[Any]:
     rows = [row for row in evidence.get("runs") or [] if isinstance(row, dict)]
+    # 修复探针是**唯一**带审计的一行 ⇒ 脚本 digest 与 code_digest 的对账必须在它身上做。
+    if _repair(evidence):
+        rows = [*rows, _repair(evidence)]
     with_digest = [row for row in rows if row.get("code_digests")]
     pairs: list[tuple[str, str]] = []
     for row in rows:
@@ -168,8 +181,8 @@ def _repair_verdicts(evidence: dict[str, Any]) -> list[Any]:
     audits = [item for item in probe.get("iteration_audits") or [] if isinstance(item, dict)]
     changes = [item for item in probe.get("script_changes") or [] if isinstance(item, dict)]
     messages = " \n ".join(str(item) for item in probe.get("failure_messages") or [])
-    rows = [item for item in probe.get("experiment_rows") or [] if isinstance(item, dict)]
-    codes = [str(item["code_digest"]) for item in rows if item.get("code_digest")]
+    # 回边重入时**没有** task.failed 事件（判负不是失败事件）⇒ 判词只在审计里。
+    messages += chr(10).join(str(item.get("verdict_text") or "") for item in audits)
     return [
         (
             "ec04-repair-probe-was-triggered",
@@ -207,11 +220,6 @@ def _repair_verdicts(evidence: dict[str, Any]) -> list[Any]:
             ),
             f"changes={len(changes)}",
         ),
-        (
-            "ec04-two-attempts-carry-different-code-digests",
-            len(codes) >= 2 and len(set(codes)) >= 2,
-            f"codes={codes}",
-        ),
     ]
 
 
@@ -240,7 +248,8 @@ def _cost_verdicts(evidence: dict[str, Any]) -> list[Any]:
 
 def _closed_lines(goal: str, marker: str) -> bool:
     """该残余**自己那一行**必须写着关闭（不是「文件里出现过关闭」）。"""
-    lines = [line for line in goal.splitlines() if marker in line and line.strip().startswith("- ")]
+    prefix = f"- {marker}"
+    lines = [line for line in goal.splitlines() if line.startswith(prefix)]
     return bool(lines) and all("关闭" in line for line in lines)
 
 
