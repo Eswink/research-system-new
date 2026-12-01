@@ -254,6 +254,10 @@ class ExperimentRunDto(BaseModel):
     artifact_ids: list[str] = Field(default_factory=list)
     image_digest: str | None = None
     environment_digest: str | None = None
+    #: 本次实验要跑的代码的正文摘要（`ExperimentRunSpec.code_digest`，GOAL-20261201-121
+    #: EC-02）。**主读面**（手头的实验读面就是这一张）；`None` = 该行没有声明 digest
+    #: （旧行 / 非 authored 实验）—— 读面如实缺席，**不猜**（不回填镜像或别的摘要）。
+    code_digest: str | None = None
     metrics: dict[str, object] = Field(default_factory=dict)
     reproduction_available: bool = False
     audit_digest: str | None = None

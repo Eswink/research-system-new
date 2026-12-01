@@ -205,6 +205,7 @@ export const EXPERIMENTS: ExperimentViewDto = {
       artifact_ids: ["artifact-one"],
       image_digest: "sha256:image",
       environment_digest: "sha256:environment",
+      code_digest: "sha256:code",
       metrics: { accuracy: 0.85 },
       reproduction_available: false,
       audit_digest: null,

@@ -91,6 +91,25 @@ def _experiments_of_run(ledger: EvidenceLedger, run_id: str) -> list[ExperimentR
     return list(experiments.values())
 
 
+def _apply_code_digest(deps: ApiDeps, experiment: ExperimentRunDto) -> None:
+    """把 `ExperimentRunSpec.code_digest` 投影进读面（GOAL-20261201-121 EC-02）。
+
+    **独立于 `_apply_audit`**：没有审计的实验同样要能读到 digest（只挂在审计上 ⇒
+    缺审计就把 digest 一起遮蔽）。行不在 / spec 缺 / digest 未声明 ⇒ 保持 `None`
+    （旧行与非 authored 实验都是这一形态）—— **不猜**，不回填镜像或别的摘要。
+    """
+    store = deps.experiment_store
+    if store is None:
+        return
+    try:
+        run = store.get_run(experiment.experiment_run_id)
+    except Exception:  # noqa: BLE001 - 实验行不在（只有证据）⇒ 读面如实缺席
+        return
+    spec = getattr(run, "spec", None)
+    digest = getattr(spec, "code_digest", None) if spec is not None else None
+    experiment.code_digest = None if digest is None else str(digest)
+
+
 def _metrics_for(deps: ApiDeps, artifact_id: str) -> dict[str, object]:
     """artifact 内容寻址读取 metrics（若可取；缺失/非 JSON 按不可得处理）。"""
     if deps.artifacts is None:
@@ -118,6 +137,8 @@ async def run_experiments(run_id: str, request: Request) -> ExperimentViewDto:
             if metrics:
                 experiment.metrics = {**experiment.metrics, **metrics}
         _apply_audit(deps, experiment)
+        # GOAL-20261201-121 EC-02：digest 与审计**互不遮蔽**（各自独立投影）。
+        _apply_code_digest(deps, experiment)
     return ExperimentViewDto(
         experiments=experiments,
         reproduction_note=reproduction_note(experiments),
@@ -202,6 +223,8 @@ async def project_experiments(project_id: str, request: Request) -> ProjectExper
     for run in _project_runs(deps, project_id):
         for experiment in _experiments_of_run(deps.ledger, run.id.value):
             _enrich_metrics(deps, experiment)
+            # GOAL-20261201-121 EC-02：项目行也要带 digest（镜像字段，两处同源）。
+            _apply_code_digest(deps, experiment)
             rows.append(ExperimentRunRowDto(run_id=run.id.value, **experiment.model_dump()))
     return ProjectExperimentsViewDto(experiments=rows, reproduction_note=REPRODUCTION_NOTE)
 

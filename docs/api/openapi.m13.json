@@ -2475,6 +2475,17 @@
             ],
             "title": "Audit Verified"
           },
+          "code_digest": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code Digest"
+          },
           "environment_digest": {
             "anyOf": [
               {
@@ -2528,6 +2539,17 @@
             },
             "title": "Artifact Ids",
             "type": "array"
+          },
+          "code_digest": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code Digest"
           },
           "environment_digest": {
             "anyOf": [

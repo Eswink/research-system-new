@@ -47,6 +47,7 @@ const EXPERIMENTS = {
       artifact_ids: ["task-1:stdout.txt", "task-1:result.json"],
       image_digest: null,
       environment_digest: null,
+      code_digest: null,
       metrics: {},
       reproduction_available: false,
     },

@@ -1288,6 +1288,8 @@ export interface ExperimentRunDto {
   artifact_ids: string[];
   image_digest: string | null;
   environment_digest: string | null;
+  /** 本次实验要跑的代码正文摘要（`sha256:…`）；旧行 / 非 authored 实验为 null */
+  code_digest: string | null;
   metrics: Record<string, unknown>;
   /** 审计在场（GOAL-035 EC-02 起由 run 路径在实验终态产出并落库） */
   reproduction_available: boolean;

@@ -20,7 +20,8 @@ from pathlib import Path
 from typing import Any
 
 from services.api.dto.artifacts import ArtifactDto
-from services.api.dto.inspection import ReviewFindingDto
+from services.api.dto.experiments import ExperimentRunRowDto
+from services.api.dto.inspection import ExperimentRunDto, ReviewFindingDto
 
 _ROOT = Path(__file__).resolve().parents[2]
 
@@ -123,6 +124,9 @@ def test_the_openapi_snapshot_declares_both_fields() -> None:
     assert "phases" in schemas["RunDetailDto"]["properties"]
     assert "iterations" in schemas["PhaseProgressDto"]["properties"]
     assert "loop_budget" in schemas["RunDetailDto"]["properties"]
+    # GOAL-20261201-121 EC-02：实验读面两处都披露代码正文摘要。
+    assert "code_digest" in schemas["ExperimentRunDto"]["properties"]
+    assert "code_digest" in schemas["ExperimentRunRowDto"]["properties"]
 
 
 def test_the_typescript_types_declare_both_fields() -> None:
@@ -134,3 +138,31 @@ def test_the_typescript_types_declare_both_fields() -> None:
     assert "iterations: number[];" in text
     assert "loop_budget: LoopBudgetDto | null;" in text
     assert "export interface EditorialDecisionDto" in text
+    # GOAL-20261201-121 EC-02：行 DTO 继承主 DTO ⇒ 一处声明两处可用。
+    assert "code_digest: string | null;" in text
+
+
+def test_both_experiment_read_faces_declare_the_code_digest() -> None:
+    """EC-02：**主读面**与项目行镜像都必须有 `code_digest`，缺省 `None`（旧行不猜）。"""
+    main = ExperimentRunDto.model_fields
+    row = ExperimentRunRowDto.model_fields
+    assert "code_digest" in main, "ExperimentRunDto 必须披露代码正文摘要（主读面）"
+    assert "code_digest" in row, "ExperimentRunRowDto 是镜像，漏它 ⇒ 项目行静默丢字段"
+    assert main["code_digest"].default is None
+    assert row["code_digest"].default is None
+
+
+def test_the_experiment_router_projects_the_code_digest_not_only_through_the_audit() -> None:
+    """投影真的接了，且**不经审计**：`_apply_code_digest` 是独立的第二处。"""
+    source = _ROOT.joinpath("services/api/routers/experiments.py").read_bytes().decode("utf-8")
+    assert "experiment.code_digest = None if digest is None else str(digest)" in source
+    # 两个循环各自调用（run 读面 + 项目行）；只挂 `_apply_audit` 的形态会被数出来。
+    assert source.count("_apply_code_digest(deps, experiment)") == 2
+    assert "_apply_audit(deps, experiment)" in source
+
+
+def test_the_project_row_carries_the_digest_without_being_dropped() -> None:
+    """行构造不丢字段：`ExperimentRunDto.model_dump()` 原样进 `ExperimentRunRowDto`。"""
+    experiment = ExperimentRunDto(experiment_run_id="exp-1", code_digest="sha256:" + "a" * 64)
+    row = ExperimentRunRowDto(run_id="run-1", **experiment.model_dump())
+    assert row.code_digest == "sha256:" + "a" * 64

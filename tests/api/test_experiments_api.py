@@ -17,7 +17,9 @@ from packages.domain.evidence import (
 )
 
 
-def _seed_experiment_truth(client: TestClient, run_id: str) -> None:
+def _seed_experiment_truth(
+    client: TestClient, run_id: str, experiment_run_id: str = "exp-run-1"
+) -> None:
     deps = cast(Any, client.app).state.deps
     ledger = deps.ledger
     ledger.register_source(
@@ -33,7 +35,7 @@ def _seed_experiment_truth(client: TestClient, run_id: str) -> None:
             source_ref=f"paper://experiment-{run_id}",
             content_digest="sha256:" + "b" * 64,
             run_id=run_id,
-            experiment_run_id="exp-run-1",
+            experiment_run_id=experiment_run_id,
             artifact_id=f"{run_id}:experiment_result.json",
             image_digest="sha256:" + "c" * 64,
             environment_digest="sha256:" + "d" * 64,
@@ -88,6 +90,72 @@ def test_experiment_view_isolated_per_run(client: TestClient) -> None:
     assert payload_a["experiments"] == []
     payload_b = client.get(f"/runs/{run_b}/experiments").json()
     assert len(payload_b["experiments"]) == 1
+
+
+def _save_run_with_script(
+    client: TestClient, experiment_run_id: str, script: str, *, with_digest: bool = True
+) -> str:
+    """把一条实验行落进 FakeExperimentStore；`code_digest` = 正文 `sha256`（或未声明）。"""
+    from adapters.fakes.experiment_store import FakeExperimentStore
+    from packages.domain.core import ID, Digest
+    from packages.domain.experiments import ExperimentRun, ExperimentRunSpec
+
+    deps = cast(Any, client.app).state.deps
+    store = deps.experiment_store
+    if store is None:
+        store = FakeExperimentStore()
+        deps.experiment_store = store
+    store.save_run(
+        ExperimentRun(
+            id=ID(experiment_run_id),
+            plan_id=ID.generate(),
+            spec=ExperimentRunSpec(
+                input_digest=Digest.of_bytes(b"input"),
+                code_digest=Digest.of_bytes(script.encode()) if with_digest else None,
+            ),
+            state="SUCCEEDED",
+        )
+    )
+    return experiment_run_id
+
+
+def test_the_read_face_carries_the_code_digest_equal_to_the_script_sha256(
+    client: TestClient,
+) -> None:
+    """GOAL-121 EC-02：主读面与项目行的 `code_digest` 都是脚本正文的 `sha256`。"""
+    import hashlib
+
+    from packages.domain.core import ID
+    from packages.domain.run import ResearchRun
+
+    deps = cast(Any, client.app).state.deps
+    run_id = str(ID.generate().value)
+    experiment_run_id = str(ID.generate().value)
+    deps.run_registry[run_id] = ResearchRun(id=ID(run_id), project_id="p", protocol_id="proto")
+    _seed_experiment_truth(client, run_id, experiment_run_id)
+    script = "print('hello from the authored script')\n"
+    _save_run_with_script(client, experiment_run_id, script)
+    expected = f"sha256:{hashlib.sha256(script.encode()).hexdigest()}"
+    experiment = client.get(f"/runs/{run_id}/experiments").json()["experiments"][0]
+    assert experiment["code_digest"] == expected
+    row = client.get("/projects/p/experiments").json()["experiments"][0]
+    assert row["code_digest"] == expected
+
+
+def test_a_run_without_a_declared_digest_reads_none_not_a_guess(client: TestClient) -> None:
+    """反证臂：旧行 / 非 authored 实验没有 `code_digest` ⇒ 读面 `None`（不拿别的摘要顶）。"""
+    from packages.domain.core import ID
+    from packages.domain.run import ResearchRun
+
+    deps = cast(Any, client.app).state.deps
+    run_id = str(ID.generate().value)
+    experiment_run_id = str(ID.generate().value)
+    deps.run_registry[run_id] = ResearchRun(id=ID(run_id), project_id="p", protocol_id="proto")
+    _seed_experiment_truth(client, run_id, experiment_run_id)
+    _save_run_with_script(client, experiment_run_id, "ignored\n", with_digest=False)
+    experiment = client.get(f"/runs/{run_id}/experiments").json()["experiments"][0]
+    assert experiment["code_digest"] is None
+    assert client.get("/projects/p/experiments").json()["experiments"][0]["code_digest"] is None
 
 
 # ── WP-E：项目级视图 + 计划预注册/归档 ─────────────────────────────────────
