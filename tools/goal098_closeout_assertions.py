@@ -212,8 +212,10 @@ def _selection_verdicts(root: Path, toolbox: Any) -> list[Any]:
         ),
         verdict(
             "ec03-the-runner-calls-the-selector",
-            "plan_selected_script(assembly, task" in support,
-            f"{SUPPORT} 的派发体必须调用选择面",
+            # GOAL-120 EC-04：解析点移到 `experiment_script_resolution`（support 守 450 行）。
+            "plan_selected_script(assembly, task"
+            in support + _text(root, "services/api/experiment_script_resolution.py"),
+            f"{SUPPORT} / experiment_script_resolution 的派发体必须调用选择面",
         ),
         verdict(
             "ec03-the-contract-tells-the-model-the-closed-set",

@@ -141,7 +141,9 @@ def _ec02_verdicts(root: Path, toolbox: Any) -> list[Any]:
         toolbox.verdict("ec02-outcome-carries-audit", "audit:" in _text(root, EXPERIMENT_TYPES)),
         toolbox.verdict(
             "ec02-audit-persisted-with-the-experiment",
-            "save_audit(outcome.audit)" in _text(root, EXPERIMENT_SUPPORT),
+            # GOAL-120 EC-04：落库动作移到 `experiment_results.py`（`experiment_support` 守
+            # 450 行门）；判据的**性质**不变：执行完必须把审计写进实验存储。
+            "save_audit(outcome.audit)" in _text(root, "services/api/experiment_results.py"),
         ),
         toolbox.verdict(
             "ec02-read-face-recomputes", _has_def(root, EXPERIMENTS_ROUTER, "_apply_audit")

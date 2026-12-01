@@ -143,7 +143,8 @@ def _ec01_verdicts(toolbox: Any, root: Path) -> list[Any]:
     return [
         toolbox.verdict(
             "ec01-protocol-declares-the-report-back-edge",
-            edges == [{"when": "gate_rejected", "goto": "manuscript", "max_iterations": 2}],
+            # GOAL-20261201-120 EC-09：默认回边上限 2 → 3（依据 GOAL-119 同源 A/B）。
+            edges == [{"when": "gate_rejected", "goto": "manuscript", "max_iterations": 3}],
             f"on_result={edges}",
         ),
         toolbox.verdict(

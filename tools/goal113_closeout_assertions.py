@@ -135,12 +135,12 @@ def _declaration_verdicts(root: Path, toolbox: Any) -> list[Any]:
     editorial = contracts.get("editorial_decision")
     verdicts: list[Any] = [
         # GOAL-20261125-117：EC-03 +1（审计）、EC-04 +5（分析）、EC-08 +3（假设三相）
-        # ⇒ 34 → 43（既有 34 份逐字未动）。断言的**性质**不变：合约总数仍是被钉住的常数，
-        # 任何新增都必须改这里（而不是被静默接受）。
+        # ⇒ 34 → 43；GOAL-20261201-120 EC-04：+3（authored 计划 / authored 执行 / 执行探针）
+        # ⇒ 46。断言的**性质**不变：合约总数仍是被钉住的常数，任何新增都必须改这里。
         toolbox.verdict(
-            "contracts-load-forty-three",
-            len(contracts) == 43,
-            f"合约总数应 43（既有 34 + 审计 1 + 分析 5 + 假设 3），实测 {len(contracts)}",
+            "contracts-load-forty-six",
+            len(contracts) == 46,
+            f"合约总数应 46（43 + authored 2 + 执行探针 1），实测 {len(contracts)}",
         ),
         toolbox.verdict(
             "manuscript-declares-project-tier",
