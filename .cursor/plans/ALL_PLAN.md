@@ -5,7 +5,7 @@
 ## Active
 
 |  | Plan | Status |
-| [ ] | [PLAN-20261130-124](tasks/PLAN-20261130-124-loop-reading-integrity.md) | IN_PROGRESS |
+| [x] | [PLAN-20261130-124](tasks/PLAN-20261130-124-loop-reading-integrity.md) | DONE |
 | [x] | [PLAN-20261129-123](tasks/PLAN-20261129-123-nested-research-loops.md) | DONE |
 | [x] | [PLAN-20261104-106](tasks/PLAN-20261104-106-zcode-skill-distillation-and-explicit-invocation.md) | DONE |
 | [x] | [PLAN-20261111-108](tasks/PLAN-20261111-108-relay-swap-and-reliability.md) | DONE |

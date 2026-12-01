@@ -146,7 +146,8 @@ escalation_triggers:
   - 两臂无法在同一 tier 上跑完（免费模型下线且无等价替代）
 child_plans:
   - .cursor/plans/tasks/PLAN-20261130-124-loop-reading-integrity.md
-memory_entries: []
+memory_entries:
+  - MEM-20261201-246
 ---
 
 # GOAL-20261130-119 — 回路的读数可信
@@ -240,7 +241,7 @@ EC 表见 frontmatter `exit_criteria`。设计背景见 `docs/architecture/NESTE
 | 5 | PLAN-20261130-124（WP-E、WP-G、WP-H） | `f52ea7db`、`34cf8562`（record-only：GOAL-118 记录修复） | `pytest tests/api/test_iteration_audit_is_readable.py tests/application/run_orchestration/test_back_edge_execution.py -q` ⇒ 14 passed；按压（删 ledger 登记）恰 2 红；`tests/application tests/api` ⇒ 2669 passed / 5 skipped；`tests/loaders/test_free_model_only_policy.py tests/contracts/test_direction_to_report_v2_independence.py` ⇒ 56 passed / 1 skipped；`tests/tooling/test_tooling_scripts_meet_product_gates.py` ⇒ 8 passed（新脚本 444 行 ≤450、函数 ≤50）；ruff / format / mypy 绿 | —（未推送；批次收口统一推送） | — | **EC-05 机制成立**（审计经 ledger 登记 ⇒ 读面可见；脚本已移入 `tools/goal119_completion_ab.py` 并登记 `IN_SCOPE`；`failure_category` 先认 `VALIDATION_FAILURE` 签名）；**EC-07 除「两臂 tier 冻结进证据」外完成**；**EC-08 PASS**（W-4 部分缓解、两条 cycle 日志移出残余节；台账结论按用户拍板记为真全绿）。真 run 取证随诊断 run | cycle 6 = 诊断 live run（EC-02/03/04/05 真 run 取证）→ EC-06 两臂 15+15 |
 | 6 | PLAN-20261130-124（tier 处置 + 诊断） | `6ffb9a3a`、`7d469c72`、`869c0990`（record-only） | `pytest tests/loaders tests/contracts/test_direction_to_report_v2_independence.py tests/contracts/test_direction_to_report_v2_novelty.py tests/tooling/test_closeout_verifiers_run_their_own_assertions.py tests/tooling/test_tooling_scripts_meet_product_gates.py` ⇒ 64 passed / 1 skipped；`tests/application tests/api tests/contracts tests/loaders tests/domain tests/adapters tests/tooling tests/architecture` ⇒ 6886 passed / 82 skipped；新 tier 诊断 run `9265e88b…` 十二相 SUCCEEDED（2 条审计零悬空，muse 作创新点作者正常） | —（未推送；批次收口统一推送） | — | **tier 失效已处置**：上游下线 `hy4-flash-free` / `hungerg-free`（410）；用户拍板解禁 `deepseek-v4.1-flash` / `muse-spark-1.3-contributor`；判据改「零价 ∪ 两个显式授权」；旧臂 A 作废（`W-17`） | cycle 7 = 两臂 15+15 重跑 |
 | 7 | PLAN-20261130-124（A/B + EC-04 重算） | 采集器 `f52ea7db`；证据 `GOAL-20261130-119-ab-iter{2,3}.json` | 两臂同 HEAD `869c0990`、同 tier、同 `declared_order`、`retmax=20`：**臂 A 7/15 = 0.466667**、**臂 B 14/15 = 0.933333**；26 条审计零悬空；EC-04 重算：新 tier 1 次引用类拒绝 `[18]` == 重算 `[18]`（retired tier 9 次归档） | —（未推送；批次收口统一推送） | — | **EC-06 PASS**（读数 +7 次，n=15/臂，不宣称稳定率）；两臂各有 1 次 `POST /runs` 422（`W-18`）；新 tier 拒绝签名以数字禁例 / 评审点 `-` / 重问耗尽为主（`W-19`） | cycle 8 = 收口 |
-| 8 | PLAN-20261130-124（收口） | `d818a7c4`（验证器 + 两处注册）；record-only 记录提交见「CI 台账」 | 本地验证：`pytest` 记录面判据 + **全量 m0 + witness**（23/23）+ `verify_goal119_closeout.py` ⇒ 0 FAIL；两树判词 sha256 相同（本地） | 批次 push 后回填（见「CI 台账」） | — | **EC-09** 的本地面全绿；只差批次 push 的 CI 八 job 终态与台账回填 | 无（GOAL 收口） |
+| 8 | PLAN-20261130-124（收口） | `d818a7c4`（验证器 + 两处注册）、`5e61861b`（注释压回 100 列）；record-only 记录提交见「CI 台账」 | 本地验证：`pytest` 记录面判据 + **全量 m0 + witness**（23/23）+ `verify_goal119_closeout.py` ⇒ 0 FAIL；两树判词 sha256 相同（本地） | 批次 push 后回填（见「CI 台账」） | — | **EC-09** 的本地面全绿；只差批次 push 的 CI 八 job 终态与台账回填 | 无（GOAL 收口） |
 
 ## 状态历史
 
@@ -342,3 +343,4 @@ EC 表见 frontmatter `exit_criteria`。设计背景见 `docs/architecture/NESTE
 | `7d469c72` | —（未推送；批次收口统一推送） | — | 规模门拆分：`report_failure.py` + 审计 claim 登记拆分 |
 | `869c0990` | —（record-only：只改 `.cursor/`，不欠台账） | — | tier 决策记录（`W-17`） |
 | `d818a7c4` | —（未推送；批次收口统一推送） | — | EC-09：收口验证器 + 断言集 + `IN_SCOPE` / `_VERIFIERS` 注册 |
+| `5e61861b` | —（未推送；批次收口统一推送） | — | 产品 lint：`IN_SCOPE` 注释压回 100 列 |

@@ -10,7 +10,8 @@ owners:
   - root-agent
 subagent_parallel_limit: 3
 latest_recheck: .cursor/plans/rechecks/RECHECK-20261130-119-loop-reading-integrity.md
-memory_entries: []
+memory_entries:
+  - MEM-20261201-246
 ---
 
 # PLAN-20261130-124
@@ -181,7 +182,7 @@ uv run --frozen --no-sync python -B tools/two_tree_recheck.py \
 | EV-05 | EC-05 | test | 采集器 fixture + `IN_SCOPE` | 读面可见（3 passed；删登记 ⇒ 2 红）；`tools/goal119_completion_ab.py` 444 行；`VALIDATION_FAILURE` 签名先认 |
 | EV-06 | EC-06 | live | `evidence/GOAL-20261130-119-ab-iter{2,3}.json` | 同 HEAD `869c0990` / 同 tier / 同序 / retmax=20 / 分母 15：**7/15 vs 14/15** |
 | EV-07 | EC-07 | test | 免费集合 + 独立性 + live 常量 | `56 passed / 1 skipped`；live 常量 `{beam, iceman}`；两臂 `model_tier` 逐字相同；tier 变更（`W-17`）经用户拍板 |
-| EV-08 | EC-08 | doc | GOAL-118 三处修复 | 待填 |
+| EV-08 | EC-08 | doc | GOAL-118 三处修复 | `W-4` 部分缓解 / 两条 cycle 日志移出残余节 / 台账 25 行真全绿（`W-16`） |
 | EV-09 | EC-09 | verifier | `tools/verify_goal119_closeout.py` | 本地 0 FAIL（收口批次后复跑） |
 
 ## 验收条件

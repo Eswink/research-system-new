@@ -44,6 +44,8 @@ verify_paths:
 - 硬约束（两向闭合 / `REVIEW_SCORE >= 0.8` / `panel_rejection()` / `NOT_JUDGED` 五项 /
   `AUTHORED_ALLOWED_BY_DEFAULT` / 无新域实体与 migration）逐字未动。
 
+## 检查结果
+
 ## EC 逐条
 
 | EC | 判据 | 真 run / 证据 | 结论 |
