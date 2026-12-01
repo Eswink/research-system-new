@@ -1,0 +1,302 @@
+{
+  "schema": "goal119-ec04-recompute-v1",
+  "goal": "GOAL-20261130-119",
+  "criterion": "EC-04",
+  "definition": "for every iteration_audit whose verdict names orphan citations, recompute the orphan numbers from the persisted document version rejected at that iteration (supersedes chain index = audit.iteration - 2) and compare them with the numbers printed in the audit's verdict_text; equal means the verdict is reproducible",
+  "checked": [
+    {
+      "run_id": "547adc7f-e08a-4a73-8c64-a2dd7bb54064",
+      "audit_id": "547adc7f-e08a-4a73-8c64-a2dd7bb54064:iteration_audit:report:3",
+      "document": "revision",
+      "verdict_numbers": [],
+      "recomputed_orphans": [],
+      "applicable": false,
+      "version_index": 1,
+      "versions": 3,
+      "equal": false
+    },
+    {
+      "run_id": "547adc7f-e08a-4a73-8c64-a2dd7bb54064",
+      "audit_id": "547adc7f-e08a-4a73-8c64-a2dd7bb54064:iteration_audit:report:2",
+      "document": "revision",
+      "verdict_numbers": [],
+      "recomputed_orphans": [],
+      "applicable": false,
+      "version_index": 0,
+      "versions": 3,
+      "equal": false
+    },
+    {
+      "run_id": "cac9e861-ec90-4156-be60-34a3124f69e3",
+      "audit_id": "cac9e861-ec90-4156-be60-34a3124f69e3:iteration_audit:report:3",
+      "document": "revision",
+      "verdict_numbers": [],
+      "recomputed_orphans": [],
+      "applicable": false,
+      "version_index": 1,
+      "versions": 3,
+      "equal": false
+    },
+    {
+      "run_id": "cac9e861-ec90-4156-be60-34a3124f69e3",
+      "audit_id": "cac9e861-ec90-4156-be60-34a3124f69e3:iteration_audit:report:2",
+      "document": "manuscript",
+      "verdict_numbers": [],
+      "recomputed_orphans": [],
+      "applicable": false,
+      "version_index": 0,
+      "versions": 3,
+      "equal": false
+    },
+    {
+      "run_id": "d00f4bde-34d5-4d01-bd94-a49b2213fe0c",
+      "audit_id": "d00f4bde-34d5-4d01-bd94-a49b2213fe0c:iteration_audit:report:3",
+      "document": "revision",
+      "verdict_numbers": [],
+      "recomputed_orphans": [],
+      "applicable": false,
+      "version_index": 1,
+      "versions": 3,
+      "equal": false
+    },
+    {
+      "run_id": "d00f4bde-34d5-4d01-bd94-a49b2213fe0c",
+      "audit_id": "d00f4bde-34d5-4d01-bd94-a49b2213fe0c:iteration_audit:report:2",
+      "document": "revision",
+      "verdict_numbers": [],
+      "recomputed_orphans": [],
+      "applicable": false,
+      "version_index": 0,
+      "versions": 3,
+      "equal": false
+    },
+    {
+      "run_id": "0bfc7103-f121-429e-aef7-85e150d59ac3",
+      "audit_id": "0bfc7103-f121-429e-aef7-85e150d59ac3:iteration_audit:report:3",
+      "document": "revision",
+      "verdict_numbers": [],
+      "recomputed_orphans": [],
+      "applicable": false,
+      "version_index": 1,
+      "versions": 3,
+      "equal": false
+    },
+    {
+      "run_id": "0bfc7103-f121-429e-aef7-85e150d59ac3",
+      "audit_id": "0bfc7103-f121-429e-aef7-85e150d59ac3:iteration_audit:report:2",
+      "document": "revision",
+      "verdict_numbers": [],
+      "recomputed_orphans": [],
+      "applicable": false,
+      "version_index": 0,
+      "versions": 3,
+      "equal": false
+    },
+    {
+      "run_id": "c839377c-eadd-41a3-b4e2-f5224feb374d",
+      "audit_id": "c839377c-eadd-41a3-b4e2-f5224feb374d:iteration_audit:report:3",
+      "document": "revision",
+      "verdict_numbers": [],
+      "recomputed_orphans": [],
+      "applicable": false,
+      "version_index": 1,
+      "versions": 2,
+      "equal": false
+    },
+    {
+      "run_id": "c839377c-eadd-41a3-b4e2-f5224feb374d",
+      "audit_id": "c839377c-eadd-41a3-b4e2-f5224feb374d:iteration_audit:report:2",
+      "document": "revision",
+      "verdict_numbers": [],
+      "recomputed_orphans": [],
+      "applicable": false,
+      "version_index": 0,
+      "versions": 2,
+      "equal": false
+    },
+    {
+      "run_id": "994950a7-d551-47ec-a858-b3f350a0bfc3",
+      "audit_id": "994950a7-d551-47ec-a858-b3f350a0bfc3:iteration_audit:report:2",
+      "document": "revision",
+      "verdict_numbers": [],
+      "recomputed_orphans": [],
+      "applicable": false,
+      "version_index": 0,
+      "versions": 2,
+      "equal": false
+    },
+    {
+      "run_id": "5b37fff9-306b-4231-8bd2-a7866f3fb199",
+      "audit_id": "5b37fff9-306b-4231-8bd2-a7866f3fb199:iteration_audit:report:2",
+      "document": "manuscript",
+      "verdict_numbers": [],
+      "recomputed_orphans": [],
+      "applicable": false,
+      "version_index": 0,
+      "versions": 2,
+      "equal": false
+    },
+    {
+      "run_id": "3dfebd93-8762-4cb3-b61b-bcc6feb294ae",
+      "audit_id": "3dfebd93-8762-4cb3-b61b-bcc6feb294ae:iteration_audit:report:4",
+      "document": "manuscript",
+      "verdict_numbers": [],
+      "recomputed_orphans": [],
+      "applicable": false,
+      "version_index": 2,
+      "versions": 4,
+      "equal": false
+    },
+    {
+      "run_id": "3dfebd93-8762-4cb3-b61b-bcc6feb294ae",
+      "audit_id": "3dfebd93-8762-4cb3-b61b-bcc6feb294ae:iteration_audit:report:3",
+      "document": "revision",
+      "verdict_numbers": [],
+      "recomputed_orphans": [],
+      "applicable": false,
+      "version_index": 1,
+      "versions": 4,
+      "equal": false
+    },
+    {
+      "run_id": "3dfebd93-8762-4cb3-b61b-bcc6feb294ae",
+      "audit_id": "3dfebd93-8762-4cb3-b61b-bcc6feb294ae:iteration_audit:report:2",
+      "document": "revision",
+      "verdict_numbers": [],
+      "recomputed_orphans": [],
+      "applicable": false,
+      "version_index": 0,
+      "versions": 4,
+      "equal": false
+    },
+    {
+      "run_id": "d8ed435c-34a9-4c75-8ef6-356d8acf2fbc",
+      "audit_id": "d8ed435c-34a9-4c75-8ef6-356d8acf2fbc:iteration_audit:report:3",
+      "document": "revision",
+      "verdict_numbers": [],
+      "recomputed_orphans": [],
+      "applicable": false,
+      "version_index": 1,
+      "versions": 3,
+      "equal": false
+    },
+    {
+      "run_id": "d8ed435c-34a9-4c75-8ef6-356d8acf2fbc",
+      "audit_id": "d8ed435c-34a9-4c75-8ef6-356d8acf2fbc:iteration_audit:report:2",
+      "document": "revision",
+      "verdict_numbers": [],
+      "recomputed_orphans": [],
+      "applicable": false,
+      "version_index": 0,
+      "versions": 3,
+      "equal": false
+    },
+    {
+      "run_id": "69a98154-9580-4a08-896d-8d642f390713",
+      "audit_id": "69a98154-9580-4a08-896d-8d642f390713:iteration_audit:report:4",
+      "document": "manuscript",
+      "verdict_numbers": [],
+      "recomputed_orphans": [],
+      "applicable": false,
+      "version_index": 2,
+      "versions": 4,
+      "equal": false
+    },
+    {
+      "run_id": "69a98154-9580-4a08-896d-8d642f390713",
+      "audit_id": "69a98154-9580-4a08-896d-8d642f390713:iteration_audit:report:3",
+      "document": "manuscript",
+      "verdict_numbers": [
+        18
+      ],
+      "recomputed_orphans": [
+        18
+      ],
+      "applicable": true,
+      "version_index": 1,
+      "versions": 4,
+      "equal": true
+    },
+    {
+      "run_id": "69a98154-9580-4a08-896d-8d642f390713",
+      "audit_id": "69a98154-9580-4a08-896d-8d642f390713:iteration_audit:report:2",
+      "document": "revision",
+      "verdict_numbers": [],
+      "recomputed_orphans": [],
+      "applicable": false,
+      "version_index": 0,
+      "versions": 4,
+      "equal": false
+    },
+    {
+      "run_id": "9bcb3057-0014-4a2e-a70c-65523dfdf4e1",
+      "audit_id": "9bcb3057-0014-4a2e-a70c-65523dfdf4e1:iteration_audit:report:4",
+      "document": "manuscript",
+      "verdict_numbers": [],
+      "recomputed_orphans": [],
+      "applicable": false,
+      "version_index": 2,
+      "versions": 4,
+      "equal": false
+    },
+    {
+      "run_id": "9bcb3057-0014-4a2e-a70c-65523dfdf4e1",
+      "audit_id": "9bcb3057-0014-4a2e-a70c-65523dfdf4e1:iteration_audit:report:3",
+      "document": "revision",
+      "verdict_numbers": [],
+      "recomputed_orphans": [],
+      "applicable": false,
+      "version_index": 1,
+      "versions": 4,
+      "equal": false
+    },
+    {
+      "run_id": "9bcb3057-0014-4a2e-a70c-65523dfdf4e1",
+      "audit_id": "9bcb3057-0014-4a2e-a70c-65523dfdf4e1:iteration_audit:report:2",
+      "document": "manuscript",
+      "verdict_numbers": [],
+      "recomputed_orphans": [],
+      "applicable": false,
+      "version_index": 0,
+      "versions": 4,
+      "equal": false
+    },
+    {
+      "run_id": "f3965d40-c999-43c9-9a31-0056af866ff8",
+      "audit_id": "f3965d40-c999-43c9-9a31-0056af866ff8:iteration_audit:report:4",
+      "document": "revision",
+      "verdict_numbers": [],
+      "recomputed_orphans": [],
+      "applicable": false,
+      "version_index": 2,
+      "versions": 4,
+      "equal": false
+    },
+    {
+      "run_id": "f3965d40-c999-43c9-9a31-0056af866ff8",
+      "audit_id": "f3965d40-c999-43c9-9a31-0056af866ff8:iteration_audit:report:3",
+      "document": "manuscript",
+      "verdict_numbers": [],
+      "recomputed_orphans": [],
+      "applicable": false,
+      "version_index": 1,
+      "versions": 4,
+      "equal": false
+    },
+    {
+      "run_id": "f3965d40-c999-43c9-9a31-0056af866ff8",
+      "audit_id": "f3965d40-c999-43c9-9a31-0056af866ff8:iteration_audit:report:2",
+      "document": "revision",
+      "verdict_numbers": [],
+      "recomputed_orphans": [],
+      "applicable": false,
+      "version_index": 0,
+      "versions": 4,
+      "equal": false
+    }
+  ],
+  "citation_checks": 1,
+  "revision_checked": 0,
+  "all_equal": true,
+  "revision_all_equal": false
+}

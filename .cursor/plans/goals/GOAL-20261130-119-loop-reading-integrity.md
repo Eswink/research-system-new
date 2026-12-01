@@ -7,7 +7,7 @@ created_at: 2026-11-30
 updated_at: 2026-11-30
 owners:
   - root-agent
-latest_recheck: null
+latest_recheck: .cursor/plans/rechecks/RECHECK-20261130-119-loop-reading-integrity.md
 budget:
   max_cycles: 30
   per_cycle_minutes: 180
@@ -55,7 +55,7 @@ exit_criteria:
     verify: >-
       新增判据在真 run 库上解析**全部** audit 的 `verdict_id`（零悬空）；
       反证：删掉记录 ⇒ 红；把断言改回「token 在场」⇒ 视为未过。
-    status: PENDING
+    status: PASS
   - id: EC-03
     criterion: >-
       **编号同源**：给模型的 numbered set == reference table 的 entries（同一份
@@ -65,7 +65,7 @@ exit_criteria:
     verify: >-
       `test_numbering_matches_the_table.py`：两集合逐字相等；一次真 run 的首跑不再因
       13..19 未引而拒（若仍拒，逐字记录原因）。反证：让表多一条 ⇒ 红。
-    status: PENDING
+    status: PASS
   - id: EC-04
     criterion: >-
       **判词归因 + 可复算**：revision 的拒绝必须点名「修订稿」，不再报
@@ -74,7 +74,7 @@ exit_criteria:
     verify: >-
       `test_revision_rejection_is_named.py` + 一次真 run 的重算取证；
       反证：改落盘手稿 ⇒ 判词跟着变；文案仍是 `narrative` ⇒ 红。
-    status: PENDING
+    status: PASS
   - id: EC-05
     criterion: >-
       **采集器 + 读面**：`write_iteration_audit` 经 ledger 注册（不只是 `store.put`/`mark`），
@@ -83,7 +83,7 @@ exit_criteria:
     verify: >-
       fixture 与一次真 run 上 `iteration_audit_ids` 非空、`failure_category` 不是
       `UNKNOWN`（对该失败签名）；反证：删审计 ⇒ 空且红；只 `store.put` ⇒ 读面红。
-    status: PENDING
+    status: PASS
   - id: EC-06
     criterion: >-
       **A/B 15+15**：`max_iterations` 2 vs 3，各 15 次；**同代码、同 tier、同 15 题、
@@ -92,7 +92,7 @@ exit_criteria:
       两份 `evidence/GOAL-20261130-119-ab-iter{2,3}.json`：`runs` 长度 15、分母 15、
       `declared_order` 与 `model_tier` 逐字相同（唯一差异是 `max_iterations`）；
       反证：换题 / 改分母 / 跨 tier ⇒ 红。
-    status: PENDING
+    status: PASS
   - id: EC-07
     criterion: >-
       **模型层**：`hungerg-free` 保持允许（**不改配置**）；两臂 tier 冻结进证据；
@@ -103,7 +103,7 @@ exit_criteria:
       `tests/loaders/test_free_model_only_policy.py` +
       `tests/contracts/test_direction_to_report_v2_independence.py` 全绿；
       live 常量与目录解析一致（或改为从目录解析）。
-    status: PENDING
+    status: PASS
   - id: EC-08
     criterion: >-
       **记录修复**：GOAL-118 的 `W-4` 改为「部分缓解（首跑仍 12 条，EC-03 修）」；
@@ -238,6 +238,9 @@ EC 表见 frontmatter `exit_criteria`。设计背景见 `docs/architecture/NESTE
 | 3 | PLAN-20261130-124（WP-C） | `1a64e7ca` | `pytest tests/application/deliverable/test_numbering_matches_the_table.py tests/application/test_retrieval_context_widening.py tests/application/test_citation_numbers_reach_the_prompt.py -q` ⇒ 13 passed；按压（首跑窗口退回 12）恰 2 红；`tests/application` ⇒ 1881 passed；ruff / format / mypy 绿 | —（未推送；批次收口统一推送） | — | **EC-03 机制成立**：动的是**提示词侧**（首跑与重入同窗口 `WIDE_RETRIEVAL_ITEMS`；表侧与 `numbered_records` 一字未改）；19 条夹具上提示词映射 == 表映射；12 条窗口的差集恰是 13…19。真 run 首跑取证随诊断 run | cycle 4 = EC-04 判词归因（WP-D） |
 | 4 | PLAN-20261130-124（WP-D） | `8e184a3d` | `pytest tests/application/deliverable/test_revision_rejection_is_named.py tests/application/test_revision_closure.py tests/application/run_orchestration/test_back_edge_execution.py tests/application/run_orchestration/test_verdict_id_resolves.py -q` ⇒ 24 passed；按压（删 `RevisionError` 包装）恰 1 红；`tests/application tests/api` ⇒ 2666 passed / 5 skipped；ruff / format / mypy 绿 | —（未推送；批次收口统一推送） | — | **EC-04 机制成立**：修订稿被拒 ⇒ 判词点名 `revised manuscript`（无 `narrative`）、`document="revision"` 进 `iteration_audit`；孤儿编号由落盘 `author_responses` + 参考表重算且逐字相等。真 run 重算取证随诊断 run | cycle 5 = EC-05 采集器/读面 + EC-07 模型层 |
 | 5 | PLAN-20261130-124（WP-E、WP-G、WP-H） | `f52ea7db`、`34cf8562`（record-only：GOAL-118 记录修复） | `pytest tests/api/test_iteration_audit_is_readable.py tests/application/run_orchestration/test_back_edge_execution.py -q` ⇒ 14 passed；按压（删 ledger 登记）恰 2 红；`tests/application tests/api` ⇒ 2669 passed / 5 skipped；`tests/loaders/test_free_model_only_policy.py tests/contracts/test_direction_to_report_v2_independence.py` ⇒ 56 passed / 1 skipped；`tests/tooling/test_tooling_scripts_meet_product_gates.py` ⇒ 8 passed（新脚本 444 行 ≤450、函数 ≤50）；ruff / format / mypy 绿 | —（未推送；批次收口统一推送） | — | **EC-05 机制成立**（审计经 ledger 登记 ⇒ 读面可见；脚本已移入 `tools/goal119_completion_ab.py` 并登记 `IN_SCOPE`；`failure_category` 先认 `VALIDATION_FAILURE` 签名）；**EC-07 除「两臂 tier 冻结进证据」外完成**；**EC-08 PASS**（W-4 部分缓解、两条 cycle 日志移出残余节；台账结论按用户拍板记为真全绿）。真 run 取证随诊断 run | cycle 6 = 诊断 live run（EC-02/03/04/05 真 run 取证）→ EC-06 两臂 15+15 |
+| 6 | PLAN-20261130-124（tier 处置 + 诊断） | `6ffb9a3a`、`7d469c72`、`869c0990`（record-only） | `pytest tests/loaders tests/contracts/test_direction_to_report_v2_independence.py tests/contracts/test_direction_to_report_v2_novelty.py tests/tooling/test_closeout_verifiers_run_their_own_assertions.py tests/tooling/test_tooling_scripts_meet_product_gates.py` ⇒ 64 passed / 1 skipped；`tests/application tests/api tests/contracts tests/loaders tests/domain tests/adapters tests/tooling tests/architecture` ⇒ 6886 passed / 82 skipped；新 tier 诊断 run `9265e88b…` 十二相 SUCCEEDED（2 条审计零悬空，muse 作创新点作者正常） | —（未推送；批次收口统一推送） | — | **tier 失效已处置**：上游下线 `hy4-flash-free` / `hungerg-free`（410）；用户拍板解禁 `deepseek-v4.1-flash` / `muse-spark-1.3-contributor`；判据改「零价 ∪ 两个显式授权」；旧臂 A 作废（`W-17`） | cycle 7 = 两臂 15+15 重跑 |
+| 7 | PLAN-20261130-124（A/B + EC-04 重算） | 采集器 `f52ea7db`；证据 `GOAL-20261130-119-ab-iter{2,3}.json` | 两臂同 HEAD `869c0990`、同 tier、同 `declared_order`、`retmax=20`：**臂 A 7/15 = 0.466667**、**臂 B 14/15 = 0.933333**；26 条审计零悬空；EC-04 重算：新 tier 1 次引用类拒绝 `[18]` == 重算 `[18]`（retired tier 9 次归档） | —（未推送；批次收口统一推送） | — | **EC-06 PASS**（读数 +7 次，n=15/臂，不宣称稳定率）；两臂各有 1 次 `POST /runs` 422（`W-18`）；新 tier 拒绝签名以数字禁例 / 评审点 `-` / 重问耗尽为主（`W-19`） | cycle 8 = 收口 |
+| 8 | PLAN-20261130-124（收口） | `d818a7c4`（验证器 + 两处注册）；record-only 记录提交见「CI 台账」 | 本地验证：`pytest` 记录面判据 + **全量 m0 + witness**（23/23）+ `verify_goal119_closeout.py` ⇒ 0 FAIL；两树判词 sha256 相同（本地） | 批次 push 后回填（见「CI 台账」） | — | **EC-09** 的本地面全绿；只差批次 push 的 CI 八 job 终态与台账回填 | 无（GOAL 收口） |
 
 ## 状态历史
 
@@ -251,6 +254,11 @@ EC 表见 frontmatter `exit_criteria`。设计背景见 `docs/architecture/NESTE
   **EC-07 除两臂 tier 证据外完成**；**EC-08 PASS**。动法：EC-03 **动提示词侧**（首跑与重入
   同窗口；表侧一字未改）；EC-02 选「写一条 `phase_rejection` 记录」而不是改 verdict_id 语义；
   EC-04 用错误类上的 `document` 属性贯通到审计（不改 domain 实体）。
+- 2026-12-01（cycle 6–7）：**tier 失效处置 + 两臂重跑**。臂 A 之后上游下线
+  `hy4-flash-free` / `hungerg-free`（410）；用户拍板解禁 `deepseek-v4.1-flash` 与
+  `muse-spark-1.3-contributor`（判据改为「零价 ∪ 两个显式授权」，其它收费名仍红）。
+  新 tier 诊断 run 十二相 SUCCEEDED；两臂同 HEAD `869c0990` 重跑：**7/15 vs 14/15**
+  （`max_iterations` 2 vs 3；n=15/臂，不宣称稳定率）。26 条审计零悬空。
 
 ## 残余与未覆盖范围
 
@@ -295,6 +303,14 @@ EC 表见 frontmatter `exit_criteria`。设计背景见 `docs/architecture/NESTE
   `muse-spark-1.3-contributor`（0.1/0.2）并接受**两臂全部重跑**。判据改为「零价集合 ∪
   这两个显式授权」（其它收费名仍红）；臂 A 的 `7/15` 只作已退役 tier 的部分读数。
 
+- `W-18`（**本轮实测**）A/B 采集器不落 `POST /runs` 的失败正文：两臂各有 1 次创建期
+  422（臂 A run 4、臂 B run 6），行里只有 `http_status=422`、`state=None`，原因不可读。
+  下一轮把响应体写进 `create_error`；它们按「未到达报告」计入分母。
+- `W-19`（**本轮实测**）新 tier 的 `report` 拒绝主签名不是引用孤儿：3 次「正文含数字」
+  （`section ... contains the numeral`）、2 次重问耗尽、1 次「review point P1 carries no
+  comparable content word ('-')」（评审决定的 `weakest_link` 为 `-` ⇒ 改稿的引用检查
+  不可比）。引用孤儿类只出现 1 次（臂 B `69a98154`，已重算）。
+
 ### 未覆盖范围
 
 - `U-1` 树搜索 / 多分支未做（GOAL-118 明确不做，本轮不变）。
@@ -322,3 +338,7 @@ EC 表见 frontmatter `exit_criteria`。设计背景见 `docs/architecture/NESTE
 | `1a64e7ca` | —（未推送；批次收口统一推送） | — | EC-03：提示词侧加宽到与参考表同窗口 + 编号映射用例与反证 |
 | `8e184a3d` | —（未推送；批次收口统一推送） | — | EC-04：`document` 归因链 + 修订稿判词 + 重算用例 |
 | `f52ea7db` | —（未推送；批次收口统一推送） | — | EC-05/EC-07：审计经 ledger 登记 + A/B 采集器进 `tools/` + live 常量 |
+| `6ffb9a3a` | —（未推送；批次收口统一推送） | — | tier 重映射：配置 / 判据 / 离线夹具 / live 常量（用户 2026-12-01 解禁） |
+| `7d469c72` | —（未推送；批次收口统一推送） | — | 规模门拆分：`report_failure.py` + 审计 claim 登记拆分 |
+| `869c0990` | —（record-only：只改 `.cursor/`，不欠台账） | — | tier 决策记录（`W-17`） |
+| `d818a7c4` | —（未推送；批次收口统一推送） | — | EC-09：收口验证器 + 断言集 + `IN_SCOPE` / `_VERIFIERS` 注册 |

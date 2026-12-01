@@ -1,0 +1,1943 @@
+{
+  "schema": "goal119-ab-v1",
+  "goal": "GOAL-20261130-119",
+  "criterion": "EC-06",
+  "arm": {
+    "max_iterations": 3,
+    "protocol": "examples/protocols/direction_to_manuscript_v1.yaml",
+    "protocol_id": "direction_to_manuscript_v1_0_0",
+    "protocol_sha256": "sha256:491d45c3276f39d7b4b911c469ffd635e4dab68872b7c007c2ac34f5cd1ae837",
+    "arm_text_sha256": "sha256:b335ec7b9da444f214ee1c989bdfa2e33ea311a11b29009950d17fdf1ac6d069"
+  },
+  "code": {
+    "head": "869c0990ebd18e6099dbde432242a2efd7d07540",
+    "dirty_files": 0
+  },
+  "model_tier": {
+    "endpoint_id": "main",
+    "files": {
+      "endpoints": "sha256:ff42bcf974d45736fa4b86c23d81a49dfb17a2b583856509fb3758aa68d76581",
+      "models": "sha256:74aeee8565c87203f147ff83a8ab87cd3a00fa65ba9dc1a8eb7eb9284560a0c1",
+      "agents": "sha256:c997ca103e8d60b9a57b2cabde9b77913147cc58c20e2ab55f592f5fb936bd1e",
+      "team_templates": "sha256:70d6eedacfa3cad4c1c12e63b44337bcb15c697e3e7f9de3dc70bd514a6c3691"
+    },
+    "allow_models": [
+      "deepseek-v4.1-flash",
+      "muse-spark-1.3-contributor",
+      "beam-free",
+      "iceman-contributor-free"
+    ],
+    "agent_bindings": {
+      "director": {
+        "role": "research_director",
+        "binding": {
+          "type": "MODEL_PROFILE",
+          "value": "research_strong"
+        }
+      },
+      "domain_a": {
+        "role": "domain_researcher",
+        "binding": {
+          "type": "EXPLICIT_MODEL",
+          "value": "research_alpha"
+        }
+      },
+      "scout_a": {
+        "role": "literature_scout",
+        "binding": {
+          "type": "EXPLICIT_MODEL",
+          "value": "research_alpha"
+        }
+      },
+      "scout_b": {
+        "role": "literature_scout",
+        "binding": {
+          "type": "EXPLICIT_MODEL",
+          "value": "reviewer_gamma"
+        }
+      },
+      "engineer": {
+        "role": "experiment_engineer",
+        "binding": {
+          "type": "EXPLICIT_MODEL",
+          "value": "coding_beta"
+        }
+      },
+      "reviewer_a": {
+        "role": "scientific_reviewer",
+        "binding": {
+          "type": "MODEL_PROFILE",
+          "value": "critic_independent"
+        }
+      },
+      "reviewer_b": {
+        "role": "scientific_reviewer",
+        "binding": {
+          "type": "EXPLICIT_MODEL",
+          "value": "kimi_k2_6"
+        }
+      },
+      "novelty_a": {
+        "role": "novelty_reviewer",
+        "binding": {
+          "type": "EXPLICIT_MODEL",
+          "value": "novelty_review_model"
+        }
+      },
+      "novelty_writer": {
+        "role": "novelty_author",
+        "binding": {
+          "type": "EXPLICIT_MODEL",
+          "value": "novelty_author_model"
+        }
+      },
+      "provenance_auditor": {
+        "role": "reproducibility_auditor",
+        "binding": {
+          "type": "MODEL_PROFILE",
+          "value": "critic_independent"
+        }
+      },
+      "explorer": {
+        "role": "opportunity_explorer",
+        "binding": {
+          "type": "MODEL_PROFILE",
+          "value": "research_fast"
+        }
+      },
+      "methodologist": {
+        "role": "methodologist",
+        "binding": {
+          "type": "MODEL_PROFILE",
+          "value": "critic_independent"
+        }
+      },
+      "writer": {
+        "role": "research_writer",
+        "binding": {
+          "type": "MODEL_PROFILE",
+          "value": "research_strong"
+        }
+      },
+      "editor": {
+        "role": "scientific_editor",
+        "binding": {
+          "type": "EXPLICIT_MODEL",
+          "value": "scientific_editor_model"
+        }
+      }
+    }
+  },
+  "directions": [
+    {
+      "id": "D1",
+      "field": "computer-science",
+      "text": "retrieval augmentation for scientific hypothesis generation"
+    },
+    {
+      "id": "D2",
+      "field": "materials-science",
+      "text": "uncertainty calibration of machine-learned interatomic potentials"
+    },
+    {
+      "id": "D3",
+      "field": "bioinformatics",
+      "text": "batch effects in single-cell transcriptomics normalization"
+    }
+  ],
+  "repetitions_per_direction": 5,
+  "declared_order": [
+    {
+      "index": 1,
+      "direction_id": "D1",
+      "repetition": 1
+    },
+    {
+      "index": 2,
+      "direction_id": "D2",
+      "repetition": 1
+    },
+    {
+      "index": 3,
+      "direction_id": "D3",
+      "repetition": 1
+    },
+    {
+      "index": 4,
+      "direction_id": "D1",
+      "repetition": 2
+    },
+    {
+      "index": 5,
+      "direction_id": "D2",
+      "repetition": 2
+    },
+    {
+      "index": 6,
+      "direction_id": "D3",
+      "repetition": 2
+    },
+    {
+      "index": 7,
+      "direction_id": "D1",
+      "repetition": 3
+    },
+    {
+      "index": 8,
+      "direction_id": "D2",
+      "repetition": 3
+    },
+    {
+      "index": 9,
+      "direction_id": "D3",
+      "repetition": 3
+    },
+    {
+      "index": 10,
+      "direction_id": "D1",
+      "repetition": 4
+    },
+    {
+      "index": 11,
+      "direction_id": "D2",
+      "repetition": 4
+    },
+    {
+      "index": 12,
+      "direction_id": "D3",
+      "repetition": 4
+    },
+    {
+      "index": 13,
+      "direction_id": "D1",
+      "repetition": 5
+    },
+    {
+      "index": 14,
+      "direction_id": "D2",
+      "repetition": 5
+    },
+    {
+      "index": 15,
+      "direction_id": "D3",
+      "repetition": 5
+    }
+  ],
+  "definition": {
+    "reached_report": "terminal state is SUCCEEDED AND the run-level artifact '<run_id>:research_report.md' is readable with a non-empty body",
+    "reached_phase": "the last phase in PHASES whose state is SUCCEEDED (empty string when none)",
+    "failed_phase": "the first phase in PHASES whose state is FAILED or CANCELLED; when the terminal state is not SUCCEEDED and no phase reports failure, the phase right after reached_phase (recorded together with death_mode='no_failure_phase')",
+    "failure_category": "VALIDATION_FAILURE when a failure event carries a reference-closure / unusable-document signature; otherwise the first domain FailureCategory value found in the events; UNKNOWN when nothing names a cause (never guessed into a category)",
+    "arrival_rate": "sum(reached_report) / 15 — denominator fixed by the criterion, never adjusted"
+  },
+  "retmax": "20",
+  "runs": [
+    {
+      "index": 1,
+      "direction_id": "D1",
+      "direction": "retrieval augmentation for scientific hypothesis generation",
+      "field": "computer-science",
+      "repetition": 1,
+      "protocol_id": "direction_to_manuscript_v1_0_0",
+      "db_path": "data\\goal119-ab\\iter3\\run-01.db",
+      "started_at": "2026-12-01T05:55:35",
+      "state": "SUCCEEDED",
+      "reached_report": true,
+      "reached_phase": "audit",
+      "failed_phase": null,
+      "death_mode": null,
+      "failure_category": null,
+      "category_evidence": [],
+      "iteration_audit_ids": [],
+      "iteration_audits": [],
+      "dangling_verdict_ids": [],
+      "error": null,
+      "direction_status": 200,
+      "draft_status": 201,
+      "http_status": 200,
+      "run_id": "c311e5d1-6bef-47e2-a162-32172d9b74f6",
+      "resumes": [],
+      "report_length": 11082,
+      "phase_states": {
+        "question": "SUCCEEDED",
+        "retrieval": "SUCCEEDED",
+        "novelty": "SUCCEEDED",
+        "plan": "SUCCEEDED",
+        "experiment": "SUCCEEDED",
+        "review": "SUCCEEDED",
+        "manuscript": "SUCCEEDED",
+        "editorial": "SUCCEEDED",
+        "revision": "SUCCEEDED",
+        "submission": "SUCCEEDED",
+        "report": "SUCCEEDED",
+        "audit": "SUCCEEDED"
+      },
+      "iterations": {
+        "question": [
+          1
+        ],
+        "retrieval": [
+          1
+        ],
+        "novelty": [
+          1
+        ],
+        "plan": [
+          1
+        ],
+        "experiment": [
+          1
+        ],
+        "review": [
+          1
+        ],
+        "manuscript": [
+          1
+        ],
+        "editorial": [
+          1
+        ],
+        "revision": [
+          1
+        ],
+        "submission": [
+          1
+        ],
+        "report": [
+          1
+        ],
+        "audit": [
+          1
+        ]
+      },
+      "loop_budget": {
+        "layers": [
+          {
+            "layer": "task_retry",
+            "limit": 2,
+            "consumed": 1,
+            "source": "contracts=research_question_proposal:1,retrieval_report_from_the_run_chain:2,novelty_claim_proposal:1,research_report_plan:1,multi_role_review:2,multi_role_review:2,research_manuscript:2,editorial_decision:1,author_response:2,submission_package:2; usage=max attempt=1",
+            "stop_reason": null
+          },
+          {
+            "layer": "phase_iteration",
+            "limit": 3,
+            "consumed": 0,
+            "source": "on_result=report<=3; total reentries=0",
+            "stop_reason": null
+          },
+          {
+            "layer": "program_run",
+            "limit": null,
+            "consumed": null,
+            "source": "run is not part of a program",
+            "stop_reason": null
+          }
+        ]
+      },
+      "failure_events": [],
+      "elapsed_seconds": 628.6
+    },
+    {
+      "index": 2,
+      "direction_id": "D2",
+      "direction": "uncertainty calibration of machine-learned interatomic potentials",
+      "field": "materials-science",
+      "repetition": 1,
+      "protocol_id": "direction_to_manuscript_v1_0_0",
+      "db_path": "data\\goal119-ab\\iter3\\run-02.db",
+      "started_at": "2026-12-01T06:06:04",
+      "state": "SUCCEEDED",
+      "reached_report": true,
+      "reached_phase": "audit",
+      "failed_phase": null,
+      "death_mode": null,
+      "failure_category": null,
+      "category_evidence": [],
+      "iteration_audit_ids": [],
+      "iteration_audits": [],
+      "dangling_verdict_ids": [],
+      "error": null,
+      "direction_status": 200,
+      "draft_status": 201,
+      "http_status": 200,
+      "run_id": "5905e056-b026-4568-8637-2defd3efc430",
+      "resumes": [],
+      "report_length": 10980,
+      "phase_states": {
+        "question": "SUCCEEDED",
+        "retrieval": "SUCCEEDED",
+        "novelty": "SUCCEEDED",
+        "plan": "SUCCEEDED",
+        "experiment": "SUCCEEDED",
+        "review": "SUCCEEDED",
+        "manuscript": "SUCCEEDED",
+        "editorial": "SUCCEEDED",
+        "revision": "SUCCEEDED",
+        "submission": "SUCCEEDED",
+        "report": "SUCCEEDED",
+        "audit": "SUCCEEDED"
+      },
+      "iterations": {
+        "question": [
+          1
+        ],
+        "retrieval": [
+          1
+        ],
+        "novelty": [
+          1
+        ],
+        "plan": [
+          1
+        ],
+        "experiment": [
+          1
+        ],
+        "review": [
+          1
+        ],
+        "manuscript": [
+          1
+        ],
+        "editorial": [
+          1
+        ],
+        "revision": [
+          1
+        ],
+        "submission": [
+          1
+        ],
+        "report": [
+          1
+        ],
+        "audit": [
+          1
+        ]
+      },
+      "loop_budget": {
+        "layers": [
+          {
+            "layer": "task_retry",
+            "limit": 2,
+            "consumed": 1,
+            "source": "contracts=research_question_proposal:1,retrieval_report_from_the_run_chain:2,novelty_claim_proposal:1,research_report_plan:1,multi_role_review:2,multi_role_review:2,research_manuscript:2,editorial_decision:1,author_response:2,submission_package:2; usage=max attempt=1",
+            "stop_reason": null
+          },
+          {
+            "layer": "phase_iteration",
+            "limit": 3,
+            "consumed": 0,
+            "source": "on_result=report<=3; total reentries=0",
+            "stop_reason": null
+          },
+          {
+            "layer": "program_run",
+            "limit": null,
+            "consumed": null,
+            "source": "run is not part of a program",
+            "stop_reason": null
+          }
+        ]
+      },
+      "failure_events": [],
+      "elapsed_seconds": 506.0
+    },
+    {
+      "index": 3,
+      "direction_id": "D3",
+      "direction": "batch effects in single-cell transcriptomics normalization",
+      "field": "bioinformatics",
+      "repetition": 1,
+      "protocol_id": "direction_to_manuscript_v1_0_0",
+      "db_path": "data\\goal119-ab\\iter3\\run-03.db",
+      "started_at": "2026-12-01T06:14:31",
+      "state": "SUCCEEDED",
+      "reached_report": true,
+      "reached_phase": "audit",
+      "failed_phase": null,
+      "death_mode": null,
+      "failure_category": null,
+      "category_evidence": [],
+      "iteration_audit_ids": [],
+      "iteration_audits": [],
+      "dangling_verdict_ids": [],
+      "error": null,
+      "direction_status": 200,
+      "draft_status": 201,
+      "http_status": 200,
+      "run_id": "70a9935a-16c5-4743-9ea9-78783b8e0fff",
+      "resumes": [],
+      "report_length": 10623,
+      "phase_states": {
+        "question": "SUCCEEDED",
+        "retrieval": "SUCCEEDED",
+        "novelty": "SUCCEEDED",
+        "plan": "SUCCEEDED",
+        "experiment": "SUCCEEDED",
+        "review": "SUCCEEDED",
+        "manuscript": "SUCCEEDED",
+        "editorial": "SUCCEEDED",
+        "revision": "SUCCEEDED",
+        "submission": "SUCCEEDED",
+        "report": "SUCCEEDED",
+        "audit": "SUCCEEDED"
+      },
+      "iterations": {
+        "question": [
+          1
+        ],
+        "retrieval": [
+          1
+        ],
+        "novelty": [
+          1
+        ],
+        "plan": [
+          1
+        ],
+        "experiment": [
+          1
+        ],
+        "review": [
+          1
+        ],
+        "manuscript": [
+          1
+        ],
+        "editorial": [
+          1
+        ],
+        "revision": [
+          1
+        ],
+        "submission": [
+          1
+        ],
+        "report": [
+          1
+        ],
+        "audit": [
+          1
+        ]
+      },
+      "loop_budget": {
+        "layers": [
+          {
+            "layer": "task_retry",
+            "limit": 2,
+            "consumed": 1,
+            "source": "contracts=research_question_proposal:1,retrieval_report_from_the_run_chain:2,novelty_claim_proposal:1,research_report_plan:1,multi_role_review:2,multi_role_review:2,research_manuscript:2,editorial_decision:1,author_response:2,submission_package:2; usage=max attempt=1",
+            "stop_reason": null
+          },
+          {
+            "layer": "phase_iteration",
+            "limit": 3,
+            "consumed": 0,
+            "source": "on_result=report<=3; total reentries=0",
+            "stop_reason": null
+          },
+          {
+            "layer": "program_run",
+            "limit": null,
+            "consumed": null,
+            "source": "run is not part of a program",
+            "stop_reason": null
+          }
+        ]
+      },
+      "failure_events": [],
+      "elapsed_seconds": 641.0
+    },
+    {
+      "index": 4,
+      "direction_id": "D1",
+      "direction": "retrieval augmentation for scientific hypothesis generation",
+      "field": "computer-science",
+      "repetition": 2,
+      "protocol_id": "direction_to_manuscript_v1_0_0",
+      "db_path": "data\\goal119-ab\\iter3\\run-04.db",
+      "started_at": "2026-12-01T06:25:13",
+      "state": "SUCCEEDED",
+      "reached_report": true,
+      "reached_phase": "audit",
+      "failed_phase": null,
+      "death_mode": null,
+      "failure_category": null,
+      "category_evidence": [],
+      "iteration_audit_ids": [],
+      "iteration_audits": [],
+      "dangling_verdict_ids": [],
+      "error": null,
+      "direction_status": 200,
+      "draft_status": 201,
+      "http_status": 200,
+      "run_id": "18ff1094-e84b-46cd-88b9-a3fe07b41462",
+      "resumes": [],
+      "report_length": 11528,
+      "phase_states": {
+        "question": "SUCCEEDED",
+        "retrieval": "SUCCEEDED",
+        "novelty": "SUCCEEDED",
+        "plan": "SUCCEEDED",
+        "experiment": "SUCCEEDED",
+        "review": "SUCCEEDED",
+        "manuscript": "SUCCEEDED",
+        "editorial": "SUCCEEDED",
+        "revision": "SUCCEEDED",
+        "submission": "SUCCEEDED",
+        "report": "SUCCEEDED",
+        "audit": "SUCCEEDED"
+      },
+      "iterations": {
+        "question": [
+          1
+        ],
+        "retrieval": [
+          1
+        ],
+        "novelty": [
+          1
+        ],
+        "plan": [
+          1
+        ],
+        "experiment": [
+          1
+        ],
+        "review": [
+          1
+        ],
+        "manuscript": [
+          1
+        ],
+        "editorial": [
+          1
+        ],
+        "revision": [
+          1
+        ],
+        "submission": [
+          1
+        ],
+        "report": [
+          1
+        ],
+        "audit": [
+          1
+        ]
+      },
+      "loop_budget": {
+        "layers": [
+          {
+            "layer": "task_retry",
+            "limit": 2,
+            "consumed": 1,
+            "source": "contracts=research_question_proposal:1,retrieval_report_from_the_run_chain:2,novelty_claim_proposal:1,research_report_plan:1,multi_role_review:2,multi_role_review:2,research_manuscript:2,editorial_decision:1,author_response:2,submission_package:2; usage=max attempt=1",
+            "stop_reason": null
+          },
+          {
+            "layer": "phase_iteration",
+            "limit": 3,
+            "consumed": 0,
+            "source": "on_result=report<=3; total reentries=0",
+            "stop_reason": null
+          },
+          {
+            "layer": "program_run",
+            "limit": null,
+            "consumed": null,
+            "source": "run is not part of a program",
+            "stop_reason": null
+          }
+        ]
+      },
+      "failure_events": [],
+      "elapsed_seconds": 697.8
+    },
+    {
+      "index": 5,
+      "direction_id": "D2",
+      "direction": "uncertainty calibration of machine-learned interatomic potentials",
+      "field": "materials-science",
+      "repetition": 2,
+      "protocol_id": "direction_to_manuscript_v1_0_0",
+      "db_path": "data\\goal119-ab\\iter3\\run-05.db",
+      "started_at": "2026-12-01T06:36:51",
+      "state": "SUCCEEDED",
+      "reached_report": true,
+      "reached_phase": "audit",
+      "failed_phase": null,
+      "death_mode": null,
+      "failure_category": null,
+      "category_evidence": [],
+      "iteration_audit_ids": [],
+      "iteration_audits": [],
+      "dangling_verdict_ids": [],
+      "error": null,
+      "direction_status": 200,
+      "draft_status": 201,
+      "http_status": 200,
+      "run_id": "4849dd7c-c149-4eff-8a4e-d08bda821586",
+      "resumes": [],
+      "report_length": 10721,
+      "phase_states": {
+        "question": "SUCCEEDED",
+        "retrieval": "SUCCEEDED",
+        "novelty": "SUCCEEDED",
+        "plan": "SUCCEEDED",
+        "experiment": "SUCCEEDED",
+        "review": "SUCCEEDED",
+        "manuscript": "SUCCEEDED",
+        "editorial": "SUCCEEDED",
+        "revision": "SUCCEEDED",
+        "submission": "SUCCEEDED",
+        "report": "SUCCEEDED",
+        "audit": "SUCCEEDED"
+      },
+      "iterations": {
+        "question": [
+          1
+        ],
+        "retrieval": [
+          1
+        ],
+        "novelty": [
+          1
+        ],
+        "plan": [
+          1
+        ],
+        "experiment": [
+          1
+        ],
+        "review": [
+          1
+        ],
+        "manuscript": [
+          1
+        ],
+        "editorial": [
+          1
+        ],
+        "revision": [
+          1
+        ],
+        "submission": [
+          1
+        ],
+        "report": [
+          1
+        ],
+        "audit": [
+          1
+        ]
+      },
+      "loop_budget": {
+        "layers": [
+          {
+            "layer": "task_retry",
+            "limit": 2,
+            "consumed": 1,
+            "source": "contracts=research_question_proposal:1,retrieval_report_from_the_run_chain:2,novelty_claim_proposal:1,research_report_plan:1,multi_role_review:2,multi_role_review:2,research_manuscript:2,editorial_decision:1,author_response:2,submission_package:2; usage=max attempt=1",
+            "stop_reason": null
+          },
+          {
+            "layer": "phase_iteration",
+            "limit": 3,
+            "consumed": 0,
+            "source": "on_result=report<=3; total reentries=0",
+            "stop_reason": null
+          },
+          {
+            "layer": "program_run",
+            "limit": null,
+            "consumed": null,
+            "source": "run is not part of a program",
+            "stop_reason": null
+          }
+        ]
+      },
+      "failure_events": [],
+      "elapsed_seconds": 931.5
+    },
+    {
+      "index": 6,
+      "direction_id": "D3",
+      "direction": "batch effects in single-cell transcriptomics normalization",
+      "field": "bioinformatics",
+      "repetition": 2,
+      "protocol_id": "direction_to_manuscript_v1_0_0",
+      "db_path": "data\\goal119-ab\\iter3\\run-06.db",
+      "started_at": "2026-12-01T06:52:23",
+      "state": null,
+      "reached_report": false,
+      "reached_phase": "",
+      "failed_phase": null,
+      "death_mode": null,
+      "failure_category": null,
+      "category_evidence": [],
+      "iteration_audit_ids": [],
+      "iteration_audits": [],
+      "dangling_verdict_ids": [],
+      "error": null,
+      "direction_status": 200,
+      "draft_status": 201,
+      "http_status": 422,
+      "run_id": "",
+      "elapsed_seconds": 150.3
+    },
+    {
+      "index": 7,
+      "direction_id": "D1",
+      "direction": "retrieval augmentation for scientific hypothesis generation",
+      "field": "computer-science",
+      "repetition": 3,
+      "protocol_id": "direction_to_manuscript_v1_0_0",
+      "db_path": "data\\goal119-ab\\iter3\\run-07.db",
+      "started_at": "2026-12-01T06:54:54",
+      "state": "SUCCEEDED",
+      "reached_report": true,
+      "reached_phase": "audit",
+      "failed_phase": null,
+      "death_mode": null,
+      "failure_category": null,
+      "category_evidence": [],
+      "iteration_audit_ids": [
+        "5b37fff9-306b-4231-8bd2-a7866f3fb199:iteration_audit:report:2"
+      ],
+      "iteration_audits": [
+        {
+          "artifact_id": "5b37fff9-306b-4231-8bd2-a7866f3fb199:iteration_audit:report:2",
+          "verdict_id": "5b37fff9-306b-4231-8bd2-a7866f3fb199:phase_rejection:report:1",
+          "document": "manuscript",
+          "trigger": "gate_rejected"
+        }
+      ],
+      "dangling_verdict_ids": [],
+      "error": null,
+      "direction_status": 200,
+      "draft_status": 201,
+      "http_status": 200,
+      "run_id": "5b37fff9-306b-4231-8bd2-a7866f3fb199",
+      "resumes": [],
+      "report_length": 10885,
+      "phase_states": {
+        "question": "SUCCEEDED",
+        "retrieval": "SUCCEEDED",
+        "novelty": "SUCCEEDED",
+        "plan": "SUCCEEDED",
+        "experiment": "SUCCEEDED",
+        "review": "SUCCEEDED",
+        "manuscript": "SUCCEEDED",
+        "editorial": "SUCCEEDED",
+        "revision": "SUCCEEDED",
+        "submission": "SUCCEEDED",
+        "report": "SUCCEEDED",
+        "audit": "SUCCEEDED"
+      },
+      "iterations": {
+        "question": [
+          1
+        ],
+        "retrieval": [
+          1
+        ],
+        "novelty": [
+          1
+        ],
+        "plan": [
+          1
+        ],
+        "experiment": [
+          1
+        ],
+        "review": [
+          1
+        ],
+        "manuscript": [
+          1,
+          2
+        ],
+        "editorial": [
+          1,
+          2
+        ],
+        "revision": [
+          1,
+          2
+        ],
+        "submission": [
+          1,
+          2
+        ],
+        "report": [
+          1,
+          2
+        ],
+        "audit": [
+          1
+        ]
+      },
+      "loop_budget": {
+        "layers": [
+          {
+            "layer": "task_retry",
+            "limit": 2,
+            "consumed": 1,
+            "source": "contracts=research_question_proposal:1,retrieval_report_from_the_run_chain:2,novelty_claim_proposal:1,research_report_plan:1,multi_role_review:2,multi_role_review:2,research_manuscript:2,editorial_decision:1,author_response:2,submission_package:2,research_manuscript:2,editorial_decision:1,author_response:2,submission_package:2; usage=max attempt=1",
+            "stop_reason": null
+          },
+          {
+            "layer": "phase_iteration",
+            "limit": 3,
+            "consumed": 5,
+            "source": "on_result=report<=3; total reentries=5",
+            "stop_reason": null
+          },
+          {
+            "layer": "program_run",
+            "limit": null,
+            "consumed": null,
+            "source": "run is not part of a program",
+            "stop_reason": null
+          }
+        ]
+      },
+      "failure_events": [],
+      "elapsed_seconds": 1185.1
+    },
+    {
+      "index": 8,
+      "direction_id": "D2",
+      "direction": "uncertainty calibration of machine-learned interatomic potentials",
+      "field": "materials-science",
+      "repetition": 3,
+      "protocol_id": "direction_to_manuscript_v1_0_0",
+      "db_path": "data\\goal119-ab\\iter3\\run-08.db",
+      "started_at": "2026-12-01T07:14:40",
+      "state": "SUCCEEDED",
+      "reached_report": true,
+      "reached_phase": "audit",
+      "failed_phase": null,
+      "death_mode": null,
+      "failure_category": null,
+      "category_evidence": [],
+      "iteration_audit_ids": [
+        "3dfebd93-8762-4cb3-b61b-bcc6feb294ae:iteration_audit:report:2",
+        "3dfebd93-8762-4cb3-b61b-bcc6feb294ae:iteration_audit:report:3",
+        "3dfebd93-8762-4cb3-b61b-bcc6feb294ae:iteration_audit:report:4"
+      ],
+      "iteration_audits": [
+        {
+          "artifact_id": "3dfebd93-8762-4cb3-b61b-bcc6feb294ae:iteration_audit:report:2",
+          "verdict_id": "3dfebd93-8762-4cb3-b61b-bcc6feb294ae:phase_rejection:report:1",
+          "document": "revision",
+          "trigger": "gate_rejected"
+        },
+        {
+          "artifact_id": "3dfebd93-8762-4cb3-b61b-bcc6feb294ae:iteration_audit:report:3",
+          "verdict_id": "3dfebd93-8762-4cb3-b61b-bcc6feb294ae:phase_rejection:report:2",
+          "document": "revision",
+          "trigger": "gate_rejected"
+        },
+        {
+          "artifact_id": "3dfebd93-8762-4cb3-b61b-bcc6feb294ae:iteration_audit:report:4",
+          "verdict_id": "3dfebd93-8762-4cb3-b61b-bcc6feb294ae:phase_rejection:report:3",
+          "document": "manuscript",
+          "trigger": "gate_rejected"
+        }
+      ],
+      "dangling_verdict_ids": [],
+      "error": null,
+      "direction_status": 200,
+      "draft_status": 201,
+      "http_status": 200,
+      "run_id": "3dfebd93-8762-4cb3-b61b-bcc6feb294ae",
+      "resumes": [],
+      "report_length": 10667,
+      "phase_states": {
+        "question": "SUCCEEDED",
+        "retrieval": "SUCCEEDED",
+        "novelty": "SUCCEEDED",
+        "plan": "SUCCEEDED",
+        "experiment": "SUCCEEDED",
+        "review": "SUCCEEDED",
+        "manuscript": "SUCCEEDED",
+        "editorial": "SUCCEEDED",
+        "revision": "SUCCEEDED",
+        "submission": "SUCCEEDED",
+        "report": "SUCCEEDED",
+        "audit": "SUCCEEDED"
+      },
+      "iterations": {
+        "question": [
+          1
+        ],
+        "retrieval": [
+          1
+        ],
+        "novelty": [
+          1
+        ],
+        "plan": [
+          1
+        ],
+        "experiment": [
+          1
+        ],
+        "review": [
+          1
+        ],
+        "manuscript": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "editorial": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "revision": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "submission": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "report": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "audit": [
+          1
+        ]
+      },
+      "loop_budget": {
+        "layers": [
+          {
+            "layer": "task_retry",
+            "limit": 2,
+            "consumed": 1,
+            "source": "contracts=research_question_proposal:1,retrieval_report_from_the_run_chain:2,novelty_claim_proposal:1,research_report_plan:1,multi_role_review:2,multi_role_review:2,research_manuscript:2,editorial_decision:1,author_response:2,submission_package:2,research_manuscript:2,editorial_decision:1,author_response:2,submission_package:2,research_manuscript:2,editorial_decision:1,author_response:2,submission_package:2,research_manuscript:2,editorial_decision:1,author_response:2,submission_package:2; usage=max attempt=1",
+            "stop_reason": null
+          },
+          {
+            "layer": "phase_iteration",
+            "limit": 3,
+            "consumed": 15,
+            "source": "on_result=report<=3; total reentries=15",
+            "stop_reason": null
+          },
+          {
+            "layer": "program_run",
+            "limit": null,
+            "consumed": null,
+            "source": "run is not part of a program",
+            "stop_reason": null
+          }
+        ]
+      },
+      "failure_events": [],
+      "elapsed_seconds": 1905.9
+    },
+    {
+      "index": 9,
+      "direction_id": "D3",
+      "direction": "batch effects in single-cell transcriptomics normalization",
+      "field": "bioinformatics",
+      "repetition": 3,
+      "protocol_id": "direction_to_manuscript_v1_0_0",
+      "db_path": "data\\goal119-ab\\iter3\\run-09.db",
+      "started_at": "2026-12-01T07:46:26",
+      "state": "SUCCEEDED",
+      "reached_report": true,
+      "reached_phase": "audit",
+      "failed_phase": null,
+      "death_mode": null,
+      "failure_category": null,
+      "category_evidence": [],
+      "iteration_audit_ids": [],
+      "iteration_audits": [],
+      "dangling_verdict_ids": [],
+      "error": null,
+      "direction_status": 200,
+      "draft_status": 201,
+      "http_status": 200,
+      "run_id": "b091268f-be71-414f-915c-0c16bff5e690",
+      "resumes": [],
+      "report_length": 11034,
+      "phase_states": {
+        "question": "SUCCEEDED",
+        "retrieval": "SUCCEEDED",
+        "novelty": "SUCCEEDED",
+        "plan": "SUCCEEDED",
+        "experiment": "SUCCEEDED",
+        "review": "SUCCEEDED",
+        "manuscript": "SUCCEEDED",
+        "editorial": "SUCCEEDED",
+        "revision": "SUCCEEDED",
+        "submission": "SUCCEEDED",
+        "report": "SUCCEEDED",
+        "audit": "SUCCEEDED"
+      },
+      "iterations": {
+        "question": [
+          1
+        ],
+        "retrieval": [
+          1
+        ],
+        "novelty": [
+          1
+        ],
+        "plan": [
+          1
+        ],
+        "experiment": [
+          1
+        ],
+        "review": [
+          1
+        ],
+        "manuscript": [
+          1
+        ],
+        "editorial": [
+          1
+        ],
+        "revision": [
+          1
+        ],
+        "submission": [
+          1
+        ],
+        "report": [
+          1
+        ],
+        "audit": [
+          1
+        ]
+      },
+      "loop_budget": {
+        "layers": [
+          {
+            "layer": "task_retry",
+            "limit": 2,
+            "consumed": 1,
+            "source": "contracts=research_question_proposal:1,retrieval_report_from_the_run_chain:2,novelty_claim_proposal:1,research_report_plan:1,multi_role_review:2,multi_role_review:2,research_manuscript:2,editorial_decision:1,author_response:2,submission_package:2; usage=max attempt=1",
+            "stop_reason": null
+          },
+          {
+            "layer": "phase_iteration",
+            "limit": 3,
+            "consumed": 0,
+            "source": "on_result=report<=3; total reentries=0",
+            "stop_reason": null
+          },
+          {
+            "layer": "program_run",
+            "limit": null,
+            "consumed": null,
+            "source": "run is not part of a program",
+            "stop_reason": null
+          }
+        ]
+      },
+      "failure_events": [],
+      "elapsed_seconds": 678.0
+    },
+    {
+      "index": 10,
+      "direction_id": "D1",
+      "direction": "retrieval augmentation for scientific hypothesis generation",
+      "field": "computer-science",
+      "repetition": 4,
+      "protocol_id": "direction_to_manuscript_v1_0_0",
+      "db_path": "data\\goal119-ab\\iter3\\run-10.db",
+      "started_at": "2026-12-01T07:57:45",
+      "state": "SUCCEEDED",
+      "reached_report": true,
+      "reached_phase": "audit",
+      "failed_phase": null,
+      "death_mode": null,
+      "failure_category": null,
+      "category_evidence": [],
+      "iteration_audit_ids": [
+        "d8ed435c-34a9-4c75-8ef6-356d8acf2fbc:iteration_audit:report:2",
+        "d8ed435c-34a9-4c75-8ef6-356d8acf2fbc:iteration_audit:report:3"
+      ],
+      "iteration_audits": [
+        {
+          "artifact_id": "d8ed435c-34a9-4c75-8ef6-356d8acf2fbc:iteration_audit:report:2",
+          "verdict_id": "d8ed435c-34a9-4c75-8ef6-356d8acf2fbc:phase_rejection:report:1",
+          "document": "revision",
+          "trigger": "gate_rejected"
+        },
+        {
+          "artifact_id": "d8ed435c-34a9-4c75-8ef6-356d8acf2fbc:iteration_audit:report:3",
+          "verdict_id": "d8ed435c-34a9-4c75-8ef6-356d8acf2fbc:phase_rejection:report:2",
+          "document": "revision",
+          "trigger": "gate_rejected"
+        }
+      ],
+      "dangling_verdict_ids": [],
+      "error": null,
+      "direction_status": 200,
+      "draft_status": 201,
+      "http_status": 200,
+      "run_id": "d8ed435c-34a9-4c75-8ef6-356d8acf2fbc",
+      "resumes": [],
+      "report_length": 10978,
+      "phase_states": {
+        "question": "SUCCEEDED",
+        "retrieval": "SUCCEEDED",
+        "novelty": "SUCCEEDED",
+        "plan": "SUCCEEDED",
+        "experiment": "SUCCEEDED",
+        "review": "SUCCEEDED",
+        "manuscript": "SUCCEEDED",
+        "editorial": "SUCCEEDED",
+        "revision": "SUCCEEDED",
+        "submission": "SUCCEEDED",
+        "report": "SUCCEEDED",
+        "audit": "SUCCEEDED"
+      },
+      "iterations": {
+        "question": [
+          1
+        ],
+        "retrieval": [
+          1
+        ],
+        "novelty": [
+          1
+        ],
+        "plan": [
+          1
+        ],
+        "experiment": [
+          1
+        ],
+        "review": [
+          1
+        ],
+        "manuscript": [
+          1,
+          2,
+          3
+        ],
+        "editorial": [
+          1,
+          2,
+          3
+        ],
+        "revision": [
+          1,
+          2,
+          3
+        ],
+        "submission": [
+          1,
+          2,
+          3
+        ],
+        "report": [
+          1,
+          2,
+          3
+        ],
+        "audit": [
+          1
+        ]
+      },
+      "loop_budget": {
+        "layers": [
+          {
+            "layer": "task_retry",
+            "limit": 2,
+            "consumed": 1,
+            "source": "contracts=research_question_proposal:1,retrieval_report_from_the_run_chain:2,novelty_claim_proposal:1,research_report_plan:1,multi_role_review:2,multi_role_review:2,research_manuscript:2,editorial_decision:1,author_response:2,submission_package:2,research_manuscript:2,editorial_decision:1,author_response:2,submission_package:2,research_manuscript:2,editorial_decision:1,author_response:2,submission_package:2; usage=max attempt=1",
+            "stop_reason": null
+          },
+          {
+            "layer": "phase_iteration",
+            "limit": 3,
+            "consumed": 10,
+            "source": "on_result=report<=3; total reentries=10",
+            "stop_reason": null
+          },
+          {
+            "layer": "program_run",
+            "limit": null,
+            "consumed": null,
+            "source": "run is not part of a program",
+            "stop_reason": null
+          }
+        ]
+      },
+      "failure_events": [],
+      "elapsed_seconds": 1194.5
+    },
+    {
+      "index": 11,
+      "direction_id": "D2",
+      "direction": "uncertainty calibration of machine-learned interatomic potentials",
+      "field": "materials-science",
+      "repetition": 4,
+      "protocol_id": "direction_to_manuscript_v1_0_0",
+      "db_path": "data\\goal119-ab\\iter3\\run-11.db",
+      "started_at": "2026-12-01T08:17:40",
+      "state": "SUCCEEDED",
+      "reached_report": true,
+      "reached_phase": "audit",
+      "failed_phase": null,
+      "death_mode": null,
+      "failure_category": null,
+      "category_evidence": [],
+      "iteration_audit_ids": [
+        "69a98154-9580-4a08-896d-8d642f390713:iteration_audit:report:2",
+        "69a98154-9580-4a08-896d-8d642f390713:iteration_audit:report:3",
+        "69a98154-9580-4a08-896d-8d642f390713:iteration_audit:report:4"
+      ],
+      "iteration_audits": [
+        {
+          "artifact_id": "69a98154-9580-4a08-896d-8d642f390713:iteration_audit:report:2",
+          "verdict_id": "69a98154-9580-4a08-896d-8d642f390713:phase_rejection:report:1",
+          "document": "revision",
+          "trigger": "gate_rejected"
+        },
+        {
+          "artifact_id": "69a98154-9580-4a08-896d-8d642f390713:iteration_audit:report:3",
+          "verdict_id": "69a98154-9580-4a08-896d-8d642f390713:phase_rejection:report:2",
+          "document": "manuscript",
+          "trigger": "gate_rejected"
+        },
+        {
+          "artifact_id": "69a98154-9580-4a08-896d-8d642f390713:iteration_audit:report:4",
+          "verdict_id": "69a98154-9580-4a08-896d-8d642f390713:phase_rejection:report:3",
+          "document": "manuscript",
+          "trigger": "gate_rejected"
+        }
+      ],
+      "dangling_verdict_ids": [],
+      "error": null,
+      "direction_status": 200,
+      "draft_status": 201,
+      "http_status": 200,
+      "run_id": "69a98154-9580-4a08-896d-8d642f390713",
+      "resumes": [],
+      "report_length": 10855,
+      "phase_states": {
+        "question": "SUCCEEDED",
+        "retrieval": "SUCCEEDED",
+        "novelty": "SUCCEEDED",
+        "plan": "SUCCEEDED",
+        "experiment": "SUCCEEDED",
+        "review": "SUCCEEDED",
+        "manuscript": "SUCCEEDED",
+        "editorial": "SUCCEEDED",
+        "revision": "SUCCEEDED",
+        "submission": "SUCCEEDED",
+        "report": "SUCCEEDED",
+        "audit": "SUCCEEDED"
+      },
+      "iterations": {
+        "question": [
+          1
+        ],
+        "retrieval": [
+          1
+        ],
+        "novelty": [
+          1
+        ],
+        "plan": [
+          1
+        ],
+        "experiment": [
+          1
+        ],
+        "review": [
+          1
+        ],
+        "manuscript": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "editorial": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "revision": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "submission": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "report": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "audit": [
+          1
+        ]
+      },
+      "loop_budget": {
+        "layers": [
+          {
+            "layer": "task_retry",
+            "limit": 2,
+            "consumed": 1,
+            "source": "contracts=research_question_proposal:1,retrieval_report_from_the_run_chain:2,novelty_claim_proposal:1,research_report_plan:1,multi_role_review:2,multi_role_review:2,research_manuscript:2,editorial_decision:1,author_response:2,submission_package:2,research_manuscript:2,editorial_decision:1,author_response:2,submission_package:2,research_manuscript:2,editorial_decision:1,author_response:2,submission_package:2,research_manuscript:2,editorial_decision:1,author_response:2,submission_package:2; usage=max attempt=1",
+            "stop_reason": null
+          },
+          {
+            "layer": "phase_iteration",
+            "limit": 3,
+            "consumed": 15,
+            "source": "on_result=report<=3; total reentries=15",
+            "stop_reason": null
+          },
+          {
+            "layer": "program_run",
+            "limit": null,
+            "consumed": null,
+            "source": "run is not part of a program",
+            "stop_reason": null
+          }
+        ]
+      },
+      "failure_events": [],
+      "elapsed_seconds": 2428.6
+    },
+    {
+      "index": 12,
+      "direction_id": "D3",
+      "direction": "batch effects in single-cell transcriptomics normalization",
+      "field": "bioinformatics",
+      "repetition": 4,
+      "protocol_id": "direction_to_manuscript_v1_0_0",
+      "db_path": "data\\goal119-ab\\iter3\\run-12.db",
+      "started_at": "2026-12-01T08:58:09",
+      "state": "SUCCEEDED",
+      "reached_report": true,
+      "reached_phase": "audit",
+      "failed_phase": null,
+      "death_mode": null,
+      "failure_category": null,
+      "category_evidence": [],
+      "iteration_audit_ids": [],
+      "iteration_audits": [],
+      "dangling_verdict_ids": [],
+      "error": null,
+      "direction_status": 200,
+      "draft_status": 201,
+      "http_status": 200,
+      "run_id": "cd41b815-6102-4097-9057-27a95ad67f90",
+      "resumes": [],
+      "report_length": 11186,
+      "phase_states": {
+        "question": "SUCCEEDED",
+        "retrieval": "SUCCEEDED",
+        "novelty": "SUCCEEDED",
+        "plan": "SUCCEEDED",
+        "experiment": "SUCCEEDED",
+        "review": "SUCCEEDED",
+        "manuscript": "SUCCEEDED",
+        "editorial": "SUCCEEDED",
+        "revision": "SUCCEEDED",
+        "submission": "SUCCEEDED",
+        "report": "SUCCEEDED",
+        "audit": "SUCCEEDED"
+      },
+      "iterations": {
+        "question": [
+          1
+        ],
+        "retrieval": [
+          1
+        ],
+        "novelty": [
+          1
+        ],
+        "plan": [
+          1
+        ],
+        "experiment": [
+          1
+        ],
+        "review": [
+          1
+        ],
+        "manuscript": [
+          1
+        ],
+        "editorial": [
+          1
+        ],
+        "revision": [
+          1
+        ],
+        "submission": [
+          1
+        ],
+        "report": [
+          1
+        ],
+        "audit": [
+          1
+        ]
+      },
+      "loop_budget": {
+        "layers": [
+          {
+            "layer": "task_retry",
+            "limit": 2,
+            "consumed": 1,
+            "source": "contracts=research_question_proposal:1,retrieval_report_from_the_run_chain:2,novelty_claim_proposal:1,research_report_plan:1,multi_role_review:2,multi_role_review:2,research_manuscript:2,editorial_decision:1,author_response:2,submission_package:2; usage=max attempt=1",
+            "stop_reason": null
+          },
+          {
+            "layer": "phase_iteration",
+            "limit": 3,
+            "consumed": 0,
+            "source": "on_result=report<=3; total reentries=0",
+            "stop_reason": null
+          },
+          {
+            "layer": "program_run",
+            "limit": null,
+            "consumed": null,
+            "source": "run is not part of a program",
+            "stop_reason": null
+          }
+        ]
+      },
+      "failure_events": [],
+      "elapsed_seconds": 648.8
+    },
+    {
+      "index": 13,
+      "direction_id": "D1",
+      "direction": "retrieval augmentation for scientific hypothesis generation",
+      "field": "computer-science",
+      "repetition": 5,
+      "protocol_id": "direction_to_manuscript_v1_0_0",
+      "db_path": "data\\goal119-ab\\iter3\\run-13.db",
+      "started_at": "2026-12-01T09:08:59",
+      "state": "SUCCEEDED",
+      "reached_report": true,
+      "reached_phase": "audit",
+      "failed_phase": null,
+      "death_mode": null,
+      "failure_category": null,
+      "category_evidence": [],
+      "iteration_audit_ids": [],
+      "iteration_audits": [],
+      "dangling_verdict_ids": [],
+      "error": null,
+      "direction_status": 200,
+      "draft_status": 201,
+      "http_status": 200,
+      "run_id": "e76cd247-07a2-45d4-a959-c5de49ddf995",
+      "resumes": [],
+      "report_length": 11063,
+      "phase_states": {
+        "question": "SUCCEEDED",
+        "retrieval": "SUCCEEDED",
+        "novelty": "SUCCEEDED",
+        "plan": "SUCCEEDED",
+        "experiment": "SUCCEEDED",
+        "review": "SUCCEEDED",
+        "manuscript": "SUCCEEDED",
+        "editorial": "SUCCEEDED",
+        "revision": "SUCCEEDED",
+        "submission": "SUCCEEDED",
+        "report": "SUCCEEDED",
+        "audit": "SUCCEEDED"
+      },
+      "iterations": {
+        "question": [
+          1
+        ],
+        "retrieval": [
+          1
+        ],
+        "novelty": [
+          1
+        ],
+        "plan": [
+          1
+        ],
+        "experiment": [
+          1
+        ],
+        "review": [
+          1
+        ],
+        "manuscript": [
+          1
+        ],
+        "editorial": [
+          1
+        ],
+        "revision": [
+          1
+        ],
+        "submission": [
+          1
+        ],
+        "report": [
+          1
+        ],
+        "audit": [
+          1
+        ]
+      },
+      "loop_budget": {
+        "layers": [
+          {
+            "layer": "task_retry",
+            "limit": 2,
+            "consumed": 1,
+            "source": "contracts=research_question_proposal:1,retrieval_report_from_the_run_chain:2,novelty_claim_proposal:1,research_report_plan:1,multi_role_review:2,multi_role_review:2,research_manuscript:2,editorial_decision:1,author_response:2,submission_package:2; usage=max attempt=1",
+            "stop_reason": null
+          },
+          {
+            "layer": "phase_iteration",
+            "limit": 3,
+            "consumed": 0,
+            "source": "on_result=report<=3; total reentries=0",
+            "stop_reason": null
+          },
+          {
+            "layer": "program_run",
+            "limit": null,
+            "consumed": null,
+            "source": "run is not part of a program",
+            "stop_reason": null
+          }
+        ]
+      },
+      "failure_events": [],
+      "elapsed_seconds": 839.1
+    },
+    {
+      "index": 14,
+      "direction_id": "D2",
+      "direction": "uncertainty calibration of machine-learned interatomic potentials",
+      "field": "materials-science",
+      "repetition": 5,
+      "protocol_id": "direction_to_manuscript_v1_0_0",
+      "db_path": "data\\goal119-ab\\iter3\\run-14.db",
+      "started_at": "2026-12-01T09:22:58",
+      "state": "SUCCEEDED",
+      "reached_report": true,
+      "reached_phase": "audit",
+      "failed_phase": null,
+      "death_mode": null,
+      "failure_category": null,
+      "category_evidence": [],
+      "iteration_audit_ids": [
+        "9bcb3057-0014-4a2e-a70c-65523dfdf4e1:iteration_audit:report:2",
+        "9bcb3057-0014-4a2e-a70c-65523dfdf4e1:iteration_audit:report:3",
+        "9bcb3057-0014-4a2e-a70c-65523dfdf4e1:iteration_audit:report:4"
+      ],
+      "iteration_audits": [
+        {
+          "artifact_id": "9bcb3057-0014-4a2e-a70c-65523dfdf4e1:iteration_audit:report:2",
+          "verdict_id": "9bcb3057-0014-4a2e-a70c-65523dfdf4e1:phase_rejection:report:1",
+          "document": "manuscript",
+          "trigger": "gate_rejected"
+        },
+        {
+          "artifact_id": "9bcb3057-0014-4a2e-a70c-65523dfdf4e1:iteration_audit:report:3",
+          "verdict_id": "9bcb3057-0014-4a2e-a70c-65523dfdf4e1:phase_rejection:report:2",
+          "document": "revision",
+          "trigger": "gate_rejected"
+        },
+        {
+          "artifact_id": "9bcb3057-0014-4a2e-a70c-65523dfdf4e1:iteration_audit:report:4",
+          "verdict_id": "9bcb3057-0014-4a2e-a70c-65523dfdf4e1:phase_rejection:report:3",
+          "document": "manuscript",
+          "trigger": "gate_rejected"
+        }
+      ],
+      "dangling_verdict_ids": [],
+      "error": null,
+      "direction_status": 200,
+      "draft_status": 201,
+      "http_status": 200,
+      "run_id": "9bcb3057-0014-4a2e-a70c-65523dfdf4e1",
+      "resumes": [],
+      "report_length": 11024,
+      "phase_states": {
+        "question": "SUCCEEDED",
+        "retrieval": "SUCCEEDED",
+        "novelty": "SUCCEEDED",
+        "plan": "SUCCEEDED",
+        "experiment": "SUCCEEDED",
+        "review": "SUCCEEDED",
+        "manuscript": "SUCCEEDED",
+        "editorial": "SUCCEEDED",
+        "revision": "SUCCEEDED",
+        "submission": "SUCCEEDED",
+        "report": "SUCCEEDED",
+        "audit": "SUCCEEDED"
+      },
+      "iterations": {
+        "question": [
+          1
+        ],
+        "retrieval": [
+          1
+        ],
+        "novelty": [
+          1
+        ],
+        "plan": [
+          1
+        ],
+        "experiment": [
+          1
+        ],
+        "review": [
+          1
+        ],
+        "manuscript": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "editorial": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "revision": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "submission": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "report": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "audit": [
+          1
+        ]
+      },
+      "loop_budget": {
+        "layers": [
+          {
+            "layer": "task_retry",
+            "limit": 2,
+            "consumed": 1,
+            "source": "contracts=research_question_proposal:1,retrieval_report_from_the_run_chain:2,novelty_claim_proposal:1,research_report_plan:1,multi_role_review:2,multi_role_review:2,research_manuscript:2,editorial_decision:1,author_response:2,submission_package:2,research_manuscript:2,editorial_decision:1,author_response:2,submission_package:2,research_manuscript:2,editorial_decision:1,author_response:2,submission_package:2,research_manuscript:2,editorial_decision:1,author_response:2,submission_package:2; usage=max attempt=1",
+            "stop_reason": null
+          },
+          {
+            "layer": "phase_iteration",
+            "limit": 3,
+            "consumed": 15,
+            "source": "on_result=report<=3; total reentries=15",
+            "stop_reason": null
+          },
+          {
+            "layer": "program_run",
+            "limit": null,
+            "consumed": null,
+            "source": "run is not part of a program",
+            "stop_reason": null
+          }
+        ]
+      },
+      "failure_events": [],
+      "elapsed_seconds": 2185.3
+    },
+    {
+      "index": 15,
+      "direction_id": "D3",
+      "direction": "batch effects in single-cell transcriptomics normalization",
+      "field": "bioinformatics",
+      "repetition": 5,
+      "protocol_id": "direction_to_manuscript_v1_0_0",
+      "db_path": "data\\goal119-ab\\iter3\\run-15.db",
+      "started_at": "2026-12-01T09:59:24",
+      "state": "SUCCEEDED",
+      "reached_report": true,
+      "reached_phase": "audit",
+      "failed_phase": null,
+      "death_mode": null,
+      "failure_category": null,
+      "category_evidence": [],
+      "iteration_audit_ids": [
+        "f3965d40-c999-43c9-9a31-0056af866ff8:iteration_audit:report:2",
+        "f3965d40-c999-43c9-9a31-0056af866ff8:iteration_audit:report:3",
+        "f3965d40-c999-43c9-9a31-0056af866ff8:iteration_audit:report:4"
+      ],
+      "iteration_audits": [
+        {
+          "artifact_id": "f3965d40-c999-43c9-9a31-0056af866ff8:iteration_audit:report:2",
+          "verdict_id": "f3965d40-c999-43c9-9a31-0056af866ff8:phase_rejection:report:1",
+          "document": "revision",
+          "trigger": "gate_rejected"
+        },
+        {
+          "artifact_id": "f3965d40-c999-43c9-9a31-0056af866ff8:iteration_audit:report:3",
+          "verdict_id": "f3965d40-c999-43c9-9a31-0056af866ff8:phase_rejection:report:2",
+          "document": "manuscript",
+          "trigger": "gate_rejected"
+        },
+        {
+          "artifact_id": "f3965d40-c999-43c9-9a31-0056af866ff8:iteration_audit:report:4",
+          "verdict_id": "f3965d40-c999-43c9-9a31-0056af866ff8:phase_rejection:report:3",
+          "document": "revision",
+          "trigger": "gate_rejected"
+        }
+      ],
+      "dangling_verdict_ids": [],
+      "error": null,
+      "direction_status": 200,
+      "draft_status": 201,
+      "http_status": 200,
+      "run_id": "f3965d40-c999-43c9-9a31-0056af866ff8",
+      "resumes": [],
+      "report_length": 11431,
+      "phase_states": {
+        "question": "SUCCEEDED",
+        "retrieval": "SUCCEEDED",
+        "novelty": "SUCCEEDED",
+        "plan": "SUCCEEDED",
+        "experiment": "SUCCEEDED",
+        "review": "SUCCEEDED",
+        "manuscript": "SUCCEEDED",
+        "editorial": "SUCCEEDED",
+        "revision": "SUCCEEDED",
+        "submission": "SUCCEEDED",
+        "report": "SUCCEEDED",
+        "audit": "SUCCEEDED"
+      },
+      "iterations": {
+        "question": [
+          1
+        ],
+        "retrieval": [
+          1
+        ],
+        "novelty": [
+          1
+        ],
+        "plan": [
+          1
+        ],
+        "experiment": [
+          1
+        ],
+        "review": [
+          1
+        ],
+        "manuscript": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "editorial": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "revision": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "submission": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "report": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "audit": [
+          1
+        ]
+      },
+      "loop_budget": {
+        "layers": [
+          {
+            "layer": "task_retry",
+            "limit": 2,
+            "consumed": 1,
+            "source": "contracts=research_question_proposal:1,retrieval_report_from_the_run_chain:2,novelty_claim_proposal:1,research_report_plan:1,multi_role_review:2,multi_role_review:2,research_manuscript:2,editorial_decision:1,author_response:2,submission_package:2,research_manuscript:2,editorial_decision:1,author_response:2,submission_package:2,research_manuscript:2,editorial_decision:1,author_response:2,submission_package:2,research_manuscript:2,editorial_decision:1,author_response:2,submission_package:2; usage=max attempt=1",
+            "stop_reason": null
+          },
+          {
+            "layer": "phase_iteration",
+            "limit": 3,
+            "consumed": 15,
+            "source": "on_result=report<=3; total reentries=15",
+            "stop_reason": null
+          },
+          {
+            "layer": "program_run",
+            "limit": null,
+            "consumed": null,
+            "source": "run is not part of a program",
+            "stop_reason": null
+          }
+        ]
+      },
+      "failure_events": [],
+      "elapsed_seconds": 1754.1
+    }
+  ],
+  "numerator": 14,
+  "denominator": 15,
+  "arrival_rate": 0.933333,
+  "arrival_rate_formula": "sum(reached_report) / 15",
+  "updated_at": "2026-12-01T10:28:39"
+}

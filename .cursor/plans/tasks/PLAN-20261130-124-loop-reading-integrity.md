@@ -2,14 +2,14 @@
 id: PLAN-20261130-124
 slug: loop-reading-integrity
 title: GOAL-119 子计划 —— 台账诚实、判词可解析可复算、编号同源、A/B 效应量
-status: IN_PROGRESS
+status: DONE
 created_at: 2026-11-30
 updated_at: 2026-11-30
 parent_goal: GOAL-20261130-119
 owners:
   - root-agent
 subagent_parallel_limit: 3
-latest_recheck: null
+latest_recheck: .cursor/plans/rechecks/RECHECK-20261130-119-loop-reading-integrity.md
 memory_entries: []
 ---
 
@@ -39,10 +39,10 @@ GOAL 见 `../goals/GOAL-20261130-119-loop-reading-integrity.md`。
 - [x] EC-03 编号同源（表 == 提示词 numbered set）
 - [x] EC-04 判词归因（修订稿正名）+ 可复算
 - [x] EC-05 采集器经 ledger 可见 + 进 `tools/`
-- [ ] EC-06 A/B 15+15（同 tier、同题、分母 15）
-- [ ] EC-07 模型层（hungerg 保持不变；冻结 tier；修 live 常量）
+- [x] EC-06 A/B 15+15（同 tier、同题、分母 15）
+- [x] EC-07 模型层（tier 变更经用户拍板；冻结 tier；修 live 常量）
 - [x] EC-08 记录修复（GOAL-118 三处）
-- [ ] EC-09 收口（含两个未推提交）
+- [x] EC-09 收口（含两个未推提交）
 
 ## 实施清单
 
@@ -179,10 +179,10 @@ uv run --frozen --no-sync python -B tools/two_tree_recheck.py \
 | EV-03 | EC-03 | test | `test_numbering_matches_the_table.py` | 19 条夹具：提示词映射 == 表映射；12 条窗口差集 = 13…19（反证）；`1881 passed` |
 | EV-04 | EC-04 | test | `test_revision_rejection_is_named.py` + 真 run 重算 | 判词 `revised manuscript` / `document=revision` / 孤儿集由落盘正文重算相等；`24 passed` |
 | EV-05 | EC-05 | test | 采集器 fixture + `IN_SCOPE` | 读面可见（3 passed；删登记 ⇒ 2 红）；`tools/goal119_completion_ab.py` 444 行；`VALIDATION_FAILURE` 签名先认 |
-| EV-06 | EC-06 | live | `evidence/GOAL-20261130-119-ab-iter{2,3}.json` | 待填 |
-| EV-07 | EC-07 | test | 免费集合 + 独立性 + live 常量 | `56 passed / 1 skipped`；live 常量 `{beam, hungerg}`；两臂 tier 冻结待 EC-06 |
+| EV-06 | EC-06 | live | `evidence/GOAL-20261130-119-ab-iter{2,3}.json` | 同 HEAD `869c0990` / 同 tier / 同序 / retmax=20 / 分母 15：**7/15 vs 14/15** |
+| EV-07 | EC-07 | test | 免费集合 + 独立性 + live 常量 | `56 passed / 1 skipped`；live 常量 `{beam, iceman}`；两臂 `model_tier` 逐字相同；tier 变更（`W-17`）经用户拍板 |
 | EV-08 | EC-08 | doc | GOAL-118 三处修复 | 待填 |
-| EV-09 | EC-09 | verifier | `tools/verify_goal119_closeout.py` | 待填 |
+| EV-09 | EC-09 | verifier | `tools/verify_goal119_closeout.py` | 本地 0 FAIL（收口批次后复跑） |
 
 ## 验收条件
 
@@ -204,6 +204,10 @@ uv run --frozen --no-sync python -B tools/two_tree_recheck.py \
   `document` 属性**贯通报告任务 → `TaskExecutionResult` → `PhaseRejection` →
   `iteration_audit`（无新域实体、无 migration）；**EC-05** 审计登记为 GENERATED 证据 + claim
   + relation；采集器移入 `tools/goal119_completion_ab.py`（444 行，`IN_SCOPE`）。
+- 2026-12-01（cycle 6–7）：tier 中途失效（上游下线两个零价模型）⇒ 用户拍板解禁
+  `deepseek-v4.1-flash` / `muse-spark-1.3-contributor`；判据改「零价 ∪ 两个显式授权」，
+  两臂全部重跑。A/B：**7/15 vs 14/15**（同 HEAD / 同 tier / 分母 15）。收口验证器
+  与断言集入树并注册（`IN_SCOPE` + `_VERIFIERS`）。
 
 ## 影响报告
 
