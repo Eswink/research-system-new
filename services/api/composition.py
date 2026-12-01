@@ -31,7 +31,6 @@ from adapters.sqlite.project_store import SqliteProjectStore
 from adapters.sqlite.review_finding_store import SqliteReviewFindingStore
 from adapters.sqlite.run_store import SqliteRunStore
 from adapters.sqlite.workflow_engine import SqliteWorkflowEngine
-from adapters.workspace.snapshot_reader import FileSnapshotReader
 from packages.application.model_relay.endpoint_policy import EndpointUrlPolicy
 from packages.application.ports import (
     AgentStore,
@@ -136,6 +135,9 @@ class ApiDeps:
     # WP-D：provider_id → ToolProvider port 实例注册表（生产未注册时空 dict，
     # build_provider_health 对非 NATIVE provider 诚实返回 UNKNOWN）。
     tool_providers: Mapping[str, Any] = field(default_factory=dict, repr=False)
+    # GOAL-120 EC-01：会话工作区租约分配面（None = 该装配不提供租约面 ⇒ 写/执行工具
+    # 点名拒绝；两个产品组合根总是注入）。预检的「已实现会话工具」集合也读它。
+    session_workspaces: Any | None = field(default=None, repr=False)
     preflight_override: PreflightContext | None = field(default=None, repr=False)
     endpoint_url_policy: EndpointUrlPolicy | None = field(default=None, repr=False)
     # PLAN-20260919-107（EC-01）：runtime 选择结果（选择面解析一次，两组合根同侧）。
@@ -196,35 +198,6 @@ class ApiDeps:
                 self._pg_connection.close()
             except Exception:
                 pass
-
-
-def _assemble_postgres(  # noqa: PLR0913 - composition root 装配参数
-    effective: ApiSettings,
-    connection: sqlite3.Connection,
-    endpoint_store: EndpointStore,
-    model_store: ModelStore,
-    pg_dsn: str,
-    telemetry: TelemetrySink,
-) -> ApiDeps:
-    from services.api.pg_composition import (
-        PgAssemblyConfig,
-        build_postgres_apideps,
-        build_postgres_assembly,
-    )
-
-    assembly = build_postgres_assembly(
-        PgAssemblyConfig(
-            effective=effective,
-            connection=connection,
-            endpoint_store=endpoint_store,
-            model_store=model_store,
-            pg_dsn=pg_dsn,
-            ensure_schema=True,
-            telemetry=telemetry,
-            artifact_blob_dir=effective.artifact_blob_dir,
-        )
-    )
-    return build_postgres_apideps(assembly)
 
 
 @dataclass(frozen=True, slots=True)
@@ -303,20 +276,22 @@ def _sqlite_store_parts(  # noqa: PLR0913 - 装配面：四件输入
 
 
 def _sqlite_orchestration(
-    faces: _ControlFaces, ports: _SqliteStoreParts, telemetry: TelemetrySink
+    faces: _ControlFaces, ports: _SqliteStoreParts, telemetry: TelemetrySink, allocator: Any = None
 ) -> RunOrchestrationService:
     """编排服务装配：runtime 经选择面（EC-01），其余 Port 显式注入。
 
     PLAN-107 / GOAL-029：runtime 经 `build_agent_runtime(...)`；GOAL-097：三道缝由
-    `sqlite_executor_seams` 给。GOAL-113 EC-07：会话终态读数落同一 sink。"""
+    `sqlite_executor_seams` 给。GOAL-113 EC-07：会话终态读数落同一 sink。
+    GOAL-120 EC-01：会话租约分配面同时交给 runtime / 编排 / 会话工具注册面。"""
     runtime = build_agent_runtime(
         faces.settings,
         selection=faces.selection,
         credentials=faces.credentials,
         policy_evaluator=faces.policy_evaluator,
         budget_ledger=ports.budget,
-        register_session_tools=sqlite_session_tools(faces, ports),
+        register_session_tools=sqlite_session_tools(faces, ports, allocator=allocator),
         telemetry=telemetry,
+        session_workspaces=allocator,
     )
     return RunOrchestrationService(
         OrchestrationDependencies(
@@ -341,6 +316,7 @@ def _sqlite_orchestration(
             pricing=ports.pricing,
             pricing_store=ports.pricing_store,
             approvals=ports.approvals,
+            session_workspaces=allocator,
         )
     )
 
@@ -389,6 +365,9 @@ def _sqlite_apideps(  # noqa: PLR0913 - composition root 装配参数
     bindings: dict[str, Any],
 ) -> ApiDeps:
     """ApiDeps 构造（helper 控制 `_assemble_sqlite` 长度）。"""
+    from services.api.workspace_wiring import session_workspace_allocator
+
+    allocator = session_workspace_allocator(effective)
     return ApiDeps(
         endpoint_store=endpoint_store,
         model_store=model_store,
@@ -403,7 +382,7 @@ def _sqlite_apideps(  # noqa: PLR0913 - composition root 装配参数
         events=parts.events,
         projection=parts.projection,
         approvals=parts.approvals,
-        runs=_sqlite_orchestration(faces, parts, telemetry),
+        runs=_sqlite_orchestration(faces, parts, telemetry, allocator),
         workflow=parts.workflow,
         runs_store=parts.runs_store,
         artifacts=parts.artifacts,
@@ -415,6 +394,7 @@ def _sqlite_apideps(  # noqa: PLR0913 - composition root 装配参数
         protocol_draft_service=build_sqlite_draft_service(connection),
         endpoint_url_policy=_endpoint_url_policy(effective),
         runtime_selection=faces.selection,
+        session_workspaces=allocator,
         telemetry=telemetry,
         **bindings,
         _connection=connection,
@@ -423,6 +403,8 @@ def _sqlite_apideps(  # noqa: PLR0913 - composition root 装配参数
 
 def assemble(settings: ApiSettings | None = None) -> ApiDeps:
     """装配控制面（SQLite 配置 + 可选 Postgres workflow；M14 见 `effective_database_url`）。"""
+    from services.api.workspace_wiring import snapshot_reader
+
     effective = settings if settings is not None else ApiSettings.from_env()
     pg_dsn = effective.effective_database_url()
     use_pg = _is_postgres_dsn(pg_dsn)
@@ -432,19 +414,14 @@ def assemble(settings: ApiSettings | None = None) -> ApiDeps:
     telemetry = build_api_telemetry(effective)
     if use_pg:
         assert pg_dsn is not None
-        deps = _assemble_postgres(
+        from services.api.pg_assembly import assemble_postgres_deps
+
+        deps = assemble_postgres_deps(
             effective, connection, endpoint_store, model_store, pg_dsn, telemetry
         )
     else:
         deps = _assemble_sqlite(effective, connection, endpoint_store, model_store, telemetry)
     deps.pricing = _load_pricing()
     deps.exporter_config_digest = exporter_config_digest(effective)
-    deps.workspace_snapshots = _build_snapshot_reader(effective)
+    deps.workspace_snapshots = snapshot_reader(effective)
     return deps
-
-
-def _build_snapshot_reader(effective: ApiSettings) -> WorkspaceSnapshotReader | None:
-    """快照读取器：仅显式配置根目录时构建（未配置 → None → 端点 503）。"""
-    if not effective.workspace_snapshot_root:
-        return None
-    return FileSnapshotReader(effective.workspace_snapshot_root)

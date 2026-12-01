@@ -84,6 +84,23 @@ def aggregate_required_roles(
     return requirements, phase_capability_set
 
 
+def _builds_a_session(phase: ProtocolPhase, catalog: CatalogSnapshot) -> bool:
+    """本相的主契约是否由**会话**执行（GOAL-120 EC-01/EC-03 的工具需求前提）。
+
+    `ToolRequirement` 描述的是**会话工具面**：报告 / 实验 / 审计三类执行体各有自己的
+    执行缝与执行期策略门（`governed.py`），它们不走会话工具。此前契约 `required_capabilities`
+    里的 `workspace.write.code` / `code.execute` 会被派生成本相的 tool requirement，从而把
+    这些能力对应的 provider 拉进**全局冻结集** —— 一个新写面 provider 因此会漏进所有
+    run-chain 相的会话工具面（实测：`research_report_chain_v1` 的 `plan` 相面变成
+    `('authoring_write',)`）。主契约三个执行体全缺席时才是会话（与 `task_dispatch` 同源）。
+    """
+    refs = phase.task_contracts
+    if not refs:
+        return True  # 无契约由编译 finding 负责；这里不替它决定
+    contract = catalog.task_contracts.get(refs[0])
+    return contract is None or contract.runs_a_session
+
+
 def tool_requirements(
     protocol: ProtocolDefinition,
     catalog: CatalogSnapshot,
@@ -91,7 +108,14 @@ def tool_requirements(
     requirements: list[ToolRequirement] = []
     findings: list[PreflightFinding] = []
     for phase in protocol.phases:
-        for capability in sorted(phase_capabilities(phase, catalog)):
+        # 非会话相只取**相级**声明：契约的能力是给会话的（`experiment` / `report` / `audit`
+        # 契约把 `workspace.write.code` 等写给「实验后端」，不应把 provider 拉进冻结集）。
+        capabilities = (
+            phase_capabilities(phase, catalog)
+            if _builds_a_session(phase, catalog)
+            else set(phase.required_capabilities)
+        )
+        for capability in sorted(capabilities):
             providers = tuple(
                 sorted(
                     provider.id

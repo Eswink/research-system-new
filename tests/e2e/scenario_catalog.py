@@ -168,27 +168,36 @@ def _review_contract() -> TaskContract:
 
 
 def _providers() -> dict[str, ToolProviderSpec]:
+    """M7 场景的 provider 面（**id 与真实目录一致**：协议声明了会话工具绑定）。
+
+    GOAL-120 EC-01：`sort_analysis_v1.yaml` 现在声明了
+    `m12_artifact` / `openhands_workspace` / `authoring_write` 三条绑定 ⇒ 本夹具的
+    provider id 必须与之一致（否则绑定引用的 provider 不在冻结集里，会话解析点名拒绝）。
+    能力按真实分工拆：工作区读+执行、写面独立、制品/证据归 canonical 面。
+    """
     return {
-        "bash_read_only": ToolProviderSpec(
-            id="bash_read_only",
+        "openhands_workspace": ToolProviderSpec(
+            id="openhands_workspace",
             kind=ProviderType.NATIVE,
             trust_level=TrustLevel.BUILT_IN,
             capabilities=["workspace.read", "code.execute"],
-            effect_class=EffectClass.READ_ONLY,
-        ),
-        "artifact_writer": ToolProviderSpec(
-            id="artifact_writer",
-            kind=ProviderType.NATIVE,
-            trust_level=TrustLevel.BUILT_IN,
-            capabilities=["workspace.write.code", "artifact.write"],
+            # 场景夹具的既有风险姿态保持不变（WRITE=MEDIUM）：原 `bash_read_only` 也是
+            # READ_ONLY 却承载 code.execute；本夹具不是风险分层的判据面。
             effect_class=EffectClass.WRITE,
         ),
-        "evidence_provider": ToolProviderSpec(
-            id="evidence_provider",
+        "authoring_write": ToolProviderSpec(
+            id="authoring_write",
             kind=ProviderType.NATIVE,
             trust_level=TrustLevel.BUILT_IN,
-            capabilities=["evidence.read"],
-            effect_class=EffectClass.READ_ONLY,
+            capabilities=["workspace.write.code"],
+            effect_class=EffectClass.WRITE,
+        ),
+        "m12_artifact": ToolProviderSpec(
+            id="m12_artifact",
+            kind=ProviderType.NATIVE,
+            trust_level=TrustLevel.BUILT_IN,
+            capabilities=["artifact.write", "artifact.read", "evidence.read"],
+            effect_class=EffectClass.WRITE,
         ),
     }
 

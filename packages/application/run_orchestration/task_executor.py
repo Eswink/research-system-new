@@ -47,6 +47,7 @@ from packages.domain.models import LLMEndpoint, ModelDefinition
 from packages.domain.roles import AgentSpec, RoleDefinition
 from packages.domain.run import ResearchRun
 from packages.domain.tasks import ResearchTask, RetryPolicy, TaskContract
+from packages.domain.workspace import WorkspaceLease
 
 
 @dataclass(frozen=True, slots=True)
@@ -188,6 +189,12 @@ class SessionSpecContext:
     #: 编译期原样透传）。`None` = 未声明 ⇒ 施加点回落到项目声明 / env / 默认。
     #: 本层只搬运；键的解释在 `phase_capabilities` 的施加点。
     run_chain_arguments: dict[str, object] | None = None
+    #: GOAL-120 EC-01：本会话的**工作区租约**（装配前由组合根注入的分配面取得）。
+    #: `None` = 本装配没有租约面 ⇒ 写/执行工具会点名拒绝（不静默创建）；
+    #: `run_session` 在 `workspace_lease_required` 为真时**装配即拒**，不等到工具调用。
+    workspace_lease: WorkspaceLease | None = None
+    #: 本相是否声明了**需要租约**的能力（由策略 `requires_workspace_lease` 推出）。
+    workspace_lease_required: bool = False
 
 
 @dataclass(frozen=True, slots=True)

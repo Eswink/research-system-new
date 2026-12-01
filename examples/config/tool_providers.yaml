@@ -5,9 +5,21 @@ tool_providers:
     capabilities:
       - workspace.read
       - workspace.write.notes
-      - workspace.write.code
       - code.execute
       - git.diff
+    effect_class: EXECUTE
+
+  # GOAL-20261201-120 EC-01：`workspace.write.code` 的**会话写面**（实现在
+  # `adapters/canonical/authoring_write_provider.py`）。与 `openhands_workspace` 分开
+  # 一个 provider id 是结构性要求：一个 provider 只能绑一个会话工具名
+  # （`session_resolution.session_tool_bindings`），写与读不能共用同一个绑定。
+  # 写入需要**活动工作区租约**（`policy.yaml` 的 `requires_workspace_lease: true`），
+  # 路径受 `path_prefix: /code` 与 256 KiB 上限约束。
+  authoring_write:
+    kind: NATIVE
+    trust_level: BUILT_IN
+    capabilities:
+      - workspace.write.code
     effect_class: EXECUTE
 
   m12_artifact:

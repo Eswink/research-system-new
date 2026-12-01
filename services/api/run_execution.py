@@ -174,6 +174,7 @@ def _live_preflight(
             runtime_substrate=substrate,
             provider_specs=catalog.tool_providers,
             extra_providers=deps.tool_providers,
+            session_workspaces=deps.session_workspaces,
         ),
     )
 

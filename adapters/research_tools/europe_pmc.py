@@ -34,6 +34,7 @@ import json
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
+from typing import Any
 
 import httpx
 
@@ -132,8 +133,15 @@ class EuropePmcProvider:
         #: 退避/节流的睡眠口（判据注入记录器，产品缺省 `time.sleep`）。
         self._sleep = sleep or time.sleep
 
-    def _call_tool(self, provider: ToolProviderSpec, call: ToolCallRecord) -> ToolResultRecord:
+    def _call_tool(
+        self,
+        provider: ToolProviderSpec,
+        call: ToolCallRecord,
+        *,
+        context: Any = None,
+    ) -> ToolResultRecord:
         """读参（防篡改）→ 分派 → 内容寻址落盘；异常按 transient/permanent 归类。"""
+        del context  # 检索面不读执行期上下文（GOAL-120 的写/执行面才读）
         try:
             args = self._read_args(call)
             handler: Callable[[dict[str, object]], dict[str, object]] | None = {

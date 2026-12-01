@@ -179,6 +179,7 @@ def _openhands_runtime(  # noqa: PLR0913 - composition root 装配参数
     budget_ledger: Any | None,
     register_session_tools: Any | None = None,
     telemetry: Any | None = None,
+    session_workspaces: Any | None = None,
 ) -> AgentRuntime:
     """真实 adapter 装配（只构造，不出网）。
 
@@ -204,7 +205,7 @@ def _openhands_runtime(  # noqa: PLR0913 - composition root 装配参数
         # `settings.workspace_allow_host_shell is False` 即保持拒绝，只有操作者显式
         # 打开（`RESEARCHOS_WORKSPACE_ALLOW_HOST_SHELL=1`）才会得到 workspace。
         # 「可装配」与「可运行」因此仍然分开：装配不因缺开关而失败，创建会话才会。
-        build_workspace=_workspace_builder(settings),
+        build_workspace=_workspace_builder(settings, session_workspaces),
         budget_ledger=budget_ledger,
         # GOAL-028 EC-01：装配方提供的**会话工具注册面**（工具名 → SDK 工具实现）。
         # 缺省 None ⇒ 会话装配回落到空操作：未声明绑定的协议逐字保持既有语义
@@ -238,13 +239,29 @@ def _required_policy_faces(
     return credentials, policy_evaluator
 
 
-def _workspace_builder(settings: ApiSettings) -> Any:
-    """workspace 构造闭包（单列以守住函数长度门；语义见 `_openhands_runtime` 的注释）。"""
+def _workspace_builder(settings: ApiSettings, session_workspaces: Any | None = None) -> Any:
+    """workspace 构造闭包（单列以守住函数长度门；语义见 `_openhands_runtime` 的注释）。
+
+    GOAL-120 EC-01：装配了租约分配面时，会话工作区建在**租约的工作区根**上，并把
+    `(session_id, lease, root)` 登记进分配面 —— 写/执行工具按会话 id 或工作区根反查
+    自己的租约。未装配时逐字保持既有行为（`data/session-workspaces/<session_id>`）。
+    """
     from adapters.openhands.workspace_adapter import build_local_workspace
 
-    return lambda lease, session_id: build_local_workspace(
-        lease, session_id, allow_host_shell=settings.workspace_allow_host_shell
-    )
+    def _build(lease: Any, session_id: str) -> Any:
+        root = session_workspaces.root_for(lease) if (session_workspaces and lease) else None
+        workspace = build_local_workspace(
+            lease, session_id, allow_host_shell=settings.workspace_allow_host_shell, base_dir=root
+        )
+        if session_workspaces is not None:
+            session_workspaces.bind_runtime_session(
+                session_id=session_id,
+                lease=lease,
+                root=root or getattr(workspace, "working_dir", None),
+            )
+        return workspace
+
+    return _build
 
 
 def build_agent_runtime(  # noqa: PLR0913 - keyword-only composition inputs（既有五参 + 注册面）
@@ -256,6 +273,7 @@ def build_agent_runtime(  # noqa: PLR0913 - keyword-only composition inputs（�
     budget_ledger: Any | None = None,
     register_session_tools: Any | None = None,
     telemetry: Any | None = None,
+    session_workspaces: Any | None = None,
 ) -> AgentRuntime:
     """按选择结果装配 AgentRuntime（两个组合根的唯一装配入口）。
 
@@ -265,6 +283,9 @@ def build_agent_runtime(  # noqa: PLR0913 - keyword-only composition inputs（�
     `register_session_tools`（GOAL-028 EC-01）：装配方提供的会话工具注册面
     （`(工具名序列) -> None`），供 phase 的 `session_tool_bindings` 落位。
     **缺省 None ⇒ 生产行为逐字不变**。
+
+    `session_workspaces`（GOAL-120 EC-01）：会话工作区租约分配面。装配后会话工作区
+    建在租约的根上并登记 `(session_id, lease, root)`；缺省 None ⇒ 逐字保持既有行为。
     """
     resolved = selection if selection is not None else resolve_runtime_selection(settings)
     if resolved.kind == FAKE_RUNTIME:
@@ -276,6 +297,7 @@ def build_agent_runtime(  # noqa: PLR0913 - keyword-only composition inputs（�
         budget_ledger=budget_ledger,
         register_session_tools=register_session_tools,
         telemetry=telemetry,
+        session_workspaces=session_workspaces,
     )
 
 

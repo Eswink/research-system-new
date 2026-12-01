@@ -12,6 +12,7 @@ tool_id/resource_type/attempt 与 outcome,无内容通道(ADR-0026)。
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Any
 
 from packages.application.observability.scope import operation
 from packages.application.observability.signals import (
@@ -20,9 +21,13 @@ from packages.application.observability.signals import (
     OperationScope,
 )
 from packages.application.ports.errors import PermanentPortError
-from packages.application.ports.policy_evaluator import PolicyEvaluator, PolicyRequest
+from packages.application.ports.policy_evaluator import (
+    PolicyEvaluation,
+    PolicyEvaluator,
+    PolicyRequest,
+)
 from packages.application.ports.telemetry_sink import TelemetrySink
-from packages.application.ports.tool_provider import ToolProvider
+from packages.application.ports.tool_provider import ToolExecutionContext, ToolProvider
 from packages.domain.enums import FailureCategory, PolicyDecision
 from packages.domain.tools import (
     ToolCallRecord,
@@ -39,12 +44,12 @@ class ExecuteToolCallOutcome:
     result: ToolResultRecord | None = None
 
 
-def evaluate_execution_policy(
+def _evaluation(
     evaluator: PolicyEvaluator,
     actor: str,
     capability: str,
     resource: str,
-) -> PolicyDecision:
+) -> PolicyEvaluation:
     return evaluator.evaluate(
         PolicyRequest(
             actor=actor,
@@ -52,7 +57,16 @@ def evaluate_execution_policy(
             action=_TOOL_ACTION,
             resource=resource,
         )
-    ).decision
+    )
+
+
+def evaluate_execution_policy(
+    evaluator: PolicyEvaluator,
+    actor: str,
+    capability: str,
+    resource: str,
+) -> PolicyDecision:
+    return _evaluation(evaluator, actor, capability, resource).decision
 
 
 def _deny(capability: str, resource: str) -> PermanentPortError:
@@ -69,19 +83,46 @@ def _approval_required(capability: str, resource: str) -> PermanentPortError:
     )
 
 
-def execute_tool_call(  # noqa: PLR0913 - Port 契约签名,telemetry 为可选尾参
+def _guard(decision: PolicyDecision, call: ToolCallRecord, op: Any) -> None:
+    """DENY / REQUIRE_APPROVAL 在触达 provider **之前**收敛（点名 capability 与 tool）。"""
+    if decision is PolicyDecision.DENY:
+        op.set_outcome(OperationOutcome.DENIED, FailureCategory.POLICY_DENIED.value)
+        raise _deny(call.capability, call.tool_id)
+    if decision is PolicyDecision.REQUIRE_APPROVAL:
+        op.set_outcome(OperationOutcome.DENIED, FailureCategory.APPROVAL_REJECTED.value)
+        raise _approval_required(call.capability, call.tool_id)
+
+
+def _provider_context(
+    evaluation: PolicyEvaluation, context: ToolExecutionContext | None
+) -> ToolExecutionContext:
+    """把**策略约束**与会话事实合并成 provider 看到的执行期上下文（缺省空约束）。"""
+    return ToolExecutionContext(
+        session_id=context.session_id if context is not None else None,
+        workspace_root=context.workspace_root if context is not None else None,
+        constraints=dict(evaluation.constraints),
+    )
+
+
+def execute_tool_call(  # noqa: PLR0913 - Port 契约签名,telemetry/context 为可选尾参
     provider: ToolProvider,
     provider_spec: ToolProviderSpec,
     call: ToolCallRecord,
     policy: PolicyEvaluator,
     actor: str,
     *,
+    context: ToolExecutionContext | None = None,
     telemetry: TelemetrySink | None = None,
 ) -> ExecuteToolCallOutcome:
     """execution-time 检查后执行（与 Policy Wrapper 同语义，四面对齐）。
 
     DENY → POLICY_DENIED；REQUIRE_APPROVAL → APPROVAL_REJECTED（阻塞，
     不触达 provider；审批通道接通前不得静默放行）；其余决策执行。
+
+    **约束不再丢弃**（GOAL-120 EC-03 的建档实测）：`ALLOW_WITH_CONSTRAINTS` 的
+    `PolicyEvaluation.constraints` 经 `ToolExecutionContext` 交给 provider；会话事实
+    （`session_id` / `workspace_root`）随调用方给的 context 原样透传。缺省 `None`
+    ⇒ provider 收到 `constraints={}` 的空上下文（既有 provider 不读它，语义不变）。
     """
     attributes: dict[str, object] = {
         "tool_id": call.tool_id,
@@ -95,20 +136,12 @@ def execute_tool_call(  # noqa: PLR0913 - Port 契约签名,telemetry 为可选�
         correlation=CorrelationRef(task_id=call.task_id or None),
         attributes=attributes,
     ) as op:
-        decision = evaluate_execution_policy(
-            policy,
-            actor,
-            call.capability,
-            resource=call.tool_id,
-        )
-        if decision is PolicyDecision.DENY:
-            op.set_outcome(OperationOutcome.DENIED, FailureCategory.POLICY_DENIED.value)
-            raise _deny(call.capability, call.tool_id)
-        if decision is PolicyDecision.REQUIRE_APPROVAL:
-            op.set_outcome(OperationOutcome.DENIED, FailureCategory.APPROVAL_REJECTED.value)
-            raise _approval_required(call.capability, call.tool_id)
+        evaluation = _evaluation(policy, actor, call.capability, resource=call.tool_id)
+        _guard(evaluation.decision, call, op)
         try:
-            result = provider.execute(provider_spec, call)
+            result = provider.execute(
+                provider_spec, call, context=_provider_context(evaluation, context)
+            )
         except PermanentPortError as exc:
             category = exc.failure_category or FailureCategory.EXECUTION_FAILURE
             op.set_outcome(OperationOutcome.FAILED, category.value)
@@ -117,7 +150,7 @@ def execute_tool_call(  # noqa: PLR0913 - Port 契约签名,telemetry 为可选�
             op.set_outcome(OperationOutcome.FAILED, FailureCategory.EXECUTION_FAILURE.value)
             raise
         op.set_outcome(OperationOutcome.OK)
-        return ExecuteToolCallOutcome(decision=decision, result=result)
+        return ExecuteToolCallOutcome(decision=evaluation.decision, result=result)
 
 
 def require_frozen_tool_set(

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 #: 三个纯函数已移到 application 顶层（GOAL-120 EC-03：preflight 也要用，而 preflight
 #: 不能 import 本包）。这里 re-export，既有导入点逐字不变。
@@ -22,6 +22,7 @@ from packages.domain.protocols import CompiledPhase, CompiledRunPlan
 from packages.domain.roles import AgentSpec, RoleDefinition
 from packages.domain.tasks import ResearchTask, TaskContract
 from packages.domain.team_plan import PhaseAssignment
+from packages.domain.workspace import WorkspaceLease
 
 if TYPE_CHECKING:
     from packages.application.run_orchestration.context import RunContext
@@ -101,6 +102,26 @@ def execution_target(
     return endpoint, model
 
 
+def _lease_required(context: "RunContext", phase_id: str) -> bool:
+    """本相声明的能力里是否有策略要求**工作区租约**的（GOAL-120 EC-01）。
+
+    判据取自策略声明本身（`allow_with_constraints` 的 `requires_workspace_lease: true`），
+    不在代码里另立一张能力名清单 —— 策略改前缀/改要求时，装配期拒绝跟着变。
+    """
+    policy = context.catalog.policy
+    if policy is None:
+        return False
+    capabilities = {
+        requirement.capability
+        for requirement in context.plan.tool_requirements
+        if requirement.phase_id == phase_id
+    }
+    return any(
+        rule.capability in capabilities and rule.constraints.get("requires_workspace_lease") is True
+        for rule in policy.allow_with_constraints
+    )
+
+
 def _spec_context(  # noqa: PLR0913 - 装配面：context + phase/agent/role/目标，逐项来自调用点
     context: "RunContext",
     *,
@@ -109,6 +130,7 @@ def _spec_context(  # noqa: PLR0913 - 装配面：context + phase/agent/role/目
     role: RoleDefinition,
     endpoint: LLMEndpoint | None,
     model: ModelDefinition | None,
+    workspace_lease: "WorkspaceLease | None" = None,
 ) -> "SessionSpecContext":
     """本 phase 的 `SessionSpecContext`（`resolve_sessions` 的装配细节，单列以守住函数长度门）。"""
     from packages.application.run_orchestration.task_executor import SessionSpecContext
@@ -146,15 +168,23 @@ def _spec_context(  # noqa: PLR0913 - 装配面：context + phase/agent/role/目
         # GOAL-20261019-089 EC-02：**本项目的研究方向**（canonical 事实，组合根在执行前
         # 解析）。缺省 `None` ⇒ 提示词没有那一段（既有形态逐字节不变）。
         direction=context.direction,
+        # GOAL-120 EC-01：租约事实（写/执行工具按它判「无租约不得写入」；缺 ⇒ 装配即拒）。
+        workspace_lease=workspace_lease,
+        workspace_lease_required=_lease_required(context, phase.id),
     )
 
 
 def resolve_sessions(
     context: "RunContext",
-    *,
     contract_for: _ContractFor,
+    workspace_allocator: Any | None = None,
 ) -> "tuple[SessionSpec, ...]":
-    """M4 team resolution：phase assignments → ResearchTask + session spec。"""
+    """M4 team resolution：phase assignments → ResearchTask + session spec。
+
+    `workspace_allocator`（GOAL-120 EC-01，可选）：按 `agent_session_id` 取得
+    `SessionWorkspace`（租约 + 根目录）。缺省 `None` ⇒ 不取租约（既有装配逐字不变；
+    声明了租约能力的相在 `run_session` 处以点名拒绝收敛）。
+    """
     resolved: list[SessionSpec] = []
     assignments = {item.phase_id: item for item in context.plan.phase_assignments}
     for phase in context.plan.phases:
@@ -178,7 +208,28 @@ def resolve_sessions(
                 task,
                 contract,
                 _spec_context(
-                    context, phase=phase, agent=agent, role=role, endpoint=endpoint, model=model
+                    context,
+                    phase=phase,
+                    agent=agent,
+                    role=role,
+                    endpoint=endpoint,
+                    model=model,
+                    workspace_lease=_acquire_lease(
+                        workspace_allocator,
+                        task.idempotency_key or f"{context.run.id.value}:{phase.id}:{agent_id}",
+                    ),
                 ),
             ))
     return tuple(resolved)
+
+
+def _acquire_lease(workspace_allocator: Any | None, identity: str) -> "WorkspaceLease | None":
+    """一次会话的租约（分配面缺席 ⇒ `None`；`run_session` 决定是否因此拒绝）。
+
+    `identity` 用任务的 **idempotency key**（`run:phase:agent`）：同一租约在重复解析时
+    复用（`resolve_sessions` 每次生成新 task id，不能用它当身份）。
+    """
+    if workspace_allocator is None:
+        return None
+    entry = workspace_allocator.acquire(identity)
+    return getattr(entry, "lease", None)

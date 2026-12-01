@@ -4,7 +4,7 @@ AC-03 要求证明「两个组合根共用同一配置面」，而不是只测 S
 读**装配事实**（不是跑一遍装配），因为它判的正是「谁来构造、谁被传进去」：
 
 1. `services/api/composition.assemble` 里 `SqliteModelStore` **只被构造一次**，
-   同一个名字被传给 `_assemble_sqlite` 与 `_assemble_postgres` 两个分支；
+   同一个名字被传给 `_assemble_sqlite` 与 `assemble_postgres_deps` 两个分支；
 2. `services/api/pg_composition.build_postgres_assembly` **不构造**任何配置面实现，
    它从 `config` 取现成实例并原样交给 `PostgresAssembly`；
 3. `adapters/postgres/migrations/*.sql` **不存在**名为 `models` 的表——一旦有人新建
@@ -26,7 +26,9 @@ PG_COMPOSITION = ROOT / "services" / "api" / "pg_composition.py"
 MIGRATIONS = ROOT / "adapters" / "postgres" / "migrations"
 
 _CONFIG_FACE_FACTORY = "SqliteModelStore"
-_BRANCHES = ("_assemble_sqlite", "_assemble_postgres")
+#: GOAL-120 EC-01：PG 分支入口迁到 `services.api.pg_assembly`（composition 的两处
+#: 450 行硬上限），判据跟着钉新的入口名——「同一配置面被两个分支收到」的语义未变。
+_BRANCHES = ("_assemble_sqlite", "assemble_postgres_deps")
 _MIGRATION_TABLE = re.compile(
     r"create\s+table\s+(?:if\s+not\s+exists\s+)?[\"']?models[\"']?\s*\(",
     re.IGNORECASE,

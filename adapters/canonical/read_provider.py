@@ -1,11 +1,9 @@
 """Canonical 读面 ToolProvider：把 canonical state（PG 域实体）接成**可执行**的工具。
 
-**它解决什么**：`examples/config/tool_providers.yaml` 声明了 NATIVE provider 的读能力
-（`artifact.read` / `evidence.read` / `workspace.read` / `budget.read` / `deliverable.read` /
-`claim.read` / `experiment.read` / `experiment_plan.read`），但**全仓没有实现**
-（只有 `FakeToolProvider` 与两个 REST adapter）⇒ 声明了能力却没有可执行的承接面。
-本模块补上**读面**：把 canonical 里**已经有**的数据接成真去读的 provider。
-**为什么读面先做**：数据都在 canonical（AGENTS.md §6），读它零新增依赖、零凭据、零许可风险。
+**它解决什么**：`examples/config/tool_providers.yaml` 声明了 NATIVE provider 的读能力，
+但**全仓没有实现**（只有 `FakeToolProvider` 与两个 REST adapter）⇒ 声明了能力却没有
+可执行的承接面。本模块把 canonical 里**已经有**的数据接成真去读的 provider：零新增依赖、
+零凭据、零许可风险（AGENTS.md §6：数据都在 canonical）。
 
 **边界**：参数经 `tool-args` 制品传递（与 `ncbi` / MCP 同口径，`argument_digest` 重算校验）；
 结果经 `spill_large_result` 落盘；**不**判定能力是否被允许（那是策略面）；**不**编造数据
@@ -29,6 +27,7 @@ from adapters.canonical.read_surface import (
 from packages.application.ports.artifact_store import ArtifactStore
 from packages.application.ports.errors import InvalidInputError
 from packages.application.ports.evidence_ledger import EvidenceLedger
+from packages.application.ports.tool_provider import ToolExecutionContext
 from packages.domain.tools import (
     ToolCallRecord,
     ToolHealthReport,
@@ -36,6 +35,9 @@ from packages.domain.tools import (
     ToolResultRecord,
     ToolSpec,
 )
+
+#: 执行期上下文的**可空**别名（读面不读它；签名与 Port 对齐即可）。
+_ToolContext = ToolExecutionContext | None
 
 #: `spill_threshold_bytes` **默认 1**（即「内容必须可取回」）的取值理由 —— 不是
 #: `spill_large_result` 的 32 KiB 缺省，理由是**消费者的要求**（与运行链同一条）：
@@ -97,7 +99,10 @@ class CanonicalReadProvider:
         self._memories = memory_store
         self._spill_threshold = spill_threshold_bytes
 
-    def execute(self, provider: ToolProviderSpec, call: ToolCallRecord) -> ToolResultRecord:
+    def execute(
+        self, provider: ToolProviderSpec, call: ToolCallRecord, *, context: _ToolContext = None
+    ) -> ToolResultRecord:
+        del context  # 读面不读执行期上下文（GOAL-120 的写/执行面才读）
         args = read_tool_args(self._artifacts, call)
         handler = {
             "artifact_read": self._artifact_read,

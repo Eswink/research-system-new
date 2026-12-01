@@ -384,7 +384,7 @@ class RunOrchestrationService:
 
     def _resolve_sessions(self, context: RunContext) -> tuple[SessionSpec, ...]:
         """M4 team resolution：phase assignments → ResearchTask + session spec。"""
-        return resolve_sessions(context, contract_for=self._contract_for)
+        return resolve_sessions(context, self._contract_for, self._deps.session_workspaces)
 
     def _contract_for(self, context: RunContext, refs: tuple[str, ...]) -> TaskContract:
         if not refs:

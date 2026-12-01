@@ -121,7 +121,8 @@ class _MemoryProvider:
         self._store = store
         self.calls: list[str] = []
 
-    def execute(self, spec: Any, call: Any) -> Any:
+    def execute(self, spec: Any, call: Any, *, context: Any = None) -> Any:
+        del context  # 读面替身不读执行期上下文（GOAL-120 的写/执行面才读）
         from packages.domain.enums import ToolResultStatus
         from packages.domain.tools import ToolResultRecord
 

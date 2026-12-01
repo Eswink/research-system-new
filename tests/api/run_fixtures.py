@@ -277,8 +277,12 @@ def _build_orchestration(
     """装配正式编排链（Fake runtime + SQLite workflow/outbox，共享连接）。"""
     from sqlite3 import Connection
 
+    from pathlib import Path
+
+    from adapters.fakes.workspace_backend import FakeWorkspaceBackend
     from adapters.sqlite.run_store import SqliteRunStore
     from packages.application.ports import EventPublisher
+    from packages.application.workspace.session_workspaces import SessionWorkspaceAllocator
     from packages.application.run_orchestration.declared_consumption import (
         prior_conclusion_reader,
     )
@@ -290,6 +294,12 @@ def _build_orchestration(
     return RunOrchestrationService(
         OrchestrationDependencies(
             runtime=FakeAgentRuntime(),
+            # GOAL-120 EC-01：夹具也提供**会话租约面**——`sort_analysis_v1` 声明的
+            # `workspace.write.code` 在策略上要求租约，缺租约时生产语义是**装配即拒**；
+            # 夹具给的是确定性替身（内存工作区，不落盘）。
+            session_workspaces=SessionWorkspaceAllocator(
+                FakeWorkspaceBackend(), root=Path("data/session-workspaces")
+            ),
             workflow=workflow,
             artifacts=shared.artifacts,
             events=events,

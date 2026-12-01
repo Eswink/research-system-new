@@ -66,6 +66,8 @@ class PostgresAssembly:
     runtime_inputs: Any = None
     #: GOAL-20261026-097：出厂检索 provider 实例（同一批同时给编排与预检健康探测）。
     tool_providers: Any = None
+    #: GOAL-120 EC-01：会话工作区租约分配面（runtime / 编排 / 会话工具 / 预检共用）。
+    session_workspaces: Any = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -156,6 +158,13 @@ class PgAssemblyConfig:
     artifact_blob_dir: str | None = None
 
 
+def _pg_allocator(effective: Any) -> Any:
+    """会话租约分配面（GOAL-120 EC-01；与 SQLite 根同一份决策）。"""
+    from services.api.workspace_wiring import session_workspace_allocator
+
+    return session_workspace_allocator(effective)
+
+
 def build_postgres_assembly(config: PgAssemblyConfig) -> PostgresAssembly:
     """Assemble PG stores + workflow + orchestration (composition root calls this)."""
     effective = config.effective
@@ -169,14 +178,14 @@ def build_postgres_assembly(config: PgAssemblyConfig) -> PostgresAssembly:
         pg_migrate(pg_dsn)
 
     c = _pg_components(pg_dsn, connection, config.events_sink, config.artifact_blob_dir)
-    # GOAL-010 EC-02：与 SQLite 根同一职责——声明输入必须真的在库里（PG 曾因此回归）。
-    # `seed_declared_inputs` 是 put+mark，可重入（put 把行重置为 STAGED）。
+    # GOAL-010 EC-02：与 SQLite 根同一职责（声明输入必须真的在库里；put+mark 可重入）。
     seed_declared_inputs(c["artifacts"])
     runtime_inputs = _pg_runtime_inputs(config)
     providers = retrieval_providers(
         artifacts=c["artifacts"], credentials=runtime_inputs.credentials
     )
-    orchestration = _build_pg_orchestration(c, config, runtime_inputs, providers)
+    allocator = _pg_allocator(effective)
+    orchestration = _build_pg_orchestration(c, config, runtime_inputs, providers, allocator)
     return PostgresAssembly(
         effective=effective,
         connection=connection,
@@ -204,6 +213,7 @@ def build_postgres_assembly(config: PgAssemblyConfig) -> PostgresAssembly:
         preflight_override=getattr(config, "preflight_override", None),
         runtime_inputs=runtime_inputs,
         tool_providers=providers,
+        session_workspaces=allocator,
     )
 
 
@@ -216,7 +226,12 @@ from services.api.retrieval_wiring import retrieval_providers  # noqa: E402
 from services.api.session_tool_support import session_tool_face  # noqa: E402
 
 
-def _pg_runtime(c: dict[str, Any], config: PgAssemblyConfig, inputs: _PgRuntimeInputs) -> Any:
+def _pg_runtime(
+    c: dict[str, Any],
+    config: PgAssemblyConfig,
+    inputs: _PgRuntimeInputs,
+    allocator: Any = None,
+) -> Any:
     """PG 根的 runtime 装配（单列以守住 50 行函数门；语义逐字取自原 `_build_pg_orchestration`）。
 
     与 SQLite 根**只差 Port 实例**（同一份装配决策：选择面 + 会话工具注册面）。
@@ -240,8 +255,10 @@ def _pg_runtime(c: dict[str, Any], config: PgAssemblyConfig, inputs: _PgRuntimeI
             c["program_store"],
             # GOAL-20261009-042 EC-02：`memory.read` 的来源（与 ApiDeps 同一实例）。
             c["memory"],
+            session_workspaces=allocator,
         ),
         telemetry=config.telemetry,  # GOAL-113 EC-07：会话终态只读读数落槽
+        session_workspaces=allocator,
     )
 
 
@@ -250,6 +267,7 @@ def _build_pg_orchestration(
     config: PgAssemblyConfig,
     inputs: _PgRuntimeInputs,
     providers: dict[str, Any],
+    allocator: Any = None,
 ) -> RunOrchestrationService:
     """PG 编排服务装配；与 ApiDeps 共享同一 approvals 实例（decide 读、执行循环写）。
 
@@ -263,7 +281,7 @@ def _build_pg_orchestration(
     """
     return RunOrchestrationService(
         OrchestrationDependencies(
-            runtime=_pg_runtime(c, config, inputs),
+            runtime=_pg_runtime(c, config, inputs, allocator),
             workflow=c["workflow"],
             artifacts=c["artifacts"],
             events=c["events"],
@@ -289,6 +307,8 @@ def _build_pg_orchestration(
             pricing=_load_pricing(),
             pricing_store=c["pricing_store"],
             approvals=c["approvals"],
+            # GOAL-120 EC-01：会话租约分配面（与 runtime / 会话工具同一实例）。
+            session_workspaces=allocator,
         )
     )
 
@@ -362,6 +382,7 @@ def build_postgres_apideps(assembly: PostgresAssembly) -> ApiDeps:
         memory=assembly.memory_store,
         preflight_override=assembly.preflight_override,
         tool_providers=assembly.tool_providers or {},
+        session_workspaces=assembly.session_workspaces,
         telemetry=assembly.telemetry,
         eval_report_store=assembly.eval_report_store,
         pricing_snapshot_store=assembly.pricing_snapshot_store,

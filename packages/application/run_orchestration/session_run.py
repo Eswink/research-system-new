@@ -20,11 +20,13 @@ from packages.application.ports.agent_runtime import (
     AgentSessionResult,
     AgentSessionSpec,
 )
+from packages.application.ports.errors import InvalidInputError
 from packages.application.run_orchestration import session_prompts
 from packages.application.run_orchestration.deliverable_reask import structural_violation
 from packages.domain.memory import ContextSnapshot
 from packages.domain.session_state import AgentSessionState
 from packages.domain.tasks import ResearchTask, TaskContract
+from packages.domain.workspace import WorkspaceLease
 
 if TYPE_CHECKING:  # 只借类型：`SessionSpecContext` 定义在 task_executor（本模块的调用方）
     from packages.application.run_orchestration.task_executor import SessionSpecContext
@@ -32,6 +34,19 @@ if TYPE_CHECKING:  # 只借类型：`SessionSpecContext` 定义在 task_executor
 
 class ResumeManifestMismatchError(Exception):
     """resume 会话的 manifest 与冻结 snapshot 不一致（AGENTS.md §5）。"""
+
+
+def _workspace_lease(spec_context: SessionSpecContext) -> WorkspaceLease | None:
+    """本会话的租约；声明了租约能力却没有租约 ⇒ 装配即拒（GOAL-120 EC-01）。"""
+    if spec_context.workspace_lease is not None:
+        return spec_context.workspace_lease
+    if spec_context.workspace_lease_required:
+        raise InvalidInputError(
+            "phase declares a capability whose policy requires a workspace lease"
+            " (requires_workspace_lease) but this assembly produced none"
+            f" (phase {spec_context.phase_id!r})"
+        )
+    return None
 
 
 def run_session(
@@ -51,6 +66,9 @@ def run_session(
         run_chain_tool_ids=spec_context.run_chain_tool_ids,
         session_tool_bindings=spec_context.session_tool_bindings,
         manifest_ref=spec_context.frozen_manifest_digest,
+        # GOAL-20261201-120 EC-01：**租约事实**随 spec 进会话装配（此前从未被填充）。
+        # 声明了租约能力却没有租约 ⇒ 在这里就拒绝（不等工具调用）。
+        workspace_lease=_workspace_lease(spec_context),
         # GOAL-20261014-078 EC-01：检索内容进会话上下文（缺省 None ⇒ 逐字节不变）。
         context_snapshot=_context_snapshot(spec_context),
         # GOAL-20261016-081 EC-01：同一份摘录**进提示词**（缺省 None ⇒ 提示词逐字不变）。

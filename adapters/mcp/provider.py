@@ -42,6 +42,7 @@ from packages.application.ports.errors import (
     PortTimeoutError,
     TransientPortError,
 )
+from packages.application.ports.tool_provider import ToolExecutionContext
 from packages.application.tool_plane.results import spill_large_result
 from packages.domain.core import Digest, Timestamp
 from packages.domain.enums import (
@@ -89,7 +90,15 @@ class McpToolProvider:
         self._artifact_store = artifact_store
         self._spill_threshold = spill_threshold_bytes
 
-    def execute(self, provider: ToolProviderSpec, call: ToolCallRecord) -> ToolResultRecord:
+    def execute(
+        self,
+        provider: ToolProviderSpec,
+        call: ToolCallRecord,
+        *,
+        context: ToolExecutionContext | None = None,
+    ) -> ToolResultRecord:
+        # MCP 面不读执行期上下文（写/执行面才读约束与会话语境）。
+        del context
         try:
             return asyncio.run(self._execute_async(call))
         except InvalidInputError as exc:

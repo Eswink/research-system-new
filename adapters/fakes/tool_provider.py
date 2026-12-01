@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from adapters.fakes.base import FakeBase
 from packages.application.ports.errors import PermanentPortError
+from packages.application.ports.tool_provider import ToolExecutionContext
 from packages.domain.core import Digest, Timestamp
 from packages.domain.enums import (
     EndpointHealth,
@@ -44,7 +45,15 @@ class FakeToolProvider(FakeBase):
     def fail_health(self, provider_id: str) -> None:
         self._health_failures.add(provider_id)
 
-    def execute(self, provider: ToolProviderSpec, call: ToolCallRecord) -> ToolResultRecord:
+    def execute(
+        self,
+        provider: ToolProviderSpec,
+        call: ToolCallRecord,
+        *,
+        context: ToolExecutionContext | None = None,
+    ) -> ToolResultRecord:
+        # 确定性替身不读执行期上下文（写/执行面才读约束与会话语境）。
+        del context
         self._enter("execute", call.operation_key)
         if call.tool_id not in self._registered:
             self._record("execute", call.operation_key, error="PermanentPortError")

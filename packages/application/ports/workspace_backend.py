@@ -37,6 +37,22 @@ class WorkspaceBackend(Protocol):
 
     def merge(self, lease: WorkspaceLease, snapshot: WorkspaceSnapshot) -> None: ...
 
+    def write_file(self, lease: WorkspaceLease, relative_path: str, content: bytes) -> str:
+        """在**活动租约**的工作区里写一个文件，返回内容摘要 `sha256:<hex>`。
+
+        GOAL-20261201-120 EC-01（ADR-0006「无 Lease 不得写入」的端口面）：此前本 Port
+        只有生命周期、没有写操作，`Workspace.write_scopes` 只被复制到租约而从不执行。
+        契约与实现同 side 的三条硬约束：
+
+        - **租约必须是活动的**（未持有/已过期 ⇒ 点名拒绝，不静默创建）；
+        - **路径必须是工作区内的相对路径**（绝对路径、`..` 越界、符号链接逃逸 ⇒ 拒绝）；
+        - 内容按字节写入，父目录按需创建；返回的 digest 由**内容**计算（可核对）。
+
+        调用方仍负责策略与大小上限（工具面在调用前判定）；本方法只回答「能不能写、
+        写到哪、写进去的摘要是什么」。
+        """
+        ...
+
     def export_bundle(self, lease: WorkspaceLease, snapshot: WorkspaceSnapshot) -> bytes:
         """Serialize a snapshot's tree into a portable, canonical bundle (M16).
 

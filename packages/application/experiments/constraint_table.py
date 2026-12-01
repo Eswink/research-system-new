@@ -195,6 +195,69 @@ def digest_violation(expected: str, actual: str) -> ConstraintViolation | None:
     )
 
 
+def lease_violations(
+    lease: object | None,
+    *,
+    path: str,
+    size_bytes: int,
+    max_bytes: int | None = None,
+    write_scopes: tuple[str, ...] = (),
+) -> tuple[ConstraintViolation, ...]:
+    """**写入面的租约约束**（GOAL-120 EC-01）：租约、路径、工作区作用域、大小上限。
+
+    它补的是 `ENFORCED_KEYS` 明说没有执行语义的那一格：`requires_workspace_lease` 需要
+    「租约是否已持有」这个事实，而**写入工具**是第一个手里真有租约的执行面。判定顺序
+    固定（租约 → 路径 → 作用域 → 大小），判词因此稳定。
+
+    **约束缺席不发明默认值**：`max_bytes` / `write_scopes` 由调用方决定（工具面给默认值，
+    策略只能收紧）；本函数只判「给定的上限被违反没有」。
+    """
+    if lease is None:
+        return (
+            ConstraintViolation(
+                key=WORKSPACE_LEASE_KEY,
+                reason="no active workspace lease is held for this session",
+            ),
+        )
+    problem = _lease_path_violation(path, write_scopes)
+    if problem is not None:
+        return (problem,)
+    if max_bytes is not None and size_bytes > max_bytes:
+        return (
+            ConstraintViolation(
+                key="max_bytes",
+                reason=f"{size_bytes} bytes exceeds the {max_bytes}-byte write limit",
+            ),
+        )
+    return ()
+
+
+def _lease_path_violation(path: str, write_scopes: tuple[str, ...]) -> ConstraintViolation | None:
+    """路径面：空 / 绝对 / 盘符 / `..` / 超出租赁写作用域（`None` = 合法）。"""
+    normalized = path.replace("\\", "/").strip()
+    if not normalized:
+        return ConstraintViolation(key="path", reason="write path is empty")
+    drive_absolute = len(normalized) > 1 and normalized[1] == ":"
+    if normalized.startswith("/") or drive_absolute:
+        return ConstraintViolation(
+            key="path", reason=f"write path must be workspace-relative (got {path!r})"
+        )
+    if ".." in Path(normalized).parts:
+        return ConstraintViolation(key="path", reason=f"write path {path!r} escapes upward (..)")
+    stripped = normalized.lstrip("/")
+    allowed = any(
+        stripped == bare or stripped.startswith(bare + "/")
+        for bare in (scope.replace("\\", "/").strip().lstrip("/") for scope in write_scopes)
+        if bare
+    )
+    if write_scopes and not allowed:
+        return ConstraintViolation(
+            key="path",
+            reason=f"write path {path!r} is outside the leased write scopes {list(write_scopes)}",
+        )
+    return None
+
+
 __all__ = [
     "CONSTRAINT_KEYS",
     "ENFORCED_KEYS",
@@ -206,6 +269,7 @@ __all__ = [
     "SANDBOX_KEY",
     "digest_violation",
     "is_well_formed",
+    "lease_violations",
     "shape_violations",
     "violations",
 ]

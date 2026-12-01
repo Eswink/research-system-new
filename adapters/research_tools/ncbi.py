@@ -42,6 +42,7 @@ from packages.application.ports.errors import (
     PortTimeoutError,
     TransientPortError,
 )
+from packages.application.ports.tool_provider import ToolExecutionContext
 from packages.application.tool_plane.results import spill_large_result
 from packages.domain.core import Digest
 from packages.domain.enums import EndpointHealth, FailureCategory, ProviderType
@@ -89,7 +90,15 @@ class NcbiEutilsProvider:
         self._last_request_at = 0.0
         self._spill_threshold = spill_threshold_bytes
 
-    def execute(self, provider: ToolProviderSpec, call: ToolCallRecord) -> ToolResultRecord:
+    def execute(
+        self,
+        provider: ToolProviderSpec,
+        call: ToolCallRecord,
+        *,
+        context: ToolExecutionContext | None = None,
+    ) -> ToolResultRecord:
+        # 检索面不读执行期上下文（写/执行面才读约束与会话语境）。
+        del context
         try:
             args = self._read_args(call)
             handler = self._handlers().get(call.tool_id)

@@ -9,7 +9,7 @@ import pytest
 
 from adapters.workspace import FileWorkspaceBackend, workspace_tree_digest
 from packages.application.ports.errors import InvalidInputError, PermanentPortError
-from packages.domain.workspace import Workspace
+from packages.domain.workspace import Workspace, WorkspaceLease
 
 _EPOCH = datetime(2026, 8, 15, tzinfo=timezone.utc)
 
@@ -340,3 +340,47 @@ class TestBundleCodec:
 
         with pytest.raises(BundleError):
             decode_bundle(b"not json")
+
+
+class TestWriteFile:
+    """GOAL-120 EC-01：写入只在**活动租约**内、只接受工作区相对路径。"""
+
+    def _lease(self, tmp_path: Path) -> tuple[FileWorkspaceBackend, WorkspaceLease]:
+        backend, _clock = _backend(tmp_path)
+        workspace = _workspace()
+        backend.create_workspace(workspace)
+        return backend, backend.acquire_lease(workspace, "session-write")
+
+    def test_write_creates_the_file_and_returns_its_digest(self, tmp_path: Path) -> None:
+        import hashlib
+
+        backend, lease = self._lease(tmp_path)
+        digest = backend.write_file(lease, "code/probe.py", b"print('ok')\n")
+        assert digest == "sha256:" + hashlib.sha256(b"print('ok')\n").hexdigest()
+        written = tmp_path / "root" / "ws-a" / "code" / "probe.py"
+        assert written.read_bytes() == b"print('ok')\n"
+
+    @pytest.mark.parametrize("evil", ["", "/etc/x", "C:\\x", "../x"])
+    def test_relative_path_violations_are_named(self, tmp_path: Path, evil: str) -> None:
+        backend, lease = self._lease(tmp_path)
+        with pytest.raises(InvalidInputError):
+            backend.write_file(lease, evil, b"x")
+
+    def test_an_inactive_lease_is_refused(self, tmp_path: Path) -> None:
+        backend, lease = self._lease(tmp_path)
+        backend.release_lease(lease)
+        with pytest.raises(InvalidInputError):
+            backend.write_file(lease, "code/probe.py", b"x")
+
+    def test_a_symlink_component_is_refused(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        backend, lease = self._lease(tmp_path)
+        link = tmp_path / "root" / "ws-a" / "code" / "link"
+        link.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            link.symlink_to(tmp_path, target_is_directory=True)
+        except OSError:  # 平台不许可创建 symlink ⇒ 用确定性替身验证同一守卫
+            monkeypatch.setattr(Path, "is_symlink", lambda self: str(self).endswith("link"))
+        with pytest.raises(PermanentPortError):
+            backend.write_file(lease, "code/link/evil.py", b"x")

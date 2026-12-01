@@ -95,6 +95,10 @@ class OrchestrationDependencies:
     # 注入 = 本装配声明「写面 gate 全链（schema/provenance/contradiction/policy/curator/
     # sanitize/commit）由该实例承担」—— 晋升本身仍只发生在合约显式声明 `memory_export` 时。
     memory_gate: Any | None = None
+    #: GOAL-20261201-120 EC-01：**会话工作区租约分配面**（`SessionWorkspaceAllocator`）。
+    #: None（缺省）⇒ 不取租约（既有装配逐字不变）；声明了租约能力的相在会话装配处
+    #: 以点名拒绝收敛。注入 = 本装配声明「这次会话真的持有一份活动租约」。
+    session_workspaces: Any | None = None
     default_actor: str = "system:orchestration"
 
     def fact_stores(self) -> dict[str, Any]:

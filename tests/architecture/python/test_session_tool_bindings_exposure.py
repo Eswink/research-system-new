@@ -62,7 +62,8 @@ _BOUND = {
 _UNDECLARED = (
     "real_research_task_v1.yaml",
     "console_demo_research_v1.yaml",
-    "sort_analysis_v1.yaml",
+    # GOAL-120 EC-01：`sort_analysis_v1` 声明了 `workspace.write.code`，写入面有了独立
+    # provider ⇒ 它现在**声明绑定**（不再是「未声明」样本）。
 )
 
 

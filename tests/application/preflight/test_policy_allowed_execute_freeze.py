@@ -30,6 +30,10 @@ from packages.domain.run import ResearchRun
 
 _PROTOCOL = "examples/protocols/sort_analysis_v1.yaml"
 _EXECUTE_PROVIDER = "openhands_workspace"
+#: GOAL-120 EC-01：`workspace.write.code` 的执行面迁到独立写 provider（一个 provider 只能
+#: 绑一个会话工具名）⇒ 该能力的风险警示主体是 `authoring_write`，其余仍是工作区 adapter。
+_WRITE_PROVIDER = "authoring_write"
+_EXECUTE_PROVIDERS = {_EXECUTE_PROVIDER, _WRITE_PROVIDER}
 _EXPECTED_PAIRS = {
     ("execution", "code.execute"),
     ("execution", "workspace.read"),
@@ -100,11 +104,11 @@ def test_the_blocked_protocol_still_preflights_as_warn() -> None:
     assert report.passed is False
     codes = [item.code for item in report.findings]
     assert codes.count("TOOL_RISK_ELEVATED") == 4, codes
-    assert all(
-        item.subject_ref == f"provider:{_EXECUTE_PROVIDER}"
+    assert {
+        item.subject_ref
         for item in report.findings
         if item.code == "TOOL_RISK_ELEVATED"
-    )
+    } <= {f"provider:{provider_id}" for provider_id in _EXECUTE_PROVIDERS}
 
 
 def test_a_policy_allowed_execute_risk_may_freeze() -> None:
@@ -114,7 +118,13 @@ def test_a_policy_allowed_execute_risk_may_freeze() -> None:
     manifest = freeze_manifest("run-channel", plan, report, context)
     trace = manifest.accepted_policy_exceptions
     assert {(item["phase_id"], item["capability"]) for item in trace} == _EXPECTED_PAIRS
-    assert all(item["provider_id"] == _EXECUTE_PROVIDER for item in trace)
+    by_pair = {(item["phase_id"], item["capability"]): item["provider_id"] for item in trace}
+    assert by_pair[("execution", "workspace.write.code")] == _WRITE_PROVIDER
+    assert all(
+        provider_id == _EXECUTE_PROVIDER
+        for pair, provider_id in by_pair.items()
+        if pair != ("execution", "workspace.write.code")
+    )
     assert all(item["policy_version"] == "0.4.0" for item in trace)
     assert all(
         item["decision"]

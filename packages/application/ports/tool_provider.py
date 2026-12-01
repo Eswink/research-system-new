@@ -15,7 +15,8 @@ ToolResultRecord（输出只保存 digest，内容经 ArtifactStore 持久化）
 
 from __future__ import annotations
 
-from typing import Protocol, runtime_checkable
+from dataclasses import dataclass, field
+from typing import Mapping, Protocol, runtime_checkable
 
 from packages.domain.tools import (
     ToolCallRecord,
@@ -26,11 +27,39 @@ from packages.domain.tools import (
 )
 
 
+@dataclass(frozen=True, slots=True)
+class ToolExecutionContext:
+    """一次工具调用的**执行期上下文**（GOAL-120 EC-01/EC-02）。
+
+    它承载两件此前**在门链上被丢掉**的事实：
+
+    - `constraints`：`PolicyEvaluation.constraints`（`ALLOW_WITH_CONSTRAINTS` 声明）。
+      此前 `execute_tool_call` 只分支 DENY / REQUIRE_APPROVAL，约束**静默丢失**
+      （`tool_plane/execution.py` 建档实测）⇒ 写/执行工具无从判定前缀、沙箱与秒数。
+    - `session_id` / `workspace_root`：会话级事实（哪个会话、工作区根在哪）。写入工具
+      需要它把「租约」与「真正被写进去的目录」对上；缺省 `None` ⇒ 调用方未声明
+      （非会话路径，既有语义逐字不变）。
+
+    **默认值全是「未声明」**：不传它 = 既有调用路径逐字节不变（读 provider、REST
+    provider、MCP provider 都不读这些字段）。
+    """
+
+    session_id: str | None = None
+    workspace_root: str | None = None
+    constraints: Mapping[str, object] = field(default_factory=dict)
+
+
 @runtime_checkable
 class ToolProvider(Protocol):
     """工具执行契约；operation_key 幂等由调用方保证。"""
 
-    def execute(self, provider: ToolProviderSpec, call: ToolCallRecord) -> ToolResultRecord: ...
+    def execute(
+        self,
+        provider: ToolProviderSpec,
+        call: ToolCallRecord,
+        *,
+        context: ToolExecutionContext | None = None,
+    ) -> ToolResultRecord: ...
 
     def list_tools(self, provider: ToolProviderSpec) -> tuple[ToolSpec, ...]: ...
 

@@ -43,7 +43,12 @@ _CAPABILITIES = "examples/config/capabilities.yaml"
 _PROVIDERS = "examples/config/tool_providers.yaml"
 #: 工具面描述子所在的模块（**拆分后**：能力↔工具的对应表在 surface 模块，
 #: 执行实现在 `read_provider.py`；判据读的是**声明面**，所以指向前者）。
-_READ_PROVIDER = "adapters/canonical/read_surface.py"
+#: GOAL-20261201-120 EC-01 起，本表是**多 provider 的并集**：写面 provider 在
+#: `authoring_write_provider.py` 里有自己的 `_TOOL_CAPABILITIES`（执行面与声明面同文件）。
+_TOOL_SURFACES: tuple[str, ...] = (
+    "adapters/canonical/read_surface.py",
+    "adapters/canonical/authoring_write_provider.py",
+)
 
 #: 射程**内**的能力（本 GOAL 承接的）：逐条写死 —— 下界由本清单给出（承 MEM-160）。
 #: 每加一条都要在这里显式加（清单本身就是「已承接」的判词）。
@@ -100,7 +105,7 @@ _OUT_OF_SCOPE_REASONS: dict[str, str] = {
     "experiment.execute": "C 组：执行类（沙箱实验缝已有独立通道）",
     "memory.write": "C 组：写面（门链 curator 面）",
     "workspace.write.notes": "已承接（openhands_workspace）—— 见 _ALREADY_承接",
-    "workspace.write.code": "已承接（openhands_workspace）",
+    "workspace.write.code": "已承接（authoring_write，GOAL-120 EC-01 会话写面）",
     "gpu.use": "B 组：远程 GPU 执行面（M17 有 worker gateway，但无 canonical 读实体）",
     # --- D 组：默认 deny / 需审批（触达需拍板）---
     "external.publish": "D 组：policy.yaml 现为 require_approval ⇒ 接通审批通道需用户拍板",
@@ -146,7 +151,6 @@ _DECLARED_WITHOUT_IMPLEMENTATION: dict[str, str] = {
     ),
     "git.diff": "工作区能力：由 openhands_workspace 的 adapter 承担（不在本读 provider 的工具面）",
     "workspace.write.notes": "工作区写：由 openhands_workspace 的 adapter 承担（要 lease，属写面）",
-    "workspace.write.code": "工作区写：同上",
     "literature.search": "由 ncbi_eutils / europe_pmc 的 REST adapter 承担（GOAL-027 射程）",
     "literature.read": "由 ncbi_eutils / europe_pmc 的 REST adapter 承担（GOAL-027 射程）",
     "citation.inspect": "由 ncbi_eutils 的 REST adapter 承担（GOAL-027 射程）",
@@ -181,10 +185,10 @@ def declared_capabilities() -> dict[str, list[str]]:
     return result
 
 
-def _read_provider_tools() -> dict[str, str]:
-    """`CanonicalReadProvider` 里 tool id → 能力名（AST 读源码，不 import 当预言机）。"""
-    source = (_ROOT / _READ_PROVIDER).read_text(encoding="utf-8")
-    for node in ast.walk(ast.parse(source, filename=_READ_PROVIDER)):
+def _tools_of(surface: str) -> dict[str, str]:
+    """一个 provider surface 里的 tool id → 能力名（AST 读源码，不 import 当预言机）。"""
+    source = (_ROOT / surface).read_text(encoding="utf-8")
+    for node in ast.walk(ast.parse(source, filename=surface)):
         if not isinstance(node, ast.AnnAssign):
             continue
         target = node.target
@@ -193,7 +197,15 @@ def _read_provider_tools() -> dict[str, str]:
         assert node.value is not None, "_TOOL_CAPABILITIES 必须有值"
         literal = ast.literal_eval(node.value)
         return {str(key): str(value) for key, value in literal.items()}
-    raise AssertionError(f"{_READ_PROVIDER} 里找不到 _TOOL_CAPABILITIES（本判据的前提变了）")
+    raise AssertionError(f"{surface} 里找不到 _TOOL_CAPABILITIES（本判据的前提变了）")
+
+
+def _read_provider_tools() -> dict[str, str]:
+    """全部 provider surface 的 tool id → 能力名（并集；判据读声明面，不 import 当预言机）。"""
+    merged: dict[str, str] = {}
+    for surface in _TOOL_SURFACES:
+        merged.update(_tools_of(surface))
+    return merged
 
 
 def _provider_capabilities() -> set[str]:

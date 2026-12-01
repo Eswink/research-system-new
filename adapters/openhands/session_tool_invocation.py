@@ -28,7 +28,7 @@ from adapters.openhands.session_tools import SessionToolInvoker
 from packages.application.ports.artifact_store import ArtifactStore
 from packages.application.ports.errors import InvalidInputError
 from packages.application.ports.policy_evaluator import PolicyEvaluator
-from packages.application.ports.tool_provider import ToolProvider
+from packages.application.ports.tool_provider import ToolExecutionContext, ToolProvider
 from packages.application.run_orchestration.phase_capabilities import ScopedPolicy
 from packages.application.tool_plane.execution import execute_tool_call
 from packages.application.tool_plane.results import fetch_spilled_result
@@ -86,10 +86,13 @@ def make_tool_invoker(  # noqa: PLR0913 - 装配面：tool 三件事实 + 四个
             raise InvalidInputError(
                 f"session tool provider {provider_id!r} has no registered instance in this assembly"
             )
+        session_context = _session_context(conversation)
         record = _tool_call(
             _scope_id(conversation, tool.tool_id), tool, artifacts, arguments, actor
         )
-        outcome = execute_tool_call(provider, provider_spec, record, scoped_policy, actor)
+        outcome = execute_tool_call(
+            provider, provider_spec, record, scoped_policy, actor, context=session_context
+        )
         result = outcome.result
         if result is None:
             raise InvalidInputError(f"session tool {tool.tool_id} returned no result record")
@@ -102,6 +105,26 @@ def make_tool_invoker(  # noqa: PLR0913 - 装配面：tool 三件事实 + 四个
         return _as_text(payload)
 
     return _invoke
+
+
+def _session_context(conversation: object) -> ToolExecutionContext | None:
+    """SDK 传进来的会话事实（GOAL-120 EC-01/EC-02）。
+
+    **只取真实在场的事实**：`conversation` 缺席（直接调 executor 的判据路径）⇒ `None`
+    （写/执行工具会因此点名「没有租约」，而不是拿一个伪造的会话 id 去查）。
+    `workspace.working_dir` 是会话工作区根；租约登记面按它或会话 id 反查。
+    """
+    if conversation is None:
+        return None
+    session_id = getattr(conversation, "id", None)
+    workspace = getattr(conversation, "workspace", None)
+    root = getattr(workspace, "working_dir", None)
+    if not session_id and not root:
+        return None
+    return ToolExecutionContext(
+        session_id=str(session_id) if session_id else None,
+        workspace_root=str(root) if root else None,
+    )
 
 
 def _scope_id(conversation: object, tool_id: str) -> str:

@@ -18,6 +18,7 @@ digest），可支撑容器挂载与 ReproducibilityAudit；Fake 的 `snap-N` �
 
 from __future__ import annotations
 
+import hashlib
 import re
 import shutil
 from collections.abc import Callable
@@ -193,6 +194,48 @@ class FileWorkspaceBackend(WorkspaceBackend):
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(source, destination)
         self._record("merge", snapshot.digest)
+
+    def write_file(self, lease: WorkspaceLease, relative_path: str, content: bytes) -> str:
+        """租约内写文件（GOAL-120 EC-01）：活动租约 + 相对路径 + 无符号链接组件。"""
+        self._enter("write_file", relative_path)
+        self._active_lease("write_file", lease)
+        try:
+            target = self._write_target(lease, relative_path)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(content)
+        except (InvalidInputError, PermanentPortError) as exc:
+            self._record("write_file", relative_path, error=type(exc).__name__)
+            raise
+        digest = "sha256:" + hashlib.sha256(content).hexdigest()
+        self._record("write_file", relative_path, result=digest)
+        return digest
+
+    def _write_target(self, lease: WorkspaceLease, relative_path: str) -> Path:
+        """把工作区相对路径解析成宿主路径；三条越界一律点名拒绝。"""
+        normalized = relative_path.replace("\\", "/").strip()
+        if not normalized:
+            raise InvalidInputError("workspace write path must not be empty")
+        candidate = Path(normalized)
+        if candidate.is_absolute() or (len(normalized) > 1 and normalized[1] == ":"):
+            raise InvalidInputError(f"workspace write path must be relative: {relative_path!r}")
+        if ".." in candidate.parts:
+            raise InvalidInputError(f"workspace write path escapes upward: {relative_path!r}")
+        root = self._dir_for(lease.workspace_id)
+        current = root
+        for part in candidate.parts:
+            current = current / part
+            if current.is_symlink():
+                raise PermanentPortError(
+                    "symlink component in workspace write path: "
+                    f"{current.relative_to(root).as_posix()!r}",
+                    failure_category=FailureCategory.POLICY_DENIED,
+                )
+        resolved = (root / candidate).resolve()
+        if not resolved.is_relative_to(root.resolve()):
+            raise InvalidInputError(
+                f"workspace write path escapes the workspace: {relative_path!r}"
+            )
+        return resolved
 
     def close(self) -> None:
         self._closed = True

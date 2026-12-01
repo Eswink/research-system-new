@@ -36,6 +36,7 @@ class FakeWorkspaceBackend(FakeBase):
         self._snapshots: dict[str, WorkspaceSnapshot] = {}
         self._bundles: dict[str, bytes] = {}
         self._bundle_contents: dict[str, dict[str, bytes]] = {}
+        self._files: dict[str, dict[str, bytes]] = {}
         self._snapshot_counter = 0
 
     def create_workspace(self, workspace: Workspace) -> None:
@@ -124,6 +125,31 @@ class FakeWorkspaceBackend(FakeBase):
             self._record("merge", snapshot.digest, error="InvalidInputError")
             raise InvalidInputError(f"unknown snapshot digest: {snapshot.digest}")
         self._record("merge", snapshot.digest)
+
+    def write_file(self, lease: WorkspaceLease, relative_path: str, content: bytes) -> str:
+        """租约内写文件（GOAL-120 EC-01）：与 FileWorkspaceBackend 同语义的确定性替身。"""
+        import hashlib
+        from pathlib import Path
+
+        self._enter("write_file", relative_path)
+        self._active_lease("write_file", lease)
+        normalized = relative_path.replace("\\", "/").strip()
+        candidate = Path(normalized)
+        drive_absolute = len(normalized) > 1 and normalized[1] == ":"
+        if not normalized or candidate.is_absolute() or drive_absolute:
+            self._record("write_file", relative_path, error="InvalidInputError")
+            raise InvalidInputError(f"workspace write path must be relative: {relative_path!r}")
+        if ".." in candidate.parts:
+            self._record("write_file", relative_path, error="InvalidInputError")
+            raise InvalidInputError(f"workspace write path escapes upward: {relative_path!r}")
+        self._files.setdefault(lease.workspace_id, {})[normalized] = content
+        digest = "sha256:" + hashlib.sha256(content).hexdigest()
+        self._record("write_file", relative_path, result=digest)
+        return digest
+
+    def files_of(self, workspace_id: str) -> dict[str, bytes]:
+        """判据侧读取面：本工作区已写入的文件（不在 Port 契约内）。"""
+        return dict(self._files.get(workspace_id, {}))
 
     def export_bundle(self, lease: WorkspaceLease, snapshot: WorkspaceSnapshot) -> bytes:
         from adapters.workspace.bundle import encode_bundle

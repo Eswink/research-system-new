@@ -74,6 +74,10 @@ DEFAULT_SESSION_TOOL_BINDINGS: tuple[tuple[str, str, str], ...] = (
     # `ToolDefinition 'literature.read' is not registered`。
     ("literature.search", "europe_pmc", "literature_search"),
     ("literature.read", "europe_pmc", "literature_read"),
+    # GOAL-20261201-120 EC-01：**写入**面的会话实现。工具名 = 能力名（策略面同源）；
+    # provider id 独立（一个 provider 只能绑一个工具名，见 `session_resolution`）。
+    # 实例由组合根经租约分配面构造（`services/api/workspace_wiring.py`）。
+    ("workspace.write.code", "authoring_write", "workspace_write"),
 )
 
 
@@ -126,21 +130,32 @@ def implemented_session_tool_names(
     )
 
 
-def production_session_provider_ids(extra: Mapping[str, Any] | None) -> frozenset[str]:
+def production_session_provider_ids(
+    extra: Mapping[str, Any] | None, *, session_workspaces: Any | None = None
+) -> frozenset[str]:
     """生产装配**拥有实例**的 provider id 集合（canonical 读面别名 + 组合根手里的实例）。
 
     与 `_provider_instances` 同源：读面的两个别名总是有实例；`extra_providers`
-    （组合根手里已有的实例，例：出厂检索面）原样并入。
+    （组合根手里已有的实例，例：出厂检索面）原样并入；租约分配面在场时，
+    `authoring_write`（写面执行体）由它构造 ⇒ 也算有实例。
     """
-    return frozenset(_CANONICAL_INSTANCE_ALIASES) | frozenset(extra or {})
+    ids = set(_CANONICAL_INSTANCE_ALIASES) | set(extra or {})
+    if session_workspaces is not None:
+        ids.add("authoring_write")
+    return frozenset(ids)
 
 
 def production_implemented_session_tools(
-    *, provider_specs: Mapping[str, Any], extra_providers: Mapping[str, Any] | None
+    *,
+    provider_specs: Mapping[str, Any],
+    extra_providers: Mapping[str, Any] | None,
+    session_workspaces: Any | None = None,
 ) -> frozenset[str]:
     """两条生产控制面路径共用的「已实现会话工具名」计算入口。"""
     return implemented_session_tool_names(
-        provider_ids=production_session_provider_ids(extra_providers),
+        provider_ids=production_session_provider_ids(
+            extra_providers, session_workspaces=session_workspaces
+        ),
         provider_specs=provider_specs,
     )
 
@@ -150,6 +165,7 @@ def implemented_session_tools_for_runtime(
     runtime_substrate: str | None,
     provider_specs: Mapping[str, Any],
     extra_providers: Mapping[str, Any] | None,
+    session_workspaces: Any | None = None,
 ) -> frozenset[str] | None:
     """按**执行基质**决定是否声明「已实现会话工具」这一面（GOAL-120 EC-03）。
 
@@ -163,7 +179,9 @@ def implemented_session_tools_for_runtime(
     if runtime_substrate != OPENHANDS_RUNTIME:
         return None
     return production_implemented_session_tools(
-        provider_specs=provider_specs, extra_providers=extra_providers
+        provider_specs=provider_specs,
+        extra_providers=extra_providers,
+        session_workspaces=session_workspaces,
     )
 
 
@@ -203,6 +221,7 @@ def session_tool_face(  # noqa: PLR0913 - 装配面：Port 依赖就这么几件
     program_store: Any = None,
     memory_store: Any = None,
     extra_providers: Mapping[str, Any] | None = None,
+    session_workspaces: Any = None,
 ) -> Any:
     """位置参数形式的出厂注册面（组合根侧读起来最短；语义见 `canonical_read_register`）。"""
     return canonical_read_register(
@@ -216,10 +235,11 @@ def session_tool_face(  # noqa: PLR0913 - 装配面：Port 依赖就这么几件
         program_store=program_store,
         memory_store=memory_store,
         extra_providers=extra_providers,
+        session_workspaces=session_workspaces,
     )
 
 
-def sqlite_session_tools(faces: Any, ports: Any) -> Any:
+def sqlite_session_tools(faces: Any, ports: Any, *, allocator: Any = None) -> Any:
     """SQLite 组合根的位置参数入口（`faces.policy_evaluator` + ports 的 canonical store）。
 
     单列一个两行包装而不是让组合根写三个关键字：`composition.py` 恰好卡在 450 行硬上限上，
@@ -228,6 +248,8 @@ def sqlite_session_tools(faces: Any, ports: Any) -> Any:
     GOAL-20261026-097：`ports.tool_providers`（出厂检索实例）一并进表 —— 评审相没有
     run-chain 排除 ⇒ 它的会话工具面是整个冻结集，检索 provider 没有实例就会撞
     `ToolDefinition 'literature.read' is not registered`（真实 run 实测）。
+
+    `allocator`（GOAL-120 EC-01）：会话租约分配面；在场 ⇒ 写面 provider 实例由它构造。
     """
     return canonical_read_register(
         artifacts=ports.artifacts,
@@ -241,6 +263,7 @@ def sqlite_session_tools(faces: Any, ports: Any) -> Any:
         # GOAL-20261009-042 EC-02：`memory.read` 的来源（与 ApiDeps 同一实例）。
         memory_store=ports.memory_store,
         extra_providers=getattr(ports, "tool_providers", None),
+        session_workspaces=allocator,
     )
 
 
@@ -285,8 +308,9 @@ def _provider_instances(  # noqa: PLR0913 - 与注册面同一组 Port（收成�
     review_store: Any | None,
     memory_store: Any | None,
     extra_providers: Mapping[str, Any] | None,
+    session_workspaces: Any | None = None,
 ) -> dict[str, Any]:
-    """provider 实例表：canonical 读面 + 组合根手里已有的实例（同一次构造）。"""
+    """provider 实例表：canonical 读面 + 组合根手里已有的实例 + 写面（同一次构造）。"""
     canonical_reader = _canonical_reader(
         artifacts,
         ledger,
@@ -296,11 +320,16 @@ def _provider_instances(  # noqa: PLR0913 - 与注册面同一组 Port（收成�
         review_store=review_store,
         memory_store=memory_store,
     )
-    return {
+    instances: dict[str, Any] = {
         _CANONICAL_INSTANCE_ALIASES[0]: canonical_reader,
         _CANONICAL_INSTANCE_ALIASES[1]: canonical_reader,
         **(dict(extra_providers) if extra_providers else {}),
     }
+    if session_workspaces is not None:
+        from services.api.workspace_wiring import authoring_write_provider
+
+        instances["authoring_write"] = authoring_write_provider(session_workspaces, artifacts)
+    return instances
 
 
 def canonical_read_register(  # noqa: PLR0913 - 装配面：Port 依赖就这么几件（齐了才叫承接）
@@ -316,6 +345,7 @@ def canonical_read_register(  # noqa: PLR0913 - 装配面：Port 依赖就这么
     memory_store: Any | None = None,
     bindings: Sequence[tuple[str, str, str]] = DEFAULT_SESSION_TOOL_BINDINGS,
     extra_providers: Mapping[str, Any] | None = None,
+    session_workspaces: Any = None,
 ) -> Any:
     """**出厂形态**的注册回调：用 canonical 读面当 provider 实例（两个组合根共用）。
 
@@ -325,12 +355,13 @@ def canonical_read_register(  # noqa: PLR0913 - 装配面：Port 依赖就这么
     评审者一旦用到 `literature.read` 就撞 `ToolDefinition 'literature.read' is not
     registered`（真实 run 实测）。传进来的实例与运行链共用**同一批**（同一次构造）。
 
+    `session_workspaces`（GOAL-120 EC-01）：租约分配面；在场 ⇒ 写面 provider
+    （`authoring_write`）由它构造并进实例表（与 `production_session_provider_ids` 同源）。
+
     实例在这儿造（而不是各组合根各造一份）的理由见 `_canonical_reader` 的说明；
     provider 的**声明**取自出厂目录（`tool_providers.yaml`）：目录里没有的 id **不进表**
     ⇒ 该名字不会被注册 ⇒ SDK 在 agent init 时点名 `ToolDefinition '<名>' is not registered`。
     """
-    from services.api.catalog import load_catalog_snapshot
-
     instance_for = _provider_instances(
         artifacts=artifacts,
         ledger=ledger,
@@ -340,19 +371,27 @@ def canonical_read_register(  # noqa: PLR0913 - 装配面：Port 依赖就这么
         review_store=review_store,
         memory_store=memory_store,
         extra_providers=extra_providers,
+        session_workspaces=session_workspaces,
     )
-    declared = load_catalog_snapshot().tool_providers
     return session_tool_register(
         providers=instance_for,
-        provider_specs={
-            provider_id: declared[provider_id]
-            for provider_id in instance_for
-            if provider_id in declared
-        },
+        provider_specs=_declared_specs(instance_for),
         artifacts=artifacts,
         policy=policy,
         bindings=bindings,
     )
+
+
+def _declared_specs(instance_for: Mapping[str, Any]) -> dict[str, Any]:
+    """只保留**目录里真声明了**的 provider（缺声明的实例不静默当实现）。"""
+    from services.api.catalog import load_catalog_snapshot
+
+    declared = load_catalog_snapshot().tool_providers
+    return {
+        provider_id: declared[provider_id]
+        for provider_id in instance_for
+        if provider_id in declared
+    }
 
 
 __all__ = [
