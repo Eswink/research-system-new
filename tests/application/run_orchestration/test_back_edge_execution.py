@@ -429,3 +429,133 @@ def test_a_reentry_runs_as_new_tasks_not_terminal_ones(monkeypatch: Any) -> None
     assert manuscripts[0][1] != manuscripts[1][1], "下游相重入同样是新 task id"
     assert reports[1][2] is not None and reports[1][2].endswith("@2"), reports[1][2]
     assert manuscripts[1][2] is not None and manuscripts[1][2].endswith("@2")
+
+
+# ── GOAL-20261201-121 EC-05：脚本改动的读数与文档归属 ─────────────────────────
+
+
+def _write_plan(
+    store: FakeArtifactStore, task: Any, script: str, *, with_run_ref: bool = True
+) -> None:
+    """用**产品的**结构化输出写法落一份计划制品（`research_plan` 含 authored 脚本）。"""
+    import json as _json
+    from dataclasses import replace as _replace
+
+    from packages.application.run_orchestration.result_handler import _artifact_for_output
+
+    payload = {
+        "content": _json.dumps({
+            "experiment_design": {"script_source": "authored", "script_text": script}
+        })
+    }
+    artifact, content = _artifact_for_output(task, "research_plan", payload, "agent:director")
+    if not with_run_ref:
+        # 反证臂：补 `run:` 来源**之前**的形态（只有 task:）—— `changes` 必然为空。
+        artifact = _replace(artifact, source_refs=[f"task:{task.id.value}"])
+    store.put(artifact, content)
+    store.mark(artifact.id, ArtifactState.VERIFIED)
+
+
+def _experiment_runner(store: FakeArtifactStore, scripts: list[str], *, with_run_ref: bool) -> Any:
+    """plan 每次写下一版脚本；experiment 第 1 次按实验失败回边，之后成功。"""
+    seen: list[str] = []
+    attempts = {"experiment": 0, "plan": 0}
+
+    def run(deps: Any, tctx: Any) -> Any:
+        phase_id = tctx.spec_context.phase_id
+        if phase_id == "plan":
+            _write_plan(
+                store, tctx.task, scripts[min(attempts["plan"], 1)], with_run_ref=with_run_ref
+            )
+            attempts["plan"] += 1
+            return PhaseStep(handoff={"summary": "plan"}, verdict="PASS")
+        attempts["experiment"] += 1
+        seen.append(phase_id)
+        if attempts["experiment"] > 1:
+            return PhaseStep(handoff={"summary": "experiment"}, verdict="PASS")
+        rejection = rejection_for(
+            deps.back_edges,
+            run_id=_RUN_ID,
+            phase_id=phase_id,
+            task_id=tctx.task.id.value,
+            verdict_text=(
+                "task t failed: experiment run failed: execution failed (exit code 2)"
+                "\n--- stderr (tail, redacted) ---\nValueError: metric 'p' is missing"
+            ),
+            failure_category="EXECUTION_FAILURE",
+            document="experiment",
+            experiment_failed=True,
+        )
+        return PhaseStep(rejected=rejection, verdict="FAIL")
+
+    return run
+
+
+def _experiment_state() -> BackEdgeState:
+    return BackEdgeState(
+        declarations={
+            "experiment": (PhaseBackEdge(BackEdgeWhen.EXPERIMENT_FAILED, "plan", max_iterations=1),)
+        }
+    )
+
+
+def test_the_audit_carries_the_script_change_and_the_experiment_document(
+    monkeypatch: Any,
+) -> None:
+    """真 run 的 `changes` 非空：脚本前后 digest/行数与写进计划的正文一致；`document` 在场。"""
+    import json
+
+    from packages.application.run_orchestration import phase_runner as pr
+
+    store = FakeArtifactStore()
+    published: list[tuple[EventType, dict[str, object]]] = []
+    scripts = ["print('v1')", "print('v2')\nprint('more')"]
+    monkeypatch.setattr(
+        pr, "_execute_one_task", _experiment_runner(store, scripts, with_run_ref=True)
+    )
+    execute_phases(
+        _deps(published, store, _experiment_state()),
+        _ctx((_spec("plan"), _spec("experiment"))),
+    )
+    audit = json.loads(store.get(f"{_RUN_ID}:iteration_audit:experiment:2"))
+    assert audit["document"] == "experiment"
+    assert audit["trigger"] == "experiment_failed"
+    # 逐制品 changes：重入写的是**新**计划制品 ⇒ 一条「新增」条目（旧制品仍在，故不算删除）。
+    entries = [item for item in audit["changes"] if item["artifact_id"].endswith(":research_plan")]
+    assert len(entries) == 1, audit["changes"]
+    assert entries[0]["script_digest_after"] == str(Digest.of_bytes(scripts[1].encode("utf-8")))
+    # 制品正文是**紧凑 JSON**（一行）；脚本自身的行数由 script_lines_* 报。
+    assert entries[0]["lines_after"] == 1
+    assert entries[0]["script_lines_after"] == 2
+    # 脚本级配对读数（重入写的是**新**制品 ⇒ 前/后不在同一条里）。
+    script = audit["script_change"]
+    assert script["digest_before"] == str(Digest.of_bytes(scripts[0].encode("utf-8")))
+    assert script["digest_after"] == str(Digest.of_bytes(scripts[1].encode("utf-8")))
+    assert script["lines_before"] == 1
+    assert script["lines_after"] == 2
+    assert script["changed"] is True
+    assert script["plan_before"] != script["plan_after"]
+
+
+def test_without_the_run_source_the_audit_has_no_changes(monkeypatch: Any) -> None:
+    """反证臂（EC-05 的判据靶子）：计划制品只带 `task:` ⇒ `changes` 为空。"""
+    import json
+
+    from packages.application.run_orchestration import phase_runner as pr
+
+    store = FakeArtifactStore()
+    published: list[tuple[EventType, dict[str, object]]] = []
+    monkeypatch.setattr(
+        pr,
+        "_execute_one_task",
+        _experiment_runner(store, ["print('v1')", "print('v2')"], with_run_ref=False),
+    )
+    execute_phases(
+        _deps(published, store, _experiment_state()),
+        _ctx((_spec("plan"), _spec("experiment"))),
+    )
+    audit = json.loads(store.get(f"{_RUN_ID}:iteration_audit:experiment:2"))
+    assert audit["changes"] == []
+    # 脚本级读数在反证臂上也如实为空（不拿旧快照猜）。
+    assert audit["script_change"]["digest_before"] is None
+    assert audit["script_change"]["digest_after"] is None

@@ -220,6 +220,7 @@ class ExperimentExecutor:
             workspace_path,
             STDOUT_LOG,
             execution_run.stdout_digest,
+            research_run_id=request.research_run_id,
         )
         stderr_id = store_log_artifact(
             self._artifacts,
@@ -227,6 +228,7 @@ class ExperimentExecutor:
             workspace_path,
             STDERR_LOG,
             execution_run.stderr_digest,
+            research_run_id=request.research_run_id,
         )
         result_artifact_id: str | None = None
         metric_values: tuple[MetricValue, ...] = ()

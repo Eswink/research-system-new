@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -174,6 +175,75 @@ def _digest(text: str) -> str:
     return str(Digest.of_bytes(text.encode("utf-8")))
 
 
+def _line_count(text: str) -> int:
+    """行数（空文本 0；末尾换行不多算一行 —— 与编辑器读数同口径）。"""
+    if not text:
+        return 0
+    return len(text.splitlines())
+
+
+def _script_in(text: str) -> str | None:
+    """制品正文里的**模型撰写脚本**（只有 authored 设计块才有；否则 `None`）。
+
+    复用**既有的**设计块读取口径（`design_from_plan.design_block_in`：直形态与交付物
+    信封两种形态都认），不在这里新造第二套解析；函数内 import 只为避免模块级环。
+    """
+    from packages.application.experiments.design_from_plan import design_block_in
+    from packages.application.experiments.design_script import SCRIPT_TEXT_KEY
+
+    try:
+        payload: Any = json.loads(text)
+    except ValueError:
+        return None
+    if not isinstance(payload, Mapping):
+        return None
+    design = design_block_in(payload)
+    if not isinstance(design, Mapping):
+        return None
+    script = design.get(SCRIPT_TEXT_KEY)
+    return script if isinstance(script, str) else None
+
+
+def script_readings(before: dict[str, str], after: dict[str, str]) -> dict[str, object]:
+    """**脚本级**前后读数（GOAL-20261201-121 EC-05）：计划制品的脚本 digest 与行数。
+
+    为什么不能只看逐制品 `changes`：L2 重入是**新任务**写**新**计划制品（id 不同）⇒
+    改动会拆成「增新」一条（旧制品仍在场），脚本的「前」与「后」因此落在不同制品里。
+    本函数按**计划制品的后缀**把两版脚本配成一对：优先取**只在一侧出现**的那份
+    （前 = 只在 before、后 = 只在 after 的计划制品），两侧同 id 时退回该 id 的各自正文。
+    取不到 ⇒ 相应字段 `None`（不猜；解析口径与 `_script_in` 同一份）。
+    """
+    old_id, old_script = _plan_script(before, prefer_absent=set(after))
+    new_id, new_script = _plan_script(after, prefer_absent=set(before))
+    return {
+        "plan_before": old_id,
+        "plan_after": new_id,
+        "digest_before": None if old_script is None else _digest(old_script),
+        "digest_after": None if new_script is None else _digest(new_script),
+        "lines_before": None if old_script is None else _line_count(old_script),
+        "lines_after": None if new_script is None else _line_count(new_script),
+        "changed": old_script != new_script,
+    }
+
+
+def _plan_script(
+    snapshot: dict[str, str], *, prefer_absent: set[str]
+) -> tuple[str | None, str | None]:
+    from packages.application.experiments.design_from_plan import PLAN_ARTIFACT_NAME
+
+    found: list[tuple[str, str]] = []
+    for artifact_id in sorted(snapshot):
+        if not artifact_id.endswith(f":{PLAN_ARTIFACT_NAME}"):
+            continue
+        script = _script_in(snapshot[artifact_id])
+        if script is not None:
+            found.append((artifact_id, script))
+    # 优先「只在这一侧出现」的计划制品（重入换 id 的常态）；同 id 改写时退回最后一份。
+    only_here = [item for item in found if item[0] not in prefer_absent]
+    candidates = only_here or found
+    return candidates[-1] if candidates else (None, None)
+
+
 def _citations(text: str) -> set[int]:
     return {int(mark) for mark in _CITATION.findall(text)}
 
@@ -183,17 +253,30 @@ def _sections(text: str) -> set[str]:
 
 
 def diff_artifacts(before: dict[str, str], after: dict[str, str]) -> list[dict[str, object]]:
-    """两版 run 制品文本 → 结构化改动清单（引用编号 / 小节标题 / 内容变化）。"""
+    """两版 run 制品文本 → 结构化改动清单（引用编号 / 小节标题 / 内容变化）。
+
+    **脚本级读数**（GOAL-20261201-121 EC-05）：计划制品里若有模型撰写的脚本，
+    逐条给出它**前后**的 digest 与行数 —— 与实验请求里的 `code_digest` 同一算法
+    （`Digest.of_bytes(脚本正文)`），因此「写进计划的脚本」与「真跑的那段代码」
+    可逐字节对账；取不到脚本 ⇒ 四个字段全 `None`（不猜）。
+    """
     changes: list[dict[str, object]] = []
     for artifact_id in sorted(set(before) | set(after)):
         old, new = before.get(artifact_id), after.get(artifact_id)
         if old == new:
             continue
         old_text, new_text = old or "", new or ""
+        old_script, new_script = _script_in(old_text), _script_in(new_text)
         entry: dict[str, object] = {
             "artifact_id": artifact_id,
             "digest_before": None if old is None else _digest(old),
             "digest_after": None if new is None else _digest(new),
+            "lines_before": None if old is None else _line_count(old),
+            "lines_after": None if new is None else _line_count(new),
+            "script_digest_before": None if old_script is None else _digest(old_script),
+            "script_digest_after": None if new_script is None else _digest(new_script),
+            "script_lines_before": None if old_script is None else _line_count(old_script),
+            "script_lines_after": None if new_script is None else _line_count(new_script),
             "added_citations": sorted(_citations(new_text) - _citations(old_text)),
             "removed_citations": sorted(_citations(old_text) - _citations(new_text)),
             "added_sections": sorted(_sections(new_text) - _sections(old_text)),
@@ -373,6 +456,9 @@ def write_iteration_audit(  # noqa: PLR0913 - 审计字段即契约
         # GOAL-119 EC-04：被拒文档（`manuscript` / `revision`；无归属 ⇒ `null`）。
         "document": rejection.document,
         "changes": changes,
+        # GOAL-121 EC-05：脚本级前后读数（计划制品的脚本 digest + 行数；与逐制品
+        # `changes` 并列 —— 重入会写**新**计划制品，脚本的「前/后」不在同一条里）。
+        "script_change": script_readings(before, after),
         "basis": (
             f"{rejection.trigger.value} at iteration {iteration - 1} "
             f"({rejection.verdict_id}); re-entered {goto}"

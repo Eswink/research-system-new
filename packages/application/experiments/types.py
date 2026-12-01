@@ -36,6 +36,11 @@ class ExperimentExecutionRequest:
     environment: Mapping[str, str] = field(default_factory=dict)
     code_digest: Digest | None = None
     timeout_seconds: int | None = None
+    #: **研究 run 的标识**（GOAL-20261201-121 EC-05；与 `run_id` = 实验 id 不同域）。
+    #: 只用于给本实验的日志制品打**来源**（`run:<id>`），使 `iteration_audit` 的
+    #: 前后快照看得到它们；**不**参与制品命名（`{实验 id}:stdout.log` 逐字不变）。
+    #: 缺省 `None` ⇒ 不写该来源（既有路径逐字节不变）。
+    research_run_id: str | None = None
 
 
 @dataclass(frozen=True, slots=True)

@@ -30,12 +30,14 @@ def read_result_payload(
     return parse_experiment_result_json(raw, expected_run_id=str(expected_run_id.value))
 
 
-def store_log_artifact(
+def store_log_artifact(  # noqa: PLR0913 - 入库边界：路径 + 声明 digest + 来源各一件事实
     store: ArtifactStore,
     run_id: ID,
     workspace_path: Path,
     filename: str,
     declared_digest: Digest | None,
+    *,
+    research_run_id: str | None = None,
 ) -> str | None:
     from packages.application.experiments.log_files import read_log_bytes
 
@@ -55,7 +57,13 @@ def store_log_artifact(
         path,
         classification="execution_log",
         media_type="text/plain",
+        provenance_refs=_research_run_refs(research_run_id),
     )
+
+
+def _research_run_refs(research_run_id: str | None) -> tuple[str, ...]:
+    """研究 run 的来源引用（缺省空 ⇒ 既有制品来源逐字不变）。"""
+    return () if not research_run_id else (f"run:{research_run_id}",)
 
 
 def store_referenced_artifacts(
@@ -79,13 +87,14 @@ def store_referenced_artifacts(
     return tuple(stored)
 
 
-def store_file_artifact(
+def store_file_artifact(  # noqa: PLR0913 - 入库边界：命名 + 分类 + 媒体类型 + 来源
     store: ArtifactStore,
     run_id: ID,
     path: Path,
     *,
     classification: str,
     media_type: str = MEDIA_OCTET,
+    provenance_refs: tuple[str, ...] = (),
 ) -> str:
     content = path.read_bytes()
     artifact_id = f"{run_id.value}:{path.name}"
@@ -95,6 +104,7 @@ def store_file_artifact(
         size_bytes=len(content),
         media_type=media_type,
         created_by="experiment_executor",
+        source_refs=list(provenance_refs),
         classification=classification,
         state=ArtifactState.ACTIVE,
     )

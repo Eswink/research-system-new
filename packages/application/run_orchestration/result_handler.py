@@ -94,7 +94,9 @@ def _artifact_for_output(
         media_type="application/json",
         storage_uri=None,
         created_by=agent_id or task.id.value,
-        source_refs=[f"task:{task.id.value}"],
+        # GOAL-20261201-121 EC-05：**run 归属**（`iteration_audit` 的前后快照只 diff
+        # `run:<id>` 来源的制品；计划制品没有它 ⇒ 重入后 `changes` 恒空）。
+        source_refs=[f"task:{task.id.value}", f"run:{task.run_id.value}"],
         classification="execution_result",
     )
     return artifact, content

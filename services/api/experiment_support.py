@@ -381,6 +381,9 @@ def _request_builder(
             code_digest=(
                 Digest.parse(assembly.authored_digest) if assembly.authored_digest else None
             ),
+            # GOAL-121 EC-05：研究 run 归属（只用于给日志制品打 `run:` 来源，
+            # 使 `iteration_audit` 的前后快照看得到实验日志；不参与制品命名）。
+            research_run_id=run_id_text,
         )
 
     return build
