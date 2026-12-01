@@ -44,6 +44,15 @@ _REASON_REAL_RUNTIME = "真实 OpenHands adapter:默认 runtime 是 Fake"
 _REASON_WORKER_GATEWAY = "独立 worker-gateway 应用:默认控制面进程不装配它"
 _REASON_EVAL_IO = "eval 报告 IO:默认控制面路径不写 eval 报告"
 _REASON_WORKSPACE_BUNDLE = "workspace bundle 物化:默认路径用 FakeWorkspaceBackend"
+_REASON_FILE_WORKSPACE = "workspace 文件后端:默认路径用 FakeWorkspaceBackend"
+_REASON_WORKSPACE_LOG = (
+    "容器 / worker 执行面的日志落盘(由 docker 后端与 worker 后端共用):"
+    "默认(进程内 Fake)路径既不进容器也不启动 worker 进程"
+)
+_REASON_AUTHORED_SCRIPT = (
+    "authored 实验脚本落盘到本次 run 的沙箱工作区:仅在显式 accept_authored_experiments + "
+    "具名 profile 下发生,写入的是模型本轮刚产出的脚本文本"
+)
 _REASON_VOCABULARY = "观测词汇层定义点(operation / metric API 自身):定义发射 API,不是内容发射点"
 
 #: 受判出口(EC-02 逐面扫描;**观测方式**必须写明,否则本文件自身的判据判红)。
@@ -216,9 +225,6 @@ EXEMPT_PRODUCERS: tuple[ExemptProducer, ...] = (
     ExemptProducer("adapters/cli/eval_gate.py", EmitterKind.stdout, _REASON_CLI),
     ExemptProducer("adapters/contracts/eval_report_io.py", EmitterKind.disk_write, _REASON_EVAL_IO),
     ExemptProducer(
-        "adapters/execution/docker_backend.py", EmitterKind.disk_write, _REASON_CONTAINER
-    ),
-    ExemptProducer(
         "adapters/execution/docker_backend.py", EmitterKind.otlp_span, _REASON_CONTAINER
     ),
     ExemptProducer("adapters/execution/gpu_probe.py", EmitterKind.disk_write, _REASON_CONTAINER),
@@ -243,6 +249,14 @@ EXEMPT_PRODUCERS: tuple[ExemptProducer, ...] = (
         "adapters/workspace/bundle.py", EmitterKind.disk_write, _REASON_WORKSPACE_BUNDLE
     ),
     ExemptProducer(
+        "adapters/workspace/file_backend.py", EmitterKind.disk_write, _REASON_FILE_WORKSPACE
+    ),
+    ExemptProducer(
+        "packages/application/experiments/log_files.py",
+        EmitterKind.disk_write,
+        _REASON_WORKSPACE_LOG,
+    ),
+    ExemptProducer(
         "packages/application/observability/scope.py", EmitterKind.otlp_metric, _REASON_VOCABULARY
     ),
     ExemptProducer(
@@ -263,7 +277,9 @@ EXEMPT_PRODUCERS: tuple[ExemptProducer, ...] = (
     ),
     ExemptProducer("services/worker/__main__.py", EmitterKind.stdout, _REASON_WORKER_PROCESS),
     ExemptProducer(
-        "services/worker/deterministic_backend.py", EmitterKind.disk_write, _REASON_WORKER_PROCESS
+        "services/api/authored_experiment_support.py",
+        EmitterKind.disk_write,
+        _REASON_AUTHORED_SCRIPT,
     ),
     ExemptProducer("services/worker/loop.py", EmitterKind.otlp_metric, _REASON_WORKER_PROCESS),
     ExemptProducer("services/worker/loop.py", EmitterKind.stdout, _REASON_WORKER_PROCESS),

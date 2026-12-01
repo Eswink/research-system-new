@@ -87,7 +87,9 @@ def test_without_resume_every_row_runs(
 
 
 class _Response:
-    def __init__(self, status_code: int, body: dict[str, Any] | None = None, text: str = "") -> None:
+    def __init__(
+        self, status_code: int, body: dict[str, Any] | None = None, text: str = ""
+    ) -> None:
         self.status_code = status_code
         self._body = body or {}
         self.text = text
@@ -108,11 +110,13 @@ class _Client:
         return _Response(201, {"draft_id": "d-1", "revision": 1})
 
 
-def test_a_refused_run_creation_records_the_response_body(collector: Any) -> None:
-    from goal120_run_support import _drive
+def test_a_refused_run_creation_records_the_response_body() -> None:
+    if str(_TOOLS) not in sys.path:
+        sys.path.insert(0, str(_TOOLS))
+    support = importlib.import_module("goal120_run_support")
 
     row: dict[str, Any] = {"index": 7}
-    _drive(_Client(), row, {"text": "a direction"}, 3)
+    support._drive(_Client(), row, {"text": "a direction"}, 3)
     assert row["http_status"] == 422
     assert "run creation refused" in row["create_error"], row
     assert len(row["create_error"]) <= 2000

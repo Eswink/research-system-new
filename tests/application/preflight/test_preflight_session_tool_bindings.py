@@ -20,17 +20,20 @@ not registered`）此前都要等到建会话才炸；本判据把它们提前�
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import replace
 
-from packages.application.ports import CatalogSnapshot
+from packages.application.ports import CatalogSnapshot, PreflightContext
 from packages.application.preflight.checks import check_session_tool_coverage
 from packages.application.protocol_compile.compiler import compile_protocol
-from packages.domain.protocols import SessionToolBinding
+from packages.domain.protocols import CompiledRunPlan, PreflightFinding, SessionToolBinding
 from packages.domain.tasks import ReportAssemblySpec
 from tests.application.protocol_fixtures import catalog, context, protocol
 
 
-def _plan_with(bindings: list[SessionToolBinding]) -> tuple[object, CatalogSnapshot]:
+def _plan_with(
+    bindings: list[SessionToolBinding],
+) -> tuple[CompiledRunPlan, CatalogSnapshot]:
     base = protocol()
     phase = replace(base.phases[0], session_tool_bindings=bindings)
     snapshot = catalog()
@@ -39,7 +42,7 @@ def _plan_with(bindings: list[SessionToolBinding]) -> tuple[object, CatalogSnaps
     return result.plan, snapshot
 
 
-def _codes(findings: list[object]) -> list[str]:
+def _codes(findings: Sequence[PreflightFinding]) -> list[str]:
     return [finding.code for finding in findings]
 
 
@@ -147,7 +150,7 @@ def _example_catalog() -> CatalogSnapshot:
     )
 
 
-def _production_like_context(snapshot: CatalogSnapshot) -> object:
+def _production_like_context(snapshot: CatalogSnapshot) -> PreflightContext:
     """与两条生产路径同源的「已实现会话工具」集合（实例 + 声明都在场）。"""
     from services.api.session_tool_support import production_implemented_session_tools
     from tests.application.protocol_fixtures import context as fixture_context
@@ -164,7 +167,7 @@ def _production_like_context(snapshot: CatalogSnapshot) -> object:
     )
 
 
-def _manuscript_plan() -> tuple[object, CatalogSnapshot]:
+def _manuscript_plan() -> tuple[CompiledRunPlan, CatalogSnapshot]:
     from adapters.contracts.protocol_loaders import load_protocol
 
     snapshot = _example_catalog()

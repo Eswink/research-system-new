@@ -187,13 +187,15 @@ def compile_and_preflight(
     return compile_result.plan, report
 
 
-def _require_authored_acceptance(plan: CompiledRunPlan, context: PreflightContext) -> None:
+def _require_authored_acceptance(plan: CompiledRunPlan | None, context: PreflightContext) -> None:
     """声明了 `experiment.authored` 的契约要求**本 run** 显式接受（GOAL-120 EC-04）。
 
     为什么在冻结：authored 是安全姿态变更（模型撰写的代码要进沙箱执行）；「协议允许」
     与「这次 run 同意」是两件事，后者必须在**冻结前**可判，否则运行到实验相才发现没人
     接受过——那时已经建过会话、花过预算。缺省 `False` ⇒ 未声明 authored 的契约零变化。
     """
+    if plan is None:  # 编译失败的历史路径：由 report 的 FAIL 拒冻（判据钉住该消息）
+        return
     declared = [
         (phase.id, contract.id)
         for phase in plan.phases

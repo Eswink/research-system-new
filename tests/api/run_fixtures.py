@@ -275,17 +275,16 @@ def _build_orchestration(
     budget: FakeBudgetLedger,
 ) -> RunOrchestrationService:
     """装配正式编排链（Fake runtime + SQLite workflow/outbox，共享连接）。"""
-    from sqlite3 import Connection
-
     from pathlib import Path
+    from sqlite3 import Connection
 
     from adapters.fakes.workspace_backend import FakeWorkspaceBackend
     from adapters.sqlite.run_store import SqliteRunStore
     from packages.application.ports import EventPublisher
-    from packages.application.workspace.session_workspaces import SessionWorkspaceAllocator
     from packages.application.run_orchestration.declared_consumption import (
         prior_conclusion_reader,
     )
+    from packages.application.workspace.session_workspaces import SessionWorkspaceAllocator
 
     assert isinstance(connection, Connection)
     assert isinstance(events, EventPublisher)

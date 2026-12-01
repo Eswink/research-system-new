@@ -35,13 +35,11 @@ def resolve_artifact_reference(artifacts: Any, value: str) -> str:
     want = digest_alias(value)
     if want is None:
         return value
-    matches = sorted(
-        {
-            str(meta.id)
-            for meta in artifacts.list_refs()
-            if str(meta.digest).split(":", 1)[-1].lower() == want
-        }
-    )
+    matches = sorted({
+        str(meta.id)
+        for meta in artifacts.list_refs()
+        if str(meta.digest).split(":", 1)[-1].lower() == want
+    })
     if not matches:
         raise InvalidInputError(
             f"{value!r} is a content digest, not an artifact id: no artifact in the canonical "
