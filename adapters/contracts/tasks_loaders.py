@@ -136,7 +136,7 @@ def _load_experiment(raw: object) -> ExperimentExecutionSpec | None:
         return None
     if not isinstance(raw, dict):
         raise ContractLoadError(f"experiment must be a mapping, got {raw!r}")
-    unknown = sorted(set(raw) - {"script", "image", "command", "timeout_seconds"})
+    unknown = sorted(set(raw) - {"script", "image", "command", "timeout_seconds", "authored"})
     if unknown:
         raise ContractLoadError(f"unsupported experiment keys: {', '.join(unknown)}")
     return ExperimentExecutionSpec(
@@ -144,6 +144,7 @@ def _load_experiment(raw: object) -> ExperimentExecutionSpec | None:
         image=str(raw.get("image", "")),
         command=str(raw.get("command", "python experiment.py")),
         timeout_seconds=int(raw.get("timeout_seconds", 180)),
+        authored=bool(raw.get("authored", False)),
     )
 
 

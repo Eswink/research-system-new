@@ -1,0 +1,151 @@
+{
+  "protocol": "authored_experiment_v1.yaml",
+  "db_path": "data\\goal120-live\\authored-0d0e0527.db",
+  "authored_profile_set": true,
+  "direction_status": 200,
+  "create_status": 200,
+  "run_id": "1ccb90ee-3dc4-402d-9b67-286dfb8ed8b1",
+  "state": "SUCCEEDED",
+  "resumes": [],
+  "phases": [
+    {
+      "phase_id": "plan",
+      "strategy": "single_agent",
+      "state": "SUCCEEDED",
+      "artifact_ids": [
+        "d5cc6b63-1ffe-4da7-88a7-68b7024a2e9a:research_plan",
+        "d5cc6b63-1ffe-4da7-88a7-68b7024a2e9a:retrieval_context"
+      ],
+      "started_at": "2026-12-01T08:49:26.713940+00:00",
+      "completed_at": "2026-12-01T08:51:29.595681+00:00",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "phase_id": "experiment",
+      "strategy": "deterministic",
+      "state": "SUCCEEDED",
+      "artifact_ids": [
+        "b29eec07-e604-4521-94e3-7d3b6ee84325:experiment_result.json",
+        "b29eec07-e604-4521-94e3-7d3b6ee84325:metrics",
+        "b29eec07-e604-4521-94e3-7d3b6ee84325:stderr.log",
+        "b29eec07-e604-4521-94e3-7d3b6ee84325:stdout.log"
+      ],
+      "started_at": "2026-12-01T08:51:29.599548+00:00",
+      "completed_at": "2026-12-01T08:51:30.662712+00:00",
+      "iterations": [
+        1
+      ]
+    }
+  ],
+  "manifest_digest": "sha256:e6659264da65ceb18cfc77a0cb89cfb70910ace52be909c875ac47844726d7a7",
+  "pricing": {
+    "version": null,
+    "digest": null
+  },
+  "artifact_ids": [
+    "b29eec07-e604-4521-94e3-7d3b6ee84325:experiment_result.json",
+    "b29eec07-e604-4521-94e3-7d3b6ee84325:metrics",
+    "b29eec07-e604-4521-94e3-7d3b6ee84325:stderr.log",
+    "b29eec07-e604-4521-94e3-7d3b6ee84325:stdout.log",
+    "d5cc6b63-1ffe-4da7-88a7-68b7024a2e9a:research_plan",
+    "d5cc6b63-1ffe-4da7-88a7-68b7024a2e9a:retrieval_context"
+  ],
+  "marker_hits": {},
+  "artifact_previews": {
+    "b29eec07-e604-4521-94e3-7d3b6ee84325:experiment_result.json": "{\n  \"artifact_refs\": [\n    \"metrics\"\n  ],\n  \"experiment_run_id\": \"b29eec07-e604-4521-94e3-7d3b6ee84325\",\n  \"metrics\": {\n    \"crossover_n_distinct\": -1,\n    \"crossover_n_dupheavy\": -1,\n    \"determinism_mismatches\": 0,\n    \"heap_stability_violations\": 5057,\n    \"hypothesis_supported\": true,\n    \"insertion_stability_violations\": 0,\n    \"mean_comparisons_heap_n64_distinct\": 572.958,\n    \"mean_comparisons_heap_n8_dupheavy\": 25.208,\n    \"mean_comparisons_insertion_n64_distinct\": 298.771,\n    \"mean_comparisons_insertion_n8_dupheavy\": 14.917,\n    \"mean_comparisons_merge_n64_distinct\": 304.708,\n    \"me",
+    "b29eec07-e604-4521-94e3-7d3b6ee84325:metrics": "{\n  \"crossover_n_distinct\": -1,\n  \"crossover_n_dupheavy\": -1,\n  \"determinism_mismatches\": 0,\n  \"heap_stability_violations\": 5057,\n  \"hypothesis_supported\": true,\n  \"insertion_stability_violations\": 0,\n  \"mean_comparisons_heap_n64_distinct\": 572.958,\n  \"mean_comparisons_heap_n8_dupheavy\": 25.208,\n  \"mean_comparisons_insertion_n64_distinct\": 298.771,\n  \"mean_comparisons_insertion_n8_dupheavy\": 14.917,\n  \"mean_comparisons_merge_n64_distinct\": 304.708,\n  \"mean_comparisons_merge_n8_dupheavy\": 15.146,\n  \"merge_stability_violations\": 0,\n  \"order_invariance_failures\": 0,\n  \"result_digest\": \"d588bf9b96",
+    "b29eec07-e604-4521-94e3-7d3b6ee84325:stderr.log": "",
+    "b29eec07-e604-4521-94e3-7d3b6ee84325:stdout.log": "trials: 1056\ncrossover n (distinct, dupheavy): -1 -1\nn=8 dupheavy comparisons ins/merge/heap: 14.917 15.146 25.208\nn=64 distinct comparisons ins/merge/heap: 298.771 304.708 572.958\nstability violations ins/merge/heap: 0 0 5057\ndeterminism mismatches: 0 unsorted: 0 stable-pair disagreements: 0 order-invariance failures: 0\nhypothesis supported: True\ndigest: d588bf9b9612090c\n",
+    "d5cc6b63-1ffe-4da7-88a7-68b7024a2e9a:research_plan": "{\"content\":\"**Question, hypothesis, design.** Do small, fully deterministic sorting routines behave *exactly* reproducibly — identical output ordering and identical ***REDACTED*** counts on independently re-constructed inputs — and how do they compare on cost and tie-handling for tiny arrays? Hypothesis: (H1) binary insertion sort and bottom-up merge sort are deterministic and stable (zero tie-order violations, zero run-to-run count drift, identical outputs, order-invariant key sequence), while heap sort is deterministic but reorders equal keys; (H2) binary insertion sort needs no more key com",
+    "d5cc6b63-1ffe-4da7-88a7-68b7024a2e9a:retrieval_context": "{\"entries\": [], \"reason\": \"run 1ccb90ee-3dc4-402d-9b67-286dfb8ed8b1 has no retrieved evidence to place in the context\", \"run_id\": \"1ccb90ee-3dc4-402d-9b67-286dfb8ed8b1\"}"
+  },
+  "experiments": {
+    "experiments": [
+      {
+        "experiment_run_id": "b29eec07-e604-4521-94e3-7d3b6ee84325",
+        "artifact_ids": [
+          "b29eec07-e604-4521-94e3-7d3b6ee84325:experiment_result.json",
+          "b29eec07-e604-4521-94e3-7d3b6ee84325:metrics",
+          "b29eec07-e604-4521-94e3-7d3b6ee84325:stderr.log",
+          "b29eec07-e604-4521-94e3-7d3b6ee84325:stdout.log"
+        ],
+        "image_digest": "sha256:e95de2424c6555d4906aab43388b99ee50f71ab7100ee64052456f28ff896099",
+        "environment_digest": "sha256:19974c86cc6a20329a04fb3bd626eba9fef7d44147201852e6f688611751982e",
+        "metrics": {
+          "crossover_n_distinct": -1,
+          "crossover_n_dupheavy": -1,
+          "determinism_mismatches": 0,
+          "heap_stability_violations": 5057,
+          "hypothesis_supported": true,
+          "insertion_stability_violations": 0,
+          "mean_comparisons_heap_n64_distinct": 572.958,
+          "mean_comparisons_heap_n8_dupheavy": 25.208,
+          "mean_comparisons_insertion_n64_distinct": 298.771,
+          "mean_comparisons_insertion_n8_dupheavy": 14.917,
+          "mean_comparisons_merge_n64_distinct": 304.708,
+          "mean_comparisons_merge_n8_dupheavy": 15.146,
+          "merge_stability_violations": 0,
+          "order_invariance_failures": 0,
+          "result_digest": "d588bf9b9612090c",
+          "stable_pair_disagreements": 0,
+          "trials_total": 1056,
+          "unsorted_outputs": 0
+        },
+        "reproduction_available": true,
+        "audit_digest": "sha256:6d43fe7e1e82419c17949ac7537e36ad647207997c460ea5af8715551e830393",
+        "audit_status": "PASS",
+        "audit_verified": true,
+        "audit_findings": []
+      }
+    ],
+    "reproduction_note": "复现结论来自**已落库**的 ReproducibilityAudit（run 路径在实验终态时产出）：audit_verified 是**重算封存 digest** 的结果（漂移/篡改检测），audit_findings 逐条给出发现（缺失锚点 / 制品缺失 / 内容损坏 / digest 漂移，**逐条点名**）。**边界**：本口径只声明「可重复配置」，不声明位级复现。"
+  },
+  "experiment_store": {
+    "b29eec07-e604-4521-94e3-7d3b6ee84325": {
+      "state": "SUCCEEDED",
+      "code_digest": "sha256:fa7a569d4cbf90863a68039be70c901dc4f85ff55903ee6e40a8e50782af4985"
+    }
+  },
+  "cost_status": 200,
+  "cost": {
+    "pricing_version": "tier-20261201-v1",
+    "pricing_digest": "ff319f2551fccf95a9e8aec6d7204fc3d41a79ff48c188f0e30191e291e5ef6a",
+    "total": {
+      "status": "PARTIALLY_METERED",
+      "minor_units": 1,
+      "currency": "USD",
+      "effective_from": "2026-12-01",
+      "calculation_method": "unit_price_minor_per_unit"
+    },
+    "dimensions": [
+      {
+        "dimension": "experiment",
+        "resource_key": "d5cc6b63-1ffe-4da7-88a7-68b7024a2e9a",
+        "amount": {
+          "status": "MONETARY_UNAVAILABLE",
+          "minor_units": null,
+          "currency": "USD",
+          "effective_from": "2026-12-01",
+          "calculation_method": "unit_price_minor_per_unit"
+        },
+        "entry_count": 1
+      },
+      {
+        "dimension": "model",
+        "resource_key": "research_alpha",
+        "amount": {
+          "status": "PARTIALLY_METERED",
+          "minor_units": 1,
+          "currency": "USD",
+          "effective_from": "2026-12-01",
+          "calculation_method": "unit_price_minor_per_unit"
+        },
+        "entry_count": 3
+      }
+    ]
+  },
+  "failure_messages": [],
+  "elapsed_seconds": 124.3
+}

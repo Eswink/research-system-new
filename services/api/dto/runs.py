@@ -19,6 +19,9 @@ class RunStartDto(StrictRequestDto):
     draft_id: str | None = Field(default=None, min_length=1, max_length=120)
     draft_revision: int | None = Field(default=None, ge=1)
     trace_id: str | None = Field(default=None, max_length=200)
+    #: GOAL-20261201-120 EC-04：显式接受「计划撰写的实验脚本」（authored）。
+    #: 缺省 false ⇒ 声明了 authored 的契约会拒冻并点名这个字段。
+    accept_authored_experiments: bool = False
 
 
 class PausedDispatchDto(BaseModel):

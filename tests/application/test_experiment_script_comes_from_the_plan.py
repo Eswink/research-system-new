@@ -75,7 +75,7 @@ from tests.application.subprocess_press_support import press_run
 from tests.application.test_experiment_parameters import _contract, _spec_context
 
 _ROOT = Path(__file__).resolve().parents[2]
-_SUPPORT = "services/api/experiment_support.py"
+_SUPPORT = "services/api/experiment_script_resolution.py"
 
 RUN_ID = "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f"
 #: `ID` 只接受合法 UUID4 布局（域不变量）⇒ 任务 id 也是 UUID 形态。

@@ -133,6 +133,10 @@ class ExperimentExecutionSpec:
     image: str = ""
     command: str = "python experiment.py"
     timeout_seconds: int = 180
+    #: GOAL-20261201-120 EC-04：本合约**接受计划撰写的脚本**（`script_source: authored`）。
+    #: 这是**冻结前的门**：声明了它而本 run 没有显式 acceptance ⇒ 拒冻（`freeze_manifest`）。
+    #: 缺省 `False` ⇒ 既有契约逐字不变。
+    authored: bool = False
 
     def __post_init__(self) -> None:
         if not self.command:

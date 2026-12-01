@@ -1,0 +1,97 @@
+{
+  "protocol": "code_exec_probe_v1.yaml",
+  "db_path": "data\\goal120-live\\authored-cac46e8a.db",
+  "authored_profile_set": true,
+  "direction_status": 200,
+  "create_status": 200,
+  "run_id": "06be6ff6-cfed-4a39-ba33-460c06bbb143",
+  "state": "SUCCEEDED",
+  "resumes": [],
+  "phases": [
+    {
+      "phase_id": "probe",
+      "strategy": "single_agent",
+      "state": "SUCCEEDED",
+      "artifact_ids": [
+        "1471789d-71fa-40e3-84ef-d4b5c0f9eb20:code_exec_report",
+        "1471789d-71fa-40e3-84ef-d4b5c0f9eb20:retrieval_context"
+      ],
+      "started_at": "2026-12-01T08:56:13.795494+00:00",
+      "completed_at": "2026-12-01T08:56:21.539969+00:00",
+      "iterations": [
+        1
+      ]
+    }
+  ],
+  "manifest_digest": "sha256:763fd17dea1cf887b67514f72c91b9563b275758c2f344513ad0b4de4fb69fee",
+  "pricing": {
+    "version": null,
+    "digest": null
+  },
+  "artifact_ids": [
+    "1471789d-71fa-40e3-84ef-d4b5c0f9eb20:code_exec_report",
+    "1471789d-71fa-40e3-84ef-d4b5c0f9eb20:retrieval_context"
+  ],
+  "marker_hits": {
+    "CODE-EXEC-OK": [
+      "1471789d-71fa-40e3-84ef-d4b5c0f9eb20:code_exec_report"
+    ]
+  },
+  "artifact_previews": {
+    "1471789d-71fa-40e3-84ef-d4b5c0f9eb20:code_exec_report": "{\"content\":\"DONE — the `code_execute` call succeeded with exit code 0 and printed `CODE-EXEC-OK`.\",\"contract_id\":\"code_exec_probe\",\"conversation_id\":\"8ebe462c-5364-4fba-8b60-e56ff6ad03a3\",\"declared_artifact\":\"code_exec_report\",\"fact_name\":\"session_message\",\"message_count\":2,\"session_id\":\"c3c17633-96b8-4152-a506-1bd7d6a31753\"}",
+    "1471789d-71fa-40e3-84ef-d4b5c0f9eb20:retrieval_context": "{\"entries\": [], \"reason\": \"run 06be6ff6-cfed-4a39-ba33-460c06bbb143 has no retrieved evidence to place in the context\", \"run_id\": \"06be6ff6-cfed-4a39-ba33-460c06bbb143\"}"
+  },
+  "experiments": {
+    "experiments": [],
+    "reproduction_note": "**没有审计的实验**：honest unavailable —— 本视图不推测复现性（GOAL-20261008-035 EC-02 起，研究循环 run 路径会为终态实验落一份 ReproducibilityAudit，读面逐条给出 audit_digest / audit_status / audit_verified / audit_findings）。工作区快照的**文件级** diff 由 GET /workspace-snapshots/{left}/diff/{right} 提供（PLAN-20260915-058）"
+  },
+  "experiment_store": {},
+  "cost_status": 200,
+  "cost": {
+    "pricing_version": "tier-20261201-v1",
+    "pricing_digest": "ff319f2551fccf95a9e8aec6d7204fc3d41a79ff48c188f0e30191e291e5ef6a",
+    "total": {
+      "status": "PARTIALLY_METERED",
+      "minor_units": 0,
+      "currency": "USD",
+      "effective_from": "2026-12-01",
+      "calculation_method": "unit_price_minor_per_unit"
+    },
+    "dimensions": [
+      {
+        "dimension": "experiment",
+        "resource_key": "1471789d-71fa-40e3-84ef-d4b5c0f9eb20",
+        "amount": {
+          "status": "MONETARY_UNAVAILABLE",
+          "minor_units": null,
+          "currency": "USD",
+          "effective_from": "2026-12-01",
+          "calculation_method": "unit_price_minor_per_unit"
+        },
+        "entry_count": 1
+      },
+      {
+        "dimension": "model",
+        "resource_key": "coding_beta",
+        "amount": {
+          "status": "PARTIALLY_METERED",
+          "minor_units": 0,
+          "currency": "USD",
+          "effective_from": "2026-12-01",
+          "calculation_method": "unit_price_minor_per_unit"
+        },
+        "entry_count": 3
+      }
+    ]
+  },
+  "failure_messages": [],
+  "elapsed_seconds": 8.1,
+  "tool_outputs": {
+    "tool-output:session-8ebe462c-5364-4fba-8b60-e56ff6ad03a3:session:code_execute:1:stdout": "CODE-EXEC-OK\n",
+    "tool-output:session-8ebe462c-5364-4fba-8b60-e56ff6ad03a3:session:code_execute:1:stderr": "",
+    "tool-result:session-8ebe462c-5364-4fba-8b60-e56ff6ad03a3:session:code_execute:1:code_execute": "{\"elapsed_seconds\": 0.422, \"exit_code\": 0, \"failure_category\": null, \"image_digest\": \"sha256:e95de2424c6555d4906aab43388b99ee50f71ab7100ee64052456f28ff896099\", \"run_id\": \"exec-e9c06d1ec1b145cfaa337d39b1aa0356\", \"status\": \"SUCCEEDED\", \"stderr\": {\"artifact_id\": \"tool-output:session-8ebe462c-5364-4fba-8b60-e56ff6ad03a3:session:code_execute:1:stderr\", \"digest\": \"sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\", \"original_size_bytes\": 0, \"size_bytes\": 0, \"truncated\": false}, \"stdout\": {\"artifact_id\": \"tool-output:session-8ebe462c-5364-4fba-8b60-e56ff6ad03a3:session:code_execute:1:stdout\", \"digest\": \"sha256:cc93faac4e1483cd4e1412637eb1f623715be4f680b9b11bd6016995a11a13fc\", \"original_size_bytes\": 13, \"size_bytes\": 13, \"truncated\": false}}"
+  },
+  "tool_output_marker_hits": [
+    "tool-output:session-8ebe462c-5364-4fba-8b60-e56ff6ad03a3:session:code_execute:1:stdout"
+  ]
+}

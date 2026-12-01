@@ -140,6 +140,10 @@
         "timeout_seconds": {
           "type": "integer",
           "minimum": 1
+        },
+        "authored": {
+          "type": "boolean",
+          "description": "GOAL-120 EC-04: this contract accepts a plan-authored script (script_source=authored). Declaring it requires a per-run acceptance before the manifest may freeze."
         }
       }
     },

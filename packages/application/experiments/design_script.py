@@ -31,6 +31,7 @@
 
 from __future__ import annotations
 
+import hashlib
 from collections.abc import Mapping
 from pathlib import PurePosixPath
 
@@ -38,6 +39,10 @@ from packages.application.experiments.design_from_plan import ExperimentDesignUn
 
 #: 设计块里**脚本选择**那个键（与 `arms` 并列，同一个 `experiment_design` 对象里）。
 SCRIPT_KEY = "script"
+#: GOAL-20261201-120 EC-04：**模型撰写的脚本正文**（只与 `script_source: authored` 同用）。
+SCRIPT_TEXT_KEY = "script_text"
+#: 正文的**有界**上限（UTF-8 字节）。超界**点名拒绝**，不截断（截断会悄悄改变要执行的字节）。
+MAX_AUTHORED_SCRIPT_BYTES = 64 * 1024
 
 #: **脚本来源**的声明键（GOAL-20261111-112 EC-04）：闭集 `shipped` / `authored`。
 #: 缺席 = `shipped`（逐字回到今天：白名单选择）。`authored` **不**自动可用 ——
@@ -136,6 +141,65 @@ def _refuse_unsafe_path(candidate: str, where: str) -> None:
         )
 
 
+def declared_authored_script(design: object, *, where: str) -> tuple[str, str]:
+    """`authored` 通道：返回 `(script_text, "sha256:<hex>")`；不合法 ⇒ **点名拒绝**。
+
+    两条通道**不混**：`script_source: authored` 时不得再给 `script`（文件名会与正文
+    争「跑哪一个」）；`shipped` 时不得给 `script_text`（那会把正文静默丢掉）。
+    正文必须是非空字符串且有界（`MAX_AUTHORED_SCRIPT_BYTES`）——**不截断**。
+    """
+    if not isinstance(design, Mapping):
+        raise ExperimentDesignUnreadableError(
+            f"the experiment design in {where} is not an object "
+            f"(got {type(design).__name__}); no authored script can be read from it"
+        )
+    source = declared_script_source(design, where=where)
+    if source != "authored":
+        raise ExperimentDesignUnreadableError(
+            f"the experiment design of {where} carries {SCRIPT_TEXT_KEY!r} but its "
+            f"{SCRIPT_SOURCE_KEY!r} is {source!r}; set it to 'authored' or omit the text"
+        )
+    if SCRIPT_KEY in design:
+        raise ExperimentDesignUnreadableError(
+            f"the experiment design of {where} declares both {SCRIPT_KEY!r} and "
+            f"{SCRIPT_TEXT_KEY!r}; the two script channels must not be mixed"
+        )
+    raw = design.get(SCRIPT_TEXT_KEY)
+    if not isinstance(raw, str) or not raw.strip():
+        raise ExperimentDesignUnreadableError(
+            f"the {SCRIPT_TEXT_KEY!r} entry in the experiment design of {where} must be a "
+            f"non-empty string (got {type(raw).__name__})"
+        )
+    encoded = raw.encode("utf-8")
+    if len(encoded) > MAX_AUTHORED_SCRIPT_BYTES:
+        raise ExperimentDesignUnreadableError(
+            f"the authored script in the experiment design of {where} is {len(encoded)} bytes, "
+            f"over the {MAX_AUTHORED_SCRIPT_BYTES}-byte limit; shrinking it here would change "
+            "the bytes that run"
+        )
+    return raw, "sha256:" + hashlib.sha256(encoded).hexdigest()
+
+
+def plan_authored_script(assembly: object, task: object) -> tuple[str, str] | None:
+    """本 run 的计划是否给了**模型撰写的脚本**（是 ⇒ `(text, digest)`；否 ⇒ `None`）。
+
+    只在 `design_source == "plan"` 时读计划（与 `plan_selected_script` 同一条前提）；
+    `script_source != authored` 时若出现 `script_text` ⇒ **点名拒绝**（不静默丢弃正文）。
+    """
+    if getattr(assembly, "design_source", None) != "plan":
+        return None
+    from packages.application.experiments.design_from_plan import plan_design_block
+
+    artifact_id, design = plan_design_block(
+        getattr(assembly, "artifacts"),
+        getattr(assembly, "ledger"),
+        run_id=str(getattr(getattr(task, "run_id"), "value")),
+    )
+    if isinstance(design, Mapping) and SCRIPT_TEXT_KEY in design:
+        return declared_authored_script(design, where=artifact_id)
+    return None
+
+
 def script_override(design: object, *, where: str, assembled: str | None) -> str | None:
     """计划点名的脚本 ∪ 装配面兜底（**计划优先**，没写 ⇒ 逐字回到装配面）。
 
@@ -190,7 +254,11 @@ def plan_selected_script(
 
 
 __all__ = [
+    "MAX_AUTHORED_SCRIPT_BYTES",
     "SCRIPT_KEY",
+    "SCRIPT_TEXT_KEY",
+    "declared_authored_script",
+    "plan_authored_script",
     "SHIPPED_EXPERIMENT_SCRIPTS",
     "declared_script",
     "plan_selected_script",

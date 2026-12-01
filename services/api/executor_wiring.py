@@ -45,6 +45,7 @@ def experiment_task_for(  # noqa: PLR0913 - 装配面：Port 就这几件（齐�
     script: str | None = DEFAULT_EXPERIMENT_SCRIPT,
     image: str = DEFAULT_EXPERIMENT_IMAGE,
     design_source: str | None = None,
+    authored_profile: str | None = None,
 ) -> Any:
     """实验缝：契约声明了 `experiment` 的任务由**既有**沙箱执行链跑（惰性后端）。
 
@@ -63,6 +64,7 @@ def experiment_task_for(  # noqa: PLR0913 - 装配面：Port 就这几件（齐�
             script=script,
             image=image,
             design_source=design_source,
+            authored_profile=authored_profile,
         )
     )
 
@@ -122,6 +124,7 @@ def sqlite_executor_seams(faces: Any, ports: Any, providers: dict[str, Any]) -> 
             ledger=ports.ledger,
             experiment_store=ports.experiment_store,
             design_source=faces.settings.experiment_design_source,
+            authored_profile=faces.settings.authored_safety_profile,
         ),
         "report_task": report_task_for(
             artifacts=ports.artifacts,
@@ -155,6 +158,7 @@ def pg_executor_seams(  # noqa: PLR0913 - 装配面：三个输入对象
             ledger=components["ledger"],
             experiment_store=components["experiment_store"],
             design_source=config.effective.experiment_design_source,
+            authored_profile=config.effective.authored_safety_profile,
         ),
         "report_task": report_task_for(
             artifacts=components["artifacts"],

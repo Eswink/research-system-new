@@ -117,7 +117,13 @@ async def start_run(project_id: str, payload: RunStartDto, request: Request) -> 
     run_id = ID.generate()
     draft_ref = draft_ref_of(payload.draft_id, payload.draft_revision)
     req = ExecutionRequest(
-        deps, payload.protocol_path, run_id, payload.trace_id, draft_ref, project_id
+        deps,
+        payload.protocol_path,
+        run_id,
+        payload.trace_id,
+        draft_ref,
+        project_id,
+        accept_authored_experiments=payload.accept_authored_experiments,
     )
     inputs = execution_inputs(req)
     run = run_from_execution(deps, run_id, inputs.project.project_id, inputs.protocol.id, inputs)

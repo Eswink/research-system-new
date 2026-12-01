@@ -1655,6 +1655,8 @@ export interface RunStartPayloadDto {
   draft_id?: string;
   draft_revision?: number;
   trace_id?: string;
+  /** GOAL-120 EC-04: this run explicitly accepts plan-authored experiment scripts */
+  accept_authored_experiments?: boolean;
 }
 
 export interface ClusterViewDto {

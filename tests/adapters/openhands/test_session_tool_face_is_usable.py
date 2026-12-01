@@ -92,7 +92,18 @@ def _invoker(transport: _RecordingTransport, store: Any) -> Any:
 def test_the_model_visible_schema_names_the_tool_parameters() -> None:
     """正向：模型能看见参数名（此前 schema 是空的 ⇒ 只能空参调用）。"""
     properties = set(SessionToolAction.model_json_schema().get("properties", {}))
-    expected = {"query", "retmax", "ids", "artifact_id", "run_id", "path", "content"}
+    expected = {
+        "query",
+        "retmax",
+        "ids",
+        "artifact_id",
+        "run_id",
+        "path",
+        "content",
+        "argv",
+        "cwd",
+        "timeout_seconds",
+    }
     missing = expected - properties
     assert not missing, f"模型看不到这些参数名：{sorted(missing)}"
 

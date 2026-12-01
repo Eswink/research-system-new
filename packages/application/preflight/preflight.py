@@ -187,6 +187,34 @@ def compile_and_preflight(
     return compile_result.plan, report
 
 
+def _require_authored_acceptance(plan: CompiledRunPlan, context: PreflightContext) -> None:
+    """声明了 `experiment.authored` 的契约要求**本 run** 显式接受（GOAL-120 EC-04）。
+
+    为什么在冻结：authored 是安全姿态变更（模型撰写的代码要进沙箱执行）；「协议允许」
+    与「这次 run 同意」是两件事，后者必须在**冻结前**可判，否则运行到实验相才发现没人
+    接受过——那时已经建过会话、花过预算。缺省 `False` ⇒ 未声明 authored 的契约零变化。
+    """
+    declared = [
+        (phase.id, contract.id)
+        for phase in plan.phases
+        if (
+            contract := context.catalog.task_contracts.get(
+                phase.task_contract_refs[0] if phase.task_contract_refs else ""
+            )
+        )
+        is not None
+        and contract.experiment is not None
+        and contract.experiment.authored
+    ]
+    if declared and not context.authored_experiment_accepted:
+        subjects = ", ".join(f"{phase}:{contract}" for phase, contract in declared)
+        raise ManifestFreezeError(
+            "this run declares model-authored experiment scripts "
+            f"({subjects}) but has no per-run acceptance; create the run with "
+            "accept_authored_experiments=true or drop the authored design"
+        )
+
+
 def freeze_manifest(
     run_id: str,
     plan: CompiledRunPlan,
@@ -206,6 +234,7 @@ def freeze_manifest(
     允许（见 `policy_acceptance`）。接受会随 `accepted_policy_exceptions` **留痕**；
     未声明允许时仍拒冻，消息**点名**缺哪条策略事实。`report.passed` 的语义未改。
     """
+    _require_authored_acceptance(plan, context)
     frozen_at = Timestamp.now()
     acceptance = evaluate_freeze_acceptance(
         plan, report, context, accepted_at=frozen_at.value.isoformat()

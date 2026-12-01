@@ -27,7 +27,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Any
+from typing import Any, cast
 
 from adapters.workspace import FileWorkspaceBackend
 from packages.application.experiments import (
@@ -37,7 +37,6 @@ from packages.application.experiments import (
     GovernedExperimentExecutor,
 )
 from packages.application.experiments.arms import arm_experiment_id, declare_arms
-from packages.application.experiments.design_script import plan_selected_script
 from packages.application.experiments.plan_parameters import parameter_environment
 from packages.application.m12_reference.clean_run_stages import derived_id, experiment_run_id_of
 from packages.application.ports.errors import InvalidInputError
@@ -49,11 +48,14 @@ from packages.application.run_orchestration.task_executor import (
     SessionSpecContext,
     TaskExecutionResult,
 )
-from packages.domain.core import ID
+from packages.domain.core import ID, Digest
 from packages.domain.experiment_state import ExperimentPlanState
 from packages.domain.experiments import ExperimentPlan
 from packages.domain.tasks import ResearchTask, TaskContract
 from packages.domain.workspace import Workspace
+from services.api.authored_experiment_support import write_authored_script
+from services.api.experiment_results import persist_run, primary_arm_result
+from services.api.experiment_script_resolution import parameters_for, resolved_assembly
 
 #: 实验沙箱工作区里脚本的固定文件名（契约的 `command` 按它写）。
 SCRIPT_NAME = "experiment.py"
@@ -100,6 +102,14 @@ class SandboxExperimentAssembly:
     #: `design_from_plan`；读不到 / 白名单外 / 畸形一律**点名拒绝**，**不**回落本字段）。
     #: **与 `arms` 互斥**：两者同时声明 ⇒ 点名拒绝（「哪个说了算」不可判定）。
     design_source: str | None = None
+    #: GOAL-20261201-120 EC-04：**具名安全 profile**（应用层不读环境；由组合根从设置传入）。
+    #: `None` / 任意其它值 ⇒ `authored` 的具名门不过（点名拒绝）。
+    authored_profile: str | None = None
+    #: 本次执行要写入沙箱的**模型撰写正文**（`script_source: authored`；缺省 `None` ⇒
+    #: 沿用 `script` 的复制语义，逐字不变）。
+    authored_text: str | None = None
+    #: 正文的 `sha256:<hex>`（进 `ExperimentExecutionRequest.code_digest`，缺省 `None`）。
+    authored_digest: str | None = None
 
 
 #: `design_source` 认得的取值（**两个来源**，互斥）。
@@ -132,30 +142,29 @@ def sandbox_experiment_runner(
         trace_id: str,
     ) -> TaskExecutionResult:
         """执行本任务的实验：声明了臂 ⇒ 逐臂各跑一次，否则单臂（返回主臂 = 第一个）。"""
-        script, image = declared_or_assembled(assembly, contract)
-        script = plan_selected_script(assembly, task, contract=contract, assembled=script)
-        resolved = replace(assembly, script=script, image=image, execution=execution.proxy(image))
+        resolved = resolved_assembly(assembly, contract, task, script_name=SCRIPT_NAME)
+        resolved = replace(resolved, execution=execution.proxy(str(resolved.image)))
         deps = ExperimentTaskDeps(
             executor=_governed_executor(resolved),
             artifacts=assembly.artifacts,
             ledger=assembly.ledger,
-            request_builder=_request_builder(assembly),
+            request_builder=_request_builder(resolved),
             provenance_builder=_provenance_builder,
         )
         arms = _arms_for(assembly, task)
-        per_arm = {arm.name: _arm_deps(assembly, arm, deps) for arm in arms}
+        per_arm = {arm.name: _arm_deps(resolved, arm, deps) for arm in arms}
         if not arms:
             result = execute_experiment_task(deps, task, contract, spec_context, trace_id)
-            _persist_run(assembly, result)
+            persist_run(assembly, result)
             return result
         results: list[TaskExecutionResult] = []
         for arm in arms:
             arm_result = execute_experiment_task(
                 per_arm[arm.name], task, contract, spec_context, trace_id
             )
-            _persist_run(assembly, arm_result)
+            persist_run(assembly, arm_result)
             results.append(arm_result)
-        return _primary_arm_result(results)
+        return cast("TaskExecutionResult", primary_arm_result(results))
 
     return run
 
@@ -279,37 +288,6 @@ def _arm_deps(assembly: SandboxExperimentAssembly, arm: Any, base: Any) -> Any:
     )
 
 
-def _primary_arm_result(results: list[TaskExecutionResult]) -> TaskExecutionResult:
-    """主臂结果（声明顺序的第一个）+ 在消息里**点名**全部臂。
-
-    为什么门禁只看主臂：门要的是**一个**裁决（`TaskExecutionResult` 就是一次任务）。
-    多臂不是「多次任务」，而是「一次任务的多次运行」⇒ 主臂代表这次任务，其余臂的
-    读数在**读面**上逐条可查（EC-03 的靶子）。声明顺序因此是**语义**的一部分：
-    第一个臂是主臂。
-    """
-    primary = results[0]
-    labels = ", ".join(
-        str(result.experiment_outcome.run.id.value)
-        for result in results
-        if result.experiment_outcome is not None
-    )
-    return replace(primary, message=f"{primary.message} (arms: {labels})")
-
-
-def _persist_run(assembly: SandboxExperimentAssembly, result: TaskExecutionResult) -> None:
-    """把这次实验（含**可复现审计**）落进实验存储（读面的事实来源）；没有存储或没有结局时不做任何事。
-
-    GOAL-20261008-035 EC-02：审计随实验一起落库 —— 读面（`GET /runs/{id}/experiments`）
-    读的是**存储**，只放在执行体内存里的结论对读面等于不存在（而那正是本轮之前的状态：
-    审计只在遗留 M12 链产出）。
-    """
-    outcome = result.experiment_outcome
-    if assembly.experiment_store is not None and outcome is not None:
-        assembly.experiment_store.save_run(outcome.run)
-        if outcome.audit is not None:
-            assembly.experiment_store.save_audit(outcome.audit)
-
-
 def _governed_executor(assembly: SandboxExperimentAssembly) -> GovernedExperimentExecutor:
     """执行体 = 装配方给的既有后端；工作区 = 本模块自建的**沙箱**工作区。
 
@@ -323,7 +301,10 @@ def _governed_executor(assembly: SandboxExperimentAssembly) -> GovernedExperimen
     backend = assembly.execution
     root = Path(assembly.root or tempfile.mkdtemp(prefix="sandbox-root-"))
     root.mkdir(parents=True, exist_ok=True)
-    if assembly.script is not None:
+    # GOAL-120 EC-04：authored 正文按字节写入（digest 由同一字节算出）；否则复制出厂脚本。
+    if not write_authored_script(assembly, root, script_name=SCRIPT_NAME) and (
+        assembly.script is not None
+    ):
         shutil.copyfile(assembly.script, root / SCRIPT_NAME)
     workspaces = FileWorkspaceBackend(root / "_backend")
     # 工作区必须先在该后端**登记**：`ExperimentExecutor` 会对 `request.workspace`
@@ -364,11 +345,7 @@ def _request_builder(
             if arm is not None
             else experiment_run_id_of(run_id_text)
         )
-        parameters = (
-            dict(assembly.parameters)
-            if arm is None
-            else {**assembly.parameters, **dict(arm.parameters)}
-        )
+        parameters = parameters_for(assembly, arm)
         return ExperimentExecutionRequest(
             plan=_preregistered_plan(task, arm=arm),
             run_id=ID(experiment_run_id),
@@ -386,6 +363,10 @@ def _request_builder(
                 **parameter_environment(parameters),
             },
             timeout_seconds=declaration.timeout_seconds,
+            # GOAL-120 EC-04：正文摘要进请求（`ExperimentRunSpec.code_digest` 此前从未被设置）。
+            code_digest=(
+                Digest.parse(assembly.authored_digest) if assembly.authored_digest else None
+            ),
         )
 
     return build

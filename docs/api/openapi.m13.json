@@ -7007,6 +7007,11 @@
         "additionalProperties": false,
         "description": "启动运行：旧 `protocol_path` 与新草稿修订引用二选一。\n\n草稿修订引用（PLAN-20260908-033）：服务端加载不可变修订正文后走\n与 path 完全相同的 Compile → Preflight → Freeze 链；草稿后续变化\n不改写已冻结运行。",
         "properties": {
+          "accept_authored_experiments": {
+            "default": false,
+            "title": "Accept Authored Experiments",
+            "type": "boolean"
+          },
           "draft_id": {
             "anyOf": [
               {

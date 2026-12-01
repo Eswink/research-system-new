@@ -148,3 +148,6 @@ class PreflightContext:
     #: 组合根手里的 provider 实例算出）。非 None 时：每个**会建会话**的相，其会话工具面
     #: 上的每个 provider 都必须解析到一个在此集合里的名字，否则 preflight 点名 FAIL。
     implemented_session_tools: frozenset[str] | None = None
+    #: 本 run 是否**显式接受**「计划撰写的实验脚本」（GOAL-120 EC-04）。缺省 `False` ⇒
+    #: 任何声明 `experiment.authored` 的契约都会在冻结时被点名拒绝（fail-closed）。
+    authored_experiment_accepted: bool = False

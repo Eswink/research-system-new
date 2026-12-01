@@ -1,0 +1,47 @@
+id: authored_experiment_v1_0_0
+version: 0.1.0
+
+# GOAL-20261201-120 EC-04：**活实验** —— 实验脚本由计划撰写的两相协议。
+#
+#   plan（会话相）—— 模型写一段简短设计 + 一个 `experiment_design` JSON 块，其中
+#       `script_source: authored` 且 `script_text` 是完整的 Python 程序；产物
+#       `research_plan` 就是那份回复（交付物信封的 `content` 里带设计块）。
+#   experiment（确定性相）—— 既有沙箱实验缝执行**计划写下的脚本**；脚本写
+#       `experiment_result.json`，metrics 随验收门（ARTIFACT_EXISTS / TEST_PASSES /
+#       POLICY_COMPLIANT）回流。
+#
+# **两道门一个不少**（不是本文件能放宽的）：
+#   1. `authored_experiment_execution.experiment.authored: true` ⇒ 本 run 必须在
+#      `POST /runs` 带 `accept_authored_experiments=true`，否则**拒冻**并点名；
+#   2. 执行期还要求 `RESEARCHOS_AUTHORED_SAFETY_PROFILE=authored-experiments-v1`
+#      （具名 profile）—— `AUTHORED_ALLOWED_BY_DEFAULT` 仍为 `False`。
+#
+# **射程**：只验证「计划产脚本 → 沙箱执行 → metrics 回流 → `code_digest` 等于正文摘要」；
+# 不验证 authored 实验的科学质量（GOAL 的 `U-4`）。
+#
+# 相数与冻结面：会话相只有 `plan`（能力面 `artifact.read` ⇒ 冻结集只有 `m12_artifact`，
+# 绑定 `artifact.read`）；实验相是确定性执行体，其能力由**契约**声明、不进会话工具面。
+
+phases:
+  - id: plan
+    name: Plan-Authored Experiment
+    strategy: single_agent
+    required_roles:
+      - {role: research_director, min_instances: 1, max_instances: 1}
+    required_capabilities:
+      - artifact.read
+    session_tool_bindings:
+      - {provider_id: m12_artifact, tool_name: artifact.read}
+    task_contract: authored_experiment_plan
+    outputs: [research_plan]
+    timeout_seconds: 300
+
+  - id: experiment
+    name: Plan-Authored Sandbox Experiment
+    strategy: deterministic
+    depends_on: [plan]
+    required_roles:
+      - {role: experiment_engineer, min_instances: 1, max_instances: 1}
+    task_contract: authored_experiment_execution
+    outputs: [experiment_runs]
+    timeout_seconds: 300

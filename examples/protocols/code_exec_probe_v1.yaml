@@ -1,0 +1,25 @@
+id: code_exec_probe_v1_0_0
+version: 0.1.0
+
+# GOAL-20261201-120 EC-02：**会话执行工具**的真 run 取证（一相、一次工具调用）。
+#
+# 模型必须调用 `code_execute`（argv-only）跑一段脚本；stdout 落 artifact、上下文只回摘要；
+# 然后交付一句含 DONE 的话。冻结集 = 本相声明的能力所属 provider（`code_exec`），
+# 会话面与绑定因此是一对一。
+#
+# 安全边界（由工具面施加，不由本文件放宽）：容器 network none / CapDrop ALL /
+# no-new-privileges / readonly rootfs / 只挂会话工作区；argv 不经 shell。
+
+phases:
+  - id: probe
+    name: Session Code Execution Probe
+    strategy: single_agent
+    required_roles:
+      - {role: experiment_engineer, min_instances: 1, max_instances: 1}
+    required_capabilities:
+      - code.execute
+    session_tool_bindings:
+      - {provider_id: code_exec, tool_name: code.execute}
+    task_contract: code_exec_probe
+    outputs: [code_exec_report]
+    timeout_seconds: 300

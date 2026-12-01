@@ -80,6 +80,20 @@ class SessionToolAction(Action):
     )
     path: str | None = Field(default=None, description="workspace-relative path.")
     content: str | None = Field(default=None, description="text to write into the workspace.")
+    # GOAL-120 EC-02：沙箱执行的**参数数组**（字符串命令一律拒；没有 shell）。
+    argv: list[str] | None = Field(
+        default=None,
+        description=(
+            "argv array for code.execute (list of strings, no shell). "
+            "Example: ['python', '/workspace/code/probe.py']."
+        ),
+    )
+    cwd: str | None = Field(
+        default=None, description="absolute container working directory (code.execute)."
+    )
+    timeout_seconds: int | None = Field(
+        default=None, description="execution timeout in seconds (code.execute)."
+    )
 
     #: 声明字段的固定顺序（`arguments()` 只回传**非 None** 的那些）。
     _DECLARED: ClassVar[tuple[str, ...]] = (
@@ -90,6 +104,9 @@ class SessionToolAction(Action):
         "run_id",
         "path",
         "content",
+        "argv",
+        "cwd",
+        "timeout_seconds",
     )
 
     def arguments(self) -> dict[str, Any]:

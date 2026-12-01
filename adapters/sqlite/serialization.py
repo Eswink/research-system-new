@@ -119,6 +119,7 @@ def _decode_experiment(payload: dict[str, Any] | None) -> ExperimentExecutionSpe
         image=str(payload.get("image", "")),
         command=str(payload.get("command", "python experiment.py")),
         timeout_seconds=int(payload.get("timeout_seconds", 180)),
+        authored=bool(payload.get("authored", False)),
     )
 
 

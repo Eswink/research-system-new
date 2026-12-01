@@ -12,7 +12,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from packages.application.ports import CatalogSnapshot, PreflightContext, ProjectSettings
 from packages.application.run_orchestration.commands import StartRunCommand
@@ -54,6 +54,8 @@ class ExecutionInputs:
     # GOAL-037 EC-02：程序归属（程序内序号）；两者同生同灭，None = 独立 run。
     program_id: str | None = None
     program_index: int | None = None
+    #: GOAL-20261201-120 EC-04：本 run **显式接受**计划撰写的实验脚本（缺省 false）。
+    accept_authored_experiments: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -72,6 +74,8 @@ class ExecutionRequest:
     # （不设「先起 run 后绑定」的窗口）；None = 独立 run（HTTP 面缺省）。
     program_id: str | None = None
     program_index: int | None = None
+    #: GOAL-20261201-120 EC-04：本 run **显式接受**计划撰写的实验脚本（缺省 false）。
+    accept_authored_experiments: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -209,6 +213,8 @@ def execution_inputs(req: ExecutionRequest) -> ExecutionInputs:
         project = preflight.project
     else:
         preflight = _live_preflight(deps, catalog, project)
+    if req.accept_authored_experiments:
+        preflight = replace(preflight, authored_experiment_accepted=True)
     command = StartRunCommand(
         project_id=project.project_id,
         protocol_id=protocol.id,

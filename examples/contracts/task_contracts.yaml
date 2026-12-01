@@ -32,6 +32,112 @@ task_contracts:
       backoff_seconds: 30
       max_backoff_seconds: 300
 
+  # ── GOAL-20261201-120 EC-04：计划**撰写**脚本的实验（authored）──────────────────
+  #
+  # 两份契约是**一对**：`authored_experiment_plan` 是会话相（模型写计划 + 设计块），
+  # `authored_experiment_execution` 是确定性相（沙箱执行计划写下的脚本）。
+  #
+  # `experiment: {authored: true}` 是**冻结前的门**：声明了它而本 run 没有
+  # `accept_authored_experiments=true` ⇒ 拒冻并点名。它**不**放宽任何出厂默认：
+  # `AUTHORED_ALLOWED_BY_DEFAULT` 仍为 False，执行期还要过具名 profile
+  # （`RESEARCHOS_AUTHORED_SAFETY_PROFILE=authored-experiments-v1`）。
+  authored_experiment_plan:
+    version: 1.0.0
+    purpose: >
+      TASK — design one small, self-contained experiment for this study and write the
+      experiment script yourself. The system will read your reply as the `research_plan`
+      artifact and run exactly one experiment with it; there is nothing to execute here.
+
+      Your reply must contain, in this order:
+
+      1. Two or three sentences stating the question, the hypothesis, and the design
+         (what is held fixed, what is compared, what is measured).
+      2. A fenced JSON block named `experiment_design` in exactly this shape:
+
+             {"experiment_design": {"arms": {"only": {}},
+                                    "script_source": "authored",
+                                    "script_text": "<complete python program>"}}
+
+      Rules for the block:
+      - `arms` names the experiment arm(s); `{"only": {}}` is a valid single arm. The
+        authored script runs once per arm.
+      - `script_source` must be `authored`; do **not** add a `script` key (the shipped
+        whitelist is a different channel and the two must not be mixed).
+      - `script_text` is a complete Python program (<= 64 KiB). It runs inside an offline
+        sandbox container (no network) with the working directory `/workspace`; only the
+        Python standard library is available. It must:
+        (a) write a JSON file named `metrics` (the measured indicators; the acceptance gate
+            checks that this artifact exists), and
+        (b) write `experiment_result.json` shaped exactly like:
+
+            {"experiment_run_id": "<value of os.environ['EXPERIMENT_RUN_ID']>",
+             "status": "SUCCEEDED",
+             "artifact_refs": ["metrics"],
+             "metrics": {"<name>": <number|string|boolean>, ...}}
+
+      - Use only deterministic computation and stdlib; print a short summary to stdout.
+      - Keep the JSON on one logical block: the system parses the first JSON object that
+        contains the `experiment_design` key.
+
+      Anything outside these rules (missing/oversized text, a `script` path, unknown
+      keys) is refused by name by the sandbox gate.
+    required_capabilities:
+      - artifact.read
+    output_schema: real_research_deliverable_v1
+    acceptance_criteria:
+      - type: ARTIFACT_EXISTS
+        artifact: research_plan
+    timeout_seconds: 300
+    retry_policy:
+      max_attempts: 1
+      retryable_categories: []
+
+  # GOAL-20261201-120 EC-02 的**会话执行面**取证契约：让模型真的调用一次
+  # `code_execute`（argv-only），并交付一句话。工具输出落 artifact（不进上下文）。
+  code_exec_probe:
+    version: 1.0.0
+    purpose: >
+      TASK — call the session tool `code_execute` exactly once with this argv array:
+
+          ["python", "-c", "print('CODE-EXEC-OK')"]
+
+      (`argv` is a LIST of strings; there is no shell and no string command form).
+      After the tool returns, reply with exactly one sentence that contains the word DONE.
+      Do not call any other tool and do not retry the call.
+    required_capabilities:
+      - code.execute
+    output_schema: real_research_deliverable_v1
+    acceptance_criteria:
+      - type: ARTIFACT_EXISTS
+        artifact: code_exec_report
+    timeout_seconds: 300
+    retry_policy:
+      max_attempts: 1
+      retryable_categories: []
+
+  authored_experiment_execution:
+    version: 1.0.0
+    purpose: Execute the experiment script authored by the plan in an isolated sandbox.
+    required_capabilities:
+      - workspace.read
+      - workspace.write.code
+      - code.execute
+      - artifact.write
+    output_schema: experiment_run_output_v1
+    acceptance_criteria:
+      - type: ARTIFACT_EXISTS
+        artifact: metrics
+      - type: TEST_PASSES
+      - type: POLICY_COMPLIANT
+    idempotency_scope: experiment_spec_digest
+    # GOAL-20261201-120 EC-04：**本合约接受计划撰写的脚本**（冻结前要求每 run acceptance）。
+    experiment:
+      authored: true
+      timeout_seconds: 300
+    retry_policy:
+      max_attempts: 1
+      retryable_categories: []
+
   experiment_execution:
     version: 1.0.0
     purpose: Execute a preregistered experiment in an isolated workspace.
