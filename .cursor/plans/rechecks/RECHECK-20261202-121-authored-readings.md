@@ -84,7 +84,7 @@ verify_paths:
 | EC-01 真 run | 同一次采集器（`probes[0]`） | 2 件 `tool-output:`（stdout 13 B / stderr 0 B）；`digest_matches=true`；`list_carries_content=false` |
 | EC-04/EC-05 真 run | 批次第 6、8 行 | 两次 `experiment_failed → plan`；审计 `document=experiment`；脚本 205→215 / 209→146 行 |
 | 全量 m0 + witness | `uv run … tools/run_m0_with_witness.py` | 见 `evidence/M0-WITNESS.json`（本轮收口的权威证书） |
-| CI（批次） | `git push origin main` 后逐 run 轮询 | 见 GOAL 的「CI 台账」（八 job） |
+| CI（批次 1） | `git push origin main` 后逐 run 轮询 | M0 [46737246185](https://github.com/Eswink/research-system-new/actions/runs/46737246185)：**6 success + 2 failure**，唯一红 = `test_m0_witness_matches_the_tree`（本轮尚未重封）；Push [46737242080](https://github.com/Eswink/research-system-new/actions/runs/46737242080) 3/3 success ⇒ 回填台账后重封并复跑 |
 
 ### 本地门读数
 

@@ -1408,7 +1408,7 @@
       },
       {
         "path": ".cursor/plans/ALL_PLAN.md",
-        "sha256": "3c35a3a7bd0f8581c4637312e3439cfec6a67e82"
+        "sha256": "3d6f7d72e6c6d475d596f84634fb74995b035f72"
       },
       {
         "path": ".cursor/plans/archive/PLAN-20260810-001-cursor-governance-bootstrap.md",
@@ -1923,8 +1923,12 @@
         "sha256": "5c2b28b6dcb25cefcc2e4ec192eeda2c3e238ba9"
       },
       {
+        "path": ".cursor/plans/goals/GOAL-20261201-121-authored-readings.md",
+        "sha256": "496f285886e0c0483a5e89cf982e9c74a8fd6529"
+      },
+      {
         "path": ".cursor/plans/goals/MAINLINE.md",
-        "sha256": "bb78c27a1cc80330c1e74aa28a1dbf3ffc246ecf"
+        "sha256": "ef2abb9239ffcc881ed3f249abdf399e0e58d89b"
       },
       {
         "path": ".cursor/plans/goals/README.md",
@@ -3193,6 +3197,18 @@
       {
         "path": ".cursor/plans/goals/evidence/GOAL-20261201-120-two-tree-current.txt",
         "sha256": "15424190a62604ad73ffbb371c291cfc5f100937"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261201-121-authored-k15.json",
+        "sha256": "833b4c30ce34b7d862c5bfdca2d867553aed65c3"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261202-121-verdict-clean.txt",
+        "sha256": "707b2d3e5dc66eb1003027c7513169d2679635be"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261202-121-verdict-current.txt",
+        "sha256": "707b2d3e5dc66eb1003027c7513169d2679635be"
       },
       {
         "path": ".cursor/plans/m12-r1_remediation_plan_aaca9616.plan.md",
@@ -4763,6 +4779,10 @@
         "sha256": "546cfe4b6ed5de72bd485746d40e8498145d76b6"
       },
       {
+        "path": ".cursor/plans/rechecks/RECHECK-20261202-121-authored-readings.md",
+        "sha256": "d545f8db2555d9e1cb3cf4e3f56b73a0e9a7e28b"
+      },
+      {
         "path": ".cursor/plans/research_console_全站重建_9c821507.plan.md",
         "sha256": "19ad4a08c9b0062e24bf71781b2edd7591062bd7"
       },
@@ -6263,6 +6283,10 @@
         "sha256": "1c627299682dbef211bf6fd40aff41aecf9da0ab"
       },
       {
+        "path": ".cursor/plans/tasks/PLAN-20261201-126-authored-readings.md",
+        "sha256": "bbc9f5c03702a74db5baaa1897fd787364ca2bec"
+      },
+      {
         "path": ".cursor/plans/控制台高保真重建_9be64bbc.plan.md",
         "sha256": "6e8c5c37a700f6a659d5844060ab0ccb10138101"
       },
@@ -6632,7 +6656,7 @@
       },
       {
         "path": "adapters/execution/code_exec_provider.py",
-        "sha256": "04f83377d569fb35a1cec34f9641841ab53194d8"
+        "sha256": "2740467a68eb5992cbfd1637c96adb916a8b3a21"
       },
       {
         "path": "adapters/execution/docker_backend.py",
@@ -6672,7 +6696,7 @@
       },
       {
         "path": "adapters/fakes/agent_runtime.py",
-        "sha256": "56fc86f23908b75d80c8ab37ca9a7b7754553c93"
+        "sha256": "a2dab294408bcfae2d8806a7b7699fae27dae703"
       },
       {
         "path": "adapters/fakes/artifact_store.py",
@@ -6832,11 +6856,11 @@
       },
       {
         "path": "adapters/openhands/session_builder.py",
-        "sha256": "d4c99482c7c46347d0b75167c974661ea87888a1"
+        "sha256": "fe95807332f10b70c496e661e13585a785cd42ea"
       },
       {
         "path": "adapters/openhands/session_tool_invocation.py",
-        "sha256": "1a22f3aca2baf590261ba99bfb4b9a53789c7323"
+        "sha256": "3b068227bd820e386388638cf66ebbd4597d7d14"
       },
       {
         "path": "adapters/openhands/session_tools.py",
@@ -7628,7 +7652,7 @@
       },
       {
         "path": "apps/web/src/api/types.ts",
-        "sha256": "c60ccf9b85dca0142371221546a7f38e8cb5ac2e"
+        "sha256": "17cd0d6027fbaf43dcb84b210bf93b6731daaebb"
       },
       {
         "path": "apps/web/src/api/workspaceSnapshotClient.ts",
@@ -11280,7 +11304,7 @@
       },
       {
         "path": "apps/web/tests/e2e/apiFixtures.ts",
-        "sha256": "6bc4e68ae9b046a7cf7be9d4fdb652f1dcc54b6e"
+        "sha256": "4105c15d38a5710fb5d5a3b4b4a609e81ff04e3e"
       },
       {
         "path": "apps/web/tests/e2e/apiHarness.ts",
@@ -12708,7 +12732,7 @@
       },
       {
         "path": "apps/web/tests/e2e/workspace-diff.spec.ts",
-        "sha256": "789bd0f1dd4107b116aa677d57e2a15b59b16051"
+        "sha256": "70cae0950160566c042e8fec839215f0396046d4"
       },
       {
         "path": "apps/web/tests/e2e/workspace-snapshots.spec.ts",
@@ -12976,7 +13000,7 @@
       },
       {
         "path": "docs/api/openapi.m13.json",
-        "sha256": "cc0425aad1f4e818a86f2543da3b50c7f7452609"
+        "sha256": "046080e6518dd837fc69d1796d4d6390357571e9"
       },
       {
         "path": "docs/architecture/AGENT_BACKENDS.md",
@@ -13052,7 +13076,7 @@
       },
       {
         "path": "docs/architecture/RECHECK_SCRIPT_CONVENTIONS.md",
-        "sha256": "43e9ce6d4d565c45f1e5bd205110f49b2c6492ed"
+        "sha256": "261beeefd9cf952c2c0b584e9050a52e1a48986a"
       },
       {
         "path": "docs/architecture/RESEARCH_PROTOCOL.md",
@@ -14524,7 +14548,7 @@
       },
       {
         "path": "examples/protocols/authored_experiment_v1.yaml",
-        "sha256": "e2dc5eb90c6e1f48487d4af2f1fc91e0662adbe0"
+        "sha256": "ad3da9d22d0b42bc9c72a1ad39fb615d1f9d7e5f"
       },
       {
         "path": "examples/protocols/capabilities_used_in_a_run_v1.yaml",
@@ -14876,11 +14900,11 @@
       },
       {
         "path": "packages/application/experiments/arms.py",
-        "sha256": "7a3512e9b17214e5c554c30c86552eb6a809b0b5"
+        "sha256": "9e4e374578e593c3d30d1dcb60c309f613648532"
       },
       {
         "path": "packages/application/experiments/artifact_ingest.py",
-        "sha256": "92fee61b63b863b8bbe50f6e0a8ac050b1c0fca5"
+        "sha256": "05e480c67fb6f4cca0054b05d802970f30a293f0"
       },
       {
         "path": "packages/application/experiments/budget_closure.py",
@@ -14892,7 +14916,7 @@
       },
       {
         "path": "packages/application/experiments/classification.py",
-        "sha256": "410073d3ff3794ec4bc2822a627811f508ddd1a4"
+        "sha256": "b23e679143164d6a00410d677bed6416937e9de8"
       },
       {
         "path": "packages/application/experiments/constraint_table.py",
@@ -14900,7 +14924,7 @@
       },
       {
         "path": "packages/application/experiments/design_from_plan.py",
-        "sha256": "6dabd463aa061e6b3fcfcd1b280aa2da77754436"
+        "sha256": "45284875fe3d2802f90106c76f1b00ccc4d7c411"
       },
       {
         "path": "packages/application/experiments/design_from_retrieval.py",
@@ -14908,7 +14932,7 @@
       },
       {
         "path": "packages/application/experiments/design_script.py",
-        "sha256": "198cc1a4a4e4d7a8327f066b6ac2b5bbca52e116"
+        "sha256": "a852c726b1ca760bc1492f1b0476e598b6dce0b9"
       },
       {
         "path": "packages/application/experiments/evidence_admission.py",
@@ -14916,7 +14940,7 @@
       },
       {
         "path": "packages/application/experiments/execute.py",
-        "sha256": "bbb1e9918f8c21f2ba654792c5b51e9b8129cac3"
+        "sha256": "e10524013a54e69aa52ed4b6a8da024354244c11"
       },
       {
         "path": "packages/application/experiments/governed.py",
@@ -14944,7 +14968,7 @@
       },
       {
         "path": "packages/application/experiments/types.py",
-        "sha256": "d76a3fee11f3ee40b9088039cbbe47f7fe2d9c88"
+        "sha256": "358191c4e4bce6f7d114433e78ff005333aeb1de"
       },
       {
         "path": "packages/application/experiments/usage_collection.py",
@@ -15104,7 +15128,7 @@
       },
       {
         "path": "packages/application/ports/agent_runtime.py",
-        "sha256": "12ac1737517cae595480874dc4316f8d706e8c76"
+        "sha256": "a723a8c1f3d2562ec825fd83682a620560832073"
       },
       {
         "path": "packages/application/ports/agent_store.py",
@@ -15252,7 +15276,7 @@
       },
       {
         "path": "packages/application/ports/tool_provider.py",
-        "sha256": "48796813b152c5092c3a6cccd7ee25f505ec3b8c"
+        "sha256": "0defd098b4de43a71a20c3b8d7e2de3ed5a4a79d"
       },
       {
         "path": "packages/application/ports/tool_provider_registry.py",
@@ -15400,7 +15424,7 @@
       },
       {
         "path": "packages/application/run_orchestration/back_edges_runtime.py",
-        "sha256": "ad1a9628c804caf598179cba6449735a853090e5"
+        "sha256": "58e4876a25f351b2769626c8c14c160c60987c0d"
       },
       {
         "path": "packages/application/run_orchestration/budget_adjust.py",
@@ -15460,7 +15484,7 @@
       },
       {
         "path": "packages/application/run_orchestration/experiment_task.py",
-        "sha256": "c67c655c072c4dd17276dd26ff891d4f6d5f2e63"
+        "sha256": "513888771bfbbb5df47fa40174226a73cc9e9270"
       },
       {
         "path": "packages/application/run_orchestration/handoff_builder.py",
@@ -15516,11 +15540,11 @@
       },
       {
         "path": "packages/application/run_orchestration/phase_call_arguments.py",
-        "sha256": "ab78321c3e05d66f9eea9f7fbe7b09edada16510"
+        "sha256": "943399cf8621c857c3be4ad807e7786248a82137"
       },
       {
         "path": "packages/application/run_orchestration/phase_capabilities.py",
-        "sha256": "8f1e99804aa3a106a1ec08e2a054c0e3b511c5d1"
+        "sha256": "c3000bc0ea661b647426210075b8f9a73a2ffcfe"
       },
       {
         "path": "packages/application/run_orchestration/phase_capability_triggers.py",
@@ -15532,7 +15556,7 @@
       },
       {
         "path": "packages/application/run_orchestration/phase_failures.py",
-        "sha256": "a29267a355ff5edc27e9e5d5076c3f0d95f7b2fa"
+        "sha256": "e2e9991439b5121f299468f0d320f329d8550002"
       },
       {
         "path": "packages/application/run_orchestration/phase_input_material.py",
@@ -15608,7 +15632,7 @@
       },
       {
         "path": "packages/application/run_orchestration/result_handler.py",
-        "sha256": "e34c340c78530c6bc719de8bf21cb9a7dbbc00b5"
+        "sha256": "f708d6343bef1a92f0d99078edc9735b47c0df7e"
       },
       {
         "path": "packages/application/run_orchestration/retrieval_context.py",
@@ -15675,6 +15699,10 @@
         "sha256": "e817a27597d341f3bf332cfb4a716b9fb7dfd7da"
       },
       {
+        "path": "packages/application/run_orchestration/script_readings.py",
+        "sha256": "34dcd07a813eaabfba049ca301bbc1ca57459889"
+      },
+      {
         "path": "packages/application/run_orchestration/service.py",
         "sha256": "dcf57f3671714027017e063074b32d5fc69d9ee2"
       },
@@ -15692,7 +15720,7 @@
       },
       {
         "path": "packages/application/run_orchestration/session_run.py",
-        "sha256": "58908b3e294ca8c48b237e2fc93ab38fe717094a"
+        "sha256": "b48e597a2d9035be79ddb55139bc516599cb1d88"
       },
       {
         "path": "packages/application/run_orchestration/snapshot_migration.py",
@@ -15756,7 +15784,7 @@
       },
       {
         "path": "packages/application/tool_plane/execution.py",
-        "sha256": "5343ecba9b68f00b1dfabafc196c49bbb33ba41a"
+        "sha256": "6c4b8e71f8a9aa064ff83fd512c021e47799b9bb"
       },
       {
         "path": "packages/application/tool_plane/health.py",
@@ -15772,7 +15800,7 @@
       },
       {
         "path": "packages/application/tool_plane/results.py",
-        "sha256": "8191be78b3c512914b163b5bcac5397fd05764b6"
+        "sha256": "d2dce7cd940d0288b0f95f745ae8d0fb3ac9992d"
       },
       {
         "path": "packages/application/workspace/session_workspaces.py",
@@ -15916,7 +15944,7 @@
       },
       {
         "path": "packages/domain/protocols.py",
-        "sha256": "93393c7be7a181c29b0debc190f5660f801ca827"
+        "sha256": "55c17e449b0c82a3078c6a948e040c0400567209"
       },
       {
         "path": "packages/domain/redaction.py",
@@ -15980,7 +16008,7 @@
       },
       {
         "path": "packages/domain/tools.py",
-        "sha256": "16957e68bbb13597169c7336ada3bec1c0e819ca"
+        "sha256": "96c07eeb69534bf249bf0e15953a60f99c785c2d"
       },
       {
         "path": "packages/domain/workers.py",
@@ -16088,7 +16116,7 @@
       },
       {
         "path": "schemas/protocol.schema.json",
-        "sha256": "09661d7830da1342d067b177ed5e3249f3f115e7"
+        "sha256": "0b431cb706967738ff331682bb071c6a3930b5a4"
       },
       {
         "path": "schemas/real_research_deliverable_v1.schema.json",
@@ -16212,11 +16240,11 @@
       },
       {
         "path": "services/api/dto/experiments.py",
-        "sha256": "943a72aff89e6b3f7a158b08e0036828c7b82615"
+        "sha256": "a85f7e446e9dfd9c322ce27bcc97dffc8ab20580"
       },
       {
         "path": "services/api/dto/inspection.py",
-        "sha256": "98c47c0cd4350f7a77e2b1819bf081fd1f19f4f0"
+        "sha256": "12af2386e1edfd1e365bf0eb3490f181032e4511"
       },
       {
         "path": "services/api/dto/library.py",
@@ -16303,6 +16331,10 @@
         "sha256": "429a8869fed85b8e33379f3535c8fd0bd860f857"
       },
       {
+        "path": "services/api/experiment_request_support.py",
+        "sha256": "bc3fd914552e4adcf8515d84de63d5fe71afa462"
+      },
+      {
         "path": "services/api/experiment_results.py",
         "sha256": "c377b7c0d9bbbbd42b16ae98fde895de1d2db653"
       },
@@ -16312,7 +16344,7 @@
       },
       {
         "path": "services/api/experiment_support.py",
-        "sha256": "019b01096a5c98aaa965f186d3c7be46f9e4c21f"
+        "sha256": "e38f9daaa4ac28d808f97c7bab4ff280577c1413"
       },
       {
         "path": "services/api/idempotency.py",
@@ -16444,7 +16476,7 @@
       },
       {
         "path": "services/api/routers/artifacts.py",
-        "sha256": "7c0020cf466ec36ea8e690db04fbe13a92afb6d2"
+        "sha256": "d4d76d91bebdcfaf72f9971fbfddb42c4240db9b"
       },
       {
         "path": "services/api/routers/budget_forecast.py",
@@ -16460,7 +16492,7 @@
       },
       {
         "path": "services/api/routers/experiments.py",
-        "sha256": "ffd847651b0c33932c1d9a53b71a78a9e30bdb4b"
+        "sha256": "338ce6bb6c75182a081c8e6237d431c1b7855ce3"
       },
       {
         "path": "services/api/routers/inspection.py",
@@ -17124,7 +17156,7 @@
       },
       {
         "path": "tests/api/test_artifacts_api.py",
-        "sha256": "28aca617d462e325d1956b16bf1eef04a6377154"
+        "sha256": "15460e3d944105a1ab32264fa0c45132213c5500"
       },
       {
         "path": "tests/api/test_budget_forecast_api.py",
@@ -17180,7 +17212,7 @@
       },
       {
         "path": "tests/api/test_experiments_api.py",
-        "sha256": "3b25d1c7d31b6a17f71cbdd05d8806932c6bcb3f"
+        "sha256": "33136f1e2e701c6d300363e4c5b3007f369b737a"
       },
       {
         "path": "tests/api/test_failed_run_semantic_digest_api.py",
@@ -17324,7 +17356,7 @@
       },
       {
         "path": "tests/api/test_read_face_field_completeness.py",
-        "sha256": "77ab9e302bd216703893176592e97705dde43f9f"
+        "sha256": "e8278024802f4c96c842e5b224b20238b2c19f05"
       },
       {
         "path": "tests/api/test_real_protocol_identity.py",
@@ -17380,7 +17412,7 @@
       },
       {
         "path": "tests/api/test_sandbox_experiment_seam.py",
-        "sha256": "5689194536ed3169090127021ccfcaeedf569fb0"
+        "sha256": "26d6ebd93cd86d49e177ff12269867ead2e256af"
       },
       {
         "path": "tests/api/test_secret_redaction.py",
@@ -17556,7 +17588,7 @@
       },
       {
         "path": "tests/application/experiments/test_execute.py",
-        "sha256": "25e291e08bf152d869502c5fd2d692d444c84f48"
+        "sha256": "1d6de701a38359ccf73b55ce0afe40ac9922ba11"
       },
       {
         "path": "tests/application/experiments/test_experiment_e2e.py",
@@ -17783,6 +17815,10 @@
         "sha256": "1bccfa86b869f19e82cad98b680d466ef2d86633"
       },
       {
+        "path": "tests/application/run_orchestration/audit_flow_support.py",
+        "sha256": "c31f9f6bc0e77c0cd01c39aa394276ec7aa37052"
+      },
+      {
         "path": "tests/application/run_orchestration/review_outcome_support.py",
         "sha256": "7e43bd814d746fa556f8bf6e4f2c37446c264362"
       },
@@ -17812,7 +17848,7 @@
       },
       {
         "path": "tests/application/run_orchestration/test_back_edge_execution.py",
-        "sha256": "8e67d5693110032021e5ac9e6755e5be00aa6100"
+        "sha256": "7f7e1f6323fee11ecd200d41b8b7e503fefd44a1"
       },
       {
         "path": "tests/application/run_orchestration/test_cancel_accounting.py",
@@ -17855,8 +17891,12 @@
         "sha256": "ed3e0f65d5b5d547dec9e5d8933c4607799db2da"
       },
       {
+        "path": "tests/application/run_orchestration/test_experiment_reentry_audit.py",
+        "sha256": "2492b12f898b6f6f65a0c7a610c00bbdefe6ea0f"
+      },
+      {
         "path": "tests/application/run_orchestration/test_experiment_task.py",
-        "sha256": "414a188e7979901ddfee5712d41dc2604432578e"
+        "sha256": "a16d32d4a5a562d408e245f8fb59566dc46cfaec"
       },
       {
         "path": "tests/application/run_orchestration/test_failure_message_is_attributable.py",
@@ -18072,11 +18112,11 @@
       },
       {
         "path": "tests/application/test_experiment_arms.py",
-        "sha256": "29ae0c9a75c79cbc9f115e303f418391049e7fce"
+        "sha256": "c97dcb994a377c25e13202e4035ecba32355a1c5"
       },
       {
         "path": "tests/application/test_experiment_design_decides.py",
-        "sha256": "490815759d0b5fc14405c2e984d2c6664b59a574"
+        "sha256": "484700a75a7cea1872d6b500c5161678c0b0f6c2"
       },
       {
         "path": "tests/application/test_experiment_design_from_retrieval.py",
@@ -18340,7 +18380,7 @@
       },
       {
         "path": "tests/application/test_tool_plane_execution.py",
-        "sha256": "6ca1ccc8240bf7f8c377d72b36a8413fe4867d10"
+        "sha256": "4361692154938f58e2eeb994ba6d3403da2a5ad7"
       },
       {
         "path": "tests/application/tool_plane/test_resolver_carries_constraints.py",
@@ -18348,7 +18388,7 @@
       },
       {
         "path": "tests/application/tool_plane_support.py",
-        "sha256": "31be67f3c9b257135e3142661aabc895f21ab1a8"
+        "sha256": "c3b0662aa33fb8a56d9274862e7a387adef48771"
       },
       {
         "path": "tests/architecture/module_file_naming.py",
@@ -18832,7 +18872,7 @@
       },
       {
         "path": "tests/contracts/test_protocol_back_edges.py",
-        "sha256": "4ee159a55a058208adf32cfe45644e1081472cbc"
+        "sha256": "3a754e96b32a4cb3fb5993f1521f4e45900fc5eb"
       },
       {
         "path": "tests/contracts/test_protocol_draft_store_contract.py",
@@ -19232,7 +19272,7 @@
       },
       {
         "path": "tests/e2e/test_experiment_design_from_the_plan.py",
-        "sha256": "2ddf7796b947bb5d7f02b927cf8912b999d4c0e2"
+        "sha256": "260b9d6cd8342dd02bab32263b100ae1214e88a2"
       },
       {
         "path": "tests/e2e/test_experiment_design_from_the_plan_live.py",
@@ -19464,7 +19504,7 @@
       },
       {
         "path": "tests/e2e/test_sandbox_experiment_seam_docker.py",
-        "sha256": "3ad58fe9405e437be223bf548f1307da92f1b9e3"
+        "sha256": "8fe5893bf561b57581d63f49c6a9248d0ee9fbb1"
       },
       {
         "path": "tests/e2e/test_scientific_action_depth.py",
@@ -19500,7 +19540,7 @@
       },
       {
         "path": "tests/e2e/test_two_arm_experiment_offline.py",
-        "sha256": "f2644b6089becf7e60b2fdb1af26d13cc41d8265"
+        "sha256": "32c8906f842765eb6fac22ef70a0af4ee88a0101"
       },
       {
         "path": "tests/e2e/test_two_dimensional_coverage_and_claim_relation.py",
@@ -19971,6 +20011,10 @@
         "sha256": "9b289cbde1d2527c4522d36c7c268e3d57b5a8a8"
       },
       {
+        "path": "tests/tooling/test_authored_readings_resume.py",
+        "sha256": "406bdabe58ceffb9e1c428749324e7b9125d6875"
+      },
+      {
         "path": "tests/tooling/test_backup_cli.py",
         "sha256": "bfbcfddf35018ff55da10da56268431c7e0c8508"
       },
@@ -19984,7 +20028,7 @@
       },
       {
         "path": "tests/tooling/test_closeout_verifiers_run_their_own_assertions.py",
-        "sha256": "2ab53e5a7761fc57162f71e789148801760e10bb"
+        "sha256": "ba30a51f17bdb99d9c4922dcfad249a88cbfb8cd"
       },
       {
         "path": "tests/tooling/test_collector_resumes.py",
@@ -20664,7 +20708,7 @@
       },
       {
         "path": "tools/goal079_closeout_assertions.py",
-        "sha256": "3196e099b200b9d4c6c8f420aa4e1acf324e8d85"
+        "sha256": "887ac07a822a3c4f74a00a0c3fa61a30f99249ee"
       },
       {
         "path": "tools/goal080_closeout_assertions.py",
@@ -20700,7 +20744,7 @@
       },
       {
         "path": "tools/goal088_closeout_assertions.py",
-        "sha256": "c99298266c9e6b82e72868ee75f85dac88ec1832"
+        "sha256": "53896db6d1f65998ec6b5d1c219350a2dc1114f0"
       },
       {
         "path": "tools/goal089_closeout_assertions.py",
@@ -20865,6 +20909,22 @@
       {
         "path": "tools/goal120_run_support.py",
         "sha256": "6613ae8409daf6506733f4090cf729340947097a"
+      },
+      {
+        "path": "tools/goal121_authored_readings.py",
+        "sha256": "95555fe711846d65b203aef4f5b882d5ae05b3e8"
+      },
+      {
+        "path": "tools/goal121_closeout_assertions.py",
+        "sha256": "3eafaad54a4097cb193958f3c544665ed5ec6f0e"
+      },
+      {
+        "path": "tools/goal121_readings_support.py",
+        "sha256": "f90edfed033104bc8273495f340ca164efa57670"
+      },
+      {
+        "path": "tools/goal121_repair_probe.py",
+        "sha256": "b168ac6ff59bd0feca15676f58c4ab597f52c0c3"
       },
       {
         "path": "tools/m12_ncbi_smoke.py",
@@ -21391,6 +21451,10 @@
         "sha256": "21f501c0697883e66d00c21393e62f714b709f45"
       },
       {
+        "path": "tools/verify_goal121_closeout.py",
+        "sha256": "11cdea46e6e2bdf0c31f22b0dae4c4f768d52adc"
+      },
+      {
         "path": "tools/verify_run_reproducibility.py",
         "sha256": "db0507461f6c99e9a4ee335e90c8036c17c539ac"
       },
@@ -21407,7 +21471,7 @@
         "sha256": "73d257d05a4ece925392ad6652f96bcbe0ed9152"
       }
     ],
-    "head": "ed714a2ad0fd53850aace6045fd772d3608bee42"
+    "head": "40a0fec1b9052fe1e810f0a2910842499356826f"
   },
   "fingerprint_before": {
     "files": [
@@ -22817,7 +22881,7 @@
       },
       {
         "path": ".cursor/plans/ALL_PLAN.md",
-        "sha256": "3c35a3a7bd0f8581c4637312e3439cfec6a67e82"
+        "sha256": "3d6f7d72e6c6d475d596f84634fb74995b035f72"
       },
       {
         "path": ".cursor/plans/archive/PLAN-20260810-001-cursor-governance-bootstrap.md",
@@ -23332,8 +23396,12 @@
         "sha256": "5c2b28b6dcb25cefcc2e4ec192eeda2c3e238ba9"
       },
       {
+        "path": ".cursor/plans/goals/GOAL-20261201-121-authored-readings.md",
+        "sha256": "496f285886e0c0483a5e89cf982e9c74a8fd6529"
+      },
+      {
         "path": ".cursor/plans/goals/MAINLINE.md",
-        "sha256": "bb78c27a1cc80330c1e74aa28a1dbf3ffc246ecf"
+        "sha256": "ef2abb9239ffcc881ed3f249abdf399e0e58d89b"
       },
       {
         "path": ".cursor/plans/goals/README.md",
@@ -24602,6 +24670,18 @@
       {
         "path": ".cursor/plans/goals/evidence/GOAL-20261201-120-two-tree-current.txt",
         "sha256": "15424190a62604ad73ffbb371c291cfc5f100937"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261201-121-authored-k15.json",
+        "sha256": "833b4c30ce34b7d862c5bfdca2d867553aed65c3"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261202-121-verdict-clean.txt",
+        "sha256": "707b2d3e5dc66eb1003027c7513169d2679635be"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261202-121-verdict-current.txt",
+        "sha256": "707b2d3e5dc66eb1003027c7513169d2679635be"
       },
       {
         "path": ".cursor/plans/m12-r1_remediation_plan_aaca9616.plan.md",
@@ -26172,6 +26252,10 @@
         "sha256": "546cfe4b6ed5de72bd485746d40e8498145d76b6"
       },
       {
+        "path": ".cursor/plans/rechecks/RECHECK-20261202-121-authored-readings.md",
+        "sha256": "d545f8db2555d9e1cb3cf4e3f56b73a0e9a7e28b"
+      },
+      {
         "path": ".cursor/plans/research_console_全站重建_9c821507.plan.md",
         "sha256": "19ad4a08c9b0062e24bf71781b2edd7591062bd7"
       },
@@ -27672,6 +27756,10 @@
         "sha256": "1c627299682dbef211bf6fd40aff41aecf9da0ab"
       },
       {
+        "path": ".cursor/plans/tasks/PLAN-20261201-126-authored-readings.md",
+        "sha256": "bbc9f5c03702a74db5baaa1897fd787364ca2bec"
+      },
+      {
         "path": ".cursor/plans/控制台高保真重建_9be64bbc.plan.md",
         "sha256": "6e8c5c37a700f6a659d5844060ab0ccb10138101"
       },
@@ -28041,7 +28129,7 @@
       },
       {
         "path": "adapters/execution/code_exec_provider.py",
-        "sha256": "04f83377d569fb35a1cec34f9641841ab53194d8"
+        "sha256": "2740467a68eb5992cbfd1637c96adb916a8b3a21"
       },
       {
         "path": "adapters/execution/docker_backend.py",
@@ -28081,7 +28169,7 @@
       },
       {
         "path": "adapters/fakes/agent_runtime.py",
-        "sha256": "56fc86f23908b75d80c8ab37ca9a7b7754553c93"
+        "sha256": "a2dab294408bcfae2d8806a7b7699fae27dae703"
       },
       {
         "path": "adapters/fakes/artifact_store.py",
@@ -28241,11 +28329,11 @@
       },
       {
         "path": "adapters/openhands/session_builder.py",
-        "sha256": "d4c99482c7c46347d0b75167c974661ea87888a1"
+        "sha256": "fe95807332f10b70c496e661e13585a785cd42ea"
       },
       {
         "path": "adapters/openhands/session_tool_invocation.py",
-        "sha256": "1a22f3aca2baf590261ba99bfb4b9a53789c7323"
+        "sha256": "3b068227bd820e386388638cf66ebbd4597d7d14"
       },
       {
         "path": "adapters/openhands/session_tools.py",
@@ -29037,7 +29125,7 @@
       },
       {
         "path": "apps/web/src/api/types.ts",
-        "sha256": "c60ccf9b85dca0142371221546a7f38e8cb5ac2e"
+        "sha256": "17cd0d6027fbaf43dcb84b210bf93b6731daaebb"
       },
       {
         "path": "apps/web/src/api/workspaceSnapshotClient.ts",
@@ -32689,7 +32777,7 @@
       },
       {
         "path": "apps/web/tests/e2e/apiFixtures.ts",
-        "sha256": "6bc4e68ae9b046a7cf7be9d4fdb652f1dcc54b6e"
+        "sha256": "4105c15d38a5710fb5d5a3b4b4a609e81ff04e3e"
       },
       {
         "path": "apps/web/tests/e2e/apiHarness.ts",
@@ -34117,7 +34205,7 @@
       },
       {
         "path": "apps/web/tests/e2e/workspace-diff.spec.ts",
-        "sha256": "789bd0f1dd4107b116aa677d57e2a15b59b16051"
+        "sha256": "70cae0950160566c042e8fec839215f0396046d4"
       },
       {
         "path": "apps/web/tests/e2e/workspace-snapshots.spec.ts",
@@ -34385,7 +34473,7 @@
       },
       {
         "path": "docs/api/openapi.m13.json",
-        "sha256": "cc0425aad1f4e818a86f2543da3b50c7f7452609"
+        "sha256": "046080e6518dd837fc69d1796d4d6390357571e9"
       },
       {
         "path": "docs/architecture/AGENT_BACKENDS.md",
@@ -34461,7 +34549,7 @@
       },
       {
         "path": "docs/architecture/RECHECK_SCRIPT_CONVENTIONS.md",
-        "sha256": "43e9ce6d4d565c45f1e5bd205110f49b2c6492ed"
+        "sha256": "261beeefd9cf952c2c0b584e9050a52e1a48986a"
       },
       {
         "path": "docs/architecture/RESEARCH_PROTOCOL.md",
@@ -35933,7 +36021,7 @@
       },
       {
         "path": "examples/protocols/authored_experiment_v1.yaml",
-        "sha256": "e2dc5eb90c6e1f48487d4af2f1fc91e0662adbe0"
+        "sha256": "ad3da9d22d0b42bc9c72a1ad39fb615d1f9d7e5f"
       },
       {
         "path": "examples/protocols/capabilities_used_in_a_run_v1.yaml",
@@ -36285,11 +36373,11 @@
       },
       {
         "path": "packages/application/experiments/arms.py",
-        "sha256": "7a3512e9b17214e5c554c30c86552eb6a809b0b5"
+        "sha256": "9e4e374578e593c3d30d1dcb60c309f613648532"
       },
       {
         "path": "packages/application/experiments/artifact_ingest.py",
-        "sha256": "92fee61b63b863b8bbe50f6e0a8ac050b1c0fca5"
+        "sha256": "05e480c67fb6f4cca0054b05d802970f30a293f0"
       },
       {
         "path": "packages/application/experiments/budget_closure.py",
@@ -36301,7 +36389,7 @@
       },
       {
         "path": "packages/application/experiments/classification.py",
-        "sha256": "410073d3ff3794ec4bc2822a627811f508ddd1a4"
+        "sha256": "b23e679143164d6a00410d677bed6416937e9de8"
       },
       {
         "path": "packages/application/experiments/constraint_table.py",
@@ -36309,7 +36397,7 @@
       },
       {
         "path": "packages/application/experiments/design_from_plan.py",
-        "sha256": "6dabd463aa061e6b3fcfcd1b280aa2da77754436"
+        "sha256": "45284875fe3d2802f90106c76f1b00ccc4d7c411"
       },
       {
         "path": "packages/application/experiments/design_from_retrieval.py",
@@ -36317,7 +36405,7 @@
       },
       {
         "path": "packages/application/experiments/design_script.py",
-        "sha256": "198cc1a4a4e4d7a8327f066b6ac2b5bbca52e116"
+        "sha256": "a852c726b1ca760bc1492f1b0476e598b6dce0b9"
       },
       {
         "path": "packages/application/experiments/evidence_admission.py",
@@ -36325,7 +36413,7 @@
       },
       {
         "path": "packages/application/experiments/execute.py",
-        "sha256": "bbb1e9918f8c21f2ba654792c5b51e9b8129cac3"
+        "sha256": "e10524013a54e69aa52ed4b6a8da024354244c11"
       },
       {
         "path": "packages/application/experiments/governed.py",
@@ -36353,7 +36441,7 @@
       },
       {
         "path": "packages/application/experiments/types.py",
-        "sha256": "d76a3fee11f3ee40b9088039cbbe47f7fe2d9c88"
+        "sha256": "358191c4e4bce6f7d114433e78ff005333aeb1de"
       },
       {
         "path": "packages/application/experiments/usage_collection.py",
@@ -36513,7 +36601,7 @@
       },
       {
         "path": "packages/application/ports/agent_runtime.py",
-        "sha256": "12ac1737517cae595480874dc4316f8d706e8c76"
+        "sha256": "a723a8c1f3d2562ec825fd83682a620560832073"
       },
       {
         "path": "packages/application/ports/agent_store.py",
@@ -36661,7 +36749,7 @@
       },
       {
         "path": "packages/application/ports/tool_provider.py",
-        "sha256": "48796813b152c5092c3a6cccd7ee25f505ec3b8c"
+        "sha256": "0defd098b4de43a71a20c3b8d7e2de3ed5a4a79d"
       },
       {
         "path": "packages/application/ports/tool_provider_registry.py",
@@ -36809,7 +36897,7 @@
       },
       {
         "path": "packages/application/run_orchestration/back_edges_runtime.py",
-        "sha256": "ad1a9628c804caf598179cba6449735a853090e5"
+        "sha256": "58e4876a25f351b2769626c8c14c160c60987c0d"
       },
       {
         "path": "packages/application/run_orchestration/budget_adjust.py",
@@ -36869,7 +36957,7 @@
       },
       {
         "path": "packages/application/run_orchestration/experiment_task.py",
-        "sha256": "c67c655c072c4dd17276dd26ff891d4f6d5f2e63"
+        "sha256": "513888771bfbbb5df47fa40174226a73cc9e9270"
       },
       {
         "path": "packages/application/run_orchestration/handoff_builder.py",
@@ -36925,11 +37013,11 @@
       },
       {
         "path": "packages/application/run_orchestration/phase_call_arguments.py",
-        "sha256": "ab78321c3e05d66f9eea9f7fbe7b09edada16510"
+        "sha256": "943399cf8621c857c3be4ad807e7786248a82137"
       },
       {
         "path": "packages/application/run_orchestration/phase_capabilities.py",
-        "sha256": "8f1e99804aa3a106a1ec08e2a054c0e3b511c5d1"
+        "sha256": "c3000bc0ea661b647426210075b8f9a73a2ffcfe"
       },
       {
         "path": "packages/application/run_orchestration/phase_capability_triggers.py",
@@ -36941,7 +37029,7 @@
       },
       {
         "path": "packages/application/run_orchestration/phase_failures.py",
-        "sha256": "a29267a355ff5edc27e9e5d5076c3f0d95f7b2fa"
+        "sha256": "e2e9991439b5121f299468f0d320f329d8550002"
       },
       {
         "path": "packages/application/run_orchestration/phase_input_material.py",
@@ -37017,7 +37105,7 @@
       },
       {
         "path": "packages/application/run_orchestration/result_handler.py",
-        "sha256": "e34c340c78530c6bc719de8bf21cb9a7dbbc00b5"
+        "sha256": "f708d6343bef1a92f0d99078edc9735b47c0df7e"
       },
       {
         "path": "packages/application/run_orchestration/retrieval_context.py",
@@ -37084,6 +37172,10 @@
         "sha256": "e817a27597d341f3bf332cfb4a716b9fb7dfd7da"
       },
       {
+        "path": "packages/application/run_orchestration/script_readings.py",
+        "sha256": "34dcd07a813eaabfba049ca301bbc1ca57459889"
+      },
+      {
         "path": "packages/application/run_orchestration/service.py",
         "sha256": "dcf57f3671714027017e063074b32d5fc69d9ee2"
       },
@@ -37101,7 +37193,7 @@
       },
       {
         "path": "packages/application/run_orchestration/session_run.py",
-        "sha256": "58908b3e294ca8c48b237e2fc93ab38fe717094a"
+        "sha256": "b48e597a2d9035be79ddb55139bc516599cb1d88"
       },
       {
         "path": "packages/application/run_orchestration/snapshot_migration.py",
@@ -37165,7 +37257,7 @@
       },
       {
         "path": "packages/application/tool_plane/execution.py",
-        "sha256": "5343ecba9b68f00b1dfabafc196c49bbb33ba41a"
+        "sha256": "6c4b8e71f8a9aa064ff83fd512c021e47799b9bb"
       },
       {
         "path": "packages/application/tool_plane/health.py",
@@ -37181,7 +37273,7 @@
       },
       {
         "path": "packages/application/tool_plane/results.py",
-        "sha256": "8191be78b3c512914b163b5bcac5397fd05764b6"
+        "sha256": "d2dce7cd940d0288b0f95f745ae8d0fb3ac9992d"
       },
       {
         "path": "packages/application/workspace/session_workspaces.py",
@@ -37325,7 +37417,7 @@
       },
       {
         "path": "packages/domain/protocols.py",
-        "sha256": "93393c7be7a181c29b0debc190f5660f801ca827"
+        "sha256": "55c17e449b0c82a3078c6a948e040c0400567209"
       },
       {
         "path": "packages/domain/redaction.py",
@@ -37389,7 +37481,7 @@
       },
       {
         "path": "packages/domain/tools.py",
-        "sha256": "16957e68bbb13597169c7336ada3bec1c0e819ca"
+        "sha256": "96c07eeb69534bf249bf0e15953a60f99c785c2d"
       },
       {
         "path": "packages/domain/workers.py",
@@ -37497,7 +37589,7 @@
       },
       {
         "path": "schemas/protocol.schema.json",
-        "sha256": "09661d7830da1342d067b177ed5e3249f3f115e7"
+        "sha256": "0b431cb706967738ff331682bb071c6a3930b5a4"
       },
       {
         "path": "schemas/real_research_deliverable_v1.schema.json",
@@ -37621,11 +37713,11 @@
       },
       {
         "path": "services/api/dto/experiments.py",
-        "sha256": "943a72aff89e6b3f7a158b08e0036828c7b82615"
+        "sha256": "a85f7e446e9dfd9c322ce27bcc97dffc8ab20580"
       },
       {
         "path": "services/api/dto/inspection.py",
-        "sha256": "98c47c0cd4350f7a77e2b1819bf081fd1f19f4f0"
+        "sha256": "12af2386e1edfd1e365bf0eb3490f181032e4511"
       },
       {
         "path": "services/api/dto/library.py",
@@ -37712,6 +37804,10 @@
         "sha256": "429a8869fed85b8e33379f3535c8fd0bd860f857"
       },
       {
+        "path": "services/api/experiment_request_support.py",
+        "sha256": "bc3fd914552e4adcf8515d84de63d5fe71afa462"
+      },
+      {
         "path": "services/api/experiment_results.py",
         "sha256": "c377b7c0d9bbbbd42b16ae98fde895de1d2db653"
       },
@@ -37721,7 +37817,7 @@
       },
       {
         "path": "services/api/experiment_support.py",
-        "sha256": "019b01096a5c98aaa965f186d3c7be46f9e4c21f"
+        "sha256": "e38f9daaa4ac28d808f97c7bab4ff280577c1413"
       },
       {
         "path": "services/api/idempotency.py",
@@ -37853,7 +37949,7 @@
       },
       {
         "path": "services/api/routers/artifacts.py",
-        "sha256": "7c0020cf466ec36ea8e690db04fbe13a92afb6d2"
+        "sha256": "d4d76d91bebdcfaf72f9971fbfddb42c4240db9b"
       },
       {
         "path": "services/api/routers/budget_forecast.py",
@@ -37869,7 +37965,7 @@
       },
       {
         "path": "services/api/routers/experiments.py",
-        "sha256": "ffd847651b0c33932c1d9a53b71a78a9e30bdb4b"
+        "sha256": "338ce6bb6c75182a081c8e6237d431c1b7855ce3"
       },
       {
         "path": "services/api/routers/inspection.py",
@@ -38533,7 +38629,7 @@
       },
       {
         "path": "tests/api/test_artifacts_api.py",
-        "sha256": "28aca617d462e325d1956b16bf1eef04a6377154"
+        "sha256": "15460e3d944105a1ab32264fa0c45132213c5500"
       },
       {
         "path": "tests/api/test_budget_forecast_api.py",
@@ -38589,7 +38685,7 @@
       },
       {
         "path": "tests/api/test_experiments_api.py",
-        "sha256": "3b25d1c7d31b6a17f71cbdd05d8806932c6bcb3f"
+        "sha256": "33136f1e2e701c6d300363e4c5b3007f369b737a"
       },
       {
         "path": "tests/api/test_failed_run_semantic_digest_api.py",
@@ -38733,7 +38829,7 @@
       },
       {
         "path": "tests/api/test_read_face_field_completeness.py",
-        "sha256": "77ab9e302bd216703893176592e97705dde43f9f"
+        "sha256": "e8278024802f4c96c842e5b224b20238b2c19f05"
       },
       {
         "path": "tests/api/test_real_protocol_identity.py",
@@ -38789,7 +38885,7 @@
       },
       {
         "path": "tests/api/test_sandbox_experiment_seam.py",
-        "sha256": "5689194536ed3169090127021ccfcaeedf569fb0"
+        "sha256": "26d6ebd93cd86d49e177ff12269867ead2e256af"
       },
       {
         "path": "tests/api/test_secret_redaction.py",
@@ -38965,7 +39061,7 @@
       },
       {
         "path": "tests/application/experiments/test_execute.py",
-        "sha256": "25e291e08bf152d869502c5fd2d692d444c84f48"
+        "sha256": "1d6de701a38359ccf73b55ce0afe40ac9922ba11"
       },
       {
         "path": "tests/application/experiments/test_experiment_e2e.py",
@@ -39192,6 +39288,10 @@
         "sha256": "1bccfa86b869f19e82cad98b680d466ef2d86633"
       },
       {
+        "path": "tests/application/run_orchestration/audit_flow_support.py",
+        "sha256": "c31f9f6bc0e77c0cd01c39aa394276ec7aa37052"
+      },
+      {
         "path": "tests/application/run_orchestration/review_outcome_support.py",
         "sha256": "7e43bd814d746fa556f8bf6e4f2c37446c264362"
       },
@@ -39221,7 +39321,7 @@
       },
       {
         "path": "tests/application/run_orchestration/test_back_edge_execution.py",
-        "sha256": "8e67d5693110032021e5ac9e6755e5be00aa6100"
+        "sha256": "7f7e1f6323fee11ecd200d41b8b7e503fefd44a1"
       },
       {
         "path": "tests/application/run_orchestration/test_cancel_accounting.py",
@@ -39264,8 +39364,12 @@
         "sha256": "ed3e0f65d5b5d547dec9e5d8933c4607799db2da"
       },
       {
+        "path": "tests/application/run_orchestration/test_experiment_reentry_audit.py",
+        "sha256": "2492b12f898b6f6f65a0c7a610c00bbdefe6ea0f"
+      },
+      {
         "path": "tests/application/run_orchestration/test_experiment_task.py",
-        "sha256": "414a188e7979901ddfee5712d41dc2604432578e"
+        "sha256": "a16d32d4a5a562d408e245f8fb59566dc46cfaec"
       },
       {
         "path": "tests/application/run_orchestration/test_failure_message_is_attributable.py",
@@ -39481,11 +39585,11 @@
       },
       {
         "path": "tests/application/test_experiment_arms.py",
-        "sha256": "29ae0c9a75c79cbc9f115e303f418391049e7fce"
+        "sha256": "c97dcb994a377c25e13202e4035ecba32355a1c5"
       },
       {
         "path": "tests/application/test_experiment_design_decides.py",
-        "sha256": "490815759d0b5fc14405c2e984d2c6664b59a574"
+        "sha256": "484700a75a7cea1872d6b500c5161678c0b0f6c2"
       },
       {
         "path": "tests/application/test_experiment_design_from_retrieval.py",
@@ -39749,7 +39853,7 @@
       },
       {
         "path": "tests/application/test_tool_plane_execution.py",
-        "sha256": "6ca1ccc8240bf7f8c377d72b36a8413fe4867d10"
+        "sha256": "4361692154938f58e2eeb994ba6d3403da2a5ad7"
       },
       {
         "path": "tests/application/tool_plane/test_resolver_carries_constraints.py",
@@ -39757,7 +39861,7 @@
       },
       {
         "path": "tests/application/tool_plane_support.py",
-        "sha256": "31be67f3c9b257135e3142661aabc895f21ab1a8"
+        "sha256": "c3b0662aa33fb8a56d9274862e7a387adef48771"
       },
       {
         "path": "tests/architecture/module_file_naming.py",
@@ -40241,7 +40345,7 @@
       },
       {
         "path": "tests/contracts/test_protocol_back_edges.py",
-        "sha256": "4ee159a55a058208adf32cfe45644e1081472cbc"
+        "sha256": "3a754e96b32a4cb3fb5993f1521f4e45900fc5eb"
       },
       {
         "path": "tests/contracts/test_protocol_draft_store_contract.py",
@@ -40641,7 +40745,7 @@
       },
       {
         "path": "tests/e2e/test_experiment_design_from_the_plan.py",
-        "sha256": "2ddf7796b947bb5d7f02b927cf8912b999d4c0e2"
+        "sha256": "260b9d6cd8342dd02bab32263b100ae1214e88a2"
       },
       {
         "path": "tests/e2e/test_experiment_design_from_the_plan_live.py",
@@ -40873,7 +40977,7 @@
       },
       {
         "path": "tests/e2e/test_sandbox_experiment_seam_docker.py",
-        "sha256": "3ad58fe9405e437be223bf548f1307da92f1b9e3"
+        "sha256": "8fe5893bf561b57581d63f49c6a9248d0ee9fbb1"
       },
       {
         "path": "tests/e2e/test_scientific_action_depth.py",
@@ -40909,7 +41013,7 @@
       },
       {
         "path": "tests/e2e/test_two_arm_experiment_offline.py",
-        "sha256": "f2644b6089becf7e60b2fdb1af26d13cc41d8265"
+        "sha256": "32c8906f842765eb6fac22ef70a0af4ee88a0101"
       },
       {
         "path": "tests/e2e/test_two_dimensional_coverage_and_claim_relation.py",
@@ -41380,6 +41484,10 @@
         "sha256": "9b289cbde1d2527c4522d36c7c268e3d57b5a8a8"
       },
       {
+        "path": "tests/tooling/test_authored_readings_resume.py",
+        "sha256": "406bdabe58ceffb9e1c428749324e7b9125d6875"
+      },
+      {
         "path": "tests/tooling/test_backup_cli.py",
         "sha256": "bfbcfddf35018ff55da10da56268431c7e0c8508"
       },
@@ -41393,7 +41501,7 @@
       },
       {
         "path": "tests/tooling/test_closeout_verifiers_run_their_own_assertions.py",
-        "sha256": "2ab53e5a7761fc57162f71e789148801760e10bb"
+        "sha256": "ba30a51f17bdb99d9c4922dcfad249a88cbfb8cd"
       },
       {
         "path": "tests/tooling/test_collector_resumes.py",
@@ -42073,7 +42181,7 @@
       },
       {
         "path": "tools/goal079_closeout_assertions.py",
-        "sha256": "3196e099b200b9d4c6c8f420aa4e1acf324e8d85"
+        "sha256": "887ac07a822a3c4f74a00a0c3fa61a30f99249ee"
       },
       {
         "path": "tools/goal080_closeout_assertions.py",
@@ -42109,7 +42217,7 @@
       },
       {
         "path": "tools/goal088_closeout_assertions.py",
-        "sha256": "c99298266c9e6b82e72868ee75f85dac88ec1832"
+        "sha256": "53896db6d1f65998ec6b5d1c219350a2dc1114f0"
       },
       {
         "path": "tools/goal089_closeout_assertions.py",
@@ -42274,6 +42382,22 @@
       {
         "path": "tools/goal120_run_support.py",
         "sha256": "6613ae8409daf6506733f4090cf729340947097a"
+      },
+      {
+        "path": "tools/goal121_authored_readings.py",
+        "sha256": "95555fe711846d65b203aef4f5b882d5ae05b3e8"
+      },
+      {
+        "path": "tools/goal121_closeout_assertions.py",
+        "sha256": "3eafaad54a4097cb193958f3c544665ed5ec6f0e"
+      },
+      {
+        "path": "tools/goal121_readings_support.py",
+        "sha256": "f90edfed033104bc8273495f340ca164efa57670"
+      },
+      {
+        "path": "tools/goal121_repair_probe.py",
+        "sha256": "b168ac6ff59bd0feca15676f58c4ab597f52c0c3"
       },
       {
         "path": "tools/m12_ncbi_smoke.py",
@@ -42800,6 +42924,10 @@
         "sha256": "21f501c0697883e66d00c21393e62f714b709f45"
       },
       {
+        "path": "tools/verify_goal121_closeout.py",
+        "sha256": "11cdea46e6e2bdf0c31f22b0dae4c4f768d52adc"
+      },
+      {
         "path": "tools/verify_run_reproducibility.py",
         "sha256": "db0507461f6c99e9a4ee335e90c8036c17c539ac"
       },
@@ -42816,11 +42944,11 @@
         "sha256": "73d257d05a4ece925392ad6652f96bcbe0ed9152"
       }
     ],
-    "head": "ed714a2ad0fd53850aace6045fd772d3608bee42"
+    "head": "40a0fec1b9052fe1e810f0a2910842499356826f"
   },
   "green": true,
   "note": "见证绑定的是**跑门那一刻**的树。之后任何受判文件改动都会让 tests/tooling/test_m0_witness_matches_the_tree.py 判红（除非重跑本入口）。",
-  "ran_at_head": "ed714a2ad0fd53850aace6045fd772d3608bee42",
+  "ran_at_head": "40a0fec1b9052fe1e810f0a2910842499356826f",
   "terminal_line": "PASS: profile=m0; 23 deterministic checks",
   "tree_changed_during_the_run": false
 }
