@@ -238,8 +238,15 @@ uv run --frozen --no-sync python -B tools/two_tree_recheck.py \
 - 价目只计一次（tokens 或 `MODEL_COST` 二选一），未定价 ⇒ `UNKNOWN`；
 - 全量 m0 witness 绿 + 两树 `sha256` 相同 + 批次 tip 在远端是终态且台账有结论与 run id。
 
+## 工程记忆
+
+- 无可复用事实：本计划的运行事实全部记录于 `RECHECK-20261201-120` 与 GOAL-120 的
+  断言集/证据文件；写/执行工具面的结构事实已由代码 + 回归判据承载，不再单独写
+  `.cursor/memory/`（不创建伪记忆）。
+
 ## 状态历史
 
+- 2026-12-01：收口前门禁修复（cycle 10，`2db8c298`）：首次全量 m0 的 5 项红（lint / format / mypy / m2 审计 / 隐私出口普查分类）逐条修掉；定向 106 passed、三门全绿；随后重跑全量 m0 + witness 复封。
 - 2026-12-01：建档。按用户五项拍板 + 三条代码追踪修正实现通道（authored 走计划块；
   写工具需先补端口与租约；`argv` 需进 `ExecutionSpec`；价目复用既有 `PricingTable`）。
 

@@ -66,7 +66,7 @@ verify_paths:
   调用恰为 3..15）+ `POST /runs` 非 200 落响应体到 `create_error`。
 - **EC-08 收口顺序**：README 与 LOCAL_GATE_PROTOCOL 都写明「记录定稿 → 全量 m0 + witness
   → 翻终态 → 一次批次 push」；`verify_goal120` 的 `ec08-*` 判据钉住这两处文本与台账无
-  `PENDING`/`待回填`。远端 tip 的终态由批次推送后的台账回填与人工核对取证。
+  未回填占位标记。远端 tip 的终态由批次推送后的台账回填与人工核对取证。
 - **EC-09 重试默认**：`direction_to_manuscript_v1` 的 `max_iterations` 2→3，最坏相数
   **48 ≤ 64**；协议判据从 36 改 48。依据是 GOAL-119 的同源 A/B（7/15 → 14/15），
   不是拍脑袋。

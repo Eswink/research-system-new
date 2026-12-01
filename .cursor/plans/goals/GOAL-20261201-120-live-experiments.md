@@ -267,10 +267,11 @@ EC 表见 frontmatter `exit_criteria`。设计背景见 `docs/architecture/TOOL_
 | 6 | PLAN-20261201-125 / WP-G | `ea978575` | 定向：`test_collector_resumes` 3 条、tooling 四道门（含 IN_SCOPE/规模）全绿 | —（未推送；批次收口统一推送） | — | EC-07 PASS（断点与 create_error） | cycle 7 = EC-08 收口顺序文档 |
 | 7 | PLAN-20261201-125 / WP-H | `22ea72a9` | 记录面判据（文本级）绿 | —（未推送；批次收口统一推送） | — | EC-08 文档面落地；远端终态待批次 | cycle 8 = EC-04 authored 实验 + live 取证 |
 | 8 | PLAN-20261201-125 / WP-D | `4ec23c16`、`cd0f77bc` | authored/冻结/契约/协议/API 定向全绿；**真实 run**：authored 实验 SUCCEEDED（code_digest == 正文 sha256、18 metrics、cost 1 minor）；code.execute 真 run stdout 制品命中 marker | —（未推送；批次收口统一推送） | `cd0f77bc`（快照丢 `unit_scale`，真 run 抓到并修） | EC-02/04/05 真 run 取证完成 | cycle 9 = 收口（验证器 + 复检 + 全量 m0） |
-| 9 | PLAN-20261201-125 / WP-I | `b90750dd` | `verify_goal120` 0 FAIL；两树复检两路 `failed=0`；全量 m0 + witness 见 `evidence/M0-WITNESS.json` | —（未推送；批次收口统一推送） | — | 九 EC 全 PASS；残余 `W-19`…`W-21` | 收口：先翻终态 → 批次 push → 回填台账 |
-
+| 9 | PLAN-20261201-125 / WP-I | `b90750dd` | `verify_goal120` 0 FAIL；两树复检两路 `failed=0`；首次全量 m0 **5 项红**（见 cycle 10） | —（未推送；批次收口统一推送） | — | 九 EC 全 PASS；残余 `W-19`…`W-21` | cycle 10 = 修 5 项门红后复封 |
+| 10 | PLAN-20261201-125 / WP-I（收口门修复） | `2db8c298` | 定向：preflight 绑定 / m2 审计 / 隐私普查 / 采集器 / tooling 门 ⇒ **106 passed**；`ruff check`（产品五根）、`ruff format --check`、`mypy`（1532 源文件）全绿 | —（未推送；批次收口统一推送） | 5 项红逐条修（见提交正文；无判据放宽） | 全量 m0 的 5 项红清零；收口复封待跑 | 全量 m0 + witness → 批次 push |
 ## 状态历史
 
+- 2026-12-01：**收口前门禁修复（cycle 10，`2db8c298`）**。首次全量 m0 判红 5 项（product-lint / format-check / typecheck / `test_m2_audit` / 隐私出口普查分类）；逐条修掉且**无判据放宽**，定向 106 passed + 三门全绿；下一步重跑全量 m0 + witness 复封（读数以 `evidence/M0-WITNESS.json` 为准）。
 - 2026-12-01：**cycle 1–9 完成，GOAL 收口为 ACHIEVED**。九条 EC 全 PASS：本地定向套件与
   静态三门全绿；两次真实 run 取证（authored 实验 `SUCCEEDED` 且 `code_digest == sha256(正文)`；
   `code.execute` 真 run 的 stdout 制品命中 `CODE-EXEC-OK` 且上下文只有摘要）；成本读面
@@ -368,3 +369,4 @@ EC 表见 frontmatter `exit_criteria`。设计背景见 `docs/architecture/TOOL_
 | `cd0f77bc` | —（未推送；批次收口统一推送） | —（未推送） | 修：定价快照保 `unit_scale`（真 run 抓到） |
 | `4ec23c16` | —（未推送；批次收口统一推送） | —（未推送） | EC-04：authored 实验 + 两道门 + 每 run acceptance + live 取证 |
 | `b90750dd` | —（未推送；批次收口统一推送） | —（未推送） | 收口验证器 + 九 EC 断言集 + 历史断言集跟随（测试面） |
+| `2db8c298` | —（未推送；批次收口统一推送） | —（未推送） | 收口门修复：lint / format / mypy / m2 审计 / 隐私普查分类（无判据放宽） |
