@@ -45,3 +45,10 @@ phases:
     task_contract: authored_experiment_execution
     outputs: [experiment_runs]
     timeout_seconds: 300
+    # GOAL-20261201-121 EC-04：**代码迭代回路**（有界）。实验*执行*失败（非零退出 /
+    # 超时 / 缺 `experiment_result.json`）⇒ 回边到 plan，把「退出码 + 脱敏 stderr 尾」
+    # 当判词交给它改一版脚本，最多 2 次重入（最坏相数 = 2 × (1 + 2) = 6 ≤ 64）。
+    # **不触发**：docker 的 CONFIGURATION / WORKSPACE_FAILURE / GPU 异常，以及 metrics
+    # 校验失败（后者是 `validate` 类，走 `gate_rejected` 那条既有回边）。
+    on_result:
+      - {when: experiment_failed, goto: plan, max_iterations: 2}

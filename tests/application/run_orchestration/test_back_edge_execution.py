@@ -309,7 +309,7 @@ def test_empty_verdict_text_never_triggers() -> None:
     )
 
 
-def test_the_trigger_vocabulary_maps_the_three_closed_values() -> None:
+def test_the_trigger_vocabulary_maps_the_four_closed_values() -> None:
     assert (
         classify_rejection(gate_rejected=True, failure_category=None) is BackEdgeWhen.GATE_REJECTED
     )
@@ -326,6 +326,62 @@ def test_the_trigger_vocabulary_maps_the_three_closed_values() -> None:
         is BackEdgeWhen.REVIEW_UNAVAILABLE
     )
     assert classify_rejection(gate_rejected=False, failure_category="MODEL_TIMEOUT") is None
+
+
+def test_experiment_failure_triggers_only_on_the_declared_execution_failure() -> None:
+    """GOAL-121 EC-04：`experiment_failed` = **声明了实验** 且 类别是 `EXECUTION_FAILURE`。
+
+    反证臂逐条：不传声明事实 ⇒ 不触发（旧的「只改分类器」形态）；docker 的配置/工作区
+    失败与 GPU 异常 ⇒ 不触发（环境坏了不是脚本写错了）；`VALIDATION_FAILURE`
+    （metrics 校验失败）⇒ 仍走 `gate_rejected`（既有回边，语义不变）。
+    """
+    assert (
+        classify_rejection(
+            gate_rejected=False,
+            failure_category="EXECUTION_FAILURE",
+            experiment_failed=True,
+        )
+        is BackEdgeWhen.EXPERIMENT_FAILED
+    )
+    assert classify_rejection(gate_rejected=False, failure_category="EXECUTION_FAILURE") is None, (
+        "没有「本相声明了实验」这一事实 ⇒ 不得映射成实验回边"
+    )
+    for category in ("CONFIGURATION", "WORKSPACE_FAILURE", "GPU_UNAVAILABLE", "GPU_OOM"):
+        assert (
+            classify_rejection(
+                gate_rejected=False, failure_category=category, experiment_failed=True
+            )
+            is None
+        ), category
+    assert (
+        classify_rejection(
+            gate_rejected=False,
+            failure_category="VALIDATION_FAILURE",
+            experiment_failed=True,
+        )
+        is BackEdgeWhen.GATE_REJECTED
+    )
+
+
+def test_an_experiment_back_edge_does_not_fire_on_a_phase_that_did_not_declare_it() -> None:
+    """闭集新增值**不误触发**：只声明 `gate_rejected` 的相同样拒绝实验失败。"""
+    state = BackEdgeState(
+        declarations={
+            "experiment": (PhaseBackEdge(BackEdgeWhen.GATE_REJECTED, "plan", max_iterations=2),)
+        }
+    )
+    assert (
+        rejection_for(
+            state,
+            run_id=_RUN_ID,
+            phase_id="experiment",
+            task_id="task-1",
+            verdict_text="experiment run failed: execution failed (exit code 2)",
+            failure_category="EXECUTION_FAILURE",
+            experiment_failed=True,
+        )
+        is None
+    )
 
 
 def test_failure_step_returns_the_rejection_instead_of_failing_the_run() -> None:

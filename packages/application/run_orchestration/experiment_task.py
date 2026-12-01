@@ -33,6 +33,7 @@ from packages.application.run_orchestration.task_executor import (
 )
 from packages.domain.enums import FailureCategory
 from packages.domain.experiment_state import ExperimentRunState
+from packages.domain.redaction import redact_text
 from packages.domain.tasks import ResearchTask, TaskContract
 
 _SCIENTIFIC_STATES = (
@@ -104,7 +105,7 @@ def execute_experiment_task(
     except PortError as error:
         return _failed_result(task, error)
     if outcome.run.state not in _SCIENTIFIC_STATES:
-        return _non_scientific_result(task, outcome)
+        return _non_scientific_result(task, outcome, deps.artifacts)
     admission = _admit_or_reuse(deps, task, outcome)
     return _success_result(task, outcome, admission)
 
@@ -147,7 +148,11 @@ def _admit_or_reuse(
     )
 
 
-def _non_scientific_result(task: ResearchTask, outcome: object) -> TaskExecutionResult:
+def _non_scientific_result(
+    task: ResearchTask,
+    outcome: object,
+    artifacts: ArtifactStore | None = None,
+) -> TaskExecutionResult:
     from packages.application.experiments.types import ExperimentExecutionOutcome
 
     assert isinstance(outcome, ExperimentExecutionOutcome)
@@ -155,18 +160,46 @@ def _non_scientific_result(task: ResearchTask, outcome: object) -> TaskExecution
     failure_category: FailureCategory | None = FailureCategory.EXECUTION_FAILURE
     if state == ExperimentRunState.State.CANCELLED:
         failure_category = None
+    reason = (
+        outcome.run.result.failure_reason
+        if outcome.run.result is not None and outcome.run.result.failure_reason
+        else f"experiment terminated in {state}"
+    )
     return TaskExecutionResult(
         task=task,
         outcome="FAILED",
         experiment_outcome=outcome,
-        message=(
-            outcome.run.result.failure_reason
-            if outcome.run.result is not None and outcome.run.result.failure_reason
-            else f"experiment terminated in {state}"
-        ),
+        # GOAL-20261201-121 EC-04：判词 = 原因（含退出码）+ **有界脱敏的 stderr 尾**。
+        # 模型要把脚本改一版，就必须看到它对在哪一行上被拒 ——「execution failed」不够。
+        message=reason + _stderr_tail(artifacts, outcome.stderr_artifact_id),
         failure_category=failure_category,
         attempts=task.attempt,
+        # GOAL-20261201-121 EC-05：实验判负的文档归属（进 iteration_audit 的 `document`）。
+        document="experiment",
     )
+
+
+#: stderr 尾的字符上限（与判词进提示词的上界 8000 同量级：不把整份日志塞进提示词）。
+STDERR_TAIL_CHARS = 8000
+
+
+def _stderr_tail(artifacts: ArtifactStore | None, artifact_id: str | None) -> str:
+    """沙箱 stderr 的**有界脱敏尾段**；取不到 ⇒ 空串（不伪造一行「stderr」）。
+
+    脱敏走**既有** `redact_text`（不是新造一套）：日志里可能带凭据形态的字符串，
+    而工具输出在本轮**不**做内容级脱敏（`W-24`）—— 但**进提示词**的这一段必须过它，
+    因为提示词是模型上下文。
+    """
+    if artifacts is None or not artifact_id:
+        return ""
+    try:
+        raw = artifacts.get(artifact_id)
+    except Exception:  # noqa: BLE001 - 缺失/已删：不把「读不到」伪装成「没有 stderr」
+        return ""
+    text = redact_text(raw.decode("utf-8", errors="replace")).strip()
+    if not text:
+        return ""
+    return "\n--- stderr (tail, redacted) ---\n" + text[-STDERR_TAIL_CHARS:]
 
 
 def _success_result(

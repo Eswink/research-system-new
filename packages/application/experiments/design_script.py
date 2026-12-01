@@ -194,10 +194,24 @@ def plan_authored_script(assembly: object, task: object) -> tuple[str, str] | No
         getattr(assembly, "artifacts"),
         getattr(assembly, "ledger"),
         run_id=str(getattr(getattr(task, "run_id"), "value")),
+        preferred_id=_preferred_plan_id(task),
     )
     if isinstance(design, Mapping) and SCRIPT_TEXT_KEY in design:
         return declared_authored_script(design, where=artifact_id)
     return None
+
+
+def _preferred_plan_id(task: object) -> str | None:
+    """本次任务的计划制品 id（`{task.id}:research_plan`；GOAL-121 EC-04）。
+
+    L2 回边重跑 plan 相后，本 run 视角里会有**两份**计划制品；偏好**本次任务**的那一份
+    （与 `supersedes` 尖端规则并列，见 `design_from_plan._the_one_plan`）。取不到 task id
+    ⇒ `None`（不猜：交给尖端规则，仍不可判定就点名拒绝）。
+    """
+    from packages.application.experiments.design_from_plan import plan_artifact_id
+
+    task_id = getattr(getattr(task, "id", None), "value", None)
+    return None if task_id is None else plan_artifact_id(str(task_id))
 
 
 def script_override(design: object, *, where: str, assembled: str | None) -> str | None:
@@ -249,6 +263,7 @@ def plan_selected_script(
         getattr(assembly, "artifacts"),
         getattr(assembly, "ledger"),
         run_id=str(getattr(getattr(task, "run_id"), "value")),
+        preferred_id=_preferred_plan_id(task),
     )
     return script_override(design, where=artifact_id, assembled=assembled)
 

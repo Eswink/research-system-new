@@ -111,8 +111,13 @@
       "required": ["when", "goto", "max_iterations"],
       "properties": {
         "when": {
-          "enum": ["gate_rejected", "audit_incomplete", "review_unavailable"],
-          "description": "Closed trigger set. One failure hits exactly one when: a phase may not declare the same when twice."
+          "enum": [
+            "gate_rejected",
+            "audit_incomplete",
+            "review_unavailable",
+            "experiment_failed"
+          ],
+          "description": "Closed trigger set. One failure hits exactly one when: a phase may not declare the same when twice. experiment_failed covers sandbox experiment execution failures only (non-zero exit / timeout / missing experiment_result.json); docker configuration/workspace/GPU faults and metrics validation failures do not map to it."
         },
         "goto": {"type": "string", "minLength": 1},
         "max_iterations": {"type": "integer", "minimum": 1}

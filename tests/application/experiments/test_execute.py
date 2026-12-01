@@ -136,7 +136,8 @@ class TestExecutionFailures:
         assert outcome.run.state == ExperimentRunState.State.FAILED
         assert outcome.run.result is not None
         assert outcome.run.result.metrics == ()
-        assert outcome.run.result.failure_reason == "execution failed"
+        # GOAL-121 EC-04：判词带退出码（脚本要能据此改一版）—— 断言仍是**逐字相等**。
+        assert outcome.run.result.failure_reason == "execution failed (exit code 3)"
 
     def test_timed_out_execution(self, tmp_path: Path) -> None:
         executor = _executor(

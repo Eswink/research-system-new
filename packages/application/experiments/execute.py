@@ -266,9 +266,11 @@ class ExperimentExecutor:
     ) -> tuple[str, str | None]:
         """execution 终态 + 声明结论 + GPU 违约 → (transition event, reason)。"""
         event, reason = classify_outcome(execution_run.status, declared_status)
-        failure_reason = execution_failure_reason(execution_run.status)
-        # M17 WP4a：GPU 分类原因优先于 generic "execution failed"（可读性）
-        if failure_reason == "execution failed":
+        failure_reason = execution_failure_reason(execution_run.status, execution_run.exit_code)
+        # M17 WP4a：GPU 分类原因优先于 generic 执行失败文本（可读性）。
+        # 判据从**文本相等**改成**状态**（GOAL-121 EC-04）：文本现在带退出码后缀，
+        # 按字面比较会静默失配 ⇒ GPU 分类被泛文本盖住。
+        if execution_run.status is ExecutionStatus.FAILED:
             failure_reason = gpu_failure_reason(execution_run.failure_category) or failure_reason
         if reason is not None:
             failure_reason = failure_reason or reason

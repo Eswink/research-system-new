@@ -21,11 +21,21 @@ def image_digest_from_run(execution_run: ExecutionRun) -> str | None:
     return str(image_digest) if isinstance(image_digest, str) and image_digest else None
 
 
-def execution_failure_reason(status: ExecutionStatus) -> str | None:
+def execution_failure_reason(status: ExecutionStatus, exit_code: int | None = None) -> str | None:
+    """执行终态 → 可读原因；**非零退出码在场时点名它**（GOAL-20261201-121 EC-04）。
+
+    为什么要带退出码：失败脚本要能被**改一版**，判词里必须有一个可核对的数
+    （「`execution failed`」不说明是语法错、缺依赖还是断言失败）。两个「不写」的边界：
+
+    - `exit_code` 缺省 / 为 0（provider 没有真正跑起来，或 Fake 后端没配置）⇒ 逐字回到
+      既有文本，不编一个数；
+    - 超时 ⇒ 逐字回到「execution timed out」：被杀掉的进程的退出码不是脚本的状态读数，
+      写进去反而误导。
+    """
     if status is ExecutionStatus.TIMED_OUT:
         return "execution timed out"
     if status is ExecutionStatus.FAILED:
-        return "execution failed"
+        return "execution failed" if not exit_code else f"execution failed (exit code {exit_code})"
     return None
 
 

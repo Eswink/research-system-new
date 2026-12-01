@@ -36,9 +36,13 @@ from packages.application.experiments import (
     ExperimentProvenance,
     GovernedExperimentExecutor,
 )
-from packages.application.experiments.arms import arm_experiment_id, declare_arms
+from packages.application.experiments.arms import (
+    arm_experiment_id,
+    declare_arms,
+    task_experiment_id,
+)
 from packages.application.experiments.plan_parameters import parameter_environment
-from packages.application.m12_reference.clean_run_stages import derived_id, experiment_run_id_of
+from packages.application.m12_reference.clean_run_stages import derived_id
 from packages.application.ports.errors import InvalidInputError
 from packages.application.run_orchestration.experiment_task import (
     ExperimentTaskDeps,
@@ -264,10 +268,18 @@ def _arms_for(assembly: SandboxExperimentAssembly, task: ResearchTask) -> tuple[
             assembly.artifacts, assembly.ledger, run_id=str(task.run_id.value)
         )
         return tuple(retrieved.arms)
-    from packages.application.experiments.design_from_plan import read_design_from_plan
+    from packages.application.experiments.design_from_plan import (
+        plan_artifact_id,
+        read_design_from_plan,
+    )
 
     design = read_design_from_plan(
-        assembly.artifacts, assembly.ledger, run_id=str(task.run_id.value)
+        assembly.artifacts,
+        assembly.ledger,
+        run_id=str(task.run_id.value),
+        # GOAL-121 EC-04：重入后本 run 视角里会有**两份**计划制品（旧任务 + 新任务）
+        # ⇒ 明确偏好**本次任务**的那一份（`{task.id}:research_plan`）。
+        preferred_id=plan_artifact_id(task.id.value),
     )
     return tuple(design.arms)
 
@@ -328,7 +340,9 @@ def _request_builder(
 ) -> Callable[[ResearchTask, TaskContract, SessionSpecContext], ExperimentExecutionRequest]:
     """本装配（或**某个臂**）的执行请求构造器。
 
-    `arm is None` ⇒ **单臂**（既有语义：`experiment_run_id_of(run_id)` + `assembly.parameters`）；
+    `arm is None` ⇒ **单臂**：实验 id 由 `task_experiment_id(task.id, task.attempt)` 派生
+    （GOAL-121 EC-04 —— 不再由 run id 派生：L2 重入会重跑同一相，run 派生会撞同 id 制品
+    与同 id 实验行），参数取 `assembly.parameters`；
     `arm` 非空 ⇒ 该臂的实验 id 由 `arm_experiment_id(run_id, arm.name)` 派生、参数取该臂声明的
     （`params = {**assembly.parameters, **arm.parameters}` —— 臂可覆盖装配缺省，也可只给差异）。
     """
@@ -343,7 +357,7 @@ def _request_builder(
         experiment_run_id = (
             arm_experiment_id(run_id_text, arm.name)
             if arm is not None
-            else experiment_run_id_of(run_id_text)
+            else task_experiment_id(task.id.value, task.attempt)
         )
         parameters = parameters_for(assembly, arm)
         return ExperimentExecutionRequest(

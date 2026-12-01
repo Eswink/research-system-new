@@ -157,13 +157,14 @@ class TestTheArmsDifferInParametersAndPlans:
 class TestTheSingleArmPathIsUnchanged:
     """⑤ 零回归：未声明臂 ⇒ 既有单臂路径逐字不变。"""
 
-    def test_the_single_arm_request_matches_the_legacy_derivation(self) -> None:
-        from packages.application.m12_reference.clean_run_stages import experiment_run_id_of
+    def test_the_single_arm_request_matches_the_task_derivation(self) -> None:
+        """GOAL-121 EC-04：单臂实验 id 由 task 身份派生（不再由 run 派生）。"""
+        from packages.application.experiments.arms import task_experiment_id
 
         assembly = _assembly()
         task = _task()
         request = _request_builder(assembly)(task, _contract(), _spec_context())
-        assert str(request.run_id.value) == experiment_run_id_of(str(task.run_id.value)), request
+        assert str(request.run_id.value) == task_experiment_id(task.id.value, task.attempt), request
         assert set(request.environment) == {"EXPERIMENT_RUN_ID"}, request.environment
 
     def test_a_declared_arm_never_reuses_the_legacy_namespace(self) -> None:
@@ -180,3 +181,37 @@ def test_the_arm_name_is_part_of_the_derivation() -> None:
     """派生**含臂名**：换个名字 ⇒ 换个 id（否则「哪个臂」不可判）。"""
     run_id = str(uuid4())
     assert arm_experiment_id(run_id, "a") != arm_experiment_id(run_id, "b")
+
+
+class TestTheTaskIdentityCarriesTheExperimentId:
+    """GOAL-121 EC-04：单臂实验 id 由 **task 身份**派生（重入重跑不再撞同 id 制品）。"""
+
+    def test_distinct_tasks_get_distinct_experiment_ids(self) -> None:
+        """L2 重入 = 新 task id ⇒ 新实验 id（旧 id 的 `stdout.log` / 实验行不被覆盖）。"""
+        from packages.application.experiments.arms import task_experiment_id
+
+        first = task_experiment_id(str(uuid4()))
+        second = task_experiment_id(str(uuid4()))
+        assert first != second, (first, second)
+
+    def test_retries_get_a_new_id_and_resume_recomputes_the_same_one(self) -> None:
+        from packages.application.experiments.arms import task_experiment_id
+
+        task_id = str(uuid4())
+        assert task_experiment_id(task_id, 1) != task_experiment_id(task_id, 2)
+        assert task_experiment_id(task_id, 2) == task_experiment_id(task_id, 2), (
+            "同 task + 同 attempt ⇒ 同 id（resume 后重算得出）",
+        )
+
+    def test_the_task_namespace_avoids_the_run_and_arm_namespaces(self) -> None:
+        from packages.application.experiments.arms import task_experiment_id
+        from packages.application.m12_reference.clean_run_stages import experiment_run_id_of
+
+        run_id = str(uuid4())
+        task_id = str(uuid4())
+        single = task_experiment_id(task_id)
+        assert single != experiment_run_id_of(run_id)
+        assert single not in {
+            arm_experiment_id(run_id, "control"),
+            arm_experiment_id(run_id, "treatment"),
+        }

@@ -28,7 +28,7 @@ from typing import Any
 import pytest
 
 from adapters.fakes import FakeArtifactStore, FakeExecutionBackend
-from packages.application.m12_reference.clean_run_stages import experiment_run_id_of
+from packages.application.experiments.arms import task_experiment_id
 from packages.application.run_orchestration.task_executor import SessionSpecContext
 from packages.domain.core import ID
 from packages.domain.enums import (
@@ -115,11 +115,12 @@ def _write_result(root: Path, task: ResearchTask) -> None:
     """预期产物：执行体（本判据里是 Fake 后端）跑完后留在工作区的实验结果文件。
 
     `experiment_run_id` 必须**逐字**等于装配面交进容器的那个（解析器会比对），而它由
-    `experiment_run_id_of(run_id)` 确定性派生 ⇒ 判据自己算得出来，不靠猜。
+    `task_experiment_id(task.id, attempt)` 确定性派生（GOAL-121 EC-04：不再由 run 派生 ——
+    L2 重入会重跑同一相，run 派生会撞同 id 制品）⇒ 判据自己算得出来，不靠猜。
     """
     (root / "experiment_result.json").write_text(
         json.dumps({
-            "experiment_run_id": experiment_run_id_of(str(task.run_id.value)),
+            "experiment_run_id": task_experiment_id(task.id.value, task.attempt),
             "status": "SUCCEEDED",
             "artifact_refs": [],
             "metrics": {"n": 1},

@@ -105,6 +105,26 @@ def arm_experiment_id(run_id: str, arm: str) -> str:
     return derived_id(_ARM_KIND, f"{run_id}:{arm}")
 
 
+#: 契约声明实验（单臂）的实验 id 命名域（与臂 / M12 参考路径都不同域）。
+_TASK_EXPERIMENT_KIND = "task-experiment"
+
+
+def task_experiment_id(task_id: str, attempt: int = 1) -> str:
+    """契约声明实验的**实验 id**（按 task id + 尝试序号确定性派生；GOAL-121 EC-04）。
+
+    为什么不再由 run id 派生：L2 回边重入会**重跑**同一个 experiment 相（新 task id、
+    同一个 run id）。若 id 仍只由 run 派生，第二次实验会覆盖第一次的 `stdout.log` /
+    `stderr.log`（制品 id = `{experiment_id}:{文件名}`）且 `save_run` 覆盖旧行 ⇒
+    「改一版再跑」的两次尝试在读面上只剩一次（含失败的第一次）。task id 在重入时是新
+    生成的，attempt 在重试时递增 ⇒ 两者一起构成**每次执行**的身份。
+
+    确定性（同 task id + attempt ⇒ 同 id）保住 resume：重启后重算得出同一个实验 id。
+    """
+    from packages.application.m12_reference.clean_run_stages import derived_id
+
+    return derived_id(_TASK_EXPERIMENT_KIND, f"{task_id}:{int(attempt)}")
+
+
 def declare_arms(assembly: Any) -> tuple[ArmDeclaration, ...]:
     """装配面声明的臂（缺省空 ⇒ 零回归）。"""
     return parse_arms(getattr(assembly, "arms", None))
@@ -116,4 +136,5 @@ __all__ = [
     "arm_experiment_id",
     "declare_arms",
     "parse_arms",
+    "task_experiment_id",
 ]

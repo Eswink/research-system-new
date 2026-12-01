@@ -68,12 +68,15 @@ def failure_step(  # noqa: PLR0913 - 失败分叉的完整事实（容忍/回边
     gate_rejected: bool = False,
     failure_category: str | None = None,
     document: str | None = None,
+    experiment_failed: bool = False,
 ) -> PhaseStep:
     """一个任务失败该怎么落地——**唯一的失败分叉点**（EC-03 / GOAL-118 EC-02）。
 
     顺序固定：**容忍**（`CONTINUE`，L1 语义）→ **可回边**（L2，有界）→ 既有 `deps.fail`。
     回边不吞判负：重入用尽后仍由同一 `deps.fail` 收敛，消息逐字保留本次判词。
     `document` 是**被拒文档**（`manuscript` / `revision`；GOAL-119 EC-04），随拒绝进审计。
+    `experiment_failed`（GOAL-121 EC-04）是**声明事实**：本相声明了沙箱实验 ⇒ 实验执行
+    失败可以回边改脚本；分类组合（必须 `EXECUTION_FAILURE`）由 `classify_rejection` 判。
     """
     if tctx.contract.failure_policy_view().tolerated:
         deps.emit(
@@ -97,6 +100,7 @@ def failure_step(  # noqa: PLR0913 - 失败分叉的完整事实（容忍/回边
         gate_rejected=gate_rejected,
         failure_category=failure_category,
         document=document,
+        experiment_failed=experiment_failed,
     )
     if rejection is not None:
         return PhaseStep(rejected=rejection, verdict=verdict)
@@ -108,6 +112,9 @@ def failure_or_deferred(deps: Any, tctx: Any, execution: Any) -> PhaseStep:
 
     `retry_deferred` 不是终局失败：durable 侧已经排了下一次尝试（带 deadline），由派发方
     再来取。这里不 fail run —— FAILED 是终态，会把那条重排变成孤儿（PLAN-20260915-081）。
+
+    **实验失败的声明事实**（GOAL-121 EC-04）：执行在这里**短路在验收门之前**，因此
+    「本相声明了沙箱实验」只能在这里显式传下去 —— 只改分类器不会生效（它收不到这个事实）。
     """
     if execution.retry_deferred:
         return PhaseStep(retry_deferred=True)
@@ -119,6 +126,7 @@ def failure_or_deferred(deps: Any, tctx: Any, execution: Any) -> PhaseStep:
         category is not None,
         failure_category=None if category is None else str(getattr(category, "value", category)),
         document=getattr(execution, "document", None),
+        experiment_failed=getattr(tctx.contract, "experiment", None) is not None,
     )
 
 

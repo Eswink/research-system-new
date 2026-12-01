@@ -226,11 +226,11 @@ class TestTheNoSourcePathStaysUnchanged:
     def test_no_source_runs_exactly_one_experiment_with_the_legacy_id(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        from packages.application.m12_reference.clean_run_stages import experiment_run_id_of
+        from packages.application.experiments.arms import task_experiment_id
 
         assembly = _assembly()
         _result, executor = _run(assembly, monkeypatch)
-        assert [r.run_id.value for r in executor.requests] == [experiment_run_id_of(RUN_ID)]
+        assert [r.run_id.value for r in executor.requests] == [task_experiment_id(TASK_ID)]
 
     def test_a_bad_plan_does_not_affect_the_no_source_path(
         self, monkeypatch: pytest.MonkeyPatch

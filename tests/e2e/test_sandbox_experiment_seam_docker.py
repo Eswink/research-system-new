@@ -34,7 +34,7 @@ from typing import Any
 
 import pytest
 
-from packages.application.m12_reference.clean_run_stages import experiment_run_id_of
+from packages.application.experiments.arms import task_experiment_id
 from packages.application.run_orchestration.task_executor import SessionSpecContext
 from packages.domain.core import ID, Digest
 from packages.domain.enums import ActivationPolicy, ModelBindingMode, RoleCategory
@@ -187,7 +187,7 @@ def test_the_container_is_really_used_not_a_stub() -> None:
     record = experiment_run.result
     assert record is not None
     assert record.image_digest, "the container's image digest must be recorded"
-    assert experiment_run_id_of(str(task.run_id.value)) == experiment_run.id.value
+    assert task_experiment_id(task.id.value, task.attempt) == experiment_run.id.value
 
     refs = {ref.rsplit(":", 1)[-1] for ref in record.artifact_refs}
     assert {"stdout.log", "stderr.log"} <= refs, refs

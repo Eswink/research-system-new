@@ -135,7 +135,7 @@ class TestTheNoArmPathIsUnchanged:
     def test_no_declaration_runs_exactly_one_experiment(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        from packages.application.m12_reference.clean_run_stages import experiment_run_id_of
+        from packages.application.experiments.arms import task_experiment_id
 
         assembly = _assembly()
         task = _task()
@@ -145,8 +145,9 @@ class TestTheNoArmPathIsUnchanged:
 
         assert result.outcome == "SUCCEEDED", result.message
         assert len(executor.requests) == 1, executor.requests
-        assert executor.requests[0].run_id.value == experiment_run_id_of(str(task.run_id.value)), (
-            "未声明臂 ⇒ 实验 id 逐字沿用既有派生",
+        expected = task_experiment_id(task.id.value, task.attempt)
+        assert executor.requests[0].run_id.value == expected, (
+            "未声明臂 ⇒ 实验 id 由 task 身份确定性派生（GOAL-121 EC-04）",
         )
         assert "(arms: " not in result.message, result.message
 

@@ -193,3 +193,92 @@ class TestTheUnchangedPathStaysUnchanged:
         assembly = _assembly_of(design_source=None, arms=None)
         _seed_plan(assembly, {"not": "a design"})
         assert _arms_for(assembly, _task()) == ()
+
+
+class TestTheReenteredPlanIsDisambiguated:
+    """GOAL-121 EC-04：L2 重入后**同一 run 视角里有两份**计划制品（旧任务 + 新任务）。
+
+    规则（`design_from_plan._the_one_plan`）：先认**本次任务**的计划 id，其次跟随
+    `supersedes` 尖端；两者都不可判定 ⇒ 照旧点名拒绝（不猜哪一版是「现在这份」）。
+    """
+
+    def _seed_two_plans(
+        self, assembly: SandboxExperimentAssembly, newer_task_id: str, *, link: bool
+    ) -> tuple[str, str]:
+        from packages.application.experiments.design_from_plan import plan_artifact_id
+
+        older = plan_artifact_id(TASK_ID)
+        newer = plan_artifact_id(newer_task_id)
+        _seed_plan(assembly, _design({"old_arm": {}}))
+        content = json.dumps(_design({"new_arm": {}}), ensure_ascii=False).encode("utf-8")
+        assembly.artifacts.put(
+            Artifact(
+                id=newer,
+                digest=Digest.of_bytes(content),
+                size_bytes=len(content),
+                media_type="application/json",
+                created_by="agent:research_director",
+                source_refs=[f"task:{newer_task_id}"],
+                classification="execution_result",
+                supersedes=older if link else None,
+            ),
+            content,
+        )
+        assembly.artifacts.mark(newer, ArtifactState.VERIFIED)
+        ledger = assembly.ledger
+        assert ledger is not None
+        evidence = Evidence(
+            id="evidence:plan:newer",
+            source_ref=f"tool:{newer}",
+            content_digest="1" * 64,
+            extracted_by="agent:research_director",
+            captured_at=Timestamp.now(),
+            artifact_id=newer,
+            run_id=RUN_ID,
+        )
+        claim = Claim(id="claim:plan:newer", statement="newer plan", status=ClaimStatus.PROPOSED)
+        ledger.register_evidence(evidence)
+        ledger.register_claim(claim)
+        ledger.attach_relation(
+            EvidenceRelation(
+                claim_id=claim.id,
+                evidence_id=evidence.id,
+                relation=EvidenceRelationType.SUPPORTS,
+            )
+        )
+        return older, newer
+
+    def test_the_current_tasks_plan_wins_over_the_older_one(self) -> None:
+        from packages.application.experiments.design_from_plan import read_design_from_plan
+
+        new_task = "22222222-2222-4222-8222-222222222222"
+        assembly = _assembly_of(design_source=DESIGN_SOURCE_PLAN, arms=None)
+        _older, newer = self._seed_two_plans(assembly, new_task, link=False)
+        assert assembly.ledger is not None
+        design = read_design_from_plan(
+            assembly.artifacts,
+            assembly.ledger,
+            run_id=RUN_ID,
+            preferred_id=newer,
+        )
+        assert design.artifact_id == newer
+
+    def test_the_supersedes_tip_wins_when_no_task_id_is_preferred(self) -> None:
+        from packages.application.experiments.design_from_plan import read_design_from_plan
+
+        new_task = "22222222-2222-4222-8222-222222222222"
+        assembly = _assembly_of(design_source=DESIGN_SOURCE_PLAN, arms=None)
+        _older, newer = self._seed_two_plans(assembly, new_task, link=True)
+        assert assembly.ledger is not None
+        design = read_design_from_plan(assembly.artifacts, assembly.ledger, run_id=RUN_ID)
+        assert design.artifact_id == newer
+
+    def test_two_plans_without_preference_or_chain_are_named_not_guessed(self) -> None:
+        from packages.application.experiments.design_from_plan import read_design_from_plan
+
+        new_task = "22222222-2222-4222-8222-222222222222"
+        assembly = _assembly_of(design_source=DESIGN_SOURCE_PLAN, arms=None)
+        self._seed_two_plans(assembly, new_task, link=False)
+        assert assembly.ledger is not None
+        with pytest.raises(ExperimentDesignUnreadableError, match="more than one"):
+            read_design_from_plan(assembly.artifacts, assembly.ledger, run_id=RUN_ID)

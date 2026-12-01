@@ -197,3 +197,33 @@ def test_yaml_parses_on_result_and_refuses_illegal_shapes() -> None:
     )
     with pytest.raises(ValueError, match="triggers must be unique"):
         load_protocol_from_text(duplicated)
+
+
+#: GOAL-20261201-121 EC-04：**只** authored 协议声明实验回边（旗舰协议不加：
+#: 12×4=48，再加 1 会变 96 > 64）。
+_AUTHORED = "examples/protocols/authored_experiment_v1.yaml"
+
+
+def test_the_authored_protocol_declares_the_experiment_back_edge_within_the_phase_bound() -> None:
+    """实验相声明 `experiment_failed → plan, max_iterations=2`；最坏相数 = 2×3 = 6 ≤ 64。"""
+    from adapters.contracts.protocol_loaders import load_protocol
+    from packages.application.protocol_compile.back_edges import worst_case_phases
+    from packages.domain.protocols import MAX_PROTOCOL_PHASES
+
+    protocol = load_protocol(_AUTHORED)
+    experiment = next(phase for phase in protocol.phases if phase.id == "experiment")
+    assert experiment.on_result == [
+        PhaseBackEdge(BackEdgeWhen.EXPERIMENT_FAILED, "plan", max_iterations=2)
+    ]
+    assert worst_case_phases(protocol) == 6
+    assert worst_case_phases(protocol) <= MAX_PROTOCOL_PHASES
+
+
+def test_the_flagship_protocol_does_not_gain_the_experiment_back_edge() -> None:
+    """旗舰协议的 experiment 相**不**声明它（加了会越 64 相上界）。"""
+    from adapters.contracts.protocol_loaders import load_protocol
+
+    protocol = load_protocol("examples/protocols/direction_to_manuscript_v1.yaml")
+    for phase in protocol.phases:
+        triggers = [edge.when for edge in phase.on_result]
+        assert BackEdgeWhen.EXPERIMENT_FAILED not in triggers, phase.id

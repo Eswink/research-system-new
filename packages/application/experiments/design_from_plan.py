@@ -66,6 +66,7 @@ def read_design_from_plan(
     *,
     run_id: str,
     max_chars: int = 200_000,
+    preferred_id: str | None = None,
 ) -> PlanDerivedDesign:
     """本 run 的**计划产物** → `PlanDerivedDesign`（**按 run 过滤**，fail-closed）。
 
@@ -89,7 +90,9 @@ def read_design_from_plan(
             f"run {run_id!r} declared a plan-derived experiment design, but nothing is "
             "registered for it in the evidence ledger ⇒ the plan cannot be located"
         )
-    artifact_id, payload = _the_one_plan(artifacts, run_id, in_view, max_chars=max_chars)
+    artifact_id, payload = _the_one_plan(
+        artifacts, run_id, in_view, max_chars=max_chars, preferred_id=preferred_id
+    )
     design = design_block_in(payload)
     if design is None:
         raise ExperimentDesignUnreadableError(
@@ -166,8 +169,18 @@ def _the_one_plan(
     in_view: set[str],
     *,
     max_chars: int,
+    preferred_id: str | None = None,
 ) -> tuple[str, Mapping[str, Any]]:
-    """本 run 视角里**恰好一份**可读的计划制品（零份 / 多份都点名，**不猜**）。"""
+    """本 run 视角里**可判定为唯一**的计划制品（零份 / 多份且不可消歧都点名，**不猜**）。
+
+    **多份时的两条消歧规则**（GOAL-121 EC-04；L2 回边重跑 plan 相后会真出现两份）：
+
+    1. `preferred_id`（叫 `{task.id}:research_plan` = **本次**任务的计划）在场 ⇒ 选它；
+    2. 否则跟随 `supersedes` 链的**尖端**（本视角里没有被别人 supersede 的那一份）。
+
+    两条都不成立（多份且无尖端 / 尖端不唯一）⇒ 照旧点名拒绝：静默挑一份会让「读到的是
+    哪一版计划」变成不可判定。
+    """
     found: list[tuple[str, Mapping[str, Any]]] = []
     for artifact_id in sorted(in_view):
         if not artifact_id.endswith(f":{PLAN_ARTIFACT_NAME}"):
@@ -181,8 +194,11 @@ def _the_one_plan(
             f"readable '{PLAN_ARTIFACT_NAME}' artifact is registered for it "
             f"(in view: {len(in_view)} artifact(s))"
         )
-    # 多个计划制品（理论上不应有：一个 run 一个计划 phase）⇒ 点名，不猜。
     if len(found) > 1:
+        chosen = _preferred(found, preferred_id) or _supersedes_tip(artifacts, found)
+        if chosen is not None:
+            return chosen
+        # 多个计划制品且无法消歧 ⇒ 点名，不猜。
         raise ExperimentDesignUnreadableError(
             "more than one plan artifact is in view; the design source would be "
             f"undecidable: {sorted(item[0] for item in found)}"
@@ -190,8 +206,34 @@ def _the_one_plan(
     return found[0]
 
 
+def _preferred(
+    found: list[tuple[str, Mapping[str, Any]]], preferred_id: str | None
+) -> tuple[str, Mapping[str, Any]] | None:
+    if preferred_id is None:
+        return None
+    matched = [item for item in found if item[0] == preferred_id]
+    return matched[0] if len(matched) == 1 else None
+
+
+def _supersedes_tip(
+    artifacts: ArtifactStore, found: list[tuple[str, Mapping[str, Any]]]
+) -> tuple[str, Mapping[str, Any]] | None:
+    """`supersedes` 链的尖端（本视角内**没有被别人 supersede** 的唯一那一份）。"""
+    found_ids = {item[0] for item in found}
+    superseded = {
+        getattr(artifacts.meta(artifact_id), "supersedes", None) for artifact_id in found_ids
+    }
+    tips = [item for item in found if item[0] not in superseded]
+    return tips[0] if len(tips) == 1 else None
+
+
 def plan_design_block(
-    artifacts: ArtifactStore, ledger: Any, *, run_id: str, max_chars: int = 200_000
+    artifacts: ArtifactStore,
+    ledger: Any,
+    *,
+    run_id: str,
+    max_chars: int = 200_000,
+    preferred_id: str | None = None,
 ) -> tuple[str, object]:
     """本 run 的计划制品 → `(制品 id, 设计块)`；**不**解释臂（GOAL-098 EC-03 的脚本选择面用）。
 
@@ -213,7 +255,9 @@ def plan_design_block(
             f"run {run_id!r} declared a plan-derived experiment source, but nothing is "
             "registered for it in the evidence ledger ⇒ the plan cannot be located"
         )
-    artifact_id, payload = _the_one_plan(artifacts, run_id, in_view, max_chars=max_chars)
+    artifact_id, payload = _the_one_plan(
+        artifacts, run_id, in_view, max_chars=max_chars, preferred_id=preferred_id
+    )
     design = design_block_in(payload)
     if design is None:
         raise ExperimentDesignUnreadableError(

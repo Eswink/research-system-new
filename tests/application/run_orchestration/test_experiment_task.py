@@ -88,13 +88,14 @@ def _spec_context() -> SessionSpecContext:
     )
 
 
-def _make_inner(
+def _make_inner(  # noqa: PLR0913 - 夹具：执行结果的可配置面（状态/产物/退出码）
     tmp_path: Path,
     artifacts: FakeArtifactStore,
     *,
     status: str,
     artifact_refs: tuple[str, ...],
     execution_status: ExecutionStatus | None = None,
+    exit_code: int = 0,
 ) -> ExperimentExecutor:
     workspaces = FakeWorkspaceBackend()
     workspaces.create_workspace(Workspace(id="ws-a", name="ws-a"))
@@ -110,7 +111,7 @@ def _make_inner(
         encoding="utf-8",
     )
     execution_backend = (
-        FakeExecutionBackend(status=execution_status)
+        FakeExecutionBackend(status=execution_status, exit_code=exit_code)
         if execution_status is not None
         else FakeExecutionBackend()
     )
@@ -128,6 +129,7 @@ def _make_deps(
     status: str = "SUCCEEDED",
     artifact_refs: tuple[str, ...] = ("samples.json",),
     execution_status: ExecutionStatus | None = None,
+    exit_code: int = 0,
 ) -> tuple[ExperimentTaskDeps, FakeEvidenceLedger, FakeArtifactStore]:
     ledger = FakeEvidenceLedger()
     artifacts = FakeArtifactStore()
@@ -137,6 +139,7 @@ def _make_deps(
         status=status,
         artifact_refs=artifact_refs,
         execution_status=execution_status,
+        exit_code=exit_code,
     )
     governed = GovernedExperimentExecutor(inner=inner, policy=FakePolicyEvaluator())
     deps = ExperimentTaskDeps(
@@ -204,3 +207,49 @@ def test_cancelled_experiment_does_not_admit_evidence(tmp_path: Path) -> None:
     assert result.experiment_outcome is not None
     assert result.experiment_outcome.run.state == "CANCELLED"
     assert ledger.claims() == ()
+
+
+def test_a_failed_experiment_verdict_names_the_exit_code_and_the_redacted_stderr(
+    tmp_path: Path,
+) -> None:
+    """GOAL-121 EC-04：失败判词 = 退出码 + **脱敏** stderr 尾；文档归属 = `experiment`。
+
+    脚本要能被改一版，判词就必须带模型能用的证据（退出码 + 真实报错行）；而 stderr
+    进提示词之前必须过既有 redaction（凭据形态不得随判词进模型上下文）。
+    """
+    (tmp_path / "stderr.log").write_text(
+        "Traceback (most recent call last):\n"
+        "ValueError: metric 'p' is missing\n"
+        "Authorization: Bearer sk-live-abcdefghijklmnop\n",
+        encoding="utf-8",
+    )
+    deps, _, _ = _make_deps(
+        tmp_path,
+        status="SUCCEEDED",
+        artifact_refs=(),
+        execution_status=ExecutionStatus.FAILED,
+        exit_code=2,
+    )
+    result = execute_experiment_task(deps, _task(), _contract(), _spec_context(), "trace-fail")
+    assert not result.succeeded
+    assert result.failure_category is not None
+    assert "execution failed (exit code 2)" in result.message
+    assert "ValueError: metric 'p' is missing" in result.message
+    assert "sk-live-abcdefghijklmnop" not in result.message
+    assert "***REDACTED***" in result.message
+    # GOAL-121 EC-05：判负文档归属（进 `iteration_audit.document`）。
+    assert result.document == "experiment"
+
+
+def test_a_failed_experiment_without_stderr_has_no_fake_tail(tmp_path: Path) -> None:
+    """没有 stderr.log ⇒ 判词里**不**冒出一段「stderr」空壳（不伪造证据）。"""
+    deps, _, _ = _make_deps(
+        tmp_path,
+        status="SUCCEEDED",
+        artifact_refs=(),
+        execution_status=ExecutionStatus.FAILED,
+        exit_code=1,
+    )
+    result = execute_experiment_task(deps, _task(), _contract(), _spec_context(), "trace-nostderr")
+    assert "stderr (tail" not in result.message
+    assert "execution failed (exit code 1)" in result.message

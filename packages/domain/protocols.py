@@ -203,6 +203,11 @@ class BackEdgeWhen(StrEnum):
     GATE_REJECTED = "gate_rejected"
     AUDIT_INCOMPLETE = "audit_incomplete"
     REVIEW_UNAVAILABLE = "review_unavailable"
+    #: 声明为**沙箱实验**的相执行失败（非零退出 / 超时 / 缺 `experiment_result.json`；
+    #: GOAL-20261201-121 EC-04）。**只由实验相的事实产生**：docker 的 `CONFIGURATION` /
+    #: `WORKSPACE_FAILURE` / GPU 异常与 `metrics` 校验失败**不**映射到这里（后者走
+    #: `gate_rejected`）。没有声明该 `when` 的相不会因此被回边。
+    EXPERIMENT_FAILED = "experiment_failed"
 
 
 @dataclass(frozen=True, slots=True)

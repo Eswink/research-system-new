@@ -110,24 +110,34 @@ class BackEdgeState:
         return iteration
 
 
-def classify_rejection(  # noqa: ARG001, PLR0913 - 闭集五事实 + 两个未接生产者
+def classify_rejection(
     *,
     gate_rejected: bool,
     failure_category: str | None,
     audit_incomplete: bool = False,
     review_unavailable: bool = False,
+    experiment_failed: bool = False,
 ) -> BackEdgeWhen | None:
-    """判负事实 → 闭集里的 `when`；不匹配 ⇒ `None`（走既有 fail 路径）。"""
+    """判负事实 → 闭集里的 `when`；不匹配 ⇒ `None`（走既有 fail 路径）。
+
+    `experiment_failed`（GOAL-20261201-121 EC-04）是**声明事实**（本相声明了沙箱实验）
+    **且** 类别是 `EXECUTION_FAILURE` 时才成立的组合：只有「实验执行失败」这一类
+    能把脚本交回上游改一版。docker 的 `CONFIGURATION` / `WORKSPACE_FAILURE` / GPU
+    异常与 `metrics` 校验失败（`VALIDATION_FAILURE`，走 `gate_rejected`）**不**映射
+    到这里 —— 否则回边会把「环境坏了」当成「脚本写错了」而白跑一轮。
+    """
     if audit_incomplete:
         return BackEdgeWhen.AUDIT_INCOMPLETE
     if review_unavailable:
         return BackEdgeWhen.REVIEW_UNAVAILABLE
+    if experiment_failed and failure_category == FailureCategory.EXECUTION_FAILURE.value:
+        return BackEdgeWhen.EXPERIMENT_FAILED
     if gate_rejected or failure_category == FailureCategory.VALIDATION_FAILURE.value:
         return BackEdgeWhen.GATE_REJECTED
     return None
 
 
-def rejection_for(  # noqa: PLR0913 - 判定输入即契约（相/任务/判词/两类事实/文档）
+def rejection_for(  # noqa: PLR0913 - 判定输入即契约（相/任务/判词/三类事实/文档）
     state: BackEdgeState | None,
     *,
     run_id: str,
@@ -137,11 +147,16 @@ def rejection_for(  # noqa: PLR0913 - 判定输入即契约（相/任务/判词/
     gate_rejected: bool = False,
     failure_category: str | None = None,
     document: str | None = None,
+    experiment_failed: bool = False,
 ) -> PhaseRejection | None:
     """可回边 ⇒ `PhaseRejection`；不可（无声明 / 空正文 / 超限）⇒ `None`。"""
     if state is None or not state.declarations.get(phase_id) or not verdict_text.strip():
         return None
-    when = classify_rejection(gate_rejected=gate_rejected, failure_category=failure_category)
+    when = classify_rejection(
+        gate_rejected=gate_rejected,
+        failure_category=failure_category,
+        experiment_failed=experiment_failed,
+    )
     if when is None or not state.can_reenter(phase_id, when):
         return None
     entry = state.entries.get(phase_id, 1)
