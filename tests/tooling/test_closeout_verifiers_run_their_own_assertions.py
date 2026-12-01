@@ -36,9 +36,7 @@ _TOOLS = _ROOT / "tools"
 _TOOLBOX = _TOOLS / "closeout_recheck_tools.py"
 
 #: 收口验证器的**全量清单**（逐条写死；新增必须显式登记 —— 与 `IN_SCOPE` 同一纪律）。
-#: **世代边界**：GOAL-031 起用「外部断言集」形态（`ASSERTIONS` + `_load_assertions()`）；
-#: GOAL-015/023…030 属**更早的一代**（断言内联、无断言集文件）⇒「声明 == 实载」对它们
-#: **不适用**（无声明面可对拍），它们由 `LEGACY_INLINE` 逐条登记（形态不同，不是遗漏）。
+#: **世代边界**：GOAL-031 起用外部断言集形态；GOAL-015/023…030 断言内联 ⇒ 由 `LEGACY_INLINE` 登记。
 _VERIFIERS: tuple[str, ...] = (
     "tools/verify_goal031_closeout.py",
     "tools/verify_goal032_closeout.py",
@@ -170,6 +168,7 @@ _VERIFIERS: tuple[str, ...] = (
     "tools/verify_goal116_closeout.py",
     "tools/verify_goal117_closeout.py",
     "tools/verify_goal118_closeout.py",
+    "tools/verify_goal119_closeout.py",
 )
 #: 断言**内联**的旧一代验证器（逐条登记 + 理由非空；与 `_VERIFIERS` 的分区判据同形）。
 LEGACY_INLINE: tuple[tuple[str, str], ...] = (
