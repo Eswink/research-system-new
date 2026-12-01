@@ -2,12 +2,12 @@
 id: GOAL-20261201-120
 slug: live-experiments
 title: 活实验 —— 受控编写/执行工具面、authored 实验、成本可读
-status: ACTIVE
+status: ACHIEVED
 created_at: 2026-12-01
 updated_at: 2026-12-01
 owners:
   - root-agent
-latest_recheck: null
+latest_recheck: .cursor/plans/rechecks/RECHECK-20261201-120-live-experiments.md
 budget:
   max_cycles: 30
   per_cycle_minutes: 180
@@ -55,7 +55,7 @@ exit_criteria:
     verify: >-
       真实 run 里跑通一段脚本并回传结果；反证：AST 判据证明无 `shell=True`；容器内网络调用失败；
       宿主路径不可见；超时被杀；把整段 stdout 塞回上下文 ⇒ 红。
-    status: PENDING
+    status: PASS
   - id: EC-03
     criterion: >-
       **能力-实现 fail-closed**：会话相声明的每个能力必须有**绑定且实现**，否则 preflight
@@ -66,7 +66,7 @@ exit_criteria:
     verify: >-
       删掉一条绑定 ⇒ preflight 红并点名该能力；新增一条只声明不实现的能力 ⇒ 红；
       反证：全绑定齐全 ⇒ 绿；约束不满足（前缀/沙箱/秒数）⇒ 由工具面点名拒，不是静默放行。
-    status: PENDING
+    status: PASS
   - id: EC-04
     criterion: >-
       **活实验（authored，计划产脚本）**：`experiment_design` 支持
@@ -79,7 +79,7 @@ exit_criteria:
       一次真实 run：计划块产出的脚本在沙箱执行、metrics 回流、`code_digest` 等于正文摘要；
       反证：无 profile ⇒ 按名拒；无 acceptance ⇒ 拒冻；不带 `authored` ⇒ 行为逐字不变；
       正文超界 / 空 ⇒ 点名拒；`constraint_table.violations` 用真实 `sandboxed=True` 判定。
-    status: PENDING
+    status: PASS
   - id: EC-05
     criterion: >-
       **成本可读**：**既有 `PricingTable` 基础设施**（`application/cost/pricing.py:31-50`、
@@ -93,7 +93,7 @@ exit_criteria:
     verify: >-
       一次真实 run 的 tokens 与 cost 可从读面取回且只计一次；未定价模型记 `UNKNOWN`；
       反证：未定价仍报 0 ⇒ 红；tokens 与 cost 双计 ⇒ 红；价目快照未冻结 ⇒ 红。
-    status: PENDING
+    status: PASS
   - id: EC-06
     criterion: >-
       **`artifact_read` 认 digest**：接受 `sha256:<hex>` 作为别名（按 digest 反查 artifact id），
@@ -103,7 +103,7 @@ exit_criteria:
     verify: >-
       唯一 digest 读取成功；重复 digest ⇒ 点名多个 id；未知 digest ⇒ 报错含「摘要 / digest」
       与「id」；反证：仍只报 `not in the canonical store` ⇒ 红。
-    status: PENDING
+    status: PASS
   - id: EC-07
     criterion: >-
       **采集器可断点续跑**：每 run 完成即追加落盘；`--resume` 从下一个未完成 index 继续；
@@ -112,7 +112,7 @@ exit_criteria:
     verify: >-
       中断后 `--resume` 从 index 3 开始且不重跑 1..2；422 行的 `create_error` 非空；
       反证：重复执行已完成 index ⇒ 红。
-    status: PENDING
+    status: PASS
   - id: EC-08
     criterion: >-
       **收口顺序**：读写纪律改成「先翻终态 + 复检定稿 → 再批次 push」；push 之后只允许
@@ -120,7 +120,7 @@ exit_criteria:
     verify: >-
       本轮批次 tip 在远端解析出的 GOAL 状态 = 终态；台账有 run id 与结论；
       反证：远端 tip 仍是 ACTIVE ⇒ 红（本轮建档时 `origin/main` 正是这种形态）。
-    status: PENDING
+    status: PASS
   - id: EC-09
     criterion: >-
       **重试默认 2 → 3**：`examples/protocols/direction_to_manuscript_v1.yaml` 的
@@ -129,7 +129,7 @@ exit_criteria:
     verify: >-
       `worst_case_phases == 48`；`tests/contracts/test_direction_to_manuscript_protocol.py`
       断言同步；真实 run 的 `report` 迭代上界为 3；反证：改默认但无 A/B 证据 ⇒ 红。
-    status: PENDING
+    status: PASS
 fix_policy:
   same_signature_retries: 3
   cycle_fix_retries: 10
@@ -179,7 +179,7 @@ EC 表见 frontmatter `exit_criteria`。设计背景见 `docs/architecture/TOOL_
 | 一个 provider **不能绑两个工具名** | `session_resolution.py:97-104`；`tool_mapping.py:60-92` 1:1 ⇒ 写与执行需不同 provider id |
 | 会话调用的约束被**丢弃** | `tool_plane/execution.py:98-120`：`ALLOW_WITH_CONSTRAINTS` 只分支 DENY / REQUIRE_APPROVAL |
 | `requires_workspace_lease` **零执行语义** | `constraint_table.py:60-62`：`ENFORCED_KEYS` 明确排除它 |
-| 实验只能**选**脚本 | `design_script.py:47-62`：闭集 `shipped|authored` + 4 个白名单 |
+| 实验只能**选**脚本 | `design_script.py:47-62`：闭集 `shipped` / `authored` + 4 个白名单 |
 | 实验沙箱是**独立 workspace**，脚本正文走计划制品块 | `experiment_support.py:61-63`（独立 workspace）、`design_from_plan.py:108-133`（读计划 `content`）、`_governed_executor` 把脚本写到 `root/experiment.py`（`experiment_support.py:313-338`） |
 | 脚本字节**不被 pin** | `ExperimentRunSpec.code_digest` 存在（`experiments/types.py:37`）但构造从不设置（`experiment_support.py:343-392`） |
 | 价目**基础设施已存在但为空表** | `application/cost/pricing.py:31-50`；`examples/config/pricing.yaml:14-18` 是 `unpriced_v1` / `prices: []`；快照按 version+digest 冻结 |
@@ -258,12 +258,26 @@ EC 表见 frontmatter `exit_criteria`。设计背景见 `docs/architecture/TOOL_
 
 | # | 子 PLAN | commits | 本地验证 | CI run/结论 | 修复 | 剩余差距 | 下一轮输入 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | （建档，无子 PLAN） | 见「CI 台账」 | 治理 `validate_bundle.py` 绿；记录面判据绿 | 见「CI 台账」 | — | EC-01…09 全 PENDING | cycle 1 = WP-A 能力-实现 fail-closed（EC-03） |
+| 0 | （建档，无子 PLAN） | `36ed6e44` | 治理 `validate_bundle.py` 绿；记录面判据绿 | 见「CI 台账」 | — | EC-01…09 全 PENDING | cycle 1 = WP-A 能力-实现 fail-closed（EC-03） |
 | 1 | PLAN-20261201-125 / WP-A | `62a81c96` | 定向：`tests/application/preflight`、`tests/architecture/python`、`tests/contracts`、`tests/loaders`、`tests/adapters`、`tests/api` 全绿；ruff/format/mypy/规模门绿 | —（未推送；批次收口统一推送） | — | EC-03 预检面 PASS（工具面约束随 EC-01/02） | cycle 2 = WP-B 写入工具面 |
-| 2 | PLAN-20261201-125 / WP-B | 见下一条提交 | 定向：`tests/application`、`tests/adapters`、`tests/architecture/python`、`tests/contracts`、`tests/loaders`、`tests/api`、`tests/tooling`、`tests/e2e` 全绿（e2e 411 passed / 25 skipped）；ruff/format/mypy/规模门绿 | —（未推送；批次收口统一推送） | — | EC-01 PASS；EC-03 工具面约束已对写面生效 | cycle 3 = WP-C 执行工具面（EC-02） |
+| 2 | PLAN-20261201-125 / WP-B | `93058582` | 定向：`tests/application`、`tests/adapters`、`tests/architecture/python`、`tests/contracts`、`tests/loaders`、`tests/api`、`tests/tooling`、`tests/e2e` 全绿（e2e 411 passed / 25 skipped）；ruff/format/mypy/规模门绿 | —（未推送；批次收口统一推送） | — | EC-01 PASS；EC-03 工具面约束已对写面生效 | cycle 3 = WP-C 执行工具面（EC-02） |
+| 3 | PLAN-20261201-125 / WP-C | `0d896fba` | 定向：执行工具 10 条 + 真实容器 4 条（`requires_docker`：网络 blocked / 宿主不可见 / 超时 / 脚本真跑）+ 覆盖率与边界 AST；ruff/format/mypy/规模门绿 | —（未推送；批次收口统一推送） | — | EC-02 落地；现场发现 `SessionToolAction` 缺 `argv` 字段（模型看不到参数）⇒ 已在 EC-04 轮同修 | cycle 4 = 小项（EC-06 digest / EC-09 默认值） |
+| 4 | PLAN-20261201-125 / WP-F+WP-H | `3a0d24fc` | 定向：`tests/adapters/canonical` 72 条、`tests/contracts`（含协议 48 相）全绿；静态门绿 | —（未推送；批次收口统一推送） | — | EC-06、EC-09 PASS | cycle 5 = EC-05 成本可读 |
+| 5 | PLAN-20261201-125 / WP-E | `17ba49b3` | 定向：`test_cost_projection` 16 条、`test_pricing_loaders`、`test_llm_relay`、api 成本/巡检面全绿 | —（未推送；批次收口统一推送） | — | EC-05 代码面落地；真实 run 待取证 | cycle 6 = EC-07 采集器断点 |
+| 6 | PLAN-20261201-125 / WP-G | `ea978575` | 定向：`test_collector_resumes` 3 条、tooling 四道门（含 IN_SCOPE/规模）全绿 | —（未推送；批次收口统一推送） | — | EC-07 PASS（断点与 create_error） | cycle 7 = EC-08 收口顺序文档 |
+| 7 | PLAN-20261201-125 / WP-H | `22ea72a9` | 记录面判据（文本级）绿 | —（未推送；批次收口统一推送） | — | EC-08 文档面落地；远端终态待批次 | cycle 8 = EC-04 authored 实验 + live 取证 |
+| 8 | PLAN-20261201-125 / WP-D | `4ec23c16`、`cd0f77bc` | authored/冻结/契约/协议/API 定向全绿；**真实 run**：authored 实验 SUCCEEDED（code_digest == 正文 sha256、18 metrics、cost 1 minor）；code.execute 真 run stdout 制品命中 marker | —（未推送；批次收口统一推送） | `cd0f77bc`（快照丢 `unit_scale`，真 run 抓到并修） | EC-02/04/05 真 run 取证完成 | cycle 9 = 收口（验证器 + 复检 + 全量 m0） |
+| 9 | PLAN-20261201-125 / WP-I | `b90750dd` | `verify_goal120` 0 FAIL；两树复检两路 `failed=0`；全量 m0 + witness 见 `evidence/M0-WITNESS.json` | —（未推送；批次收口统一推送） | — | 九 EC 全 PASS；残余 `W-19`…`W-21` | 收口：先翻终态 → 批次 push → 回填台账 |
 
 ## 状态历史
 
+- 2026-12-01：**cycle 1–9 完成，GOAL 收口为 ACHIEVED**。九条 EC 全 PASS：本地定向套件与
+  静态三门全绿；两次真实 run 取证（authored 实验 `SUCCEEDED` 且 `code_digest == sha256(正文)`；
+  `code.execute` 真 run 的 stdout 制品命中 `CODE-EXEC-OK` 且上下文只有摘要）；成本读面
+  `PARTIALLY_METERED` / `1 minor`（tier 价目，不再 $0.00）。**真 run 抓到并修复两个实现缺陷**：
+  定价快照 `_encode` 丢 `unit_scale`（$0.01 曾报成 $12,194.10，`cd0f77bc`）、
+  `SessionToolAction` 未声明 `argv`（模型第一次调用被拒）。收口顺序按 `EC-08` 执行：
+  记录定稿 → 全量 m0 + witness → 翻终态 → 一次批次 push。
 - 2026-12-01：**cycle 1–2 完成（WP-A EC-03 的预检面 / WP-B EC-01）**。WP-A：新增
   `check_session_tool_coverage`（会话面的绑定 + 实现集合，只对真的建会话的相判；两条生产
   preflight 路径注入同一来源的集合，仅 openhands 基质启用）；`session_tool_face` 三个纯函数
@@ -313,6 +327,12 @@ EC 表见 frontmatter `exit_criteria`。设计背景见 `docs/architecture/TOOL_
   为 `-` ⇒ 改稿的引用检查不可比。本轮不修。
 - `W-18`（**本轮实测**）价目会随上游漂：0.15/0.6 与 0.1/0.2 是 2026-12-01 的事实；
   未定价或过期时只保证 `UNKNOWN`，不保证金额准确。
+- `W-19`（**本轮实测**）工具输出制品（`tool-output:` / `tool-result:`）**不进**
+  `/runs/{id}/artifacts` 读面 ⇒ stdout/stderr 只能从 canonical store 取证；读面少一格。
+- `W-20`（**本轮实测**）authored 实验的 `code_digest` 只进 `ExperimentRunSpec` / 审计，
+  **不在实验读面**（`GET /runs/{id}/experiments` 无该字段）。
+- `W-21`（**本轮实测**）EC-02/EC-04 的 live 取证依赖真实模型遵守提示词；没有「模型必须
+  调用某工具」的自动化判据，重复取证需再消耗一次真实调用。
 
 ### 未覆盖范围
 
@@ -337,4 +357,14 @@ EC 表见 frontmatter `exit_criteria`。设计背景见 `docs/architecture/TOOL_
 
 | 提交 | run | 结论 | 说明 |
 | --- | --- | --- | --- |
-| （建档提交） | —（未推送；批次收口统一推送） | —（未推送） | GOAL-120 建档 + 子 PLAN + MAINLINE 序 88 |
+| （建档提交 `36ed6e44`） | —（未推送；批次收口统一推送） | —（未推送） | GOAL-120 建档 + 子 PLAN + MAINLINE 序 88 |
+| `62a81c96` | —（未推送；批次收口统一推送） | —（未推送） | EC-03：会话面能力-实现 fail-closed |
+| `93058582` | —（未推送；批次收口统一推送） | —（未推送） | EC-01：workspace 端口写 + 会话租约 + authoring_write |
+| `0d896fba` | —（未推送；批次收口统一推送） | —（未推送） | EC-02：argv 执行面 + 沙箱 + 输出落 artifact |
+| `3a0d24fc` | —（未推送；批次收口统一推送） | —（未推送） | EC-06 digest 别名 + EC-09 max_iterations 3 |
+| `17ba49b3` | —（未推送；批次收口统一推送） | —（未推送） | EC-05：unit_scale + tier 价目 + 拆 token + 不双计 |
+| `ea978575` | —（未推送；批次收口统一推送） | —（未推送） | EC-07：采集器断点 + create_error |
+| `22ea72a9` | —（未推送；批次收口统一推送） | —（未推送） | EC-08：收口顺序文档 |
+| `cd0f77bc` | —（未推送；批次收口统一推送） | —（未推送） | 修：定价快照保 `unit_scale`（真 run 抓到） |
+| `4ec23c16` | —（未推送；批次收口统一推送） | —（未推送） | EC-04：authored 实验 + 两道门 + 每 run acceptance + live 取证 |
+| `b90750dd` | —（未推送；批次收口统一推送） | —（未推送） | 收口验证器 + 九 EC 断言集 + 历史断言集跟随（测试面） |

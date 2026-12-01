@@ -147,5 +147,8 @@
     ]
   },
   "failure_messages": [],
-  "elapsed_seconds": 124.3
+  "elapsed_seconds": 124.3,
+  "authored_script_sha256": "sha256:fa7a569d4cbf90863a68039be70c901dc4f85ff55903ee6e40a8e50782af4985",
+  "authored_script_bytes": 8480,
+  "experiment_code_digest_matches_script": true
 }

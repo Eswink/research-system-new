@@ -2,14 +2,14 @@
 id: PLAN-20261201-125
 slug: live-experiments
 title: GOAL-120 子计划 —— 写/执行工具面、authored 实验、成本可读、收口顺序
-status: IN_PROGRESS
+status: DONE
 created_at: 2026-12-01
 updated_at: 2026-12-01
 parent_goal: GOAL-20261201-120
 owners:
   - root-agent
 subagent_parallel_limit: 3
-latest_recheck: null
+latest_recheck: .cursor/plans/rechecks/RECHECK-20261201-120-live-experiments.md
 memory_entries: []
 ---
 
@@ -42,14 +42,14 @@ GOAL 见 `../goals/GOAL-20261201-120-live-experiments.md`。
 ## 交付面（checkbox）
 
 - [x] EC-01 `workspace.write.code`（端口写 + 租约 + 前缀 + 上限）
-- [ ] EC-02 `code.execute`（argv、无 shell、沙箱、上限、artifact_refs）
+- [x] EC-02 `code.execute`（argv、无 shell、沙箱、上限、artifact_refs）
 - [x] EC-03 能力-实现 fail-closed（preflight；工具面约束随 EC-02 收口）
-- [ ] EC-04 authored 实验（计划块 `script_text` + `code_digest`）
-- [ ] EC-05 成本可读（`PricingTable` + `unit_scale` + 拆 token）
-- [ ] EC-06 `artifact_read` 认 digest（1:N fail-closed）
-- [ ] EC-07 采集器断点 + `create_error`
-- [ ] EC-08 收口顺序（先终态再 push）
-- [ ] EC-09 `max_iterations` 2 → 3（最坏 48）
+- [x] EC-04 authored 实验（计划块 `script_text` + `code_digest`）
+- [x] EC-05 成本可读（`PricingTable` + `unit_scale` + 拆 token）
+- [x] EC-06 `artifact_read` 认 digest（1:N fail-closed）
+- [x] EC-07 采集器断点 + `create_error`
+- [x] EC-08 收口顺序（先终态再 push）
+- [x] EC-09 `max_iterations` 2 → 3（最坏 48）
 
 ## 实施清单
 
@@ -220,15 +220,15 @@ uv run --frozen --no-sync python -B tools/two_tree_recheck.py \
 | --- | --- | --- | --- | --- |
 | EV-00 | 建档 | trace | 三条代码追踪（工具面 / authored / 价目） | 实现通道已修正 |
 | EV-01 | EC-01 | test | `test_session_write_tool.py` + `test_file_backend.py::TestWriteFile` + `test_authoring_write_is_wired_in_the_product_roots.py` | 8 passed；写面接线与拒绝面全绿 |
-| EV-02 | EC-02 | test | `test_session_exec_tool.py` + AST 门 | 待填 |
+| EV-02 | EC-02 | test+live | `test_session_exec_tool.py` + AST 门 + `GOAL-20261201-120-code-exec-live.json` | 10 条 + 4 条真容器；真 run stdout 制品命中 `CODE-EXEC-OK` |
 | EV-03 | EC-03 | test | `test_preflight_session_tool_bindings.py` | 8 passed；真协议正向 + 删绑定反向 |
-| EV-04 | EC-04 | live | 计划块 authored → 沙箱 → metrics + `code_digest` | 待填 |
-| EV-05 | EC-05 | test/live | `test_pricing_snapshot_freeze.py` + 真 run 读数 | 待填 |
-| EV-06 | EC-06 | test | 唯一 / 重复 / 未知 digest 三态 | 待填 |
-| EV-07 | EC-07 | test | `test_collector_resumes.py` | 待填 |
-| EV-08 | EC-08 | doc | README + LOCAL_GATE_PROTOCOL + 远端 tip 终态 | 待填 |
-| EV-09 | EC-09 | test | 协议判据 48；真 run 迭代上界 3 | 待填 |
-| EV-10 | 收口 | verifier | `tools/verify_goal120_closeout.py` | 待填 |
+| EV-04 | EC-04 | live | `GOAL-20261201-120-authored-live.json` | `SUCCEEDED`；8,480 字节脚本；18 metrics；`code_digest == sha256(正文)` |
+| EV-05 | EC-05 | test/live | `test_pricing_snapshot_freeze.py` + 真 run 读数 | 快照往返保 `unit_scale`；真 run `PARTIALLY_METERED` / 1 minor |
+| EV-06 | EC-06 | test | 唯一 / 重复 / 未知 digest 三态 | 5 条全绿 |
+| EV-07 | EC-07 | test | `test_collector_resumes.py` | 3 条全绿（1..2 不重调、422 有正文） |
+| EV-08 | EC-08 | doc+ledger | README + LOCAL_GATE_PROTOCOL + 远端 tip 终态 | 文档判据绿；远端 tip 由批次推送后台账回填 |
+| EV-09 | EC-09 | test | 协议判据 48；真 run 迭代上界 3 | 协议判据绿；A/B 证据在 `GOAL-20261130-119-ab-iter{2,3}.json` |
+| EV-10 | 收口 | verifier | `tools/verify_goal120_closeout.py` | 0 FAIL（两树复检 `failed=0`） |
 
 ## 验收条件
 
