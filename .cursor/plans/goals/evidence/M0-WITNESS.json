@@ -1920,7 +1920,7 @@
       },
       {
         "path": ".cursor/plans/goals/GOAL-20261201-120-live-experiments.md",
-        "sha256": "c5ae94bcd03d5be814425e76b1b7707d0f28afa2"
+        "sha256": "5c2b28b6dcb25cefcc2e4ec192eeda2c3e238ba9"
       },
       {
         "path": ".cursor/plans/goals/MAINLINE.md",
@@ -4760,7 +4760,7 @@
       },
       {
         "path": ".cursor/plans/rechecks/RECHECK-20261201-120-live-experiments.md",
-        "sha256": "71727bdc7953beb9bef114bb776c1f84372ad297"
+        "sha256": "546cfe4b6ed5de72bd485746d40e8498145d76b6"
       },
       {
         "path": ".cursor/plans/research_console_全站重建_9c821507.plan.md",
@@ -6260,7 +6260,7 @@
       },
       {
         "path": ".cursor/plans/tasks/PLAN-20261201-125-live-experiments.md",
-        "sha256": "9eed4357ac6dbba922d820c2b23985c9edcf2b97"
+        "sha256": "1c627299682dbef211bf6fd40aff41aecf9da0ab"
       },
       {
         "path": ".cursor/plans/控制台高保真重建_9be64bbc.plan.md",
@@ -21407,7 +21407,7 @@
         "sha256": "73d257d05a4ece925392ad6652f96bcbe0ed9152"
       }
     ],
-    "head": "6cdf3f15453952ae0f9fe8ddd49cb335aa3b8861"
+    "head": "ed714a2ad0fd53850aace6045fd772d3608bee42"
   },
   "fingerprint_before": {
     "files": [
@@ -23329,7 +23329,7 @@
       },
       {
         "path": ".cursor/plans/goals/GOAL-20261201-120-live-experiments.md",
-        "sha256": "c5ae94bcd03d5be814425e76b1b7707d0f28afa2"
+        "sha256": "5c2b28b6dcb25cefcc2e4ec192eeda2c3e238ba9"
       },
       {
         "path": ".cursor/plans/goals/MAINLINE.md",
@@ -26169,7 +26169,7 @@
       },
       {
         "path": ".cursor/plans/rechecks/RECHECK-20261201-120-live-experiments.md",
-        "sha256": "71727bdc7953beb9bef114bb776c1f84372ad297"
+        "sha256": "546cfe4b6ed5de72bd485746d40e8498145d76b6"
       },
       {
         "path": ".cursor/plans/research_console_全站重建_9c821507.plan.md",
@@ -27669,7 +27669,7 @@
       },
       {
         "path": ".cursor/plans/tasks/PLAN-20261201-125-live-experiments.md",
-        "sha256": "9eed4357ac6dbba922d820c2b23985c9edcf2b97"
+        "sha256": "1c627299682dbef211bf6fd40aff41aecf9da0ab"
       },
       {
         "path": ".cursor/plans/控制台高保真重建_9be64bbc.plan.md",
@@ -42816,11 +42816,11 @@
         "sha256": "73d257d05a4ece925392ad6652f96bcbe0ed9152"
       }
     ],
-    "head": "6cdf3f15453952ae0f9fe8ddd49cb335aa3b8861"
+    "head": "ed714a2ad0fd53850aace6045fd772d3608bee42"
   },
   "green": true,
   "note": "见证绑定的是**跑门那一刻**的树。之后任何受判文件改动都会让 tests/tooling/test_m0_witness_matches_the_tree.py 判红（除非重跑本入口）。",
-  "ran_at_head": "6cdf3f15453952ae0f9fe8ddd49cb335aa3b8861",
+  "ran_at_head": "ed714a2ad0fd53850aace6045fd772d3608bee42",
   "terminal_line": "PASS: profile=m0; 23 deterministic checks",
   "tree_changed_during_the_run": false
 }

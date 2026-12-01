@@ -259,18 +259,21 @@ EC 表见 frontmatter `exit_criteria`。设计背景见 `docs/architecture/TOOL_
 | # | 子 PLAN | commits | 本地验证 | CI run/结论 | 修复 | 剩余差距 | 下一轮输入 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | （建档，无子 PLAN） | `36ed6e44` | 治理 `validate_bundle.py` 绿；记录面判据绿 | 见「CI 台账」 | — | EC-01…09 全 PENDING | cycle 1 = WP-A 能力-实现 fail-closed（EC-03） |
-| 1 | PLAN-20261201-125 / WP-A | `62a81c96` | 定向：`tests/application/preflight`、`tests/architecture/python`、`tests/contracts`、`tests/loaders`、`tests/adapters`、`tests/api` 全绿；ruff/format/mypy/规模门绿 | —（未推送；批次收口统一推送） | — | EC-03 预检面 PASS（工具面约束随 EC-01/02） | cycle 2 = WP-B 写入工具面 |
-| 2 | PLAN-20261201-125 / WP-B | `93058582` | 定向：`tests/application`、`tests/adapters`、`tests/architecture/python`、`tests/contracts`、`tests/loaders`、`tests/api`、`tests/tooling`、`tests/e2e` 全绿（e2e 411 passed / 25 skipped）；ruff/format/mypy/规模门绿 | —（未推送；批次收口统一推送） | — | EC-01 PASS；EC-03 工具面约束已对写面生效 | cycle 3 = WP-C 执行工具面（EC-02） |
-| 3 | PLAN-20261201-125 / WP-C | `0d896fba` | 定向：执行工具 10 条 + 真实容器 4 条（`requires_docker`：网络 blocked / 宿主不可见 / 超时 / 脚本真跑）+ 覆盖率与边界 AST；ruff/format/mypy/规模门绿 | —（未推送；批次收口统一推送） | — | EC-02 落地；现场发现 `SessionToolAction` 缺 `argv` 字段（模型看不到参数）⇒ 已在 EC-04 轮同修 | cycle 4 = 小项（EC-06 digest / EC-09 默认值） |
-| 4 | PLAN-20261201-125 / WP-F+WP-H | `3a0d24fc` | 定向：`tests/adapters/canonical` 72 条、`tests/contracts`（含协议 48 相）全绿；静态门绿 | —（未推送；批次收口统一推送） | — | EC-06、EC-09 PASS | cycle 5 = EC-05 成本可读 |
-| 5 | PLAN-20261201-125 / WP-E | `17ba49b3` | 定向：`test_cost_projection` 16 条、`test_pricing_loaders`、`test_llm_relay`、api 成本/巡检面全绿 | —（未推送；批次收口统一推送） | — | EC-05 代码面落地；真实 run 待取证 | cycle 6 = EC-07 采集器断点 |
-| 6 | PLAN-20261201-125 / WP-G | `ea978575` | 定向：`test_collector_resumes` 3 条、tooling 四道门（含 IN_SCOPE/规模）全绿 | —（未推送；批次收口统一推送） | — | EC-07 PASS（断点与 create_error） | cycle 7 = EC-08 收口顺序文档 |
-| 7 | PLAN-20261201-125 / WP-H | `22ea72a9` | 记录面判据（文本级）绿 | —（未推送；批次收口统一推送） | — | EC-08 文档面落地；远端终态待批次 | cycle 8 = EC-04 authored 实验 + live 取证 |
-| 8 | PLAN-20261201-125 / WP-D | `4ec23c16`、`cd0f77bc` | authored/冻结/契约/协议/API 定向全绿；**真实 run**：authored 实验 SUCCEEDED（code_digest == 正文 sha256、18 metrics、cost 1 minor）；code.execute 真 run stdout 制品命中 marker | —（未推送；批次收口统一推送） | `cd0f77bc`（快照丢 `unit_scale`，真 run 抓到并修） | EC-02/04/05 真 run 取证完成 | cycle 9 = 收口（验证器 + 复检 + 全量 m0） |
-| 9 | PLAN-20261201-125 / WP-I | `b90750dd` | `verify_goal120` 0 FAIL；两树复检两路 `failed=0`；首次全量 m0 **5 项红**（见 cycle 10） | —（未推送；批次收口统一推送） | — | 九 EC 全 PASS；残余 `W-19`…`W-21` | cycle 10 = 修 5 项门红后复封 |
-| 10 | PLAN-20261201-125 / WP-I（收口门修复） | `2db8c298`、`2b3f7865` | 定向：preflight 绑定 / m2 审计 / 隐私普查 / 采集器 / tooling 门 ⇒ **106 passed**；`ruff check`（产品五根）、`ruff format --check`、`mypy`（1532 源文件）全绿 | —（未推送；批次收口统一推送） | 5 项红逐条修（见提交正文；无判据放宽） | 全量 m0 的 5 项红清零；收口复封待跑 | 全量 m0 + witness → 批次 push |
+| 1 | PLAN-20261201-125 / WP-A | `62a81c96` | 定向：`tests/application/preflight`、`tests/architecture/python`、`tests/contracts`、`tests/loaders`、`tests/adapters`、`tests/api` 全绿；ruff/format/mypy/规模门绿 | [46633595209](https://github.com/Eswink/research-system-new/actions/runs/46633595209)（covered_by: `ed714a2ad0fd53850aace6045fd772d3608bee42`）**八 job 全 `success`** | — | EC-03 预检面 PASS（工具面约束随 EC-01/02） | cycle 2 = WP-B 写入工具面 |
+| 2 | PLAN-20261201-125 / WP-B | `93058582` | 定向：`tests/application`、`tests/adapters`、`tests/architecture/python`、`tests/contracts`、`tests/loaders`、`tests/api`、`tests/tooling`、`tests/e2e` 全绿（e2e 411 passed / 25 skipped）；ruff/format/mypy/规模门绿 | [46633595209](https://github.com/Eswink/research-system-new/actions/runs/46633595209)（covered_by: `ed714a2ad0fd53850aace6045fd772d3608bee42`）**八 job 全 `success`** | — | EC-01 PASS；EC-03 工具面约束已对写面生效 | cycle 3 = WP-C 执行工具面（EC-02） |
+| 3 | PLAN-20261201-125 / WP-C | `0d896fba` | 定向：执行工具 10 条 + 真实容器 4 条（`requires_docker`：网络 blocked / 宿主不可见 / 超时 / 脚本真跑）+ 覆盖率与边界 AST；ruff/format/mypy/规模门绿 | [46633595209](https://github.com/Eswink/research-system-new/actions/runs/46633595209)（covered_by: `ed714a2ad0fd53850aace6045fd772d3608bee42`）**八 job 全 `success`** | — | EC-02 落地；现场发现 `SessionToolAction` 缺 `argv` 字段（模型看不到参数）⇒ 已在 EC-04 轮同修 | cycle 4 = 小项（EC-06 digest / EC-09 默认值） |
+| 4 | PLAN-20261201-125 / WP-F+WP-H | `3a0d24fc` | 定向：`tests/adapters/canonical` 72 条、`tests/contracts`（含协议 48 相）全绿；静态门绿 | [46633595209](https://github.com/Eswink/research-system-new/actions/runs/46633595209)（covered_by: `ed714a2ad0fd53850aace6045fd772d3608bee42`）**八 job 全 `success`** | — | EC-06、EC-09 PASS | cycle 5 = EC-05 成本可读 |
+| 5 | PLAN-20261201-125 / WP-E | `17ba49b3` | 定向：`test_cost_projection` 16 条、`test_pricing_loaders`、`test_llm_relay`、api 成本/巡检面全绿 | [46633595209](https://github.com/Eswink/research-system-new/actions/runs/46633595209)（covered_by: `ed714a2ad0fd53850aace6045fd772d3608bee42`）**八 job 全 `success`** | — | EC-05 代码面落地；真实 run 待取证 | cycle 6 = EC-07 采集器断点 |
+| 6 | PLAN-20261201-125 / WP-G | `ea978575` | 定向：`test_collector_resumes` 3 条、tooling 四道门（含 IN_SCOPE/规模）全绿 | [46633595209](https://github.com/Eswink/research-system-new/actions/runs/46633595209)（covered_by: `ed714a2ad0fd53850aace6045fd772d3608bee42`）**八 job 全 `success`** | — | EC-07 PASS（断点与 create_error） | cycle 7 = EC-08 收口顺序文档 |
+| 7 | PLAN-20261201-125 / WP-H | `22ea72a9` | 记录面判据（文本级）绿 | [46633595209](https://github.com/Eswink/research-system-new/actions/runs/46633595209)（covered_by: `ed714a2ad0fd53850aace6045fd772d3608bee42`）**八 job 全 `success`** | — | EC-08 文档面落地；远端终态待批次 | cycle 8 = EC-04 authored 实验 + live 取证 |
+| 8 | PLAN-20261201-125 / WP-D | `4ec23c16`、`cd0f77bc` | authored/冻结/契约/协议/API 定向全绿；**真实 run**：authored 实验 SUCCEEDED（code_digest == 正文 sha256、18 metrics、cost 1 minor）；code.execute 真 run stdout 制品命中 marker | [46633595209](https://github.com/Eswink/research-system-new/actions/runs/46633595209)（covered_by: `ed714a2ad0fd53850aace6045fd772d3608bee42`）**八 job 全 `success`** | `cd0f77bc`（快照丢 `unit_scale`，真 run 抓到并修） | EC-02/04/05 真 run 取证完成 | cycle 9 = 收口（验证器 + 复检 + 全量 m0） |
+| 9 | PLAN-20261201-125 / WP-I | `b90750dd` | `verify_goal120` 0 FAIL；两树复检两路 `failed=0`；首次全量 m0 **5 项红**（见 cycle 10） | [46633595209](https://github.com/Eswink/research-system-new/actions/runs/46633595209)（covered_by: `ed714a2ad0fd53850aace6045fd772d3608bee42`）**八 job 全 `success`** | — | 九 EC 全 PASS；残余 `W-19`…`W-21` | cycle 10 = 修 5 项门红后复封 |
+| 10 | PLAN-20261201-125 / WP-I（收口门修复） | `2db8c298`、`2b3f7865` | 定向：preflight 绑定 / m2 审计 / 隐私普查 / 采集器 / tooling 门 ⇒ **106 passed**；`ruff check`（产品五根）、`ruff format --check`、`mypy`（1532 源文件）全绿 | [46633595209](https://github.com/Eswink/research-system-new/actions/runs/46633595209)（covered_by: `ed714a2ad0fd53850aace6045fd772d3608bee42`）**八 job 全 `success`** | 5 项红逐条修（见提交正文；无判据放宽） | 全量 m0 的 5 项红清零；收口复封待跑 | 全量 m0 + witness → 批次 push |
+| 11 | PLAN-20261201-125 / WP-I（CI 修复 + 回填） | `ed714a2a` | `.github` 变更不在 m0 见证受判面（`--verify-only` 仍「覆盖成立」）；定向无（门未变） | 批次 1 `d60b5b80` = [46629376582](https://github.com/Eswink/research-system-new/actions/runs/46629376582)：**7/8 success**（`collector-quality` 红）→ 修复后批次 2 `ed714a2a` = [46633595209](https://github.com/Eswink/research-system-new/actions/runs/46633595209)：**八 job 全 `success`**（covered_by: `ed714a2ad0fd53850aace6045fd772d3608bee42`）；Push [46633594512](https://github.com/Eswink/research-system-new/actions/runs/46633594512) 3/3 | 修 CI 环境（compose 前预建 `data/otel` 与 `data/session-workspaces`） | CI 面收敛；台账回填后复审 | 无（GOAL 收口） |
+
 ## 状态历史
 
+- 2026-12-01：**CI 收口（批次 1 红 → 修复 → 批次 2 全绿）**。批次 1（tip `d60b5b80`）八 job 中 7 绿，`collector-quality` 红：Docker 以 root 建 `data/` ⇒ 三个 `tests/postgres` 用例建 `data/session-workspaces` 得 `PermissionError`。修法 `ed714a2a`（compose 前由 runner 预建 `data/otel` 与 `data/session-workspaces`，与本仓既有 OTel 注释同源）；批次 2 八 job 全 `success`。台账已逐提交回填 run id 与结论（红行保留）。
 - 2026-12-01：**收口前门禁修复（cycle 10，`2db8c298`、`2b3f7865`）**。首次全量 m0 判红 5 项（product-lint / format-check / typecheck / `test_m2_audit` / 隐私出口普查分类）；逐条修掉且**无判据放宽**，定向 106 passed + 三门全绿；下一步重跑全量 m0 + witness 复封（读数以 `evidence/M0-WITNESS.json` 为准）。
 - 2026-12-01：**cycle 1–9 完成，GOAL 收口为 ACHIEVED**。九条 EC 全 PASS：本地定向套件与
   静态三门全绿；两次真实 run 取证（authored 实验 `SUCCEEDED` 且 `code_digest == sha256(正文)`；
@@ -358,16 +361,18 @@ EC 表见 frontmatter `exit_criteria`。设计背景见 `docs/architecture/TOOL_
 
 | 提交 | run | 结论 | 说明 |
 | --- | --- | --- | --- |
-| （建档提交 `36ed6e44`） | —（未推送；批次收口统一推送） | —（未推送） | GOAL-120 建档 + 子 PLAN + MAINLINE 序 88 |
-| `62a81c96` | —（未推送；批次收口统一推送） | —（未推送） | EC-03：会话面能力-实现 fail-closed |
-| `93058582` | —（未推送；批次收口统一推送） | —（未推送） | EC-01：workspace 端口写 + 会话租约 + authoring_write |
-| `0d896fba` | —（未推送；批次收口统一推送） | —（未推送） | EC-02：argv 执行面 + 沙箱 + 输出落 artifact |
-| `3a0d24fc` | —（未推送；批次收口统一推送） | —（未推送） | EC-06 digest 别名 + EC-09 max_iterations 3 |
-| `17ba49b3` | —（未推送；批次收口统一推送） | —（未推送） | EC-05：unit_scale + tier 价目 + 拆 token + 不双计 |
-| `ea978575` | —（未推送；批次收口统一推送） | —（未推送） | EC-07：采集器断点 + create_error |
-| `22ea72a9` | —（未推送；批次收口统一推送） | —（未推送） | EC-08：收口顺序文档 |
-| `cd0f77bc` | —（未推送；批次收口统一推送） | —（未推送） | 修：定价快照保 `unit_scale`（真 run 抓到） |
-| `4ec23c16` | —（未推送；批次收口统一推送） | —（未推送） | EC-04：authored 实验 + 两道门 + 每 run acceptance + live 取证 |
-| `b90750dd` | —（未推送；批次收口统一推送） | —（未推送） | 收口验证器 + 九 EC 断言集 + 历史断言集跟随（测试面） |
-| `2db8c298` | —（未推送；批次收口统一推送） | —（未推送） | 收口门修复：lint / format / mypy / m2 审计 / 隐私普查分类（无判据放宽） |
-| `2b3f7865` | —（未推送；批次收口统一推送） | —（未推送） | 规模门：tooling 射程清单格式化后压回 450 行（未删任何条目） |
+| （建档提交 `36ed6e44`） | [46633595209](https://github.com/Eswink/research-system-new/actions/runs/46633595209)（covered_by: `ed714a2ad0fd53850aace6045fd772d3608bee42`） | **八 job 全 `success`** | GOAL-120 建档 + 子 PLAN + MAINLINE 序 88 |
+| `62a81c96` | [46633595209](https://github.com/Eswink/research-system-new/actions/runs/46633595209)（covered_by: `ed714a2ad0fd53850aace6045fd772d3608bee42`） | **八 job 全 `success`** | EC-03：会话面能力-实现 fail-closed |
+| `93058582` | [46633595209](https://github.com/Eswink/research-system-new/actions/runs/46633595209)（covered_by: `ed714a2ad0fd53850aace6045fd772d3608bee42`） | **八 job 全 `success`** | EC-01：workspace 端口写 + 会话租约 + authoring_write |
+| `0d896fba` | [46633595209](https://github.com/Eswink/research-system-new/actions/runs/46633595209)（covered_by: `ed714a2ad0fd53850aace6045fd772d3608bee42`） | **八 job 全 `success`** | EC-02：argv 执行面 + 沙箱 + 输出落 artifact |
+| `3a0d24fc` | [46633595209](https://github.com/Eswink/research-system-new/actions/runs/46633595209)（covered_by: `ed714a2ad0fd53850aace6045fd772d3608bee42`） | **八 job 全 `success`** | EC-06 digest 别名 + EC-09 max_iterations 3 |
+| `17ba49b3` | [46633595209](https://github.com/Eswink/research-system-new/actions/runs/46633595209)（covered_by: `ed714a2ad0fd53850aace6045fd772d3608bee42`） | **八 job 全 `success`** | EC-05：unit_scale + tier 价目 + 拆 token + 不双计 |
+| `ea978575` | [46633595209](https://github.com/Eswink/research-system-new/actions/runs/46633595209)（covered_by: `ed714a2ad0fd53850aace6045fd772d3608bee42`） | **八 job 全 `success`** | EC-07：采集器断点 + create_error |
+| `22ea72a9` | [46633595209](https://github.com/Eswink/research-system-new/actions/runs/46633595209)（covered_by: `ed714a2ad0fd53850aace6045fd772d3608bee42`） | **八 job 全 `success`** | EC-08：收口顺序文档 |
+| `cd0f77bc` | [46633595209](https://github.com/Eswink/research-system-new/actions/runs/46633595209)（covered_by: `ed714a2ad0fd53850aace6045fd772d3608bee42`） | **八 job 全 `success`** | 修：定价快照保 `unit_scale`（真 run 抓到） |
+| `4ec23c16` | [46633595209](https://github.com/Eswink/research-system-new/actions/runs/46633595209)（covered_by: `ed714a2ad0fd53850aace6045fd772d3608bee42`） | **八 job 全 `success`** | EC-04：authored 实验 + 两道门 + 每 run acceptance + live 取证 |
+| `b90750dd` | [46633595209](https://github.com/Eswink/research-system-new/actions/runs/46633595209)（covered_by: `ed714a2ad0fd53850aace6045fd772d3608bee42`） | **八 job 全 `success`** | 收口验证器 + 九 EC 断言集 + 历史断言集跟随（测试面） |
+| `2db8c298` | [46633595209](https://github.com/Eswink/research-system-new/actions/runs/46633595209)（covered_by: `ed714a2ad0fd53850aace6045fd772d3608bee42`） | **八 job 全 `success`** | 收口门修复：lint / format / mypy / m2 审计 / 隐私普查分类（无判据放宽） |
+| `2b3f7865` | [46633595209](https://github.com/Eswink/research-system-new/actions/runs/46633595209)（covered_by: `ed714a2ad0fd53850aace6045fd772d3608bee42`） | **八 job 全 `success`** | 规模门：tooling 射程清单格式化后压回 450 行（未删任何条目） |
+| `2b3f7865` | [46629376582](https://github.com/Eswink/research-system-new/actions/runs/46629376582) | **7/8 success；`collector-quality` `failure`** | 批次 1（tip `d60b5b80`）真红：三个 `tests/postgres` 用例建 `data/session-workspaces` 得 `PermissionError` —— Docker 以 root 建 `data/`，runner 用户不可写；修法 `ed714a2a`（compose 前预建两个 data 根） |
+| `ed714a2a` | [46633595209](https://github.com/Eswink/research-system-new/actions/runs/46633595209)（covered_by: `ed714a2ad0fd53850aace6045fd772d3608bee42`） | **八 job 全 `success`** | CI 环境修复：compose 前预建 `data/otel` 与 `data/session-workspaces`（批次 2 tip） |

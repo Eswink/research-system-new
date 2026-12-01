@@ -82,6 +82,7 @@ verify_paths:
 | 真实 authored run | `scratch/goal120_authored_live.py --protocol authored_experiment_v1.yaml` | `SUCCEEDED`；两相 SUCCEEDED；code_digest == 正文 sha256；18 metrics；cost 1 minor |
 | 真实 code.execute run | `scratch/goal120_authored_live.py --protocol code_exec_probe_v1.yaml --marker CODE-EXEC-OK` | `SUCCEEDED`；`tool-output:…:stdout = CODE-EXEC-OK`；上下文只有摘要 |
 | 全量 m0 + witness | `uv run … tools/run_m0_with_witness.py` | 见 `evidence/M0-WITNESS.json`（本轮收口的权威证书） |
+| CI（批次 1 → 批次 2） | `git push origin main` 后逐 run 轮询（`scratch/poll_ci_all.sh`，未入库） | 批次 1 tip `d60b5b80` = [46629376582](https://github.com/Eswink/research-system-new/actions/runs/46629376582)：**7/8 success**，`collector-quality` 红（三个 `tests/postgres` 用例建 `data/session-workspaces` 得 `PermissionError` —— Docker 以 root 建 `data/`）→ 修 `ed714a2a`（compose 前预建两个 data 根）→ 批次 2 tip `ed714a2a` = [46633595209](https://github.com/Eswink/research-system-new/actions/runs/46633595209)：**八 job 全 `success`**；Push [46633594512](https://github.com/Eswink/research-system-new/actions/runs/46633594512) 3/3 |
 
 ## 残余（承接 GOAL 的连续编号）
 

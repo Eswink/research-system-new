@@ -246,6 +246,7 @@ uv run --frozen --no-sync python -B tools/two_tree_recheck.py \
 
 ## 状态历史
 
+- 2026-12-01：CI 收口：批次 1（tip `d60b5b80`）7/8，`collector-quality` 因 Docker 以 root 建 `data/` 而红（三个 `tests/postgres` 用例）；`ed714a2a` 在 compose 前预建 `data/otel` 与 `data/session-workspaces` 后，批次 2 **八 job 全 `success`**。台账已逐提交回填 run id 与结论。
 - 2026-12-01：收口前门禁修复（cycle 10，`2db8c298`、`2b3f7865`）：首次全量 m0 的 5 项红（lint / format / mypy / m2 审计 / 隐私出口普查分类）逐条修掉；格式化后的 tooling 射程清单压回 450 行；定向 106 + 1551 passed、三门全绿；随后重跑全量 m0 + witness 复封。
 - 2026-12-01：建档。按用户五项拍板 + 三条代码追踪修正实现通道（authored 走计划块；
   写工具需先补端口与租约；`argv` 需进 `ExecutionSpec`；价目复用既有 `PricingTable`）。
