@@ -1,15 +1,48 @@
-# M15 定价快照(默认出货:零价格条目)。
+# M15 定价快照（GOAL-20261201-120 EC-05：**当前 tier 的价目**）。
 #
-# `unpriced_v1` 是唯一出厂版本:未配置任何价格 → 成本投影对每个维度
-# 返回 MONETARY_UNAVAILABLE(显式不可计价,不伪造 0 成本)。
-# 厂商价格永远不进 Domain、不进本仓库默认配置(AGENTS.md §1 / BUDGET_QUOTA.md)。
+# 为什么不改域模型、不新建配置面：`PricingTable` / `PricingSnapshotStore` 早就按
+# version+digest 冻结；本轮只做三件事 —— ① `PriceEntry.unit_scale`（整数
+# minor-per-token 表示不了 0.15 USD/M）；② 按 `ModelDefinition.id` 填价目；
+# ③ usage 的聚合 token 拆成 input/output 两项（计价按 unit 精确匹配）。
 #
-# `effective_from` 必须与 `packages/application/cost/pricing.py::unpriced_table()`
-# 完全一致:同一 version 必须只有一个 content digest。两处不一致会让
-# `unpriced_v1` 产生两个摘要,`pricing_version` 从此不再是稳定快照标识
-# (M15 复审实测 file digest 5203bfc4… vs code digest 1924e7af…)。
-version: unpriced_v1
+# **金额与日期逐字登记（2026-12-01 的事实；价格会漂，见 GOAL 残余 `W-18`）**：
+#
+#   底层模型                         input（USD / 1M tokens）   output
+#   deepseek-v4.1-flash              0.15                       0.6
+#   muse-spark-1.3-contributor       0.1                        0.2
+#   beam-free                        0                          0
+#   iceman-contributor-free          0                          0
+#
+# `unit_scale: 6` 的读法：单价 = `unit_price_minor / 10**6` 个 minor（美分）/
+# token ⇒ 15/10^6 = 0.00000015 USD/token = 0.15 USD / 1M tokens。
+#
+# 键是 `ModelDefinition.id`（models.yaml 的键）：同一底层模型可能被多个定义引用
+# （写作组 / 编辑等），每一行都必须能查到一个价目 —— 否则成本读面会对已定价模型
+# 报 UNKNOWN。退役的 `hungerg-free` 不填（它已不在 tier 里）。
+version: tier-20261201-v1
 currency: USD
-effective_from: "1970-01-01"
+effective_from: "2026-12-01"
 calculation_method: unit_price_minor_per_unit
-prices: []
+prices:
+  # deepseek-v4.1-flash：0.15 / 0.6 USD per 1M tokens
+  - {dimension: model, resource_key: agnes_flash, unit: input-tokens, unit_price_minor: 15, unit_scale: 6}
+  - {dimension: model, resource_key: agnes_flash, unit: output-tokens, unit_price_minor: 60, unit_scale: 6}
+  - {dimension: model, resource_key: research_alpha, unit: input-tokens, unit_price_minor: 15, unit_scale: 6}
+  - {dimension: model, resource_key: research_alpha, unit: output-tokens, unit_price_minor: 60, unit_scale: 6}
+  - {dimension: model, resource_key: coding_beta, unit: input-tokens, unit_price_minor: 15, unit_scale: 6}
+  - {dimension: model, resource_key: coding_beta, unit: output-tokens, unit_price_minor: 60, unit_scale: 6}
+  - {dimension: model, resource_key: scientific_editor_model, unit: input-tokens, unit_price_minor: 15, unit_scale: 6}
+  - {dimension: model, resource_key: scientific_editor_model, unit: output-tokens, unit_price_minor: 60, unit_scale: 6}
+  # muse-spark-1.3-contributor：0.1 / 0.2 USD per 1M tokens
+  - {dimension: model, resource_key: novelty_author_model, unit: input-tokens, unit_price_minor: 10, unit_scale: 6}
+  - {dimension: model, resource_key: novelty_author_model, unit: output-tokens, unit_price_minor: 20, unit_scale: 6}
+  # beam-free：零价（不是「未定价」——零价是**已知**的事实）
+  - {dimension: model, resource_key: reviewer_independent, unit: input-tokens, unit_price_minor: 0}
+  - {dimension: model, resource_key: reviewer_independent, unit: output-tokens, unit_price_minor: 0}
+  - {dimension: model, resource_key: novelty_review_model, unit: input-tokens, unit_price_minor: 0}
+  - {dimension: model, resource_key: novelty_review_model, unit: output-tokens, unit_price_minor: 0}
+  # iceman-contributor-free：零价
+  - {dimension: model, resource_key: reviewer_gamma, unit: input-tokens, unit_price_minor: 0}
+  - {dimension: model, resource_key: reviewer_gamma, unit: output-tokens, unit_price_minor: 0}
+  - {dimension: model, resource_key: kimi_k2_6, unit: input-tokens, unit_price_minor: 0}
+  - {dimension: model, resource_key: kimi_k2_6, unit: output-tokens, unit_price_minor: 0}

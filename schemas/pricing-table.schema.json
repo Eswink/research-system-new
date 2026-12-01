@@ -69,6 +69,11 @@
         "unit_price_minor": {
           "type": "integer",
           "minimum": 0
+        },
+        "unit_scale": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "GOAL-120 EC-05: decimal scale of the unit price (actual price = unit_price_minor / 10**unit_scale minor units per unit). Absent = 0 (existing semantics)."
         }
       }
     }

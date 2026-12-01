@@ -54,12 +54,13 @@ def observed_model_names(stats: ConversationStats) -> tuple[str, ...]:
     return tuple(sorted(names))
 
 
-def _tokens_entry(usage_id: str, total: int, context: UsageContext) -> UsageLedgerEntry:
+def _tokens_entry(usage_id: str, count: int, context: UsageContext, unit: str) -> UsageLedgerEntry:
+    """一类 token 的用量条目（GOAL-120 EC-05：输入/输出分开，计价按 unit 精确匹配）。"""
     return UsageLedgerEntry(
-        entry_id=f"{usage_id}:tokens",
+        entry_id=f"{usage_id}:{unit}",
         resource_type=ResourceType.MODEL_TOKENS,
-        quantity=total,
-        unit="tokens",
+        quantity=count,
+        unit=unit,
         cost_status=LedgerCostStatus.UNKNOWN,
         source=context.source,
         occurred_at=context.now or _utc_now(),
@@ -113,9 +114,11 @@ def usage_entries_from_stats(
         usage = getattr(metrics, "accumulated_token_usage", None)
         prompt = int(getattr(usage, "prompt_tokens", 0) or 0)
         completion = int(getattr(usage, "completion_tokens", 0) or 0)
-        total = prompt + completion
-        if total > 0:
-            entries.append(_tokens_entry(usage_id, total, context))
+        # GOAL-120 EC-05：拆成两项 —— 价目表按 unit 精确匹配（输入/输出价不同）。
+        if prompt > 0:
+            entries.append(_tokens_entry(usage_id, prompt, context, "input-tokens"))
+        if completion > 0:
+            entries.append(_tokens_entry(usage_id, completion, context, "output-tokens"))
         requests = len(getattr(metrics, "response_latencies", []) or [])
         if requests > 0:
             entries.append(_requests_entry(usage_id, requests, context))

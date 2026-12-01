@@ -219,3 +219,83 @@ def test_summary_lines_are_deterministic() -> None:
     entries = (_entry(quantity=10),)
     assert summary_lines(entries, _priced_table()) == summary_lines(entries, _priced_table())
     assert summary_lines(entries, _priced_table())[0].startswith("model/relay-model: ESTIMATED")
+
+
+def _token_entry(**overrides: object) -> UsageLedgerEntry:
+    base: dict[str, object] = {
+        "entry_id": "entry-tokens",
+        "resource_type": ResourceType.MODEL_TOKENS,
+        "quantity": 1_000_000,
+        "unit": "input-tokens",
+        "cost_status": LedgerCostStatus.UNKNOWN,
+        "source": "llm",
+        "occurred_at": _NOW,
+        "model_id": "agnes_flash",
+    }
+    base.update(overrides)
+    return UsageLedgerEntry(**base)  # type: ignore[arg-type]
+
+
+def _scaled_table() -> PricingTable:
+    """0.15 / 0.6 USD per 1M tokens（GOAL-120 EC-05 的出厂价目形态）。"""
+    return PricingTable(
+        version="tier",
+        currency="USD",
+        effective_from="2026-12-01",
+        prices=(
+            PriceEntry(PriceDimension.MODEL, "agnes_flash", "input-tokens", 15, unit_scale=6),
+            PriceEntry(PriceDimension.MODEL, "agnes_flash", "output-tokens", 60, unit_scale=6),
+        ),
+    )
+
+
+def test_unit_scale_prices_a_per_million_rate_exactly() -> None:
+    """0.15 USD / 1M tokens：1M token ⇒ 15 minor（$0.15），不是被取整成 0。"""
+    amount = project_entry_cost(_token_entry(), _scaled_table())
+    assert amount.status is CostAmountStatus.ESTIMATED
+    assert amount.minor_units == 15
+
+
+def test_unit_scale_rounds_to_the_nearest_minor() -> None:
+    amount = project_entry_cost(_token_entry(quantity=100_000), _scaled_table())
+    assert amount.minor_units == 2  # 1.5 minor → 2（ROUND_HALF_UP）
+
+
+def test_a_free_model_projects_an_explicit_zero() -> None:
+    table = PricingTable(
+        version="free",
+        currency="USD",
+        effective_from="2026-12-01",
+        prices=(PriceEntry(PriceDimension.MODEL, "beam-free", "input-tokens", 0),),
+    )
+    amount = project_entry_cost(_token_entry(model_id="beam-free"), table)
+    assert amount.status is CostAmountStatus.ESTIMATED
+    assert amount.minor_units == 0
+
+
+def test_an_unpriced_model_stays_monetary_unavailable() -> None:
+    amount = project_entry_cost(_token_entry(model_id="not-in-the-tier"), _scaled_table())
+    assert amount.status is CostAmountStatus.MONETARY_UNAVAILABLE
+    assert amount.minor_units is None
+
+
+def test_tokens_and_the_relay_reported_cost_are_not_double_counted() -> None:
+    """同一 model 既有 token 用量又有中转站货币事实 ⇒ 只计货币条目一次。"""
+    tokens = _token_entry()
+    relay_cost = UsageLedgerEntry(
+        entry_id="entry-cost",
+        resource_type=ResourceType.MODEL_COST,
+        quantity=1,
+        unit="usd-cents",
+        cost_status=LedgerCostStatus.KNOWN,
+        estimated_cost_minor=55,
+        source="llm",
+        occurred_at=_NOW,
+        model_id="agnes_flash",
+    )
+    dimensions = project_dimensions([tokens, relay_cost], _scaled_table())
+    assert len(dimensions) == 1, dimensions
+    assert dimensions[0].amount.minor_units == 55, (
+        "tokens 估值与中转站金额同时求和就是双计",
+        dimensions[0].amount,
+    )

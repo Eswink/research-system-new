@@ -9,7 +9,8 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
-from typing import Iterable, assert_never
+from decimal import ROUND_HALF_UP, Decimal
+from typing import Any, Iterable, assert_never
 
 from packages.application.cost.amount import (
     CostAmount,
@@ -115,10 +116,20 @@ def project_entry_cost(
         )
     return _amount(
         CostAmountStatus.ESTIMATED,
-        # PA-1 W3: duration quantities may be fractional; money stays ints.
-        int(entry.quantity * price.unit_price_minor),
+        _scaled_minor(entry.quantity, price),
         stamp,
     )
+
+
+def _scaled_minor(quantity: Any, price: Any) -> int:
+    """quantity × 单价（按 `unit_scale` 缩放），结果取整到 minor。
+
+    `unit_scale == 0` 保持既有算法逐字不变（PA-1 W3：时长二维可能为小数，金额仍为整数）。
+    """
+    if price.unit_scale == 0:
+        return int(quantity * price.unit_price_minor)
+    scaled = Decimal(str(quantity)) * price.unit_price_minor / (Decimal(10) ** price.unit_scale)
+    return int(scaled.to_integral_value(rounding=ROUND_HALF_UP))
 
 
 def unpriced_digest() -> str:
@@ -138,6 +149,8 @@ def project_dimensions(
         grouped.setdefault(key, []).append(entry)
     results: list[DimensionCost] = []
     for (dimension, resource_key), group in sorted(grouped.items()):
+        if dimension == PriceDimension.MODEL.value:
+            group = _without_double_counted_money(group)
         amounts = [project_entry_cost(entry, pricing) for entry in group]
         results.append(
             DimensionCost(
@@ -148,6 +161,20 @@ def project_dimensions(
             )
         )
     return tuple(results)
+
+
+def _without_double_counted_money(
+    group: list[UsageLedgerEntry],
+) -> list[UsageLedgerEntry]:
+    """同一 model 分组里：中转站给了**货币事实**（`MODEL_COST`）⇒ 只计它一次。
+
+    GOAL-20261201-120 EC-05：token 估值与上游自报的金额是同一笔花费的两种说法；
+    同时求和就是**双计**。有货币条目时保留货币条目、丢弃 token/request 估值
+    （用量事实仍在 ledger 里，只是不重复计入成本）。
+    """
+    if not any(entry.resource_type is ResourceType.MODEL_COST for entry in group):
+        return group
+    return [entry for entry in group if entry.resource_type is ResourceType.MODEL_COST]
 
 
 def aggregate_costs(

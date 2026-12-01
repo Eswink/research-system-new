@@ -146,8 +146,14 @@ class TestUsageMapping:
         now = datetime(2026, 8, 13, tzinfo=timezone.utc)
         entries = usage_entries_from_stats(stats, _usage_context(now))
         by_resource = {entry.resource_type: entry for entry in entries}
-        assert by_resource[ResourceType.MODEL_TOKENS].quantity == 150
-        assert by_resource[ResourceType.MODEL_TOKENS].unit == "tokens"
+        tokens = {
+            entry.unit: entry
+            for entry in entries
+            if entry.resource_type is ResourceType.MODEL_TOKENS
+        }
+        # GOAL-120 EC-05：聚合 token 拆成输入/输出两项（价目按 unit 精确匹配）。
+        assert tokens["input-tokens"].quantity == 100
+        assert tokens["output-tokens"].quantity == 50
         assert by_resource[ResourceType.MODEL_REQUESTS].quantity == 3
         assert by_resource[ResourceType.MODEL_COST].estimated_cost_minor == 2
         # token/request 条目在映射期不套价（UNKNOWN）；中转站上报的真实金额

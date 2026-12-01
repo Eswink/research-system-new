@@ -14,11 +14,58 @@ from packages.application.cost.pricing import (
 )
 
 
-def test_shipped_pricing_yaml_is_unpriced_v1() -> None:
+def test_the_shipped_pricing_yaml_prices_the_current_tier() -> None:
+    """GOAL-120 EC-05：出厂价目不再是 `unpriced_v1` 空表 —— 当前 tier 可计价。
+
+    零价是**登记过的事实**（free 两族），未定价仍会投影成 `MONETARY_UNAVAILABLE`。
+    """
     table = load_pricing_table("examples/config/pricing.yaml")
-    assert table.version == "unpriced_v1"
-    assert table.prices == ()
+    assert table.version == "tier-20261201-v1"
     assert table.currency == "USD"
+    assert table.effective_from == "2026-12-01"
+    assert len(table.prices) == 18, len(table.prices)
+    assert all(entry.dimension is PriceDimension.MODEL for entry in table.prices)
+    # 四个底层模型的价（按 ModelDefinition.id 登记；金额与日期逐字来自 GOAL 授权）。
+    expected = {
+        "agnes_flash": (15, 60),
+        "research_alpha": (15, 60),
+        "coding_beta": (15, 60),
+        "scientific_editor_model": (15, 60),
+        "novelty_author_model": (10, 20),
+        "reviewer_independent": (0, 0),
+        "novelty_review_model": (0, 0),
+        "reviewer_gamma": (0, 0),
+        "kimi_k2_6": (0, 0),
+    }
+    for model_id, (input_minor, output_minor) in expected.items():
+        input_price = table.price_for(PriceDimension.MODEL, model_id, "input-tokens")
+        output_price = table.price_for(PriceDimension.MODEL, model_id, "output-tokens")
+        assert input_price is not None and output_price is not None, model_id
+        assert (input_price.unit_price_minor, output_price.unit_price_minor) == (
+            input_minor,
+            output_minor,
+        ), model_id
+    # 0.15 USD / 1M tokens 用 unit_scale 表达，不是被取整成 0。
+    flash = table.price_for(PriceDimension.MODEL, "agnes_flash", "input-tokens")
+    assert flash is not None and (flash.unit_price_minor, flash.unit_scale) == (15, 6)
+
+
+def test_every_model_in_the_catalog_has_a_price_or_is_registered_unpriced() -> None:
+    """新模型进目录而不进价目 ⇒ 成本读面会静默变 UNKNOWN；这里要求显式分类。"""
+    from adapters.contracts import load_models
+
+    unpriced_by_design: set[str] = set()
+    table = load_pricing_table("examples/config/pricing.yaml")
+    missing = sorted(
+        model_id
+        for model_id in load_models("examples/config/models.yaml")
+        if model_id not in unpriced_by_design
+        and table.price_for(PriceDimension.MODEL, model_id, "input-tokens") is None
+    )
+    assert missing == [], (
+        "这些 ModelDefinition.id 没有价目（填入 pricing.yaml 或登记为 unpriced_by_design）",
+        missing,
+    )
 
 
 def test_unpriced_table_every_dimension_has_no_price() -> None:

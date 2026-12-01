@@ -29,12 +29,20 @@ CALCULATION_METHOD = "unit_price_minor_per_unit"
 
 @dataclass(frozen=True, slots=True)
 class PriceEntry:
-    """dimension+resource_key → 每 unit 的 minor 单位单价(整数,无浮点)。"""
+    """dimension+resource_key → 每 unit 的 minor 单位单价(整数,无浮点)。
+
+    GOAL-20261201-120 EC-05：`unit_scale` 是**十进制缩放指数**——实际单价 =
+    `unit_price_minor / 10**unit_scale` 个 minor 单位。整数 minor-per-token 表示不了
+    0.15 USD/M（按整 token 计价会取整成 0），而 0.15 USD/M = 15 minor /
+    1_000_000 tokens ⇒ `unit_price_minor=15, unit_scale=6`。
+    缺省 `0` ⇒ 既有「minor per 一个 unit」语义逐字不变。
+    """
 
     dimension: PriceDimension
     resource_key: str
     unit: str
     unit_price_minor: int
+    unit_scale: int = 0
 
     def __post_init__(self) -> None:
         if not self.resource_key:
@@ -43,6 +51,8 @@ class PriceEntry:
             raise ValueError("price unit must not be empty")
         if self.unit_price_minor < 0:
             raise ValueError("unit_price_minor must be non-negative")
+        if self.unit_scale < 0:
+            raise ValueError("unit_scale must be non-negative")
 
 
 @dataclass(frozen=True, slots=True)
@@ -85,6 +95,7 @@ class PricingTable:
                     "resource_key": entry.resource_key,
                     "unit": entry.unit,
                     "unit_price_minor": entry.unit_price_minor,
+                    "unit_scale": entry.unit_scale,
                 }
                 for entry in self.prices
             ],
@@ -133,6 +144,7 @@ def pricing_table_from_dict(data: dict[str, Any]) -> PricingTable:
             resource_key=item["resource_key"],
             unit=item["unit"],
             unit_price_minor=item["unit_price_minor"],
+            unit_scale=int(item.get("unit_scale", 0)),
         )
         for item in data.get("prices", [])
     )
