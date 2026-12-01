@@ -1,16 +1,12 @@
 """GOAL-20261130-119 EC-06/EC-07：`max_iterations` 2 vs 3 的**同源 A/B**（各 15 次）。
 
-**它补哪一格**：GOAL-118 的 4/15 是「首跑被编号不一致判负、再由回边救回」的读数 ——
-它测的是掩盖效率，不是重试预算的效应量。编号同源（EC-03）与判词归因（EC-04）修完之后，
-两臂才值得比。
-
-**口径（两臂逐字相同，唯一差异是 `max_iterations`）**：
+**它补哪一格**：GOAL-118 的 4/15 测的是掩盖效率，不是重试预算的效应量；编号同源与判词
+归因修完之后，两臂才值得比。**口径（两臂逐字相同，唯一差异是 `max_iterations`）**：
 
 - 15 次 = 3 方向 × 5 轮，`declared_order` **写死**；分母固定 15，永不调整；
 - `retmax=20`（`RESEARCHOS_RETMAX`）；每次一个**全新 SQLite 库**；
 - 协议正文 = `examples/protocols/direction_to_manuscript_v1.yaml`，只把
-  `max_iterations: 2` 那一行改成本臂的值；经 **protocol-draft** 通道装载
-  （不在树里写第二份协议文件 —— 那会让「两臂同代码」不可判）；
+  `max_iterations` 那一行改成本臂的值；经 **protocol-draft** 通道装载（不写第二份协议文件）；
 - `reached_report` / `reached_phase` / `failed_phase` / `failure_category` 定义先写死再开跑；
 - `failure_category` 先认 **`VALIDATION_FAILURE`** 的引用闭合签名（GOAL-119 EC-05），
   再按事件里的类别名匹配，最后才是 `UNKNOWN`；
@@ -18,8 +14,8 @@
   `dangling_verdict_ids`，GOAL-119 EC-02 的真 run 取证）；
 - `model_tier` 冻结：四个配置文件的 sha256 + `allow_models` + agent→binding（EC-07）。
 
-**隔离**：本臂 15 次在同一进程里顺序跑（GOAL-118 的 15 次实测可行）；两臂是两次独立
-进程调用，跨臂不共享任何残留。逐次落盘（中断后重跑同一命令即从头再来 —— 分母固定）。
+**隔离**：本臂 15 次在同一进程里顺序跑；两臂是两次独立进程调用，跨臂不共享残留。
+逐次落盘（中断后重跑同一命令即从头再来 —— 分母固定）。
 
 跑它（凭据只由操作者注入；本文件不读值、不回显、不落盘）::
 

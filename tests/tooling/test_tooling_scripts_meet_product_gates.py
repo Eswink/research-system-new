@@ -179,8 +179,7 @@ IN_SCOPE: tuple[str, ...] = (
     "tools/verify_goal088_closeout.py",
     "tools/goal089_closeout_assertions.py",
     "tools/verify_goal089_closeout.py",
-    "tools/goal091_closeout_assertions.py",
-    "tools/verify_goal091_closeout.py",
+    "tools/goal091_closeout_assertions.py", "tools/verify_goal091_closeout.py",
     # GOAL-20261021-092 EC-05：读取器 + 解析原语 + 收口资产（纯收紧）。
     "tools/next_round_charter.py",
     "tools/charter_parse.py",
@@ -190,10 +189,8 @@ IN_SCOPE: tuple[str, ...] = (
     "tools/goal093_closeout_assertions.py",
     "tools/verify_goal093_closeout.py",
     # GOAL-20261022-094 EC-05：收口验证器 + 断言集（纯收紧 ⇒ 只增不删）。
-    "tools/goal094_closeout_assertions.py",
-    "tools/verify_goal094_closeout.py",
-    "tools/goal096_closeout_assertions.py",  # GOAL-20261024-096 EC-05（纯收紧）
-    "tools/verify_goal096_closeout.py",
+    "tools/goal094_closeout_assertions.py", "tools/verify_goal094_closeout.py",
+    "tools/goal096_closeout_assertions.py", "tools/verify_goal096_closeout.py",  # GOAL-096
     "tools/goal097_closeout_assertions.py",  # GOAL-20261026-097 EC-05（纯收紧）
     "tools/verify_goal097_closeout.py",
     # GOAL-098 靶子 3：回填 076/090/095 三个从未存在的验证器（`_CUTOFF_SEQ = 64` 让它们不判红）。
@@ -270,6 +267,9 @@ IN_SCOPE: tuple[str, ...] = (
     "tools/goal119_completion_ab.py",  # GOAL-20261130-119 EC-06：A/B 读数（交付型）
     "tools/goal119_closeout_assertions.py",  # GOAL-20261130-119 EC-09：读数面断言集
     "tools/verify_goal119_closeout.py",
+    # GOAL-20261201-120 EC-07：可断点续跑的 live 采集器（三个模块，纯收紧）。
+    "tools/goal120_live_experiments.py", "tools/goal120_live_config.py",
+    "tools/goal120_run_support.py",
 )
 
 
