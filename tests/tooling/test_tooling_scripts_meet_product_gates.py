@@ -270,6 +270,11 @@ IN_SCOPE: tuple[str, ...] = (
     "tools/goal120_run_support.py",
     "tools/goal120_closeout_assertions.py",
     "tools/verify_goal120_closeout.py",
+    # GOAL-20261202-122 EC-05/EC-06：k=15 三列采集器 + 口径纯函数 + 收口验证器（纯收紧）。
+    "tools/goal122_authored_readings.py",
+    "tools/goal122_readings_support.py",
+    "tools/goal122_closeout_assertions.py",
+    "tools/verify_goal122_closeout.py",
 )
 
 

@@ -24,7 +24,7 @@ from packages.application.run_orchestration.artifact_lineage import (
     versioned_evidence_id,
     versioned_origin,
 )
-from packages.application.run_orchestration.iteration_audit_payload import audit_payload
+from packages.application.run_orchestration.audit_basis import audit_basis
 from packages.domain.artifacts import Artifact
 from packages.domain.core import Digest, Timestamp
 from packages.domain.enums import ArtifactState, FailureCategory, TrustLabel
@@ -376,21 +376,26 @@ def write_iteration_audit(  # noqa: PLR0913 - 审计字段即契约
     refs = (f"task:{rejection.task_id}", f"phase:{rejection.phase_id}")
     snapshot_id = _write_before_snapshot(store, run_id, prefix, changes, before, refs)
     write_phase_rejection(store, run_id=run_id, rejection=rejection, iteration=iteration - 1)
-    audit = audit_payload(
-        store,
-        run_id=run_id,
-        phase_id=rejection.phase_id,
-        iteration=iteration,
-        trigger=rejection.trigger.value,
-        verdict_id=rejection.verdict_id,
-        verdict_text=rejection.verdict_text,
-        document=rejection.document,
-        goto=goto,
-        before=before,
-        after=after,
-        changes=changes,
-        snapshot_id=snapshot_id,
-    )
+    # GOAL-122 EC-04（`W-29`）：`script_change` 的配对依据是 `supersedes` 链，不是
+    # id 后缀启发式。链从**制品店**读（快照只有文本）；歧义 ⇒ `ScriptPairingError` 点名，
+    # 不写一个猜的读数。
+    plan_ids = sorted({*readings.plan_ids(before), *readings.plan_ids(after)})
+    audit = {
+        "run_id": run_id,
+        "phase_id": rejection.phase_id,
+        "iteration": iteration,
+        "trigger": rejection.trigger.value,
+        "verdict_id": rejection.verdict_id,
+        "verdict_text": rejection.verdict_text,
+        "document": rejection.document,
+        "changes": changes,
+        "script_change": readings.script_readings(
+            before, after, supersedes=readings.plan_supersedes(store, plan_ids)
+        ),
+        "basis": audit_basis(rejection, iteration=iteration, goto=goto),
+        "before_snapshot_id": snapshot_id,
+        "after_digests": {item["artifact_id"]: item["digest_after"] for item in changes},
+    }
     artifact = _write_json(
         store,
         run_id=run_id,
