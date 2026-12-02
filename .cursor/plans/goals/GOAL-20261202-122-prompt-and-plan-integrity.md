@@ -225,7 +225,7 @@ EC 表见 frontmatter `exit_criteria`。前情：GOAL-121 收口复检把 **F-5*
 | 2 | PLAN-20261202-127 WP-B | `d8e1d6f6` | 定向 557 passed（含 13 条新判据） | —（未推送） | **收窄两轮**：先兜全部 `InvalidInputError` ⇒ 既有「两条来源并存必须抛」判据红；再兜 `ExperimentDesignUnreadableError` ⇒ authored 畸形六条判据红；最终只兜新子类 `MissingExperimentDesignError` | EC-03 完成 | cycle 3 = WP-C 判词与配对（EC-04） |
 | 3 | PLAN-20261202-127 WP-C | `38b92fb5` | 定向 48 passed；依赖边界 2 passed | —（未推送） | 规模门：`back_edges_runtime` 到 483 行 ⇒ `basis` 一句拆到 `audit_basis.py`（初始尝试把整个载荷拆走，撞 GOAL-118 的按文件锚点判据 ⇒ 撤回，只拆一句） | EC-04 完成 | cycle 4 = WP-D k=15 三列（EC-05） |
 | 4 | PLAN-20261202-127 WP-D | `691cd196` | 新判据 15 passed；`tools/` 分类与验证器分区判据绿 | —（未推送） | `tools/` 新脚本未分类 ⇒ 两条分区判据红（按纪律显式登记四个新文件）；新验证器未登记 ⇒ 同类红，一并登记 | EC-05 判据完成；真 k=15 **15/15 · 15/15 · 0** | cycle 5 = WP-E 记录与收口（EC-06） |
-| 5 | PLAN-20261202-127 WP-E | `40e283a4`、`54a25fb8` | `verify_goal122 --verdict-only` **77 PASS / 0 FAIL**；全量 m0 第一次红（两份判据文件超 450 行 + 四个提交未点名 goal122）⇒ 修后复跑见「CI 台账」 | 见「CI 台账」 | 规模门：登记四个新脚本撞 450 行 ⇒ 压缩登记行（共享清单抽取被五次历史判据按文件名读表挡回，已撤回）；提交主题未点名 goal122 ⇒ 重放五个提交补标签 | 六条 EC 全 PASS | 下一轮由 `next_round_charter.py` 从残余读出 |
+| 5 | PLAN-20261202-127 WP-E | `40e283a4`、`54a25fb8`、`f2bd6345`、`5ddc0bed` | `verify_goal122 --verdict-only` **77 PASS / 0 FAIL**；全量 m0 第一次红（两份判据文件超 450 行 + 四个提交未点名 goal122）⇒ 修后复跑见「CI 台账」 | 见「CI 台账」 | 规模门：登记四个新脚本撞 450 行 ⇒ 压缩登记行（共享清单抽取被五次历史判据按文件名读表挡回，已撤回）；提交主题未点名 goal122 ⇒ 重放五个提交补标签 | 六条 EC 全 PASS | 下一轮由 `next_round_charter.py` 从残余读出 |
 
 ## 状态历史
 
@@ -317,3 +317,5 @@ EC 表见 frontmatter `exit_criteria`。前情：GOAL-121 收口复检把 **F-5*
 | `691cd196` | —（未推送） | —（未推送） | EC-05/EC-06：k=15 三列采集器 + 收口验证器 |
 | `40e283a4` | —（未推送） | —（未推送） | 记录定稿 + 两份判据文件守 450 行 + 提交标签补齐 |
 | `54a25fb8` | —（未推送） | —（未推送） | 三处判据与本轮行为变更对齐（缺块形态 / 词表禁令 / 登记行与 format 的双门） |
+| `f2bd6345` | —（未推送） | —（未推送） | 记录面同步：ALL_PLAN 投影 / 工程记忆节 / 复检结果节 |
+| `5ddc0bed` | —（未推送） | —（未推送） | 既有判据缺陷：GOAL-119 见证判据缺「进行中」第三态（与本轮无关的循环）；修法另守 450 行门，amend 并入本条 |

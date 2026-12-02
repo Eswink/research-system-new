@@ -20,9 +20,7 @@ import yaml
 GOAL = ".cursor/plans/goals/GOAL-20261130-119-loop-reading-integrity.md"
 GOAL_118 = ".cursor/plans/goals/GOAL-20261129-118-nested-research-loops.md"
 GOAL_091 = ".cursor/plans/goals/GOAL-20261020-091-two-models-judge-the-same-artifact.md"
-#: 见证入口的**进行中**标记（与 `tools/run_m0_with_witness.MARKER` 同一路径）。
-#: 在场 ⇒ 本判据按既有纪律判「跳过」（理由见 `_witness_sealed`）。
-MARKER = ".cursor/plans/goals/evidence/M0-WITNESS.in-progress"
+MARKER = ".cursor/plans/goals/evidence/M0-WITNESS.in-progress"  # 进行中标记
 EVIDENCE_2 = ".cursor/plans/goals/evidence/GOAL-20261130-119-ab-iter2.json"
 EVIDENCE_3 = ".cursor/plans/goals/evidence/GOAL-20261130-119-ab-iter3.json"
 LIVE_TEST = "tests/e2e/test_two_models_judge_the_same_artifact_live.py"
@@ -394,34 +392,6 @@ def _goal_status(text: str) -> str:
     return "MISSING"
 
 
-def _witness_sealed(root: Path, toolbox: Any, witness: dict[str, Any], terminal: str) -> Any:
-    """`M0-WITNESS.json` 是否封印了一次全绿 m0（GOAL-122 补上**进行中**这一态）。
-
-    **为什么需要第三种状态**（与 `tests/tooling/test_m0_witness_matches_the_tree.py`
-    的同名判据同一条理由，本文件此前漏了它）：见证在门**跑完之后**才写，而本判据
-    **本身就在门里**跑 ⇒ 「本次运行里见证还是上一轮那份」是**结构必然**。上一轮若因
-    别的 check 判红，本判据就会在下一轮里读到一个**过时的红见证**，把「跑一次门」
-    变成永远无法自证 —— 那是把判据变成它自己的反例（GOAL-122 收口实测撞上）。
-
-    区分方式不靠猜：见证入口在 `subprocess.run` 之前写下标记、在 `finally` 里删除
-    ⇒ 标记在场 = 正由见证入口跑着，判据**按既有纪律判「跳过」**（判词点名原因，
-    不静默通过；`green` 仍如实记在判词里）。标记不在场 ⇒ 照旧要求绿见证。
-    """
-    marker = root.joinpath(*MARKER.split("/"))
-    if marker.is_file():
-        return toolbox.verdict(
-            "ec09-m0-witness-is-sealed",
-            True,
-            f"skipped: the witness entry is running this gate (marker present); "
-            f"previous witness green={witness.get('green')!r} terminal={terminal!r}",
-        )
-    return toolbox.verdict(
-        "ec09-m0-witness-is-sealed",
-        bool(witness.get("green")) and "23 deterministic checks" in terminal,
-        f"green={witness.get('green')!r} terminal={terminal!r}",
-    )
-
-
 def _ec09(root: Path, toolbox: Any) -> list[Any]:
     text = _read(root, GOAL)
     status = _goal_status(text)
@@ -433,6 +403,7 @@ def _ec09(root: Path, toolbox: Any) -> list[Any]:
     for line in text.splitlines():
         if line.startswith("latest_recheck:"):
             recheck = line.split(":", 1)[1].strip().strip("'\"")
+    marker = root.joinpath(*MARKER.split("/"))
     witness = _json(root, ".cursor/plans/goals/evidence/M0-WITNESS.json")
     terminal = str(witness.get("terminal_line") or "")
     # 台账要 run id + 结论是**终态**义务：未终态时（m0/witness 在推送前跑）只要求台账存在。
@@ -448,7 +419,15 @@ def _ec09(root: Path, toolbox: Any) -> list[Any]:
             bool(recheck) and root.joinpath(*recheck.split("/")).is_file(),
             recheck or "latest_recheck 为空",
         ),
-        _witness_sealed(root, toolbox, witness, terminal),
+        toolbox.verdict(
+            "ec09-m0-witness-is-sealed",
+            # GOAL-122：见证在门后才写、本判据在门内跑 ⇒ 标记在场时判「跳过」并点名
+            # （否则上一轮的红会让本判据永远读不到绿，判据成了它自己的反例）。
+            (marker.is_file())
+            or (bool(witness.get("green")) and "23 deterministic checks" in terminal),
+            f"green={witness.get('green')!r} terminal={terminal!r}"
+            + (" (skipped: witness entry is running)" if marker.is_file() else ""),
+        ),
     ]
 
 
