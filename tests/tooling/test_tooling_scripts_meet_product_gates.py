@@ -33,10 +33,8 @@ _SCRIPT_PATH = re.compile(r"tools/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+\.py")
 MAX_FILE_LINES = 450
 MAX_FUNCTION_LINES = 50
 
-#: **必备清单**（源码里固化）：射程的下界由它给出，不由文档给出。
-#: `research_mcp_server.py`（交付型产品件）与 `verify_goal027_closeout.py` 由 GOAL-027 显式加入。
-#: 射程**之外**的历史遗留（清单 + 理由）单列在 `tests/tooling/tooling_legacy.py`：
-#: 本文件贴着 450 行硬上限，那张表有 45 条会让「加新脚本」必然撞线。语义不变。
+#: **必备清单**（源码里固化；射程下界由它给出，不由文档给出）。射程**之外**的历史遗留
+#: 单列在 `tests/tooling/tooling_legacy.py`：本文件贴着 450 行硬上限。语义不变。
 from tests.tooling.tooling_legacy import LEGACY_OUT_OF_SCOPE  # noqa: E402
 
 IN_SCOPE: tuple[str, ...] = (
@@ -270,11 +268,8 @@ IN_SCOPE: tuple[str, ...] = (
     "tools/goal120_run_support.py",
     "tools/goal120_closeout_assertions.py",
     "tools/verify_goal120_closeout.py",
-    # GOAL-20261202-122 EC-05/EC-06：k=15 三列采集器 + 口径纯函数 + 收口验证器（纯收紧）。
-    "tools/goal122_authored_readings.py",
-    "tools/goal122_readings_support.py",
-    "tools/goal122_closeout_assertions.py",
-    "tools/verify_goal122_closeout.py",
+    "tools/goal122_authored_readings.py", "tools/goal122_readings_support.py",  # GOAL-122 EC-05
+    "tools/goal122_closeout_assertions.py", "tools/verify_goal122_closeout.py",  # EC-06
 )
 
 

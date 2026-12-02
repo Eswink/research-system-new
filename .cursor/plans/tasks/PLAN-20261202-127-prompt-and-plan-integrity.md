@@ -2,14 +2,14 @@
 id: PLAN-20261202-127
 slug: prompt-and-plan-integrity
 title: GOAL-122 子计划 —— 提示词去重 + 通用守卫、计划缺块可修、判词确定、k=15 三列
-status: IN_PROGRESS
+status: DONE
 created_at: 2026-12-02
 updated_at: 2026-12-02
 parent_goal: GOAL-20261202-122
 owners:
   - root-agent
 subagent_parallel_limit: 3
-latest_recheck: null
+latest_recheck: .cursor/plans/rechecks/RECHECK-20261202-122-prompt-and-plan-integrity.md
 memory_entries: []
 ---
 
@@ -37,12 +37,12 @@ memory_entries: []
 
 ## 交付面（checkbox）
 
-- [ ] EC-01 方向段走 `_section_of`（去重）
-- [ ] EC-02 `compose_prompt` 出口的六标题唯一性守卫
-- [ ] EC-03 计划缺块 → plan 相验收判负（不再建 run 时 422）
-- [ ] EC-04 退出码 0 进判词；`script_change` 走 supersedes 链
-- [ ] EC-05 k=15 三列（首跑 / 修复后 / `design_block_repaired`）
-- [ ] EC-06 记录与收口（先终态再 push）
+- [x] EC-01 方向段走 `_section_of`（去重）
+- [x] EC-02 `compose_prompt` 出口的六标题唯一性守卫
+- [x] EC-03 计划缺块 → plan 相验收判负（不再建 run 时 422）
+- [x] EC-04 退出码 0 进判词；`script_change` 走 supersedes 链
+- [x] EC-05 k=15 三列（首跑 / 修复后 / `design_block_repaired`）
+- [x] EC-06 记录与收口（先终态再 push）
 
 ## 实施清单
 
@@ -146,12 +146,12 @@ uv run --frozen --no-sync python -B tools/two_tree_recheck.py \
 | ID | 对应项 | 类型 | 引用或命令 | 结果 |
 | --- | --- | --- | --- | --- |
 | EV-00 | 建档 | trace | 六条 file:line 追踪 | 落点已固定 |
-| EV-01 | EC-01 | test | 方向段恰好一次 | 待填 |
-| EV-02 | EC-02 | test | 六标题参数化守卫 | 待填 |
-| EV-03 | EC-03 | test/live | 缺块 ⇒ run 存在 + plan FAILED | 待填 |
-| EV-04 | EC-04 | test | exit code 0 + supersedes 配对 | 待填 |
-| EV-05 | EC-05 | live | `evidence/GOAL-20261202-122-authored-k15.json` | 待填 |
-| EV-06 | EC-06 | verifier | `verify_goal122` 0 FAIL + 两树 | 待填 |
+| EV-01 | EC-01 | test | `test_prompt_sections_are_unique.py` 21 passed | 段标题各一次 + 两种形态逐字同形 |
+| EV-02 | EC-02 | test | 同上（六标题参数化 + 空真守卫） | 逐个按压都点名拒绝 |
+| EV-03 | EC-03 | test | `test_missing_design_block_is_repairable.py` 13 passed（+ 定向 557） | run 存在、`VALIDATION_FAILURE`、畸形与配置错仍穿透 |
+| EV-04 | EC-04 | test | `test_readings_are_deterministic.py` 16 passed | 0/非零/缺省/超时 + 链配对 + 无链点名拒 |
+| EV-05 | EC-05 | live | `evidence/GOAL-20261202-122-authored-k15.json` | 15 行 · 首跑 15/15 · 修复后 15/15 · `design_block_repaired` 0 |
+| EV-06 | EC-06 | verifier | `verify_goal122 --verdict-only` | 77 PASS / 0 FAIL；两树见 CI 台账 |
 
 ## 验收条件
 

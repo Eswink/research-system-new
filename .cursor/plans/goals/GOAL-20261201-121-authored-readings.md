@@ -342,12 +342,18 @@ EC 表见 frontmatter `exit_criteria`。前情：GOAL-120 交付了写/执行工
 - `W-27`（**cycle 3 实测**）臂的实验 id 仍由 `run_id + 臂名` 派生
   （`arm_experiment_id`）：L2 重入若声明了臂，同一 run 的两轮仍会撞同 id。
   本轮 authored 协议不声明臂，故未改；改法与单臂同形（换 task 身份）。
-- `W-28`（**cycle 3 实测**）判词里的退出码只在**非零**时写入（0 或缺省 ⇒ 逐字回到既有
+- `W-28`（**cycle 3 实测**；**2026-12-02 由 GOAL-122 关闭**）判词里的退出码只在**非零**
+  时写入（0 或缺省 ⇒ 逐字回到既有
   文本）；`execution timed out` 不带退出码（被杀进程的码不是脚本读数）。若将来要
   「超时也带码」，先确认 docker 的 137 在失败分类上不引起歧义。
-- `W-29`（**cycle 4 实测**）`script_change` 按「计划制品后缀 + 一侧独有」配对：
+  → **关闭依据**：`0` 现在也写进判词（只有 `exit_code is None` 落回旧文案）；
+  `tests/application/run_orchestration/test_readings_are_deterministic.py` 钉住 0/非零/缺省三态。
+- `W-29`（**cycle 4 实测**；**2026-12-02 由 GOAL-122 关闭**）`script_change` 按
+  「计划制品后缀 + 一侧独有」配对：
   若重入把计划写成**同 id 新内容**（今天不会：新任务 = 新 id），退回「最后一份」，
   多份计划同 id 改写的情形没有独立判据。
+  → **关闭依据**：配对改走 `Artifact.supersedes` 链；无链时**点名拒绝**
+  （`ScriptPairingError`），不再取排序末项；旧启发式已不在树（判据钉住）。
 - `W-30`（**cycle 4 实测**）实验日志的 `run:` 来源走 `ExperimentExecutionRequest`
   这只新字段；其余参考制品（`artifact_refs`）仍无 `run:` 来源 —— 它们不进审计快照。
 - `W-31`（**承接**：建档时曾编为 `W-19` 的原内容，收口按 EC-06 的编号口径**重编**）
@@ -356,10 +362,14 @@ EC 表见 frontmatter `exit_criteria`。前情：GOAL-120 交付了写/执行工
 - `W-32`（**承接**：建档时曾编为 `W-20` 的原内容，同上重编）修复回路只覆盖 **authored**
   实验：shipped 脚本没有正文可改，失败仍然终止。若未来要让 shipped 也「可修」，
   需要另一个人工批准的脚本来源。
-- `W-33`（**收口实测**）计划没写出 `experiment_design` 块时，`POST /runs` 直接返回
+- `W-33`（**收口实测**；**2026-12-02 由 GOAL-122 关闭**）计划没写出 `experiment_design` 块时，
+  `POST /runs` 直接返回
   **422**（实验相的读取器抛 `InvalidInputError` 冒到 API 边界）⇒ run 根本没有创建，
   也就**没有**回边可用（k=15 里出现过一次）。要让这一类也「可修」，需要先把它变成
   相级失败而不是请求级拒绝；本轮只如实记读数（`create_refused`）。
+  → **关闭依据**：缺块现在是 plan 相的形状事实（走既有有界重问）+ 派发面的任务级
+  `VALIDATION_FAILURE`（run 存在、可回边）；只有缺块这一子类被收敛，畸形/配置错照旧穿透。
+  `tests/application/run_orchestration/test_missing_design_block_is_repairable.py` 钉住。
 - `W-34`（**收口实测，已修**）采集器的 `--resume` 曾把「被拒行」（无终态）当成未完成
   重跑 —— 那等于重摇一次骰子、改写固定分母的读数。`row_is_done` 把任何已记录的
   `create_status` 与 `PAUSED` 都算已有读数，并有判据钉住；第一批因此**整批重跑**

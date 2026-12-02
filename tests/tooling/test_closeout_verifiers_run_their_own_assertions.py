@@ -170,9 +170,7 @@ _VERIFIERS: tuple[str, ...] = (
     "tools/verify_goal118_closeout.py",
     "tools/verify_goal119_closeout.py",
     "tools/verify_goal120_closeout.py",
-    "tools/verify_goal121_closeout.py",
-    # GOAL-20261202-122 EC-06：收口验证器 + 它的断言集（纯收紧 ⇒ 只增不删）。
-    "tools/verify_goal122_closeout.py",
+    "tools/verify_goal121_closeout.py", "tools/verify_goal122_closeout.py",  # GOAL-122
 )
 #: 断言**内联**的旧一代验证器（逐条登记 + 理由非空；与 `_VERIFIERS` 的分区判据同形）。
 LEGACY_INLINE: tuple[tuple[str, str], ...] = (

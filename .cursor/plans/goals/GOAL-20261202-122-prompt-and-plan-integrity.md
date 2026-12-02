@@ -2,12 +2,12 @@
 id: GOAL-20261202-122
 slug: prompt-and-plan-integrity
 title: 提示词不重复、计划缺块可修、判词读数确定
-status: ACTIVE
+status: ACHIEVED
 created_at: 2026-12-02
 updated_at: 2026-12-02
 owners:
   - root-agent
-latest_recheck: null
+latest_recheck: .cursor/plans/rechecks/RECHECK-20261202-122-prompt-and-plan-integrity.md
 budget:
   max_cycles: 30
   per_cycle_minutes: 180
@@ -43,7 +43,7 @@ exit_criteria:
       真实形态（`direction` 非空 + 其余段在场）的提示词里，每个段标题**恰好出现一次**；
       反证：把 `_section_of` 的 `str` 分支去掉 ⇒ 该段消失（既有缺陷形态）⇒ 红；
       把修复回退 ⇒ 标题出现两次 ⇒ 红。
-    status: PENDING
+    status: PASS
   - id: EC-02
     criterion: >-
       **段标题唯一性的通用守卫**：`compose_prompt` 的出口校验六个段标题
@@ -55,7 +55,7 @@ exit_criteria:
       `tests/application/run_orchestration/test_prompt_sections_are_unique.py`：
       六段全在场 ⇒ 各一次；人为重复任一段 ⇒ 点名拒；**反证臂参数化覆盖每个标题**；
       空真守卫：六个标题常量非空且互不相同。
-    status: PENDING
+    status: PASS
   - id: EC-03
     criterion: >-
       **计划缺块可修（`W-33`）**：今天「计划制品没有 `experiment_design` 块」抛
@@ -69,7 +69,7 @@ exit_criteria:
       真 run：计划故意不带设计块 ⇒ 该 run **存在**且 `plan` 判负、点名缺块；
       带设计块 ⇒ 一次通过；反证：把验收改成恒真 ⇒ 红；恢复建 run 时的 422 ⇒ 红
       （run 不存在）。单元：缺块与非法 JSON 两类被判成**不同**的失败形态。
-    status: PENDING
+    status: PASS
   - id: EC-04
     criterion: >-
       **判词读数确定**：① `W-28` —— 退出码为 `0` 时判词也要写出来
@@ -82,7 +82,7 @@ exit_criteria:
       退出码 0 的判词含 `exit code 0`；反证：删该分支 ⇒ 红。
       配对：两版计划制品由 `supersedes` 相连 ⇒ 取到正确的 before/after；
       反证：造两份同后缀但**无链**的计划制品 ⇒ **点名拒绝**（不取排序末项）。
-    status: PENDING
+    status: PASS
   - id: EC-05
     criterion: >-
       **读数**：同配置重跑 authored **k=15**（5 方向 × 3、`declared_order` 写死、
@@ -93,7 +93,7 @@ exit_criteria:
     verify: >-
       证据 JSON `.cursor/plans/goals/evidence/GOAL-20261202-122-authored-k15.json`：
       `runs` 长度 15、三列由文件现算、失败分类不猜；反证：换题 / 改分母 / 跨 tier ⇒ 红。
-    status: PENDING
+    status: PASS
   - id: EC-06
     criterion: >-
       **记录与收口**：GOAL-121 的 `F-5` / `W-33` / `W-28` / `W-29` 标关闭（原文保留）；
@@ -101,7 +101,7 @@ exit_criteria:
       两树 `sha256` 相同；台账有结论与 `actions/runs/<id>`。
     verify: >-
       验证器 0 FAIL；远端 tip 解析为终态；反证：远端 tip 非终态 / 台账缺一项 ⇒ 红。
-    status: PENDING
+    status: PASS
 fix_policy:
   same_signature_retries: 3
   cycle_fix_retries: 10
@@ -221,11 +221,21 @@ EC 表见 frontmatter `exit_criteria`。前情：GOAL-121 收口复检把 **F-5*
 | # | 子 PLAN | commits | 本地验证 | CI run/结论 | 修复 | 剩余差距 | 下一轮输入 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | （建档，无子 PLAN） | 见「CI 台账」 | 治理 `validate_bundle.py` 绿；记录面判据绿 | 见「CI 台账」 | — | EC-01…06 全 PENDING | cycle 1 = WP-A 方向段去重（EC-01） |
+| 1 | PLAN-20261202-127 WP-A | `7624529e` | prompt 套件 107 passed；规模门 1549 passed；六个历史收口验证器 0 FAIL | —（未推送） | 规模门：`retrieval_prompt` 到 499 行 ⇒ 评审结论渲染器拆到 `review_outcome_prompt.py`（标题常量与公开名留在原处） | EC-01/EC-02 完成 | cycle 2 = WP-B 缺块可修（EC-03） |
+| 2 | PLAN-20261202-127 WP-B | `9bb7cc3c` | 定向 557 passed（含 13 条新判据） | —（未推送） | **收窄两轮**：先兜全部 `InvalidInputError` ⇒ 既有「两条来源并存必须抛」判据红；再兜 `ExperimentDesignUnreadableError` ⇒ authored 畸形六条判据红；最终只兜新子类 `MissingExperimentDesignError` | EC-03 完成 | cycle 3 = WP-C 判词与配对（EC-04） |
+| 3 | PLAN-20261202-127 WP-C | `f0243c81` | 定向 48 passed；依赖边界 2 passed | —（未推送） | 规模门：`back_edges_runtime` 到 483 行 ⇒ `basis` 一句拆到 `audit_basis.py`（初始尝试把整个载荷拆走，撞 GOAL-118 的按文件锚点判据 ⇒ 撤回，只拆一句） | EC-04 完成 | cycle 4 = WP-D k=15 三列（EC-05） |
+| 4 | PLAN-20261202-127 WP-D | `a72f97f7` | 新判据 15 passed；`tools/` 分类与验证器分区判据绿 | —（未推送） | `tools/` 新脚本未分类 ⇒ 两条分区判据红（按纪律显式登记四个新文件）；新验证器未登记 ⇒ 同类红，一并登记 | EC-05 判据完成；真 k=15 **15/15 · 15/15 · 0** | cycle 5 = WP-E 记录与收口（EC-06） |
+| 5 | PLAN-20261202-127 WP-E | 见「CI 台账」 | `verify_goal122 --verdict-only` **77 PASS / 0 FAIL**；全量 m0 + 两树见「CI 台账」 | 见「CI 台账」 | — | 六条 EC 全 PASS | 下一轮由 `next_round_charter.py` 从残余读出 |
 
 ## 状态历史
 
 - 2026-12-02：建档（序 90）。四条实测依据（F-5 的二次渲染路径、缺块的 422 落点、
   退出码 0 的回退、配对启发式）逐条带 file:line；用户指定沿用「先终态再 push」。
+- 2026-12-02：**ACHIEVED**。六条 EC 全 PASS。两处「改宽了」被既有判据当场挡回
+  （EC-03 的异常边界收窄两轮、审计载荷拆分的撤回），都记在迭代日志的「修复」列 ——
+  这是本轮**同一类**教训：收窄比补齐更容易被既有判据抓到，因为它改变别人的语义。
+  真读数：k=15 首跑 15/15、修复后 15/15、`design_block_repaired=0`（缺块本轮未发生，
+  如实记，不当作「修好了所以没发生」）。
 
 ## 残余与未覆盖范围
 
@@ -271,6 +281,9 @@ EC 表见 frontmatter `exit_criteria`。前情：GOAL-121 收口复检把 **F-5*
 - `W-26`（**本轮实测**）EC-03 把缺块从 422 改成 plan 判负之后，**API 的失败面变了**：
   调用方不再从 `POST /runs` 拿到 422，而是拿到一个会失败的 run。依赖 422 的调用方
   （脚本、运维习惯）需要知道这一点；判据只钉「run 存在且 plan 判负」。
+- `W-27`（**本轮实测**）`design_block_repaired` 在真 k=15 里是 **0**：15 次没有一行因缺块
+  判负 ⇒ EC-03 修的路径**本轮没被真实触发**。它的证据全在判据面（13 条），不在 live 读数。
+  下一轮若想观察到它，需要一次**故意**让计划不写设计块的取证 run（成本 ~2 分钟）。
 
 ### 未覆盖范围
 
