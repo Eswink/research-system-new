@@ -115,14 +115,17 @@ GOAL 的契约是**文件驱动、驱动无关**：驱动只决定"谁把循环�
   全量 m0 **不要求每 cycle 跑**：按里程碑跑（建议每 3–4 个 EC 一次），
   并在**批次推送前**必跑一次 + 封 witness。
 - **④ commit**：子 PLAN 收口（RECHECK 完成后 DONE），GOAL 记录 commit 列表。
-  **只 commit，不 push。**
+  **只 commit，不 push。** 内容提交**不写自己的 sha**（写了也只能靠 `amend`，那正是
+  要消灭的环）；`commits` 列只列**本 cycle 已落地的提交**，回填提交不列自己。
 - **⑤ 本地收口**：更新 EC 状态 / 迭代日志 / child_plans / 状态历史；
   未达终态 → 回到 ①（cycle+1）；触顶预算 → BLOCKED。
 - **⑥ 批次推送（只在 GOAL 收口时做一次）**：记录定稿（含 **EC 状态与收口 RECHECK**）
-  → 全量 m0 + witness → **翻 GOAL 终态** → `git pull --ff-only origin main` →
+  → **翻 GOAL 终态并复检定稿** → 全量 m0 + witness → 记录见证 → `git pull --ff-only origin main` →
   `git push origin main`（仅 main；授权见 frontmatter）→ 轮询该批 tip 的 run 至终态 →
-  回填台账。**顺序不得颠倒**：先 push 再翻状态会让远端 tip 停在 `ACTIVE`
-  （GOAL-118/119 连续两轮复发；`EC-08` 的 verify 就是「远端 tip 解析出的 GOAL 状态 = 终态」）。
+  record-only 回填台账（**不列自己**）。**顺序不得颠倒**：先 push 再翻状态会让远端 tip
+  停在 `ACTIVE`（GOAL-118/119 连续两轮复发；`EC-08` 的 verify 就是「远端 tip 解析出的
+  GOAL 状态 = 终态」）。**翻终态必须在见证之前**：见证绑定的是内容指纹，翻状态改内容
+  ⇒ 先封见证再翻状态会让那枚见证立刻失效，只能重跑全量 m0（本轮要消灭的第二个环）。
 - **⑦ CI 纠错**：按「CI 失败分类与纠错」处置；修复以独立 commit 落本地，
   与后续提交合成**同一批次**再推。超过 fix_policy 上限或命中 escalation_triggers
   → status=BLOCKED。
@@ -143,10 +146,23 @@ GOAL 的契约是**文件驱动、驱动无关**：驱动只决定"谁把循环�
    `goalNNN` —— 提交链判据按主题归因，带编号就是把「记账」变成「新债」。
    （这是**充分**手法；第 1 条是**必要**兜底，两者都要。）
 4. **边界在「收口时的 tip 那一行」闭合**：最后那条不带编号的记账提交不需要自己的行。
+5. **两段式提交（默认写法）**：**内容提交不写自己的 sha**；**回填提交不列自己**。
+   需要把某个提交的 sha 写进记录时，先落下内容提交，再用一条 record-only 的回填提交
+   把 sha 补进去；回填提交自己的 sha 永远不写进它自己携带的内容。
+   **`commits` 列只列本 cycle 已落地的提交，不含回填提交。**
+   判据：`tests/tooling/test_two_phase_commit_policy_is_written.py`；
+   `tests/tooling/test_record_shas_are_ancestors.py`（记录里的 sha 必须是 HEAD 祖先）。
+6. **禁止 `amend`**：不要用 `git commit --amend`（也不要用 `rebase` / `push --force`）
+   把 sha 塞进承载它的提交。那正是「写完记录就要再提交、提交又要改记录里的 sha」这个
+   **环**的引擎：改内容就改 sha，于是永远差一次 amend。补记一律**追加**提交。
 
 **实测代价（GOAL-20261119-115）**：不认识这条边界时，一轮里 5 个 `chore(witness)` +
 台账提交互相触发，多跑约 8 次全量 m0（每次约 20 分钟）。31 个链提交里 11 个是
 record-only —— 它们本不该产生任何台账义务。
+
+**实测代价（GOAL-20261202-123）**：第 5、6 条缺位时，执行者为让记录里的 sha 等于
+承载它的提交而反复 amend；同时 m0 见证覆盖整个 `.cursor/` ⇒ 每次补记都让见证失效，
+又得再跑一遍 16–20 分钟的全量门。两处根因见 `GOAL-20261202-123` 的建档表。
 
 ## 本地优先 · 批次推送（默认工作形态）
 
@@ -161,12 +177,25 @@ record-only —— 它们本不该产生任何台账义务。
 | --- | --- | --- |
 | 每个 cycle | 定向套件 + 静态三门 + 规模门（+ 触及时的快照门） | 分钟级；本地绿即收口 |
 | 里程碑（建议每 3–4 个 EC） | 全量 m0 | 抓「定向绿、全量红」那类判据自身缺陷 |
-| **批次推送前（一次）** | 全量 m0 + witness | **未推送树的权威证书** |
-| **批次推送后（一次）** | 该批 tip 的 CI 八 job 至终态 | **批次证书**；两种证书不得互相顶替 |
+| **批次推送前（一次）** | 产品面全量 m0 + witness（**不含 `.cursor/`**）**且** 记录见证（受判面 = `.cursor/`） | **未推送树的权威证书**（两枚，互不顶替） |
+| **批次推送后（一次）** | 该批 tip 的 CI 八 job 至终态 | **批次证书**；三种证书不得互相顶替 |
 
-**收口顺序（GOAL-120 EC-08 修正）**：记录定稿 → 全量 m0 + witness → **翻 GOAL 终态并复检定稿**
-→ `git pull --ff-only` → `git push origin main`。push 之后只允许 record-only 追加 run id /
-结论（第 1 条边界照旧）；**远端 tip 上的 GOAL `status` 必须是终态**，否则收口不算完成。
+**两层见证（GOAL-123）**：
+
+| 见证 | 入口 | 受判面 | 覆盖什么 |
+| --- | --- | --- | --- |
+| 产品面 | `tools/run_m0_with_witness.py` | apps / services / packages / adapters / tests / tools / examples / schemas / docs / 构建清单 | 全量 m0 23 项 |
+| 记录面 | `tools/run_record_witness.py` | `.cursor/` | `tests/tooling` + `tests/architecture/python` + `validate_bundle.py` + `governance-check/validate.py` + `docs_consistency_check.py` |
+
+两枚**互不顶替**：只改产品面 ⇒ 记录见证仍绿；只改记录 ⇒ 产品面见证仍绿；两边都改 ⇒
+两枚都要重跑。这正是「回填 run id 之后只重跑记录层」的技术依据。
+
+**收口顺序（GOAL-120 EC-08 修正；GOAL-123 前移翻状态）**：记录定稿（**含**翻 GOAL 终态
++ 复检定稿）→ 全量 m0 + witness → 记录见证 → `git pull --ff-only` → `git push origin main`
+→ record-only 回填 run id（**不列自己**）。push 之后只允许 record-only 追加 run id / 结论
+（第 1 条边界照旧）；**远端 tip 上的 GOAL `status` 必须是终态**，否则收口不算完成。
+**翻终态必须在两枚见证之前**：见证绑定内容指纹，先封见证再改状态会让它立刻失效 ——
+那正是「每轮多跑一次 16–20 分钟全量门」的第二个成因。
 
 **台账写法**：未推送时 `run` 列写 **`—（未推送；批次收口统一推送）`**。
 **不要写 `待回填`** —— `tools/charter_parse.py` 把 `待回填` 归为 `unknown`
@@ -201,5 +230,6 @@ record-only —— 它们本不该产生任何台账义务。
 - **推送后仍无法判定** ⇒ 记 `PENDING` 并停止推进（这一条不变）。
 
 `ACHIEVED` 前置：所有 EC=PASS 且有证据 + 独立 RECHECK PASS/PASS_WITH_WARNINGS
-+ **本地全量 m0 witness 覆盖当前树** + 本文件收口。批次 push 的 CI 读数在收口
-之后的记账提交里回填；若该记账提交留在本地，由下一轮 prep 登记（GOAL-115 先例）。
++ **本地产品面全量 m0 witness 覆盖当前树** + **记录见证覆盖当前树** + 本文件收口。
+批次 push 的 CI 读数在收口之后的记账提交里回填；若该记账提交留在本地，由下一轮 prep
+登记（GOAL-115 先例）。回填之后**只**重跑记录见证（产品面见证不含 `.cursor/`）。

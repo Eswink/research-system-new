@@ -34,6 +34,13 @@ make validate-all           # = run_all_checks.py --profile m0 --keep-going
 
 ### 记录面覆盖（GOAL-020 EC-02）：门必须在记录写入**之后**跑
 
+> **GOAL-123 补充（两层见证）**：产品面全量 m0 的见证**不再覆盖 `.cursor/`**
+> （`tools/run_m0_with_witness.py` 的 `WATCHED_PREFIXES` 已去掉该前缀）；记录面由
+> `tools/run_record_witness.py` 单独取证，它跑 `tests/tooling` + `tests/architecture/python`
+> + `validate_bundle.py` + `governance-check/validate.py` + `docs_consistency_check.py`。
+> 下方「顺序」条款对**记录面判据**仍然逐字成立（门里那几条仍在 m0 的 `python/tests` 与
+> framework 组里跑）；变的是**见证的射程**，不是判据的射程。
+
 **为什么**：`.cursor/plans` 与 `.cursor/memory/entries` **本来就在**门的扫描面内
 （`test_reproducibility_wording.py` 的 `_SCAN_ROOTS`、`tools/credential_audit.py` 的
 `RECORDS_DIR`、`validate_bundle` 的版本串与链接检查、治理 `validate.py` 的
@@ -103,16 +110,28 @@ plan / recheck / goal 结构检查）。缺陷**不在扫描面，而在时刻**
 **动作**：登记为环境项，附 ① 可复现命令 ② 干净基线对照的**成对输出**；**不得**放宽判据、
 豁免地址段或 skip 用例。以 CI 在推送树上的终态为权威证书。
 
-> **权威证书分两层（2026-11-20 起）**：**未推送树**的权威 = 本地全量 m0 + witness
-> （内容指纹，与 push 无关）；**批次推送**的权威 = 该批 tip 的 CI 八 job 终态。
-> 两种证书**不得互相顶替**：本地 witness 不能证明 CI 环境成立，CI 也不能证明未推送树。
-> 每个 cycle 只要求本地定向门；全量 m0 按里程碑跑、批次推送前必跑一次
-> （见 `.cursor/plans/goals/README.md`「本地优先 · 批次推送」）。
+> **权威证书分三层（2026-12-02 起，GOAL-123）**：**未推送树**的权威 = 产品面全量
+> m0 + witness（`tools/run_m0_with_witness.py`，受判面不含 `.cursor/`）+ **记录面
+> record witness**（`tools/run_record_witness.py`，受判面 = `.cursor/`）；**批次推送**的
+> 权威 = 该批 tip 的 CI 八 job 终态。三层证书**不得互相顶替**：产品面见证不证明记录面，
+> 记录面见证不跑产品测试，CI 不证明未推送树。每个 cycle 只要求本地定向门；全量 m0 按
+> 里程碑跑、批次推送前必跑一次；**回填 run id 之后只重跑记录层**（产品面见证不含
+> `.cursor/` ⇒ record-only 写入不再让它失效）。
+> （见 `.cursor/plans/goals/README.md`「本地优先 · 批次推送」）
 >
-> **收口顺序（GOAL-120 EC-08）**：记录定稿（EC 状态 + 收口 RECHECK）→ 全量 m0 + witness
-> → **翻 GOAL 终态** → 批次 push。`push` **之后**只允许 record-only 回填 run id / 结论；
+> **收口顺序（GOAL-120 EC-08；GOAL-123 前移翻状态）**：记录定稿（EC 状态 + 收口 RECHECK）
+> → **翻 GOAL 终态并复检定稿** → 全量 m0 + witness → 记录见证 → 批次 push。
+> `push` **之后**只允许 record-only 回填 run id / 结论；
 > **远端 tip 解析出的 GOAL 状态必须是终态**——先 push 再翻状态会让远端停在 `ACTIVE`
-> （GOAL-118/119 连续两轮的实际形态）。
+> （GOAL-118/119 连续两轮的实际形态）。**翻状态必须在两枚见证之前**：见证绑定内容指纹，
+> 先封见证再改状态会让它立刻失效，只能重跑全量 m0（GOAL-123 的第二个自指环）。
+>
+> **记账的两段式与禁 amend（GOAL-123）**：**内容提交不写自己的 sha**；**回填提交是
+> record-only、不列自己**；**禁止 amend**（`git commit --amend` / `rebase` /
+> `push --force`）—— 用 `amend` 把 sha 塞进承载它的提交正是「写完记录又要提交、
+> 提交又要改记录里的 sha」这个环的引擎。判据：
+> `tests/tooling/test_two_phase_commit_policy_is_written.py` 与
+> `tests/tooling/test_record_shas_are_ancestors.py`。
 
 ### (iii) 门禁 scoping ⇒ **只登记**（去决策简报）
 
