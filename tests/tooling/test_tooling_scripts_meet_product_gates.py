@@ -51,10 +51,8 @@ IN_SCOPE: tuple[str, ...] = (
     "tools/verify_goal027_closeout.py",
     "tools/audit_goal028_ledger.py",
     "tools/verify_goal028_closeout.py",
-    # GOAL-029 EC-05：收口验证器 + 它复用的只读工具集（纯收紧 ⇒ 只增不删）。
     "tools/closeout_recheck_tools.py",
     "tools/verify_goal029_closeout.py",
-    # GOAL-030/031/032/033 EC-05/EC-04：收口验证器 + 断言集（纯收紧 ⇒ 只增不删）。
     "tools/verify_goal030_closeout.py",
     "tools/goal031_closeout_assertions.py",
     "tools/verify_goal031_closeout.py",
@@ -62,7 +60,6 @@ IN_SCOPE: tuple[str, ...] = (
     "tools/verify_goal032_closeout.py",
     "tools/goal033_closeout_assertions.py",
     "tools/verify_goal033_closeout.py",
-    # GOAL-034…037：收口验证器 + 它复用的本轮断言集（纯收紧 ⇒ 只增不删）。
     "tools/goal034_closeout_assertions.py",
     "tools/verify_goal034_closeout.py",
     "tools/goal035_closeout_assertions.py",
@@ -268,6 +265,10 @@ IN_SCOPE: tuple[str, ...] = (
     "tools/goal122_readings_support.py",
     "tools/goal122_closeout_assertions.py",
     "tools/verify_goal122_closeout.py",  # GOAL-20261202-122 EC-05/EC-06
+    # GOAL-20261202-123 EC-03：两层见证的记录面入口（产品面见证已收窄，不含 .cursor/）。
+    "tools/run_record_witness.py",
+    "tools/goal123_closeout_assertions.py",
+    "tools/verify_goal123_closeout.py",  # GOAL-20261202-123 EC-06
 )
 
 

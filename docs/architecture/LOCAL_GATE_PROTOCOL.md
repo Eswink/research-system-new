@@ -126,13 +126,12 @@ plan / recheck / goal 结构检查）。缺陷**不在扫描面，而在时刻**
 > （GOAL-118/119 连续两轮的实际形态）。**翻状态必须在两枚见证之前**：见证绑定内容指纹，
 > 先封见证再改状态会让它立刻失效，只能重跑全量 m0（GOAL-123 的第二个自指环）。
 >
-> **记账的两段式与禁 amend（GOAL-123）**：**内容提交不写自己的 sha**；**回填提交是
-> record-only、不列自己**；**禁止 amend**（`git commit --amend` / `rebase` /
-> `push --force`）—— 用 `amend` 把 sha 塞进承载它的提交正是「写完记录又要提交、
-> 提交又要改记录里的 sha」这个环的引擎。判据：
+> **记账的两段式与禁 amend（GOAL-123）**：**内容提交不写自己的 sha**；
+> **回填提交不列自己**（record-only）；**禁止 amend**（`git commit --amend` /
+> `rebase` / `push --force`）—— 用 `amend` 把 sha 塞进承载它的提交正是「写完记录
+> 又要提交、提交又要改记录里的 sha」这个环的引擎。判据：
 > `tests/tooling/test_two_phase_commit_policy_is_written.py` 与
 > `tests/tooling/test_record_shas_are_ancestors.py`。
-
 ### (iii) 门禁 scoping ⇒ **只登记**（去决策简报）
 
 **判定条件**：红的成因是某条门禁**扫描了不属于仓库的输入**（例如 gitignored 工作区目录、

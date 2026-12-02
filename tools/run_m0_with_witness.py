@@ -50,6 +50,13 @@ GREEN = "PASS: profile=m0; 23 deterministic checks"
 #: 受判面的根：门实际检查的那些目录。见证只对这些目录里的改动敏感 ——
 #: 改 `docs/` 里的普通说明页也算（`docs-consistency` 会读），所以这里取**门的收集面**
 #: 而不是「产品代码」的窄面。`scratch/` 与 `.venv` 在 gitignore 里，天然不出现。
+#:
+#: **`.cursor/` 不在这里**（GOAL-20261202-123 EC-03 的两层见证）：它此前让整枚见证
+#: 「写记录就失效」—— 实测受判面 10,762 个文件、其中 `.cursor/plans/**` 2,412 个，
+#: 于是每补一行台账都要重跑一次 16–20 分钟的全量 m0。记录面改由
+#: `tools/run_record_witness.py` 单独取证，两枚**互不顶替**：产品面改动让这枚红、
+#: 记录面改动让它绿。**不要**把 `.cursor/` 加回来（`test_m0_witness_matches_the_tree.py`
+#: 有一条显式断言钉住这一点）。
 WATCHED_PREFIXES: tuple[str, ...] = (
     "apps/",
     "services/",
@@ -60,7 +67,6 @@ WATCHED_PREFIXES: tuple[str, ...] = (
     "examples/",
     "schemas/",
     "docs/",
-    ".cursor/",
     "Makefile",
     "pyproject.toml",
     "package.json",
@@ -73,9 +79,15 @@ WATCHED_PREFIXES: tuple[str, ...] = (
 #: 若把见证算进去，写见证这个动作就改变了它所描述的那棵树 ⇒ 每次写都自我失效
 #: （GOAL-090 实测：`--skip-run` 写完立刻判红，差的正是这个文件）。
 #: 这与宪章「自我指涉边界在收口 tip 那一行闭合」是同一手法：被描述者不参与描述。
+#:
+#: `.cursor/` 整片已不在 `WATCHED_PREFIXES` 里，所以这几条现在是**双保险**：
+#: 记录见证（`tools/run_record_witness.py`）的受判面 = `.cursor/`，它必须把
+#: **两枚**见证都排除，否则「重封 m0 见证」会让记录见证失效（反之亦然）。
 SELF_REFERENTIAL: frozenset[str] = frozenset({
     ".cursor/plans/goals/evidence/M0-WITNESS.json",
     ".cursor/plans/goals/evidence/M0-WITNESS.in-progress",
+    ".cursor/plans/goals/evidence/RECORD-WITNESS.json",
+    ".cursor/plans/goals/evidence/RECORD-WITNESS.in-progress",
 })
 
 

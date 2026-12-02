@@ -2,14 +2,14 @@
 id: PLAN-20261202-128
 slug: two-phase-commit-and-two-layer-witness
 title: GOAL-123 子计划 —— 两段式提交写进散文、死 sha 判据、两层见证
-status: IN_PROGRESS
+status: DONE
 created_at: 2026-12-02
 updated_at: 2026-12-02
 parent_goal: GOAL-20261202-123
 owners:
   - root-agent
 subagent_parallel_limit: 3
-latest_recheck: null
+latest_recheck: .cursor/plans/rechecks/RECHECK-20261202-123-two-phase-commit-and-two-layer-witness.md
 memory_entries: []
 ---
 
@@ -35,12 +35,12 @@ memory_entries: []
 
 ## 交付面（checkbox）
 
-- [ ] EC-01 两段式与禁 amend 写进 README + LOCAL_GATE_PROTOCOL；收口顺序把翻终态前移
-- [ ] EC-02 死 sha 判据（HEAD 祖先）+ 有界豁免表
-- [ ] EC-03 m0 见证收窄 + 新增 `run_record_witness.py`
-- [ ] EC-04 收窄不降覆盖面（记录见证按行为覆盖）
-- [ ] EC-05 dead sha 清账（有则登记，不改写历史）
-- [ ] EC-06 收口（先终态再 push，两枚见证都新）
+- [x] EC-01 两段式与禁 amend 写进 README + LOCAL_GATE_PROTOCOL；收口顺序把翻终态前移
+- [x] EC-02 死 sha 判据（HEAD 祖先）+ 有界豁免表
+- [x] EC-03 m0 见证收窄 + 新增 `run_record_witness.py`
+- [x] EC-04 收窄不降覆盖面（记录见证按行为覆盖）
+- [x] EC-05 dead sha 清账（有则登记，不改写历史）
+- [x] EC-06 收口（先终态再 push，两枚见证都新）
 
 ## 实施清单
 
@@ -126,11 +126,11 @@ uv run --frozen --no-sync python -B tools/two_tree_recheck.py \
 | ID | 对应项 | 类型 | 引用或命令 | 结果 |
 | --- | --- | --- | --- | --- |
 | EV-00 | 建档 | trace | 三条代码追踪 + 受判面 10,762 文件统计 | 落点已固定 |
-| EV-01 | EC-01 | test | `test_two_phase_commit_policy_is_written.py` | 待填 |
-| EV-02 | EC-02/05 | test | `test_record_shas_are_ancestors.py` | 待填 |
-| EV-03 | EC-03 | test | `test_record_witness_matches_the_tree.py` | 待填 |
-| EV-04 | EC-04 | test | 记录见证 `checks` 含覆盖者 | 待填 |
-| EV-05 | EC-06 | verifier | `verify_goal123_closeout.py` | 待填 |
+| EV-01 | EC-01 | test | `test_two_phase_commit_policy_is_written.py` | **5 passed**；两条按压各恰红一条并逐字节复原 |
+| EV-02 | EC-02/05 | test | `test_record_shas_are_ancestors.py` | **6 passed**；真树 1,515 个可解析 token 只有 2 个非祖先，豁免表 3 条 |
+| EV-03 | EC-03 | test | `test_record_witness_matches_the_tree.py` | **5 passed + 1 skipped**；交叉反证按真树枚举 |
+| EV-04 | EC-04 | test | 记录见证 `checks` 含覆盖者 | **9 passed**（`test_record_face_is_covered_by_the_gate.py`）；删 `governance-check` ⇒ 恰红一条 |
+| EV-05 | EC-06 | verifier | `verify_goal123_closeout.py` | **SUMMARY total=59 failed=0** |
 
 ## 验收条件
 
@@ -144,6 +144,8 @@ uv run --frozen --no-sync python -B tools/two_tree_recheck.py \
 
 - 2026-12-02：建档。按用户两项拍板（两层见证 / 散文 + 判据）+ 建档期抓到的
   「记录面覆盖按行为取证」硬约束；另登记并发写者（`W-28`）。
+- 2026-12-02：**DONE**。六 EC 全 PASS；三处实现缺陷只在真跑时暴露（散文臂误判 run id /
+  逐 token 子进程 7.5 分钟 / 记录见证被产品面判据拖红），逐条记进 RECHECK-123。
 
 ## 影响报告
 
@@ -152,4 +154,7 @@ uv run --frozen --no-sync python -B tools/two_tree_recheck.py \
 - **兼容性/迁移**：m0 见证的受判面**变小**（`.cursor/` 移出）；历史见证文件不需要迁移，
   但下一次 m0 必须重跑（旧见证含 `.cursor/` 路径，比对会报「见证里有而当前没有」）。
 - **上游版本影响**：无新依赖。
+- **无可复用事实**：本轮的产出是机制与散文（见 RECHECK-20261202-123 与 GOAL-20261202-123
+  的残余 `W-29`…`W-31`），没有需要沉淀为工程记忆的新事实；三处实现缺陷属「一次性的
+  实现细节」，已逐条写进复检记录。
 - **如实登记**：两段式仍是两次提交；m0 覆盖面确实变小，由记录见证补；两者合起来才完整。

@@ -174,6 +174,79 @@ def test_the_record_face_judges_are_inside_the_gate_collection_surface() -> None
         assert needle in joined, f"读记录面的 framework 判据不在门里: {needle}"
 
 
+#: 记录见证入口（GOAL-20261202-123 EC-03/EC-04）：m0 见证收窄到产品面之后，
+#: 记录面的「门里覆盖」由它承担。两侧互为守卫：删掉见证里的一条覆盖者 ⇒ 这里红。
+RECORD_WITNESS_TOOL = REPO_ROOT / "tools" / "run_record_witness.py"
+
+
+def _record_witness_commands() -> list[str]:
+    """记录见证**实际会跑**的命令（读它的 `CHECKS` 常量，不执行）。
+
+    两个实测坑，都在第一次跑时撞到：
+    1. **`AnnAssign` 也要认**：本仓常量惯例带类型注解（`CHECKS: tuple[...] = (...)`），
+       只匹配 `ast.Assign` 会让判据直接判「形状假设失效」；
+    2. **不能对 `CHECKS` 做 `literal_eval`**：它的命令元组里有 `*tuple(...)` 展开
+       （`tests/tooling` 的 `--deselect`）⇒ `literal_eval` 报 `malformed node`。
+       所以这里按 AST **取两样东西**：`CHECKS` 的每个条目名字 + `DESELECTED` 的字面值，
+       再拼成可读命令串 —— 判据问的是「跑了哪些覆盖者」，不是「能不能求值」。
+    """
+    tree = ast.parse(RECORD_WITNESS_TOOL.read_text(encoding="utf-8"))
+    names: list[str] = []
+    deselect: list[str] = []
+    for node in ast.walk(tree):
+        target: ast.expr | None = None
+        value: ast.expr | None = None
+        if isinstance(node, ast.AnnAssign):
+            target, value = node.target, node.value
+        elif isinstance(node, ast.Assign) and node.targets:
+            target, value = node.targets[0], node.value
+        if not isinstance(target, ast.Name) or value is None:
+            continue
+        if target.id == "DESELECTED":
+            deselect.extend(str(item) for item in ast.literal_eval(value))
+        elif target.id == "CHECKS":
+            # 取该常量里**全部字符串字面量**（check 名 + 命令片段）。判据问的是
+            # 「这些路径/脚本有没有被跑」，所以命令片段与 check 名都算证据。
+            for inner in ast.walk(value):
+                if isinstance(inner, ast.Constant) and isinstance(inner.value, str):
+                    names.append(inner.value)
+    assert names, "记录见证里找不到 CHECKS 常量 —— 判据形状假设失效"
+    return names + deselect
+
+
+def test_the_record_witness_runs_the_coverage_criteria_named_here() -> None:
+    """EC-04：记录见证的 `CHECKS` 必须含**本文件点名的那些覆盖者**。
+
+    为什么与上面几条成对：m0 见证不再覆盖 `.cursor/` 之后，「记录面在门里」这句话只剩
+    两处证据 —— ① runner 的收集面（上一条）；② 记录见证实际跑了那些覆盖者（本条）。
+    删掉 `governance-check` 或 `validate_bundle` 会让本条立刻红；反过来，删掉本条会让
+    「收窄」变成「静默降覆盖面」。
+    """
+    assert RECORD_WITNESS_TOOL.is_file(), (
+        "记录见证入口不在树 ⇒ 收窄 m0 见证之后记录面在门里就没有覆盖者了"
+    )
+    commands = " | ".join(_record_witness_commands())
+    assert commands, "记录见证的 CHECKS 为空 —— 它不会跑任何判据"
+    required = (
+        "tests/tooling",
+        "tests/architecture/python",
+        "validate_bundle.py",
+        "governance-check",
+    )
+    missing = [needle for needle in required if needle not in commands]
+    assert not missing, (
+        f"记录见证的 CHECKS 少了这些覆盖者：{missing}。"
+        "`test_record_face_is_covered_by_the_gate.py` 要求覆盖按行为取证且判据在门里 —— "
+        "收窄 m0 见证不得靠少跑判据达成。"
+    )
+    # 反向：m0 见证**不得**再覆盖记录面（否则两枚见证互相顶替，无法归因）。
+    m0_source = (REPO_ROOT / "tools" / "run_m0_with_witness.py").read_text(encoding="utf-8")
+    watched = m0_source.split("WATCHED_PREFIXES", 1)[1].split(")", 1)[0]
+    assert '".cursor/"' not in watched, (
+        "m0 见证的 WATCHED_PREFIXES 又把 `.cursor/` 圈回来了 ⇒ 两层见证退化成一层"
+    )
+
+
 def _runner_ignored_test() -> str:
     """从 runner 源码里取 `python/tests` 实际 ignore 的那个判据路径（AST，不执行）。"""
     tree = ast.parse(RUNNER.read_text(encoding="utf-8"))

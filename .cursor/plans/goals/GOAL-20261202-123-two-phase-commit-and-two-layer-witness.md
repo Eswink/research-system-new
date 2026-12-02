@@ -2,12 +2,12 @@
 id: GOAL-20261202-123
 slug: two-phase-commit-and-two-layer-witness
 title: 记账不再自指 —— 两段式提交、禁 amend、两层见证
-status: ACTIVE
+status: ACHIEVED
 created_at: 2026-12-02
 updated_at: 2026-12-02
 owners:
   - root-agent
-latest_recheck: null
+latest_recheck: .cursor/plans/rechecks/RECHECK-20261202-123-two-phase-commit-and-two-layer-witness.md
 budget:
   max_cycles: 30
   per_cycle_minutes: 180
@@ -42,7 +42,7 @@ exit_criteria:
     verify: >-
       文本判据：两文件都含「不写自己的 sha」「不列自己」「禁止 amend」三条的机器可读形态；
       反证：把任一条删掉 ⇒ 判据红；收口顺序里若「翻终态」出现在「m0 + witness」之后 ⇒ 红。
-    status: PENDING
+    status: PASS
   - id: EC-02
     criterion: >-
       **死 sha 判据**：记录面（`.cursor/plans/**`）里出现的每个 7–40 位十六进制 sha，
@@ -55,7 +55,7 @@ exit_criteria:
       `tests/tooling/test_record_shas_are_ancestors.py`：真树零 dead sha；
       反证：往临时记录文件里塞一个不存在的 sha ⇒ 红；豁免表条目无理由 ⇒ 红；
       反证：把一个真祖先 sha 塞进去 ⇒ 仍绿（不误伤）。
-    status: PENDING
+    status: PASS
   - id: EC-03
     criterion: >-
       **两层见证**：① `tools/run_m0_with_witness.py` 的 `WATCHED_PREFIXES` 去掉 `.cursor/`
@@ -72,7 +72,7 @@ exit_criteria:
       覆盖成立）+ 两条交叉反证：只改产品面 ⇒ 记录见证**仍绿**；只改记录 ⇒ m0 见证**仍绿**；
       两边都改 ⇒ 两边都红。**且** `test_record_face_is_covered_by_the_gate.py` 仍绿
       （记录面覆盖没有因为收窄而失效）。
-    status: PENDING
+    status: PASS
   - id: EC-04
     criterion: >-
       **收窄不降低覆盖面**：m0 见证不再覆盖 `.cursor/` 之后，记录面必须由记录见证
@@ -83,7 +83,7 @@ exit_criteria:
     verify: >-
       记录见证的 `checks` 字段逐条列出实际运行的 check；反证：从记录见证里删掉
       `governance-check` ⇒ `test_record_face_is_covered_by_the_gate.py` 红。
-    status: PENDING
+    status: PASS
   - id: EC-05
     criterion: >-
       **一次性清账**：本轮之前因 amend 产生的 dead sha 逐条登记进豁免表（有则登记并写明
@@ -91,7 +91,7 @@ exit_criteria:
     verify: >-
       豁免表每条都有非空理由；反证：删理由 ⇒ 红；反证：豁免表条目指向一个**真祖先**
       ⇒ 红（豁免只用于真 dead 的）。
-    status: PENDING
+    status: PASS
   - id: EC-06
     criterion: >-
       **收口**：先翻终态 + 复检定稿 → 全量 m0 + witness + **record witness** →
@@ -99,7 +99,7 @@ exit_criteria:
       两树 `sha256` 相同；台账有结论与 `actions/runs/<id>`。
     verify: >-
       验证器 0 FAIL；远端 tip 解析为终态；反证：远端 tip 非终态 / 台账缺一项 ⇒ 红。
-    status: PENDING
+    status: PASS
 fix_policy:
   same_signature_retries: 3
   cycle_fix_retries: 10
@@ -170,7 +170,7 @@ sha 等于承载它的提交，反复 amend。
 | `.git/hooks/` 只有 `*.sample` | 现场列目录 |
 | `snapshot_commit.py` 自陈「never stages, commits, pushes」 | `.cursor/hooks/snapshot_commit.py:4` |
 | `shell_guard.py` **禁止** `git add -A` | `.cursor/hooks/shell_guard.py:44-45` |
-| 治理**禁止** stop hook 里出现 `git commit|push` | `.cursor/skills/governance-check/scripts/validate.py:281-283` |
+| 治理**禁止** stop hook 里出现 `git commit` / `push` | `.cursor/skills/governance-check/scripts/validate.py:281-283` |
 | `tools/` / `.github/` / `Makefile` 零 `git commit` / `--amend` | 全仓 grep |
 
 ⇒ 循环是**散文驱动**的，不是工具驱动的。修的地方是散文 + 一条新判据。
@@ -256,7 +256,9 @@ sha 等于承载它的提交，反复 amend。
 
 | # | 子 PLAN | commits | 本地验证 | CI run/结论 | 修复 | 剩余差距 | 下一轮输入 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | （建档，无子 PLAN） | 见「CI 台账」 | 治理 `validate_bundle.py` 绿；记录面判据绿 | 见「CI 台账」 | — | EC-01…06 全 PENDING | cycle 1 = WP-A 散文两段式（EC-01） |
+| 0 | （建档，无子 PLAN） | `a01f2758`（建档：两处根因定界 + 子 PLAN + MAINLINE 序 91） | 治理 `validate_bundle.py` 绿；记录面判据绿 | —（未推送；批次收口统一推送） | — | EC-01…06 全 PENDING | cycle 1 = WP-A 散文两段式（EC-01） |
+| 1 | PLAN-20261202-128（WP-A + WP-B） | `2cc5af51`（散文两段式 + 死 sha 判据 + 豁免表清账） | `test_two_phase_commit_policy_is_written.py` 5 passed / `test_record_shas_are_ancestors.py` 6 passed；ruff / format / mypy 全绿；`tests/architecture/python` 257 passed；`validate_bundle` / 治理 / `docs_consistency_check` 全绿 | —（未推送；批次收口统一推送） | **散文臂把 11 位 run id 读成提交位**（15 条误判）⇒ 删散文臂、只留两条可机械区分的臂（`W-29`）；**逐 token 起 git 子进程 7.5 分钟** ⇒ 改 `cat-file --batch-check` + `rev-list` 建池（1.9 秒） | EC-01 / EC-02 / EC-05 = PASS | cycle 2 = EC-03/04 两层见证 |
+| 2 | PLAN-20261202-128（WP-C + WP-D） | 见「CI 台账」 | 记录见证 `PASS: record-witness; 5 checks`；`test_record_witness_matches_the_tree.py` 5 passed + 1 skipped；`test_record_face_is_covered_by_the_gate.py` 9 passed；`verify_goal123_closeout.py` 0 FAIL | —（未推送；批次收口统一推送） | **记录见证跑 `tests/tooling` 被产品面判据拖红** ⇒ 显式 `--deselect` 并写进 `DESELECTED` 读数面（`W-30`）；`CHECKS` 的 `*tuple(...)` 让 `literal_eval` 崩 ⇒ 判据改按 AST 取字面量 | EC-03 / EC-04 / EC-06 = PASS | 收口批次（先翻终态 → 全量 m0 + 记录见证 → 批次 push → 回填） |
 
 ## 状态历史
 
@@ -265,6 +267,12 @@ sha 等于承载它的提交，反复 amend。
   建档期另抓到一条会改变实现细节的硬约束：记录面覆盖必须**按行为**取证且判据在门里
   （`test_record_face_is_covered_by_the_gate.py`），所以记录见证的射程不能只取
   `tests/tooling`。
+- 2026-12-02：**ACHIEVED**（六 EC 全 PASS）。两处根因各由上树机制封闭：① 两段式与
+  禁 amend 写进两份权威散文 + 文本判据（含收口顺序倒置的反证）；② m0 见证去掉
+  `.cursor/`、记录面改由 `tools/run_record_witness.py` 取证，两枚互不顶替（交叉反证
+  按真树枚举取证）。另新增「记录里的 sha 必须是 HEAD 祖先」判据并清账 3 条真 dead
+  （只登记不改写历史）。三处实现缺陷（散文臂误判 run id / 逐 token 子进程 7.5 分钟 /
+  记录见证被产品面判据拖红）都只在真跑时暴露，逐条记进 RECHECK-123。
 
 ## 残余与未覆盖范围
 
@@ -310,6 +318,18 @@ sha 等于承载它的提交，反复 amend。
 - `W-28`（**本轮实测**）并发写者：另一个窗口在同一工作树上提交并跑 m0。
   本轮的建档写入会让它刚封的见证失效 —— 这是 EC-03 要消灭的现象，但也说明
   「多窗口共用一个工作树」本身没有互斥。是否要加工作树租约，需单独拍板。
+- `W-29`（**本轮实测，已定界**）死 sha 判据的散文射程缺口：解析不到对象的 token
+  **只**在结构提交位（`commits` / `提交` 列）受判。散文里凭空写一个不存在的提交 sha
+  不会被拦住。放弃散文臂的理由是实测：它把 11 位 run id 读成提交位（15 条误判、
+  13 条是 run id），而「提交」与「一次 cycle 的 run」在散文里无法机械区分。
+- `W-30`（**本轮实测**）记录见证跑 `tests/tooling` 时必须 `--deselect` 一条产品面判据
+  （`test_m0_witness_matches_the_tree.py::test_the_witness_is_for_the_tree_we_are_looking_at`），
+  否则产品面改动会让记录见证变红、两层见证退化成一层。这个取舍写在 `DESELECTED`
+  常量里；代价是「记录见证的 `tests/tooling` 覆盖面比整片少一条」，如实登记。
+- `W-31`（**本轮实测**）`run_record_witness.py` 的 `CHECKS` 是**硬编码清单**：新增
+  记录面判据目录（例如将来把记录面判据搬到 `tests/records/`）不会自动进入见证。
+  与 `IN_SCOPE` 同一纪律（每加一个必须显式登记），但**没有**判据强制这一点 ——
+  只有 `test_record_face_is_covered_by_the_gate.py` 点名的四个覆盖者受判。
 
 ### 未覆盖范围
 
@@ -338,4 +358,5 @@ sha 等于承载它的提交，反复 amend。
 
 | 提交 | run | 结论 | 说明 |
 | --- | --- | --- | --- |
-| （建档提交） | —（未推送；批次收口统一推送） | —（未推送） | GOAL-123 建档 + 子 PLAN + MAINLINE 序 91 |
+| `a01f2758` | —（未推送；批次收口统一推送） | —（未推送） | 建档：GOAL-123 两处根因逐条定位到 file:line（sha 自指 / 见证覆盖整个 `.cursor/`）+ 子 PLAN + MAINLINE 序 91 |
+| `2cc5af51` | —（未推送；批次收口统一推送） | —（未推送） | EC-01 两段式与禁 amend 写进两份权威散文 + 文本判据（两条反证各恰红）；EC-02 死 sha 判据（两臂）+ EC-05 清账 3 条真 dead |

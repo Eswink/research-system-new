@@ -229,6 +229,32 @@ def test_the_fingerprint_does_not_depend_on_git_dirtiness() -> None:
         )
 
 
+def test_the_witness_no_longer_watches_the_record_face() -> None:
+    """**两层见证**（GOAL-20261202-123 EC-03）：m0 见证的受判面**不含** `.cursor/`。
+
+    为什么单列一条：收窄是把覆盖面**移走**而不是删掉 —— 记录面由
+    `tools/run_record_witness.py` 承担，两枚互不顶替。若有人把 `.cursor/` 悄悄加回
+    `WATCHED_PREFIXES`，本判据立刻红：那会恢复「写记录就失效 ⇒ 每次多跑 16–20 分钟」
+    这个环，而且记录见证与产品见证会重新互相覆盖（两边都改时无法归因）。
+    """
+    tool = _tool_module()
+    prefixes = tuple(tool.WATCHED_PREFIXES)
+    assert prefixes, "WATCHED_PREFIXES 不得为空 —— 空受判面会让见证恒绿"
+    offending = [prefix for prefix in prefixes if prefix.startswith(".cursor")]
+    assert not offending, (
+        f"m0 见证的受判面又把记录面圈回来了：{offending}。"
+        "记录面属于 tools/run_record_witness.py（两枚见证互不顶替）。"
+    )
+    # 反向：记录见证必须在树，且它的受判面恰好是 `.cursor/`（不是「谁也不管」）。
+    record_tool = ROOT / "tools" / "run_record_witness.py"
+    assert record_tool.is_file(), "记录见证入口不在树 ⇒ 收窄 m0 之后记录面无人覆盖"
+    source = record_tool.read_text(encoding="utf-8")
+    assert '".cursor/"' in source, source[:400]
+    # 两枚见证的自我指涉边界必须都排除**彼此**的见证文件（否则重封一枚会让另一枚失效）。
+    for name in ("M0-WITNESS.json", "RECORD-WITNESS.json"):
+        assert name in source, f"记录见证的自我指涉边界没有排除 {name}"
+
+
 def test_the_head_does_not_participate_in_the_coverage_decision() -> None:
     """**提交本身不改内容 ⇒ HEAD 不得参与覆盖判定**（GOAL-090 第三次 CI 实测的钉）。
 
