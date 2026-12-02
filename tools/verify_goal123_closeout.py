@@ -32,9 +32,9 @@ EC_COUNT = 6
 PROGRAM_SEQ = 91
 LADDER_GOAL = "GOAL-20261202-123"
 
-#: 本 GOAL 的残余编号是**连续**的（EC-06 的「W-NN 连续」口径）：W-1…W-31。
+#: 本 GOAL 的残余编号是**连续**的（EC-06 的「W-NN 连续」口径）：W-1…W-32。
 #: 只钉「每条都在」：序号本身不允许跳号，所以清单按 1..31 生成。
-RESIDUAL_MARKERS: tuple[str, ...] = tuple(f"`W-{n}`" for n in range(1, 32))
+RESIDUAL_MARKERS: tuple[str, ...] = tuple(f"`W-{n}`" for n in range(1, 33))
 UNCOVERED_MARKERS: tuple[str, ...] = tuple(f"`U-{n}`" for n in range(1, 10))
 CLAIM_BOUNDARIES: tuple[str, ...] = ("`R-1`", "`R-2`", "`R-3`", "`R-4`")
 

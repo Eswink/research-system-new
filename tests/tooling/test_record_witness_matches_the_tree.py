@@ -36,6 +36,11 @@ WITNESS = ROOT / ".cursor" / "plans" / "goals" / "evidence" / "RECORD-WITNESS.js
 MARKER = ROOT / ".cursor" / "plans" / "goals" / "evidence" / "RECORD-WITNESS.in-progress"
 TOOL = ROOT / "tools" / "run_record_witness.py"
 M0_TOOL = ROOT / "tools" / "run_m0_with_witness.py"
+#: **产品面见证的进行中标记**（与 `run_m0_with_witness.py` 的 `MARKER` 逐字同路径）。
+#: 它在场 ⇒ 全量 m0 正由见证入口运行，而本判据就在那次 m0 的 `python/tests` 里跑：
+#: 那时记录见证还没重封（记录要在 m0 之后才定稿）⇒ 判红会是「判据成了它自己的反例」。
+#: 与 `MARKER` 同手法：**skip 并点名**，不静默通过。
+M0_MARKER = ROOT / ".cursor" / "plans" / "goals" / "evidence" / "M0-WITNESS.in-progress"
 
 #: EC-04 要求的覆盖者（`checks` 名或命令里必须出现）。
 REQUIRED_CHECKS: tuple[str, ...] = (
@@ -75,6 +80,13 @@ def _witness() -> dict[str, Any]:
         pytest.skip(
             "记录见证正由入口运行（标记在场）⇒ 见证要等门跑完才写。"
             "本次覆盖由**跑完后写下的见证**证明，不在门内部自证。"
+        )
+    if M0_MARKER.is_file():
+        pytest.skip(
+            "全量 m0 正由见证入口运行（`M0-WITNESS.in-progress` 在场）⇒ 本判据在 m0 的 "
+            "`python/tests` 里跑，而记录见证只在记录定稿后才封。**这不是静默通过**："
+            "记录面的覆盖由 `tools/run_record_witness.py` 在 m0 之后单独取证，"
+            "与 m0 是两层、互不顶替（GOAL-20261202-123 EC-03）。"
         )
     assert WITNESS.is_file(), (
         f"记录见证不在树：{WITNESS.relative_to(ROOT)}。**「没跑过」不是「覆盖当前树」** —— "

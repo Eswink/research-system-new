@@ -103,4 +103,6 @@ sha 对上」变成「追加一次回填」。
 | 静态三门（新文件） | `ruff check` / `ruff format --check` / `mypy` | 全绿 |
 | 规模门 | `tests/tooling/test_python_source_limits.py` | 1,555 passed |
 | 记录见证 | `tools/run_record_witness.py` | `PASS: record-witness; 5 checks` |
-| 收口验证器 | `tools/verify_goal123_closeout.py --root . --verdict-only` | 0 FAIL |
+| 收口验证器 | `tools/verify_goal123_closeout.py --root . --verdict-only` | **59 PASS / 0 FAIL** |
+| 全量 m0 #1（`d779353b`） | `tools/run_m0_with_witness.py` | **红**：`FAILED: 1 check(s): python/tests=1` —— `test_every_commit_in_a_goal_chain_reaches_that_goals_ledger` 点名 `130830f7` 不在台账（见上节「第一处真实缺口」）；23 个 `PASS [` 其余全绿 |
+| 全量 m0 #2（回填后） | `tools/run_m0_with_witness.py` | 见下节「收口批次」 |
