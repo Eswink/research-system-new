@@ -24,6 +24,7 @@ from packages.application.run_orchestration.artifact_lineage import (
     versioned_evidence_id,
     versioned_origin,
 )
+from packages.application.run_orchestration.iteration_audit_payload import audit_payload
 from packages.domain.artifacts import Artifact
 from packages.domain.core import Digest, Timestamp
 from packages.domain.enums import ArtifactState, FailureCategory, TrustLabel
@@ -375,26 +376,21 @@ def write_iteration_audit(  # noqa: PLR0913 - 审计字段即契约
     refs = (f"task:{rejection.task_id}", f"phase:{rejection.phase_id}")
     snapshot_id = _write_before_snapshot(store, run_id, prefix, changes, before, refs)
     write_phase_rejection(store, run_id=run_id, rejection=rejection, iteration=iteration - 1)
-    audit = {
-        "run_id": run_id,
-        "phase_id": rejection.phase_id,
-        "iteration": iteration,
-        "trigger": rejection.trigger.value,
-        "verdict_id": rejection.verdict_id,
-        "verdict_text": rejection.verdict_text,
-        # GOAL-119 EC-04：被拒文档（`manuscript` / `revision`；无归属 ⇒ `null`）。
-        "document": rejection.document,
-        "changes": changes,
-        # GOAL-121 EC-05：脚本级前后读数（计划制品的脚本 digest + 行数；与逐制品
-        # `changes` 并列 —— 重入会写**新**计划制品，脚本的「前/后」不在同一条里）。
-        "script_change": readings.script_readings(before, after),
-        "basis": (
-            f"{rejection.trigger.value} at iteration {iteration - 1} "
-            f"({rejection.verdict_id}); re-entered {goto}"
-        ),
-        "before_snapshot_id": snapshot_id,
-        "after_digests": {item["artifact_id"]: item["digest_after"] for item in changes},
-    }
+    audit = audit_payload(
+        store,
+        run_id=run_id,
+        phase_id=rejection.phase_id,
+        iteration=iteration,
+        trigger=rejection.trigger.value,
+        verdict_id=rejection.verdict_id,
+        verdict_text=rejection.verdict_text,
+        document=rejection.document,
+        goto=goto,
+        before=before,
+        after=after,
+        changes=changes,
+        snapshot_id=snapshot_id,
+    )
     artifact = _write_json(
         store,
         run_id=run_id,

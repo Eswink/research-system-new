@@ -27,15 +27,20 @@ def execution_failure_reason(status: ExecutionStatus, exit_code: int | None = No
     为什么要带退出码：失败脚本要能被**改一版**，判词里必须有一个可核对的数
     （「`execution failed`」不说明是语法错、缺依赖还是断言失败）。两个「不写」的边界：
 
-    - `exit_code` 缺省 / 为 0（provider 没有真正跑起来，或 Fake 后端没配置）⇒ 逐字回到
-      既有文本，不编一个数；
+    - `exit_code is None`（provider 没有真正跑起来）⇒ 逐字回到既有文本，不编一个数；
     - 超时 ⇒ 逐字回到「execution timed out」：被杀掉的进程的退出码不是脚本的状态读数，
       写进去反而误导。
+
+    **GOAL-122 EC-04（`W-28`）**：`0` 也写进判词。此前 `0` 落回 `"execution failed"`，
+    于是「判词可由落盘事实重算」对成功退出**不成立** —— 读到 `exit code 0` 与读到
+    「没有退出码」是两件不同的事（前者说明进程正常退出，失败在输出契约那一侧）。
     """
     if status is ExecutionStatus.TIMED_OUT:
         return "execution timed out"
     if status is ExecutionStatus.FAILED:
-        return "execution failed" if not exit_code else f"execution failed (exit code {exit_code})"
+        if exit_code is None:
+            return "execution failed"
+        return f"execution failed (exit code {exit_code})"
     return None
 
 

@@ -4,6 +4,17 @@
 把两版脚本配成一对」是可独立读的一段纯函数（无状态、无 IO、不读时钟）。
 它与 `diff_artifacts` 的逐制品条目**并列**：重入写的是**新**计划制品（新 task id），
 脚本的「前」与「后」因此落在不同制品里，必须单独配对。
+
+**GOAL-122 EC-04（`W-29`）：配对改用 `supersedes` 链，不再用启发式。**
+旧口径是「按计划制品后缀取**只在一侧出现**的那份 + 同 id 时取排序末项」—— 那是两个
+启发式叠在一起：① 两侧各有多份计划制品时，`only_here` 会有多份，取末项等于按 id 排序
+挑一个；② 同 id 改写时取末项，与「哪一份是新的」无关。两者都可能在**不改链**的情况下
+读到错误的 before/after，而读数会照样写成具体 digest（看起来有据）。新口径：
+
+- 只有**一条** `supersedes` 链连着两版计划制品 ⇒ 前 = 链上的父，后 = 链的尖端；
+- 没有链（两侧各一份、或同 id）⇒ 按「各自视角里唯一的那一份」取，且**要求两版不同 id**
+  或**同 id 内容不同**；不成立就**点名拒绝**（`ScriptPairingError`），不猜；
+- 多份且无链 ⇒ 同样点名拒绝（与 `artifact_lineage.chain_tip` 的「歧义 ⇒ None」同一条纪律）。
 """
 
 from __future__ import annotations
@@ -13,6 +24,18 @@ from collections.abc import Mapping
 from typing import Any
 
 from packages.domain.core import Digest
+
+#: 计划制品的后缀（与 `design_from_plan.PLAN_ARTIFACT_NAME` 同源；函数内取以避环）。
+_PLAN_SUFFIX = ":research_plan"
+
+
+class ScriptPairingError(ValueError):
+    """两版脚本**无法确定**前后配对（无链 / 多份无链 / 歧义）—— 点名，不猜。
+
+    继承 `ValueError` 而不是 `InvalidInputError`：这条读数由**审计写入**调用，而
+    `InvalidInputError` 会被 API 边界映射成 422（那是给调用方输入用的）。审计读数的
+    歧义是**内部事实不可判定**，必须点名到调用栈而不是伪装成「请求不合法」。
+    """
 
 
 def text_digest(text: str) -> str:
@@ -49,17 +72,24 @@ def script_in(text: str) -> str | None:
     return script if isinstance(script, str) else None
 
 
-def script_readings(before: dict[str, str], after: dict[str, str]) -> dict[str, object]:
-    """**脚本级**前后读数：计划制品的脚本 digest 与行数。
+def script_readings(
+    before: dict[str, str],
+    after: dict[str, str],
+    *,
+    supersedes: Mapping[str, str] | None = None,
+) -> dict[str, object]:
+    """**脚本级**前后读数：计划制品的脚本 digest 与行数（GOAL-122 EC-04 新口径）。
 
-    为什么不能只看逐制品 `changes`：L2 重入是**新任务**写**新**计划制品（id 不同）⇒
-    改动会拆成「增新」一条（旧制品仍在场），脚本的「前」与「后」因此落在不同制品里。
-    本函数按**计划制品的后缀**把两版脚本配成一对：优先取**只在一侧出现**的那份
-    （前 = 只在 before、后 = 只在 after 的计划制品），两侧同 id 时退回该 id 的各自正文。
-    取不到 ⇒ 相应字段 `None`（不猜；解析口径与 `script_in` 同一份）。
+    `supersedes` 是 `{制品 id: 它 supersede 的 id}`（**只含本 run 视角里的计划制品**；
+    缺省 `None` ⇒ 没有链可跟）。配对规则见模块 docstring：有唯一链 ⇒ 跟链；无链且两侧
+    各恰一份（或同 id 内容不同）⇒ 直接配；其余 ⇒ `ScriptPairingError` 点名。
+
+    **取不到脚本**（该制品里没有 authored 正文）不是配对错误：相应字段照旧 `None`
+    （「这份计划没写脚本」是事实，不是歧义）。
     """
-    old_id, old_script = _plan_script(before, prefer_absent=set(after))
-    new_id, new_script = _plan_script(after, prefer_absent=set(before))
+    old_id, new_id = _pair(before, after, supersedes or {})
+    old_script = None if old_id is None else script_in(before[old_id])
+    new_script = None if new_id is None else script_in(after[new_id])
     return {
         "plan_before": old_id,
         "plan_after": new_id,
@@ -71,22 +101,84 @@ def script_readings(before: dict[str, str], after: dict[str, str]) -> dict[str, 
     }
 
 
-def _plan_script(
-    snapshot: dict[str, str], *, prefer_absent: set[str]
+def _plan_ids(snapshot: Mapping[str, str]) -> list[str]:
+    return sorted(item for item in snapshot if item.endswith(_PLAN_SUFFIX))
+
+
+def _pair(
+    before: Mapping[str, str],
+    after: Mapping[str, str],
+    supersedes: Mapping[str, str],
 ) -> tuple[str | None, str | None]:
-    from packages.application.experiments.design_from_plan import PLAN_ARTIFACT_NAME
-
-    found: list[tuple[str, str]] = []
-    for artifact_id in sorted(snapshot):
-        if not artifact_id.endswith(f":{PLAN_ARTIFACT_NAME}"):
-            continue
-        script = script_in(snapshot[artifact_id])
-        if script is not None:
-            found.append((artifact_id, script))
-    # 优先「只在这一侧出现」的计划制品（重入换 id 的常态）；同 id 改写时退回最后一份。
-    only_here = [item for item in found if item[0] not in prefer_absent]
-    candidates = only_here or found
-    return candidates[-1] if candidates else (None, None)
+    """`(前, 后)` 两版计划制品 id；无法判定 ⇒ `ScriptPairingError`。"""
+    before_ids = _plan_ids(before)
+    after_ids = _plan_ids(after)
+    if not before_ids and not after_ids:
+        return None, None
+    chained = _chain_pair(before_ids, after_ids, supersedes)
+    if chained is not None:
+        return chained
+    return _unlinked_pair(before, after, before_ids, after_ids)
 
 
-__all__ = ["line_count", "script_in", "script_readings", "text_digest"]
+def _chain_pair(
+    before_ids: list[str], after_ids: list[str], supersedes: Mapping[str, str]
+) -> tuple[str, str] | None:
+    """唯一 `supersedes` 链的 `(父, 尖端)`；链不在两侧各恰一份 ⇒ `None`（交给无链规则）。"""
+    new_side = [item for item in after_ids if supersedes.get(item) in before_ids]
+    if len(new_side) != 1:
+        return None
+    new_id = new_side[0]
+    old_id = str(supersedes[new_id])
+    if len(before_ids) != 1 or before_ids[0] != old_id:
+        return None
+    return old_id, new_id
+
+
+def _unlinked_pair(
+    before: Mapping[str, str],
+    after: Mapping[str, str],
+    before_ids: list[str],
+    after_ids: list[str],
+) -> tuple[str, str]:
+    """无链配对：两侧**各自恰一份**且「id 不同或内容不同」；否则点名拒绝。"""
+    if len(before_ids) != 1 or len(after_ids) != 1:
+        raise ScriptPairingError(
+            "cannot pair the two plan artifacts without a supersedes chain: "
+            f"before={before_ids} after={after_ids} "
+            "(a chain, or exactly one plan artifact per side, is required)"
+        )
+    old_id, new_id = before_ids[0], after_ids[0]
+    if old_id == new_id and before[old_id] == after[new_id]:
+        raise ScriptPairingError(
+            f"the plan artifact {old_id!r} is unchanged on both sides: there is no "
+            "second version to compare (the re-entry wrote nothing)"
+        )
+    return old_id, new_id
+
+
+def plan_ids(snapshot: Mapping[str, str]) -> list[str]:
+    """快照里的计划制品 id（公开名：调用方用它取 `supersedes` 链）。"""
+    return _plan_ids(snapshot)
+
+
+def plan_supersedes(store: Any, ids: list[str]) -> dict[str, str]:
+    """从制品店取 `{id: supersedes}`（只含有父指针的那些；缺省无指针 ⇒ 不进映射）。"""
+    links: dict[str, str] = {}
+    for artifact_id in ids:
+        meta = store.meta(artifact_id)
+        target = getattr(meta, "supersedes", None) if meta is not None else None
+        if target:
+            links[artifact_id] = str(target)
+    return links
+
+
+__all__ = [
+    "ScriptPairingError",
+    "line_count",
+    "plan_ids",
+    "plan_supersedes",
+    "script_in",
+    "script_readings",
+    "text_digest",
+]
