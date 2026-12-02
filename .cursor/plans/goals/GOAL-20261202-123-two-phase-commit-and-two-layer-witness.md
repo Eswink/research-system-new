@@ -258,7 +258,7 @@ sha 等于承载它的提交，反复 amend。
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | （建档，无子 PLAN） | `a01f2758`（建档：两处根因定界 + 子 PLAN + MAINLINE 序 91） | 治理 `validate_bundle.py` 绿；记录面判据绿 | —（未推送；批次收口统一推送） | — | EC-01…06 全 PENDING | cycle 1 = WP-A 散文两段式（EC-01） |
 | 1 | PLAN-20261202-128（WP-A + WP-B） | `2cc5af51`（散文两段式 + 死 sha 判据 + 豁免表清账） | `test_two_phase_commit_policy_is_written.py` 5 passed / `test_record_shas_are_ancestors.py` 6 passed；ruff / format / mypy 全绿；`tests/architecture/python` 257 passed；`validate_bundle` / 治理 / `docs_consistency_check` 全绿 | —（未推送；批次收口统一推送） | **散文臂把 11 位 run id 读成提交位**（15 条误判）⇒ 删散文臂、只留两条可机械区分的臂（`W-29`）；**逐 token 起 git 子进程 7.5 分钟** ⇒ 改 `cat-file --batch-check` + `rev-list` 建池（1.9 秒） | EC-01 / EC-02 / EC-05 = PASS | cycle 2 = EC-03/04 两层见证 |
-| 2 | PLAN-20261202-128（WP-C + WP-D） | 见「CI 台账」 | 记录见证 `PASS: record-witness; 5 checks`；`test_record_witness_matches_the_tree.py` 5 passed + 1 skipped；`test_record_face_is_covered_by_the_gate.py` 9 passed；`verify_goal123_closeout.py` 0 FAIL | —（未推送；批次收口统一推送） | **记录见证跑 `tests/tooling` 被产品面判据拖红** ⇒ 显式 `--deselect` 并写进 `DESELECTED` 读数面（`W-30`）；`CHECKS` 的 `*tuple(...)` 让 `literal_eval` 崩 ⇒ 判据改按 AST 取字面量 | EC-03 / EC-04 / EC-06 = PASS | 收口批次（先翻终态 → 全量 m0 + 记录见证 → 批次 push → 回填） |
+| 2 | PLAN-20261202-128（WP-C + WP-D） | `130830f7`（两层见证 + 覆盖判据 + 收口资产）；记录见证 `d779353b`（record-only，不列） | 记录见证 `PASS: record-witness; 5 checks`；`test_record_witness_matches_the_tree.py` 5 passed + 1 skipped；`test_record_face_is_covered_by_the_gate.py` 9 passed；`verify_goal123_closeout.py` 0 FAIL | —（未推送；批次收口统一推送） | **记录见证跑 `tests/tooling` 被产品面判据拖红** ⇒ 显式 `--deselect` 并写进 `DESELECTED` 读数面（`W-30`）；`CHECKS` 的 `*tuple(...)` 让 `literal_eval` 崩 ⇒ 判据改按 AST 取字面量 | EC-03 / EC-04 / EC-06 = PASS | 收口批次（先翻终态 → 全量 m0 + 记录见证 → 批次 push → 回填） |
 
 ## 状态历史
 
@@ -360,3 +360,4 @@ sha 等于承载它的提交，反复 amend。
 | --- | --- | --- | --- |
 | `a01f2758` | —（未推送；批次收口统一推送） | —（未推送） | 建档：GOAL-123 两处根因逐条定位到 file:line（sha 自指 / 见证覆盖整个 `.cursor/`）+ 子 PLAN + MAINLINE 序 91 |
 | `2cc5af51` | —（未推送；批次收口统一推送） | —（未推送） | EC-01 两段式与禁 amend 写进两份权威散文 + 文本判据（两条反证各恰红）；EC-02 死 sha 判据（两臂）+ EC-05 清账 3 条真 dead |
+| `130830f7` | —（未推送；批次收口统一推送） | —（未推送） | EC-03 两层见证（m0 见证收窄 + `run_record_witness.py` + 交叉反证判据）+ EC-04 覆盖判据 + EC-06 收口资产（验证器 / 断言集 / RECHECK / 残余 W-29…W-31 / 阶梯依据） |

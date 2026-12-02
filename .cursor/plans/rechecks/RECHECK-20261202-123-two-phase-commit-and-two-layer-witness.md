@@ -58,6 +58,25 @@ GOAL-20261202-123 的六条 EC 全部落地并通过独立复检：**PASS**。
    见证退化成一层。**修法**：显式 `--deselect` 那一条（写进 `DESELECTED` 常量与见证的
    `checks[i].deselected` 读数面，不是偷偷少跑）。
 
+## 收口时被本轮机制抓到的第一处真实缺口
+
+第一次全量 m0（`d779353b` 上，22:08–22:30）判红于
+`test_goal_commit_chain_reaches_that_goals_ledger`：
+
+```
+GOAL-20261202-123（序 91）：1 个提交不在台账（链 3 个，record-only 1 个，台账 2 个）：
+130830f7 feat(witness): split the m0 witness from a record-face witness (goal123)
+```
+
+**成因正是本轮要消灭的那个环**：`130830f7` 的主题带 `goal123` 且改了 `.cursor/` 之外的
+文件（`tools/run_record_witness.py`、`tests/…`）⇒ 它属提交链、必须进台账；但台账那一行
+是在它**落地之前**写的。**这正是两段式回填提交该补的那一格**：先落内容，再用 record-only
+提交补记它的 sha，回填提交自己不列。
+
+处置（未 amend、未改写历史）：把 `130830f7` 补进 `## CI 台账` 与 cycle 2 行的 `commits` 格。
+两向判据 `18 passed`。这条如实登记为**机制的实证**，不是缺陷 —— 记账从「靠 amend 让
+sha 对上」变成「追加一次回填」。
+
 ## 按压记录
 
 | 按压 | 预期 | 实测 |
