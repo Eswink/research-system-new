@@ -30,6 +30,7 @@ from __future__ import annotations
 from typing import Any
 
 from packages.application.deliverable.references import numbered_records
+from packages.application.ports.errors import InvalidInputError
 from packages.application.run_orchestration.phase_rejection_prompt import (  # noqa: F401
     MAX_PHASE_REJECTION_CHARS,
     prompt_with_phase_rejection,
@@ -195,9 +196,35 @@ def render_direction_prompt(direction: str | None) -> str:
     return chr(10).join([DIRECTION_SECTION_TITLE, "", text, ""])
 
 
-def prompt_with_direction(purpose: str, direction: str | None) -> str:
-    """合约 purpose + **方向**那一段（未声明 ⇒ **逐字**返回 purpose）。"""
-    section = render_direction_prompt(direction)
+def _direction_section(value: Any) -> str:
+    """方向段的**唯一**取值口径：已渲染的段原样用，原始方向文本渲染**一次**。
+
+    **为什么方向段需要一条自己的判别规则**（GOAL-122 EC-01 / F-5）：另五段的「视图」
+    是对象，`_section_of` 的 `str` 分支因此无歧义（`str` 只能是已渲染的段）；方向段的
+    「视图」**本身就是 `str`** —— `session_prompts.direction_prompt` 返回的是
+    `render_direction_prompt` 的产物（**带标题**），而调用方也可能直接传原始方向文本。
+    若不区分，真实路径上会对已渲染的段**再渲染一次** ⇒ 标题与正文各出现两次。
+
+    判别规则（可判、无歧义）：**去掉首尾空白后以段标题开头 ⇒ 已渲染的段**，原样返回；
+    否则按原始方向文本渲染一次。两条路径对「已渲染段 == 渲染器输出」逐字一致。
+    """
+    if isinstance(value, str):
+        text = value.strip()
+        if not text:
+            return ""
+        if text.startswith(DIRECTION_SECTION_TITLE):
+            return value
+        return render_direction_prompt(text)
+    return render_direction_prompt(value)
+
+
+def prompt_with_direction(purpose: str, direction: Any) -> str:
+    """合约 purpose + **方向**那一段（未声明 ⇒ **逐字**返回 purpose）。
+
+    `direction` 接受两种形态（与另五段同一条纪律）：已渲染的段**原样用**、原始文本
+    渲染一次 —— 判别规则见 `_direction_section`（GOAL-122 EC-01）。
+    """
+    section = _direction_section(direction)
     if not section:
         return purpose
     return chr(10).join([purpose, "", section])
@@ -239,65 +266,15 @@ def prompt_with_review_material(purpose: str, view: Any) -> str:
 def render_review_outcome_prompt(view: Any) -> str:
     """`ReviewOutcomeView` → **上一轮评审结论**那一段（**无可搬运内容 ⇒ 空串**）。
 
-    与另四段**并列**、各有语义：方向 = 被要求研究什么；前序知识 = 已经知道什么；
-    检索 = 这一轮取回了什么；被评对象 = 你要判的那件东西；**本段 = 上一轮被判成什么**。
-
-    **分歧优先**：面板有分歧时逐条列出**每一位**的 verdict（含未被采纳的那些），
-    并在抬头写明建议性结论 —— 只报多数票会把上一轮刚做出来的「分歧可读」压回一个
-    数字，那正是 GOAL-087 修掉的那件事。无分歧时只报结论与票型。
-
-    逐条带**发言者 + 执行目标**：前者让「谁说的」可追（`gate:<agent>`），后者让「哪个
-    模型说的」可追（`endpoint/model_name`）—— 两者缺一，读者就无法判断这条分歧是不是
-    同一个模型自言自语。
+    实现在 `review_outcome_prompt.py`（规模门：本文件贴 450 行上限）；这里只保留
+    **公开名字**——`session_prompts` 与判据按这个名字取渲染器，段词表与标题常量
+    也仍住在本文件。
     """
-    if getattr(view, "empty", True):
-        return ""
-    lines = [REVIEW_OUTCOME_SECTION_TITLE, ""]
-    prior = str(getattr(view, "prior_run_id", "") or "")
-    advisory = getattr(view, "advisory", None)
-    votes = dict(getattr(view, "votes", {}) or {})
-    voters = int(getattr(view, "voters", 0) or 0)
-    lines.append(f"- carried from prior run: {prior}")
-    lines.append(f"- reviewers who voted: {voters}")
-    targets = tuple(getattr(view, "targets", ()) or ())
-    if targets:
-        # **谁判的**与**判成什么**分两行：只看票数时，「两个模型分歧」与「一个模型
-        # 自言自语」不可区分 —— 目标集合把归因面钉在提示词里（与 `PanelVerdict.targets`
-        # 同源）。
-        lines.append(f"- reviewer targets: {', '.join(targets)}")
-    lines.append(f"- advisory verdict: {advisory or 'none (tie or no eligible vote)'}")
-    if votes:
-        tally = ", ".join(f"{key}={votes[key]}" for key in sorted(votes))
-        lines.append(f"- votes: {tally}")
-    dissent = tuple(getattr(view, "dissent", ()) or ())
-    lines.extend(_dissent_lines(dissent))
-    ineligible = tuple(getattr(view, "ineligible", ()) or ())
-    if ineligible:
-        lines.append("- findings that could not vote (named, not folded into any tally):")
-        lines.extend(f"  - {item}" for item in ineligible)
-    lines.append("")
-    return "\n".join(lines)
+    from packages.application.run_orchestration.review_outcome_prompt import (
+        render_review_outcome_prompt as render,
+    )
 
-
-def _dissent_lines(dissent: tuple[Any, ...]) -> list[str]:
-    """分歧逐条（**每位**未采纳者的 verdict + 执行目标 + 它自己写的正文）。
-
-    单列的理由是**可读性 + 规模门**：这一段的形状（发言者 / 目标 / 截断标记 / 正文
-    缩进）与上半段的票型是两件事，混在一个函数里会同时撞 50 行门与可读性。
-    """
-    if not dissent:
-        return []
-    lines = ["- dissent (every verdict that is not the advisory; read these):"]
-    for item in dissent:
-        speaker = str(getattr(item, "speaker", "") or "")
-        verdict = str(getattr(item, "verdict", "") or "")
-        target = str(getattr(item, "target", "") or "unknown target")
-        detail = str(getattr(item, "detail", "") or "")
-        mark = f" {TRUNCATED_MARK}" if getattr(item, "truncated", False) else ""
-        lines.append(f"  - {speaker} on {target}: {verdict}{mark}")
-        if detail:
-            lines.append(f"    {detail}")
-    return lines
+    return render(view)
 
 
 def render_review_points_prompt(points: Any) -> str:
@@ -346,10 +323,43 @@ def prompt_with_review_outcome(purpose: str, view: Any) -> str:
     return f"{purpose}\n\n{section}"
 
 
+def prompt_section_titles() -> tuple[str, ...]:
+    """六个并列段的标题（**只读投影**：守卫与判据共用这一处，避免两套清单漂移）。
+
+    GOAL-122 EC-02：段标题唯一性守卫覆盖**全部**六个标题，不是只钉
+    `PROJECT DIRECTION` —— F-5 是一**类**缺陷（同一段被渲染两次），任何一段都可能犯。
+    """
+    return (
+        PROMPT_SECTION_TITLE,
+        PRIOR_SECTION_TITLE,
+        DIRECTION_SECTION_TITLE,
+        REVIEW_MATERIAL_SECTION_TITLE,
+        REVIEW_OUTCOME_SECTION_TITLE,
+        REVIEW_POINTS_SECTION_TITLE,
+    )
+
+
+def _assert_unique_sections(text: str) -> str:
+    """出口守卫：每个段标题**至多出现一次**，重复 ⇒ **点名拒绝**（fail-closed）。
+
+    **为什么在出口而不是在每一段的渲染器**：F-5 的成因是「拼装面把已渲染的段又渲染
+    一次」—— 缺陷在拼装链上，只有对**最终文本**计数才能咬住它；逐段渲染器各自看自己
+    的输入时两份输入都是合法的。代价是：段**正文**里若逐字引用了某个段标题，也会被
+    判负（`W-25`：内容级去重不做，这里按标题计数，不做例外）。
+    """
+    for title in prompt_section_titles():
+        count = text.count(title)
+        if count > 1:
+            raise InvalidInputError(
+                f"prompt section title appears {count} times (must be at most once): {title!r}"
+            )
+    return text
+
+
 def compose_prompt(  # noqa: PLR0913 - 提示词多段并列：少一个形参就得让所有调用点先拼对象
     purpose: str,
     *,
-    direction: str | None = None,
+    direction: Any = None,
     prior_knowledge: Any = None,
     retrieval: Any = None,
     review_material: Any = None,
@@ -375,6 +385,7 @@ def compose_prompt(  # noqa: PLR0913 - 提示词多段并列：少一个形参�
     返修线上的两个时点（上一轮的结论 / 这一轮的点表）。
 
     **全缺 ⇒ 逐字返回 purpose**（六段各自的零回归口径在本函数里合成一条）。
+    **出口守卫**（GOAL-122 EC-02）：六个段标题各自至多一次，重复 ⇒ 点名拒绝。
     """
     text = prompt_with_direction(purpose, direction)
     for view, render in (
@@ -394,7 +405,7 @@ def compose_prompt(  # noqa: PLR0913 - 提示词多段并列：少一个形参�
     # 重入时最新、最具体的那条理由。
     if phase_rejection is not None:
         text = prompt_with_phase_rejection(text, phase_rejection)
-    return text
+    return _assert_unique_sections(text)
 
 
 def prompt_with_correction(purpose: str, correction: str) -> str:
@@ -428,6 +439,7 @@ __all__ = [
     "prompt_with_review_material",
     "prompt_with_review_outcome",
     "prompt_with_review_points",
+    "prompt_section_titles",
     "render_direction_prompt",
     "render_prior_knowledge_prompt",
     "render_retrieval_prompt",
