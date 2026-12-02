@@ -40,6 +40,17 @@ REQUIRED_BLOCKS: dict[str, tuple[str, ...]] = {
     "author_response": ("author_responses", "revised_manuscript"),
 }
 
+#: 契约 id → 交付物里**必须能读出实验设计块**（GOAL-122 EC-03 / `W-33`）。
+#:
+#: **为什么放在 plan 相而不是 API 边界**：缺块今天抛 `InvalidInputError` 子类 ⇒ HTTP 422
+#: ⇒ run 从未创建 ⇒ 回边无从触发（`W-33` 的实测形态）。把它变成**本相的形状事实**之后，
+#: 缺块的 run 会**存在**、plan 判负、走既有的有界重问 / 回边 —— 「模型没写」从此可修。
+#: 判据用的解析器是**实验相同一个** `design_block_in`：两处若各写一套，「plan 说缺块」
+#: 与「实验读得到」会分叉，而那正是最难查的一类缺陷。
+DESIGN_BLOCK_CONTRACTS: dict[str, str] = {
+    "authored_experiment_plan": "experiment_design",
+}
+
 #: 契约 id → 需要「Results 段至少一个引用标记」的那个块（缺省 ⇒ 不检查）。
 RESULTS_MUST_CITE: dict[str, str] = {
     "research_manuscript": "manuscript_narrative",
@@ -110,19 +121,21 @@ def structural_violations(
     缺块与「Results 无引用」是两条独立事实：两块都缺时两件都要点名（只报首个会让
     下一次重问又撞同一堵墙 —— GOAL-117 的 `W-9`）。
     """
-    required = REQUIRED_BLOCKS.get(contract_id)
-    if required is None:
-        return ()
-    blocks = _blocks(_model_text(structured_output))
     violations: list[str] = []
-    missing = [name for name in required if _block_value(blocks, name) is None]
-    if missing:
-        names = ", ".join(f"`{name}`" for name in missing)
-        violations.append(
-            f"the reply is missing these required blocks: {names}. Every task in this phase "
-            "has to end with fenced JSON blocks with exactly those names, in the shape the "
-            "task text shows."
-        )
+    required = REQUIRED_BLOCKS.get(contract_id)
+    blocks = _blocks(_model_text(structured_output))
+    if required is not None:
+        missing = [name for name in required if _block_value(blocks, name) is None]
+        if missing:
+            names = ", ".join(f"`{name}`" for name in missing)
+            violations.append(
+                f"the reply is missing these required blocks: {names}. Every task in this phase "
+                "has to end with fenced JSON blocks with exactly those names, in the shape the "
+                "task text shows."
+            )
+    design_violation = _design_block_violation(contract_id, structured_output)
+    if design_violation is not None:
+        violations.append(design_violation)
     cite_block = RESULTS_MUST_CITE.get(contract_id)
     if cite_block is not None:
         payload = _block_payload(blocks, cite_block)
@@ -131,6 +144,47 @@ def structural_violations(
             if violation is not None:
                 violations.append(violation)
     return tuple(violations)
+
+
+def _model_envelope(structured_output: Mapping[str, Any] | None) -> Mapping[str, Any] | None:
+    """会话交付物 → **内层信封**（`{content: ...}`；与 `_model_text` 同一个取法）。
+
+    真实形态是 `{<artifact name>: {content, message_count, ...}}`，而设计块解析器
+    （`design_block_in`）认的是**信封这一层**（它自己在里面找 `content` 或顶层键）。
+    直接把外层映射交进去会让它找错层级 ⇒ 明明写了设计块也被判「缺块」。
+    """
+    if not structured_output:
+        return None
+    for value in structured_output.values():
+        if isinstance(value, Mapping) and isinstance(value.get(_CONTENT_KEY), str):
+            return value
+    return structured_output if isinstance(structured_output.get(_CONTENT_KEY), str) else None
+
+
+def _design_block_violation(
+    contract_id: str, structured_output: Mapping[str, Any] | None
+) -> str | None:
+    """交付物**读不出实验设计块** ⇒ 一句点名原因（GOAL-122 EC-03）。
+
+    走**实验相同一个**解析器（`design_from_plan.design_block_in`）：直形态与交付物信封
+    两种形态都认。读不出 ⇒ 点名缺的键与「计划必须自己写出设计块」，**不**回落装配面脚本
+    （回落会把「模型没写」伪装成「写了」）。本模块只判**在场性**：臂/白名单/脚本形态由
+    实验相的读取器判（那里才有 run 视角与白名单）。
+    """
+    key = DESIGN_BLOCK_CONTRACTS.get(contract_id)
+    if key is None:
+        return None
+    from packages.application.experiments.design_from_plan import design_block_in
+
+    envelope = _model_envelope(structured_output)
+    candidates = (envelope, structured_output) if envelope is not None else (structured_output,)
+    if any(item is not None and design_block_in(item) is not None for item in candidates):
+        return None
+    return (
+        f"the reply carries no `{key}` block. This task must end with a fenced JSON object "
+        f"whose key `{key}` holds the experiment design; without it nothing can be run and "
+        "no shipped script will be substituted for it."
+    )
 
 
 def structural_violation(
@@ -147,6 +201,7 @@ def manuscript_keys_are_the_contract_keys() -> tuple[str, ...]:
 
 
 __all__ = [
+    "DESIGN_BLOCK_CONTRACTS",
     "REQUIRED_BLOCKS",
     "RESULTS_MUST_CITE",
     "manuscript_keys_are_the_contract_keys",

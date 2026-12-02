@@ -46,6 +46,21 @@ class ExperimentDesignUnreadableError(InvalidInputError):
     """声明了计划来源而设计不可读（缺席 / 畸形 / 越白名单）—— 点名，**不**回落。"""
 
 
+class MissingExperimentDesignError(ExperimentDesignUnreadableError):
+    """计划里**根本没有**设计块（GOAL-122 EC-03 / `W-33`）。
+
+    **为什么要一个子类**：这两件事的**可修性**不同 ——
+
+    - **缺块** = 模型没写出那一段 ⇒ plan 相可以判负、可以走既有回边 / 有界重问；
+    - **畸形**（两条通道混用 / 超界 / 非字符串 / 越白名单）= 写错了形状 ⇒ 照旧是
+      拒绝语义，**不**降级成「跑一轮再说」。
+
+    只有这一类被派发面收敛成任务级失败（见 `services/api/experiment_support`）；其余
+    `ExperimentDesignUnreadableError` 照旧穿透到 API 边界 —— 把两类混成一个类，
+    等于放宽后者的拒绝语义。
+    """
+
+
 @dataclass(frozen=True, slots=True)
 class PlanDerivedDesign:
     """从计划产物里读出的设计：**臂 + 它们的参数**，**外加来源**（制品 id 与 run）。"""
@@ -95,7 +110,7 @@ def read_design_from_plan(
     )
     design = design_block_in(payload)
     if design is None:
-        raise ExperimentDesignUnreadableError(
+        raise MissingExperimentDesignError(
             f"the plan artifact {artifact_id!r} carries no {DESIGN_KEY!r} block "
             "(declare the design in the plan, or do not declare a plan-derived source)"
         )
@@ -260,7 +275,7 @@ def plan_design_block(
     )
     design = design_block_in(payload)
     if design is None:
-        raise ExperimentDesignUnreadableError(
+        raise MissingExperimentDesignError(
             f"the plan artifact {artifact_id!r} carries no {DESIGN_KEY!r} block "
             "(declare the design in the plan, or do not declare a plan-derived source)"
         )
@@ -340,6 +355,7 @@ __all__ = [
     "PLAN_ARTIFACT_NAME",
     "design_block_in",
     "ExperimentDesignUnreadableError",
+    "MissingExperimentDesignError",
     "PlanDerivedDesign",
     "plan_artifact_id",
     "plan_design_block",

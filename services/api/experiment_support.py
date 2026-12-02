@@ -37,7 +37,10 @@ from packages.application.experiments import (
 from packages.application.experiments.arms import (
     declare_arms,
 )
-from packages.application.experiments.design_from_plan import plan_artifact_id
+from packages.application.experiments.design_from_plan import (
+    MissingExperimentDesignError,
+    plan_artifact_id,
+)
 from packages.application.ports.errors import InvalidInputError
 from packages.application.run_orchestration.experiment_task import (
     ExperimentTaskDeps,
@@ -47,6 +50,7 @@ from packages.application.run_orchestration.task_executor import (
     SessionSpecContext,
     TaskExecutionResult,
 )
+from packages.domain.enums import FailureCategory
 from packages.domain.tasks import ResearchTask, TaskContract
 from services.api.authored_experiment_support import write_authored_script
 from services.api.experiment_request_support import (
@@ -143,7 +147,18 @@ def sandbox_experiment_runner(
         trace_id: str,
     ) -> TaskExecutionResult:
         """执行本任务的实验：声明了臂 ⇒ 逐臂各跑一次，否则单臂（返回主臂 = 第一个）。"""
-        resolved = resolved_assembly(assembly, contract, task, script_name=SCRIPT_NAME)
+        # GOAL-122 EC-03（`W-33`）：**设计缺块是相级失败，不是请求级拒绝**。
+        # 缺块今天抛 `MissingExperimentDesignError`（`InvalidInputError` 子类）⇒
+        # 穿透派发面 → 冒到 API 边界 → HTTP 422 ⇒ run 从未创建，回边无从触发。
+        # **只兜这一子类**（= 计划里没写那一段，可修）；其余
+        # `ExperimentDesignUnreadableError`（畸形 / 越白名单）与配置类 `InvalidInputError`
+        # （未知来源 / 两条来源并存 / authored 门不过）照旧穿透 —— 它们不是「写漏了」，
+        # 降级成任务失败等于放宽拒绝语义（既有判据把守着这一点）。
+        try:
+            resolved = resolved_assembly(assembly, contract, task, script_name=SCRIPT_NAME)
+            arms = _arms_for(assembly, task)
+        except MissingExperimentDesignError as error:
+            return _unreadable_design_result(task, error)
         resolved = replace(resolved, execution=execution.proxy(str(resolved.image)))
         deps = ExperimentTaskDeps(
             executor=_governed_executor(resolved),
@@ -152,22 +167,64 @@ def sandbox_experiment_runner(
             request_builder=_request_builder(resolved),
             provenance_builder=_provenance_builder,
         )
-        arms = _arms_for(assembly, task)
         per_arm = {arm.name: _arm_deps(resolved, arm, deps) for arm in arms}
-        if not arms:
-            result = execute_experiment_task(deps, task, contract, spec_context, trace_id)
-            persist_run(assembly, result)
-            return result
-        results: list[TaskExecutionResult] = []
-        for arm in arms:
-            arm_result = execute_experiment_task(
-                per_arm[arm.name], task, contract, spec_context, trace_id
-            )
-            persist_run(assembly, arm_result)
-            results.append(arm_result)
-        return cast("TaskExecutionResult", primary_arm_result(results))
+        return _run_arms(assembly, deps, per_arm, arms, task, contract, spec_context, trace_id)
 
     return run
+
+
+def _run_arms(  # noqa: PLR0913 - 逐臂执行需要完整现场（任务/契约/上下文/追踪四件事实）
+    assembly: SandboxExperimentAssembly,
+    deps: ExperimentTaskDeps,
+    per_arm: dict[str, ExperimentTaskDeps],
+    arms: tuple[Any, ...],
+    task: ResearchTask,
+    contract: TaskContract,
+    spec_context: SessionSpecContext,
+    trace_id: str,
+) -> TaskExecutionResult:
+    """逐臂执行（零臂 ⇒ 单臂一次；否则每臂一次，返回主臂结果）。
+
+    单列是为了守住 `sandbox_experiment_runner.run` 的 50 行函数门（GOAL-122 EC-03 在
+    那里加了一层设计读取的失败边界）。**执行语义逐字未变**。
+    """
+    if not arms:
+        result = execute_experiment_task(deps, task, contract, spec_context, trace_id)
+        persist_run(assembly, result)
+        return result
+    results: list[TaskExecutionResult] = []
+    for arm in arms:
+        arm_result = execute_experiment_task(
+            per_arm[arm.name], task, contract, spec_context, trace_id
+        )
+        persist_run(assembly, arm_result)
+        results.append(arm_result)
+    return cast("TaskExecutionResult", primary_arm_result(results))
+
+
+def _unreadable_design_result(
+    task: ResearchTask, error: MissingExperimentDesignError
+) -> TaskExecutionResult:
+    """设计**缺块** ⇒ **任务级失败**（`VALIDATION_FAILURE`），不穿透到 API 边界。
+
+    GOAL-122 EC-03 / `W-33`：缺块今天以 `InvalidInputError` 子类冒到 `POST /runs` ⇒ 422
+    ⇒ run 从未存在 ⇒ 回边无从触发。在这里收敛成一条 `FAILED` 结果之后：
+
+    - run **存在**（它已经创建、已冻结）；
+    - 实验相判负，消息**逐字**保留读取器的点名原因（缺块就点名缺块）；
+    - 类别是 `VALIDATION_FAILURE` ⇒ 既有的 `gate_rejected` 回边（`classify_rejection`）
+      因此可触发 ⇒ 计划相被重入、缺块可修。
+
+    **不放宽拒绝语义**：只有 `MissingExperimentDesignError`（缺块，可修）走到这里；
+    畸形 / 越白名单 / 配置错照旧穿透到 API 边界，且这里产出的仍是**失败**结果 ——
+    改变的只是「失败发生在哪一层」。
+    """
+    return TaskExecutionResult(
+        task=task,
+        outcome="FAILED",
+        message=f"task {task.id.value} failed: {error}",
+        failure_category=FailureCategory.VALIDATION_FAILURE,
+    )
 
 
 def declared_or_assembled(
