@@ -62,16 +62,13 @@ IN_SCOPE: tuple[str, ...] = (
     "tools/verify_goal032_closeout.py",
     "tools/goal033_closeout_assertions.py",
     "tools/verify_goal033_closeout.py",
-    # GOAL-034 EC-04：收口验证器 + 它复用的本轮断言集（纯收紧 ⇒ 只增不删）。
+    # GOAL-034…037：收口验证器 + 它复用的本轮断言集（纯收紧 ⇒ 只增不删）。
     "tools/goal034_closeout_assertions.py",
     "tools/verify_goal034_closeout.py",
-    # GOAL-035 EC-04：收口验证器 + 它复用的本轮断言集（纯收紧 ⇒ 只增不删）。
     "tools/goal035_closeout_assertions.py",
     "tools/verify_goal035_closeout.py",
-    # GOAL-036 EC-05：收口验证器 + 它复用的本轮断言集（纯收紧 ⇒ 只增不删）。
     "tools/goal036_closeout_assertions.py",
     "tools/verify_goal036_closeout.py",
-    # GOAL-037 EC-05：收口验证器 + 它复用的本轮断言集（纯收紧 ⇒ 只增不删）。
     "tools/goal037_closeout_assertions.py",
     "tools/verify_goal037_closeout.py",
     "tools/goal038_closeout_assertions.py",
@@ -262,14 +259,15 @@ IN_SCOPE: tuple[str, ...] = (
     "tools/goal119_completion_ab.py",  # GOAL-20261130-119 EC-06：A/B 读数（交付型）
     "tools/goal119_closeout_assertions.py",  # GOAL-20261130-119 EC-09：读数面断言集
     "tools/verify_goal119_closeout.py",
-    # GOAL-20261201-120 EC-07：可断点续跑的 live 采集器（三个模块，纯收紧）。
     "tools/goal120_live_experiments.py",
     "tools/goal120_live_config.py",
     "tools/goal120_run_support.py",
     "tools/goal120_closeout_assertions.py",
-    "tools/verify_goal120_closeout.py",
-    "tools/goal122_authored_readings.py", "tools/goal122_readings_support.py",  # GOAL-122 EC-05
-    "tools/goal122_closeout_assertions.py", "tools/verify_goal122_closeout.py",  # EC-06
+    "tools/verify_goal120_closeout.py",  # GOAL-20261201-120 EC-07
+    "tools/goal122_authored_readings.py",
+    "tools/goal122_readings_support.py",
+    "tools/goal122_closeout_assertions.py",
+    "tools/verify_goal122_closeout.py",  # GOAL-20261202-122 EC-05/EC-06
 )
 
 

@@ -362,14 +362,21 @@ class TestTheWhitelistIsClosed:
     def test_an_unreadable_design_is_not_silently_ignored(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        """计划**没有**设计块 ⇒ 点名拒绝（不是「没选脚本」—— 两者必须分得开）。"""
-        from packages.application.experiments.design_from_plan import (
-            ExperimentDesignUnreadableError,
-        )
+        """计划**没有**设计块 ⇒ 点名拒绝（不是「没选脚本」—— 两者必须分得开）。
+
+        **GOAL-20261202-122 EC-03 改了这条的形态**（没有改它的强度）：缺块此前直接抛到
+        API 边界（run 建不出来、回边救不了，`W-33`），现在收敛成**任务级失败**并仍点名
+        缺块。「静默忽略」依然是被禁的那一件事，而 `run` 现在存在 —— 三层判据见
+        `tests/application/run_orchestration/test_missing_design_block_is_repairable.py`。
+        """
+        from packages.application.experiments.design_from_plan import DESIGN_KEY
 
         assembly = _plan_assembly({"plan": "no design block here"})
-        with pytest.raises(ExperimentDesignUnreadableError, match="experiment_design"):
-            sandbox_experiment_runner(assembly)(_task(), _contract(), _spec_context(), "trace-ec03")
+        result = sandbox_experiment_runner(assembly)(
+            _task(), _contract(), _spec_context(), "trace-ec03"
+        )
+        assert result.outcome == "FAILED", result
+        assert DESIGN_KEY in result.message, result.message
 
     def test_the_whitelist_override_is_the_only_path(self) -> None:
         """`script_override` 只有两条出口：计划点的那个 / 装配面那个（没有第三条）。

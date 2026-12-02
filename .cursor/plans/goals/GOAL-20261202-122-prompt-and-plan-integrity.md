@@ -220,12 +220,12 @@ EC 表见 frontmatter `exit_criteria`。前情：GOAL-121 收口复检把 **F-5*
 
 | # | 子 PLAN | commits | 本地验证 | CI run/结论 | 修复 | 剩余差距 | 下一轮输入 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | （建档，无子 PLAN） | 见「CI 台账」 | 治理 `validate_bundle.py` 绿；记录面判据绿 | 见「CI 台账」 | — | EC-01…06 全 PENDING | cycle 1 = WP-A 方向段去重（EC-01） |
-| 1 | PLAN-20261202-127 WP-A | `7624529e` | prompt 套件 107 passed；规模门 1549 passed；六个历史收口验证器 0 FAIL | —（未推送） | 规模门：`retrieval_prompt` 到 499 行 ⇒ 评审结论渲染器拆到 `review_outcome_prompt.py`（标题常量与公开名留在原处） | EC-01/EC-02 完成 | cycle 2 = WP-B 缺块可修（EC-03） |
-| 2 | PLAN-20261202-127 WP-B | `9bb7cc3c` | 定向 557 passed（含 13 条新判据） | —（未推送） | **收窄两轮**：先兜全部 `InvalidInputError` ⇒ 既有「两条来源并存必须抛」判据红；再兜 `ExperimentDesignUnreadableError` ⇒ authored 畸形六条判据红；最终只兜新子类 `MissingExperimentDesignError` | EC-03 完成 | cycle 3 = WP-C 判词与配对（EC-04） |
-| 3 | PLAN-20261202-127 WP-C | `f0243c81` | 定向 48 passed；依赖边界 2 passed | —（未推送） | 规模门：`back_edges_runtime` 到 483 行 ⇒ `basis` 一句拆到 `audit_basis.py`（初始尝试把整个载荷拆走，撞 GOAL-118 的按文件锚点判据 ⇒ 撤回，只拆一句） | EC-04 完成 | cycle 4 = WP-D k=15 三列（EC-05） |
-| 4 | PLAN-20261202-127 WP-D | `a72f97f7` | 新判据 15 passed；`tools/` 分类与验证器分区判据绿 | —（未推送） | `tools/` 新脚本未分类 ⇒ 两条分区判据红（按纪律显式登记四个新文件）；新验证器未登记 ⇒ 同类红，一并登记 | EC-05 判据完成；真 k=15 **15/15 · 15/15 · 0** | cycle 5 = WP-E 记录与收口（EC-06） |
-| 5 | PLAN-20261202-127 WP-E | 见「CI 台账」 | `verify_goal122 --verdict-only` **77 PASS / 0 FAIL**；全量 m0 + 两树见「CI 台账」 | 见「CI 台账」 | — | 六条 EC 全 PASS | 下一轮由 `next_round_charter.py` 从残余读出 |
+| 0 | （建档，无子 PLAN） | `92ca681e` | 治理 `validate_bundle.py` 绿；记录面判据绿 | 见「CI 台账」 | — | EC-01…06 全 PENDING | cycle 1 = WP-A 方向段去重（EC-01） |
+| 1 | PLAN-20261202-127 WP-A | `d14bd122` | prompt 套件 107 passed；规模门 1549 passed；六个历史收口验证器 0 FAIL | —（未推送） | 规模门：`retrieval_prompt` 到 499 行 ⇒ 评审结论渲染器拆到 `review_outcome_prompt.py`（标题常量与公开名留在原处） | EC-01/EC-02 完成 | cycle 2 = WP-B 缺块可修（EC-03） |
+| 2 | PLAN-20261202-127 WP-B | `d8e1d6f6` | 定向 557 passed（含 13 条新判据） | —（未推送） | **收窄两轮**：先兜全部 `InvalidInputError` ⇒ 既有「两条来源并存必须抛」判据红；再兜 `ExperimentDesignUnreadableError` ⇒ authored 畸形六条判据红；最终只兜新子类 `MissingExperimentDesignError` | EC-03 完成 | cycle 3 = WP-C 判词与配对（EC-04） |
+| 3 | PLAN-20261202-127 WP-C | `38b92fb5` | 定向 48 passed；依赖边界 2 passed | —（未推送） | 规模门：`back_edges_runtime` 到 483 行 ⇒ `basis` 一句拆到 `audit_basis.py`（初始尝试把整个载荷拆走，撞 GOAL-118 的按文件锚点判据 ⇒ 撤回，只拆一句） | EC-04 完成 | cycle 4 = WP-D k=15 三列（EC-05） |
+| 4 | PLAN-20261202-127 WP-D | `691cd196` | 新判据 15 passed；`tools/` 分类与验证器分区判据绿 | —（未推送） | `tools/` 新脚本未分类 ⇒ 两条分区判据红（按纪律显式登记四个新文件）；新验证器未登记 ⇒ 同类红，一并登记 | EC-05 判据完成；真 k=15 **15/15 · 15/15 · 0** | cycle 5 = WP-E 记录与收口（EC-06） |
+| 5 | PLAN-20261202-127 WP-E | `40e283a4` | `verify_goal122 --verdict-only` **77 PASS / 0 FAIL**；全量 m0 第一次红（两份判据文件超 450 行 + 四个提交未点名 goal122）⇒ 修后复跑见「CI 台账」 | 见「CI 台账」 | 规模门：登记四个新脚本撞 450 行 ⇒ 压缩登记行（共享清单抽取被五次历史判据按文件名读表挡回，已撤回）；提交主题未点名 goal122 ⇒ 重放五个提交补标签 | 六条 EC 全 PASS | 下一轮由 `next_round_charter.py` 从残余读出 |
 
 ## 状态历史
 
@@ -310,4 +310,9 @@ EC 表见 frontmatter `exit_criteria`。前情：GOAL-121 收口复检把 **F-5*
 
 | 提交 | run | 结论 | 说明 |
 | --- | --- | --- | --- |
-| （建档提交） | —（未推送；批次收口统一推送） | —（未推送） | GOAL-122 建档 + 子 PLAN + MAINLINE 序 90 |
+| `92ca681e` | —（未推送；批次收口统一推送） | —（未推送） | 建档：GOAL-122 + 子 PLAN + MAINLINE 序 90 |
+| `d14bd122` | —（未推送） | —（未推送） | EC-01/EC-02：方向段去重 + 六标题出口守卫 |
+| `d8e1d6f6` | —（未推送） | —（未推送） | EC-03：缺块 → plan 相判负 + 派发面收窄 |
+| `38b92fb5` | —（未推送） | —（未推送） | EC-04：退出码 0 进判词 + supersedes 配对 |
+| `691cd196` | —（未推送） | —（未推送） | EC-05/EC-06：k=15 三列采集器 + 收口验证器 |
+| `40e283a4` | —（未推送） | —（未推送） | 记录定稿 + 两份判据文件守 450 行 + 提交标签补齐 |

@@ -91,7 +91,7 @@ def _segments() -> dict[str, Any]:
 class TestTheRealShapeRendersEachSectionOnce:
     """EC-01：真实形态（已渲染段）里每个标题**恰好一次**。"""
 
-    def test_every_section_title_appears_exactly_once(self) -> None:
+    def test_every_section_title_appears_once_and_only_once(self) -> None:
         prompt = compose_prompt(_PURPOSE, **_segments())
         counts = {title: prompt.count(title) for title in prompt_section_titles()}
         assert counts == dict.fromkeys(prompt_section_titles(), 1), counts

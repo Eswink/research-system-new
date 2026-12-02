@@ -106,9 +106,8 @@ _VERIFIERS: tuple[str, ...] = (
     "tools/verify_goal089_closeout.py",
     # GOAL-20261020-091 EC-05：同上（断言集 `goal091_closeout_assertions.py`）。
     "tools/verify_goal091_closeout.py",
-    # GOAL-20261021-092 EC-05：同上（断言集 `goal092_closeout_assertions.py`）。
+    # GOAL-20261021-092 / 20261022-093 EC-05：同上（各有自己的断言集）。
     "tools/verify_goal092_closeout.py",
-    # GOAL-20261022-093 EC-05：同上（断言集 `goal093_closeout_assertions.py`）。
     "tools/verify_goal093_closeout.py",
     "tools/verify_goal094_closeout.py",
     # GOAL-20261024-096 EC-05：同上（断言集 `goal096_closeout_assertions.py`）。
@@ -170,7 +169,8 @@ _VERIFIERS: tuple[str, ...] = (
     "tools/verify_goal118_closeout.py",
     "tools/verify_goal119_closeout.py",
     "tools/verify_goal120_closeout.py",
-    "tools/verify_goal121_closeout.py", "tools/verify_goal122_closeout.py",  # GOAL-122
+    "tools/verify_goal121_closeout.py",
+    "tools/verify_goal122_closeout.py",  # GOAL-20261202-122 EC-06
 )
 #: 断言**内联**的旧一代验证器（逐条登记 + 理由非空；与 `_VERIFIERS` 的分区判据同形）。
 LEGACY_INLINE: tuple[tuple[str, str], ...] = (
