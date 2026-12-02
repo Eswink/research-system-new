@@ -1928,7 +1928,7 @@
       },
       {
         "path": ".cursor/plans/goals/GOAL-20261202-122-prompt-and-plan-integrity.md",
-        "sha256": "0bceb71c5eabc5034b3719fb4d631a076478cfd3"
+        "sha256": "853a5f2269f45bdc42ecce8cc4e8c996fbf6f505"
       },
       {
         "path": ".cursor/plans/goals/MAINLINE.md",
@@ -21527,7 +21527,7 @@
         "sha256": "73d257d05a4ece925392ad6652f96bcbe0ed9152"
       }
     ],
-    "head": "e492b432c37ca067781e226e751349e58a5168b9"
+    "head": "d8cc2f66d34ce4c57f9380ace6f7beae19ee3d1e"
   },
   "fingerprint_before": {
     "files": [
@@ -23457,7 +23457,7 @@
       },
       {
         "path": ".cursor/plans/goals/GOAL-20261202-122-prompt-and-plan-integrity.md",
-        "sha256": "0bceb71c5eabc5034b3719fb4d631a076478cfd3"
+        "sha256": "853a5f2269f45bdc42ecce8cc4e8c996fbf6f505"
       },
       {
         "path": ".cursor/plans/goals/MAINLINE.md",
@@ -43056,11 +43056,11 @@
         "sha256": "73d257d05a4ece925392ad6652f96bcbe0ed9152"
       }
     ],
-    "head": "e492b432c37ca067781e226e751349e58a5168b9"
+    "head": "d8cc2f66d34ce4c57f9380ace6f7beae19ee3d1e"
   },
   "green": true,
   "note": "见证绑定的是**跑门那一刻**的树。之后任何受判文件改动都会让 tests/tooling/test_m0_witness_matches_the_tree.py 判红（除非重跑本入口）。",
-  "ran_at_head": "e492b432c37ca067781e226e751349e58a5168b9",
+  "ran_at_head": "d8cc2f66d34ce4c57f9380ace6f7beae19ee3d1e",
   "terminal_line": "PASS: profile=m0; 23 deterministic checks",
   "tree_changed_during_the_run": false
 }
