@@ -5,7 +5,7 @@
 ## Active
 
 |  | Plan | Status |
-| [ ] | [PLAN-20261202-127](tasks/PLAN-20261202-127-prompt-and-plan-integrity.md) | IN_PROGRESS |
+| [x] | [PLAN-20261202-127](tasks/PLAN-20261202-127-prompt-and-plan-integrity.md) | DONE |
 | [x] | [PLAN-20261201-126](tasks/PLAN-20261201-126-authored-readings.md) | DONE |
 | [x] | [PLAN-20261201-125](tasks/PLAN-20261201-125-live-experiments.md) | DONE |
 | [x] | [PLAN-20261130-124](tasks/PLAN-20261130-124-loop-reading-integrity.md) | DONE |

@@ -120,6 +120,19 @@ verify_paths:
 - GOAL-121 的 `F-5` / `W-33` / `W-28` / `W-29` 标关闭（原文保留）。
 - 先翻终态 + 复检定稿 → 再批次 push；两树 `sha256` 相同。
 
+## 检查结果
+
+| 判据面 | 命令 | 读数 |
+| --- | --- | --- |
+| 本轮断言集 | `verify_goal122_closeout.py --verdict-only` | **77 PASS / 0 FAIL** |
+| 提示词去重与守卫 | `pytest tests/application/run_orchestration/test_prompt_sections_are_unique.py` | 21 passed |
+| 缺块可修（三层） | `pytest tests/application/run_orchestration/test_missing_design_block_is_repairable.py` | 13 passed |
+| 判词与配对确定化 | `pytest tests/application/run_orchestration/test_readings_are_deterministic.py` | 16 passed |
+| 三列口径 + 续跑 | `pytest tests/tooling/test_goal122_readings.py` | 15 passed |
+| 定向回归（编排 / 实验 / 方向） | `pytest tests/application/run_orchestration tests/application/experiments tests/api/test_project_direction.py` | 2260 passed |
+| 全量 m0（含 witness） | `tools/run_m0_with_witness.py` | 见「收口顺序」节 |
+| 两树 `sha256` | `tools/two_tree_recheck.py` | 见「收口顺序」节 |
+
 ## 硬约束核对
 
 - 未加宿主 bash / shell / docker socket；脚本只在沙箱跑（`network none`，argv-only）。

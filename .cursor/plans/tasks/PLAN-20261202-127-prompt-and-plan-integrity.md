@@ -161,10 +161,19 @@ uv run --frozen --no-sync python -B tools/two_tree_recheck.py \
 - 判词对 `exit code 0` 也可重算；配对无链时点名拒；
 - 全量 m0 witness 绿 + 两树 `sha256` 相同 + 批次 tip 在远端是终态且台账有结论与 run id。
 
+## 工程记忆
+
+- 无可复用事实：本计划的运行事实全部记录于 `RECHECK-20261202-122` 与
+  `evidence/GOAL-20261202-122-authored-k15.json`；两处守卫、缺块子类边界、退出码与
+  `supersedes` 配对的结构事实已由代码与回归判据承载，不再单独写 `.cursor/memory/`
+  （不创建伪记忆）。
+
 ## 状态历史
 
 - 2026-12-02：建档。按用户指定聚焦 F-5 / W-33 / W-28 / W-29 + k=15 三列；
   收口顺序沿用「先终态再 push」。
+- 2026-12-02：DONE。六条 EC 全 PASS；k=15 首跑 15/15、修复后 15/15、
+  `design_block_repaired` 0（该路径本轮未被真实触发，如实登记 `W-27`）。
 
 ## 影响报告
 
