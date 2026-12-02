@@ -225,7 +225,7 @@ EC 表见 frontmatter `exit_criteria`。前情：GOAL-121 收口复检把 **F-5*
 | 2 | PLAN-20261202-127 WP-B | `d8e1d6f6` | 定向 557 passed（含 13 条新判据） | —（未推送） | **收窄两轮**：先兜全部 `InvalidInputError` ⇒ 既有「两条来源并存必须抛」判据红；再兜 `ExperimentDesignUnreadableError` ⇒ authored 畸形六条判据红；最终只兜新子类 `MissingExperimentDesignError` | EC-03 完成 | cycle 3 = WP-C 判词与配对（EC-04） |
 | 3 | PLAN-20261202-127 WP-C | `38b92fb5` | 定向 48 passed；依赖边界 2 passed | —（未推送） | 规模门：`back_edges_runtime` 到 483 行 ⇒ `basis` 一句拆到 `audit_basis.py`（初始尝试把整个载荷拆走，撞 GOAL-118 的按文件锚点判据 ⇒ 撤回，只拆一句） | EC-04 完成 | cycle 4 = WP-D k=15 三列（EC-05） |
 | 4 | PLAN-20261202-127 WP-D | `691cd196` | 新判据 15 passed；`tools/` 分类与验证器分区判据绿 | —（未推送） | `tools/` 新脚本未分类 ⇒ 两条分区判据红（按纪律显式登记四个新文件）；新验证器未登记 ⇒ 同类红，一并登记 | EC-05 判据完成；真 k=15 **15/15 · 15/15 · 0** | cycle 5 = WP-E 记录与收口（EC-06） |
-| 5 | PLAN-20261202-127 WP-E | `40e283a4`、`54a25fb8`、`f2bd6345`、`5ddc0bed`、`e492b432`、`812f7b67` | `verify_goal122 --verdict-only` **77 PASS / 0 FAIL**；全量 m0 第一次红（两份判据文件超 450 行 + 四个提交未点名 goal122）⇒ 修后复跑见「CI 台账」 | 见「CI 台账」 | 规模门：登记四个新脚本撞 450 行 ⇒ 压缩登记行（共享清单抽取被五次历史判据按文件名读表挡回，已撤回）；提交主题未点名 goal122 ⇒ 重放五个提交补标签 | 六条 EC 全 PASS | 下一轮由 `next_round_charter.py` 从残余读出 |
+| 5 | PLAN-20261202-127 WP-E | `40e283a4`、`54a25fb8`、`f2bd6345`、`5ddc0bed`、`e492b432`、`812f7b67`、`d8cc2f66` | `verify_goal122 --verdict-only` **77 PASS / 0 FAIL**；全量 m0 第一次红（两份判据文件超 450 行 + 四个提交未点名 goal122）⇒ 修后复跑见「CI 台账」 | 见「CI 台账」 | 规模门：登记四个新脚本撞 450 行 ⇒ 压缩登记行（共享清单抽取被五次历史判据按文件名读表挡回，已撤回）；提交主题未点名 goal122 ⇒ 重放五个提交补标签 | 六条 EC 全 PASS | 下一轮由 `next_round_charter.py` 从残余读出 |
 
 ## 状态历史
 
@@ -321,3 +321,4 @@ EC 表见 frontmatter `exit_criteria`。前情：GOAL-121 收口复检把 **F-5*
 | `5ddc0bed` | —（批次 tip 见末行） | —（同上） | GOAL-119 见证判据补「进行中」第三态 + 守 450 行门（amend 并入） |
 | `e492b432` | [46865578203](https://github.com/Eswink/research-system-new/actions/runs/46865578203) | **success**（八 job 全 success） | 批次 tip 前的最后一次 m0 全绿（`PASS: profile=m0; 23 deterministic checks`） |
 | `812f7b67` | [46865578203](https://github.com/Eswink/research-system-new/actions/runs/46865578203) | **success**（同批） | 见证封印提交（record-only）；批次 tip，两 tree sha256 相同 |
+| `d8cc2f66` | [46870322864](https://github.com/Eswink/research-system-new/actions/runs/46870322864) | **failure**（`test_m0_witness_matches_the_tree`：回填改了受判文件而见证未重跑，**判据正确**） | 台账回填；红点由 witness 与内容不一致引起，非产品缺陷 |
