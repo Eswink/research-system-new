@@ -329,3 +329,4 @@ EC 表见 frontmatter。前情：GOAL-123 实现了六条 EC（六个提交落�
 | `50b57629` | 同上 | **success** | EC-04 五条后端复验 + 证据 JSON + 射程登记 |
 | `eb67fd40` | 同上 | **success** | 收口资产：`verify_goal124_closeout.py`（54 条，首版缺 `__main__` 守卫 ⇒ 无输出 exit 0 的假绿，已修）+ RECHECK + MAINLINE 进展行 + GOAL/PLAN 回写 + GOAL-123 台账补记 + 三处旧断言按实查更新 + **删除孤儿 `M0-WITNESS.in-progress`**（pid 51148，2026-12-02 起已死） |
 | `d70ff777` | 同上 | **success** | 质量门重构：四道门实现移到 `tests/tooling/tooling_product_gates.py`（判据贴 450 行上限）；mypy 显式传 `--config-file`（按压用例的 `tmp_path` 里没有配置，strict 静默失效 ⇒ 只有该门空转） |
+| （回填批次） | https://github.com/Eswink/research-system-new/actions/runs/49297521067（tip `6c5e22d1`） | **success**（M0 八 job 全 success；Push on main run 49297520783 亦 success） | 记账回填 + 记录见证重封（record-only，不列自己）：台账补 `bf1b5a85` 的批次读数；产品面未见改动 ⇒ m0 见证仍覆盖同一棵树（`--verify-only` 覆盖成立） |
