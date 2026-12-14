@@ -62,9 +62,10 @@ _RUN_ID = "run-goal091-ec04-dual-review"
 #: 是不是目录里声明的那两个不同目标」，不是「某个接入商的某个产品名」。
 #: GOAL-20261130-119 EC-07：2026-12-01 上游下线 `hy4-flash-free` / `hungerg-free`，
 #: 用户拍板解禁 `deepseek-v4.1-flash` / `muse-spark-1.3-contributor`；评审 A/B 落在
-#: `beam-free` / `iceman-contributor-free`（`models.yaml` 的 `reviewer_independent` /
-#: `kimi_k2_6`）。
-_EXPECTED_TARGETS = {"main/beam-free", "main/iceman-contributor-free"}
+#: `beam-contributor` / `iceman-contributor-free`（`models.yaml` 的 `reviewer_independent` /
+#: `kimi_k2_6`）。GOAL-20261214-124 EC-05：`beam-free` 也已下架（实查 `GET /models`）⇒
+#: 评审 A 改落 `beam-contributor`。
+_EXPECTED_TARGETS = {"main/beam-contributor", "main/iceman-contributor-free"}
 _SAMPLE = Path("scratch") / "goal091-ec04-dual-review.json"
 
 

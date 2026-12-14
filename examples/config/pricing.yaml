@@ -10,8 +10,11 @@
 #   底层模型                         input（USD / 1M tokens）   output
 #   deepseek-v4.1-flash              0.15                       0.6
 #   muse-spark-1.3-contributor       0.1                        0.2
-#   beam-free                        0                          0
+#   beam-contributor                 0                          0
 #   iceman-contributor-free          0                          0
+#
+# 2026-12-14（GOAL-124 EC-05 实查）：`beam-free` 已下架 ⇒ 评审 A 的零价行改挂
+# `beam-contributor`（tier 版本与计价金额**不动**；零价仍是登记过的事实）。
 #
 # `unit_scale: 6` 的读法：单价 = `unit_price_minor / 10**6` 个 minor（美分）/
 # token ⇒ 15/10^6 = 0.00000015 USD/token = 0.15 USD / 1M tokens。
@@ -36,7 +39,7 @@ prices:
   # muse-spark-1.3-contributor：0.1 / 0.2 USD per 1M tokens
   - {dimension: model, resource_key: novelty_author_model, unit: input-tokens, unit_price_minor: 10, unit_scale: 6}
   - {dimension: model, resource_key: novelty_author_model, unit: output-tokens, unit_price_minor: 20, unit_scale: 6}
-  # beam-free：零价（不是「未定价」——零价是**已知**的事实）
+  # beam-contributor：零价（不是「未定价」——零价是**已知**的事实）
   - {dimension: model, resource_key: reviewer_independent, unit: input-tokens, unit_price_minor: 0}
   - {dimension: model, resource_key: reviewer_independent, unit: output-tokens, unit_price_minor: 0}
   - {dimension: model, resource_key: novelty_review_model, unit: input-tokens, unit_price_minor: 0}

@@ -10,12 +10,17 @@ models:
   # 排不出来。用户 2026-12-01 拍板：**解禁 `deepseek-v4.1-flash` 与
   # `muse-spark-1.3-contributor`**（两者计价：0.15/0.6 与 0.1/0.2）。
   #
+  # **2026-12-14 实查刷新**（GOAL-124 EC-05，`GET /models` 37 条）：`beam-free` 也已下架，
+  # 零价集合变为 `beam-contributor` / `iceman-contributor-free` / `muse-ember-1.1-free` /
+  # `subq-savant-1.4-free`（另新增 `step-5` / `glm-5.4` / `minimax-m4`，均计价）。
+  # 评审 A 与其同目标的创新点评审改落 `beam-contributor`（同为零价第三方；`beam-free` 下架）。
+  #
   # **能力按实测声明，不按 provider 的声称**（既有纪律）：
   # | 模型 | context | tools | structured_output（实测 `response_format: json_schema`）|
   # | --- | --- | --- | --- |
   # | deepseek-v4.1-flash | 1000000 | ✅ 标准 `tool_calls` | ✅ 只回 schema 内的键 |
   # | muse-spark-1.3-contributor | 1048576 | ✅（system 声明为工具型 agent 后实测 `tool_calls`）| 未测 |
-  # | beam-free | 1048576 | ✅ | ✅（provider 也声称） |
+  # | beam-contributor | 1048576 | ✅ | ✅（provider 也声称；2026-12-14 实查零价） |
   # | iceman-contributor-free | 262144 | ✅ | ❌ **400 Structured response_format is not enabled** |
   # ⇒ `iceman-contributor-free` / `muse-spark-1.3-contributor` **不**声明
   # `STRUCTURED_OUTPUT_NATIVE`。
@@ -77,15 +82,15 @@ models:
       TOOL_CALLING_NATIVE: *user_declared_supported
 
   # --- 评审 A（`critic_independent.primary`）--------------------------------
-  # **底层 model_name 与生产者不同**（`beam-free` vs `deepseek-v4.1-flash`），这是
+  # **底层 model_name 与生产者不同**（`beam-contributor` vs `deepseek-v4.1-flash`），这是
   # 「评审独立于生产者」可判的前提（`check_heterogeneity` + 工厂判据逐对判不交）。
-  # 2026-11-30：`beam-free` 带 `x-opencode-session` 复测 200 + `tool_calls`
-  # （2026-11-29 的 403 `RegionError` 不复现）⇒ 评审 A 落 `beam-free`。
+  # 2026-12-14（GOAL-124 EC-05 实查）：`beam-free` 已从上游目录下架 ⇒ 评审 A 改落
+  # `beam-contributor`（同为零价第三方家族；`limit.context` 1048576 / output 131072）。
   reviewer_independent:
     endpoint: main
-    display_name: Beam Free (third-party reviewer A)
-    model_name: beam-free
-    context_window_tokens: 1048576  # `limit.context`（input 983040 / output 65536）
+    display_name: Beam Contributor (third-party reviewer A)
+    model_name: beam-contributor
+    context_window_tokens: 1048576  # `limit.context`（output 131072）
     capabilities:
       CHAT: *user_declared_supported
       STREAMING: *user_declared_supported
@@ -94,7 +99,7 @@ models:
       USAGE_REPORTING: *user_declared_supported
 
   # --- 评审 B（`max_instances: 2` 的评审 panel 的第二个成员）----------------
-  # 与评审 A **不同目标**（`iceman-contributor-free` vs `beam-free`）—— 两位评审者
+  # 与评审 A **不同目标**（`iceman-contributor-free` vs `beam-contributor`）—— 两位评审者
   # 彼此也不同模型，`panel_verdict.independent` 因此在目录声明上就成立。
   # 2026-12-01：`hungerg-free` 被上游下线（410）⇒ 评审 B 回到
   # `iceman-contributor-free`；创新点作者改落 `muse-spark-1.3-contributor`，四个角色
@@ -112,15 +117,15 @@ models:
       USAGE_REPORTING: *user_declared_supported
 
   # --- 创新点评审 -----------------------------------------------------------
-  # **与评审 A 同目标**（`beam-free`）：这是 GOAL-20261111-108 由用户拍板放宽的那一面
-  # （零价模型不够三方互斥 + 作者独立）。`test_the_shared_review_target_is_recorded`
+  # **与评审 A 同目标**（`beam-contributor`）：这是 GOAL-20261111-108 由用户拍板放宽的
+  # 那一面（零价模型不够三方互斥 + 作者独立）。`test_the_shared_review_target_is_recorded`
   # 把它逐字登记为可读事实；`test_the_novelty_reviewer_is_not_on_the_writing_side`
   # 守住**没有**放宽的那一面（不得落到写作组）。作者侧是 `muse-spark-1.3-contributor`（见下）。
   novelty_review_model:
     endpoint: main
-    display_name: Beam Free (third-party novelty reviewer)
-    model_name: beam-free
-    context_window_tokens: 1048576  # `limit.context`（input 983040 / output 65536）
+    display_name: Beam Contributor (third-party novelty reviewer)
+    model_name: beam-contributor
+    context_window_tokens: 1048576  # `limit.context`（output 131072）
     capabilities:
       CHAT: *user_declared_supported
       STREAMING: *user_declared_supported
