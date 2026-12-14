@@ -1446,7 +1446,7 @@
       },
       {
         "path": ".cursor/plans/ALL_PLAN.md",
-        "sha256": "175570e1d945b87f02c26b67791a84306ea8b357"
+        "sha256": "21950060ca8bfb9085017ba2e03b6f8dbc597c84"
       },
       {
         "path": ".cursor/plans/archive/PLAN-20260810-001-cursor-governance-bootstrap.md",
@@ -1978,11 +1978,11 @@
       },
       {
         "path": ".cursor/plans/goals/GOAL-20261214-125-frontend-coverage-and-selfhost.md",
-        "sha256": "cf797fb3bf4e7acaf43aa24044b4f935bf959eec"
+        "sha256": "528483f30d62d1a97afaaa91343291fe2967268a"
       },
       {
         "path": ".cursor/plans/goals/MAINLINE.md",
-        "sha256": "606d47ec25f7ec4c70816d46254c50add907d17b"
+        "sha256": "3ff0d3965db3f14750d523dee3c20b8c6b3af62c"
       },
       {
         "path": ".cursor/plans/goals/README.md",
@@ -4857,6 +4857,10 @@
         "sha256": "1859b751db0356210ef0da21f74308b8205c75db"
       },
       {
+        "path": ".cursor/plans/rechecks/RECHECK-20261214-125-frontend-coverage-and-selfhost.md",
+        "sha256": "25bbbd8b2c66fa329c3481c33b55d58b3872539b"
+      },
+      {
         "path": ".cursor/plans/research_console_全站重建_9c821507.plan.md",
         "sha256": "19ad4a08c9b0062e24bf71781b2edd7591062bd7"
       },
@@ -6374,7 +6378,7 @@
       },
       {
         "path": ".cursor/plans/tasks/PLAN-20261214-130-frontend-coverage-and-selfhost.md",
-        "sha256": "7b1f421bfb7f829107bd3e3ffeb32a478ad9e06e"
+        "sha256": "b3fffc7c7d8dba15fbf2b02c9f179cd0f52cfbcd"
       },
       {
         "path": ".cursor/plans/控制台高保真重建_9be64bbc.plan.md",
@@ -6637,7 +6641,7 @@
         "sha256": "48b212666b37e584a8a84b2f4970c552c3d745b2"
       }
     ],
-    "head": "d455203e663d282fa8c923e53a0bbadbd723d915"
+    "head": "6745525e549d60dabf0a05916e271a7fdaa7f528"
   },
   "fingerprint_before": {
     "files": [
@@ -8047,7 +8051,7 @@
       },
       {
         "path": ".cursor/plans/ALL_PLAN.md",
-        "sha256": "175570e1d945b87f02c26b67791a84306ea8b357"
+        "sha256": "21950060ca8bfb9085017ba2e03b6f8dbc597c84"
       },
       {
         "path": ".cursor/plans/archive/PLAN-20260810-001-cursor-governance-bootstrap.md",
@@ -8579,11 +8583,11 @@
       },
       {
         "path": ".cursor/plans/goals/GOAL-20261214-125-frontend-coverage-and-selfhost.md",
-        "sha256": "cf797fb3bf4e7acaf43aa24044b4f935bf959eec"
+        "sha256": "528483f30d62d1a97afaaa91343291fe2967268a"
       },
       {
         "path": ".cursor/plans/goals/MAINLINE.md",
-        "sha256": "606d47ec25f7ec4c70816d46254c50add907d17b"
+        "sha256": "3ff0d3965db3f14750d523dee3c20b8c6b3af62c"
       },
       {
         "path": ".cursor/plans/goals/README.md",
@@ -11458,6 +11462,10 @@
         "sha256": "1859b751db0356210ef0da21f74308b8205c75db"
       },
       {
+        "path": ".cursor/plans/rechecks/RECHECK-20261214-125-frontend-coverage-and-selfhost.md",
+        "sha256": "25bbbd8b2c66fa329c3481c33b55d58b3872539b"
+      },
+      {
         "path": ".cursor/plans/research_console_全站重建_9c821507.plan.md",
         "sha256": "19ad4a08c9b0062e24bf71781b2edd7591062bd7"
       },
@@ -12975,7 +12983,7 @@
       },
       {
         "path": ".cursor/plans/tasks/PLAN-20261214-130-frontend-coverage-and-selfhost.md",
-        "sha256": "7b1f421bfb7f829107bd3e3ffeb32a478ad9e06e"
+        "sha256": "b3fffc7c7d8dba15fbf2b02c9f179cd0f52cfbcd"
       },
       {
         "path": ".cursor/plans/控制台高保真重建_9be64bbc.plan.md",
@@ -13238,11 +13246,11 @@
         "sha256": "48b212666b37e584a8a84b2f4970c552c3d745b2"
       }
     ],
-    "head": "d455203e663d282fa8c923e53a0bbadbd723d915"
+    "head": "6745525e549d60dabf0a05916e271a7fdaa7f528"
   },
   "green": true,
   "note": "记录面见证：受判面 = .cursor/（两枚见证自身在自我指涉边界外）。它与 M0-WITNESS.json 互不顶替：产品面改动不该让本见证失效，记录面改动不该让 m0 见证失效。",
-  "ran_at_head": "d455203e663d282fa8c923e53a0bbadbd723d915",
+  "ran_at_head": "6745525e549d60dabf0a05916e271a7fdaa7f528",
   "terminal_line": "PASS: record-witness; 5 checks",
   "tree_changed_during_the_run": false
 }
