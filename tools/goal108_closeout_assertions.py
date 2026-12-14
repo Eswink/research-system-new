@@ -35,12 +35,18 @@ CONTRACTS = "examples/contracts/task_contracts.yaml"
 #: 配置里的每个名字逐字命中本元组，且 `allow_models` 数量相等。
 #: **2026-12-01 更新（用户拍板）**：`hy4-flash-free` 与 `hungerg-free` 均被上游下线
 #: （410）⇒ 零价集合只剩 beam / iceman；用户拍板解禁 `deepseek-v4.1-flash` 与
-#: `muse-spark-1.3-contributor`，以恢复四个独立角色。判法一字未改（逐字命中 + 数量相等）。
+#: `muse-spark-1.3-contributor`，以恢复四个独立角色。
+#: **2026-12-14 实查（GOAL-124 EC-05）**：`beam-free` 也下架；零价集合现为
+#: `beam-contributor` / `iceman-contributor-free` / `muse-ember-1.1-free` /
+#: `subq-savant-1.4-free`。本清单 = 授权计价的二 + 当前零价四 = `allow_models`
+#: 的实内容。判法一字未改（逐字命中 + 数量相等）。
 FREE_MODELS: tuple[str, ...] = (
     "deepseek-v4.1-flash",
     "muse-spark-1.3-contributor",
-    "beam-free",
+    "beam-contributor",
     "iceman-contributor-free",
+    "muse-ember-1.1-free",
+    "subq-savant-1.4-free",
 )
 
 #: `main` 端点的站点前缀（新站是公网域名 ⇒ 不再需要私有地址放行开关）。

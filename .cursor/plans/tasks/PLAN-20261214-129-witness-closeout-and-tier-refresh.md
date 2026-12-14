@@ -2,14 +2,14 @@
 id: PLAN-20261214-129
 slug: witness-closeout-and-tier-refresh
 title: GOAL-124 子计划 —— 孤儿标记、两枚见证、账目收实、零价集合刷新
-status: IN_PROGRESS
+status: DONE
 created_at: 2026-12-14
 updated_at: 2026-12-14
 parent_goal: GOAL-20261214-124
 owners:
   - root-agent
 subagent_parallel_limit: 3
-latest_recheck: null
+latest_recheck: .cursor/plans/rechecks/RECHECK-20261214-124-witness-closeout-and-tier-refresh.md
 memory_entries: []
 ---
 
@@ -41,12 +41,12 @@ memory_entries: []
 
 ## 交付面（checkbox）
 
-- [ ] EC-01 孤儿标记：pid 存活 + 陈旧判定（两处共用）
-- [ ] EC-02 两枚见证都绿且都覆盖当前树
-- [ ] EC-03 账目收实（补 5 提交、不新增豁免、两段式、一次 push、回填 run id）
-- [ ] EC-04 后端五条复验读数
-- [ ] EC-05 零价集合实查刷新（含两个新 free、下架逐个点名）
-- [ ] EC-06 修假修法（写刷新工具或改消息）
+- [x] EC-01 孤儿标记：pid 存活 + 陈旧判定（两处共用）
+- [x] EC-02 两枚见证都绿且都覆盖当前树
+- [x] EC-03 账目收实（补 5 提交、不新增豁免、两段式、一次 push、回填 run id）
+- [x] EC-04 后端五条复验读数
+- [x] EC-05 零价集合实查刷新（含两个新 free、下架逐个点名）
+- [x] EC-06 修假修法（写刷新工具或改消息）
 
 ## 实施清单
 
@@ -150,12 +150,12 @@ uv run --frozen --no-sync python -B tools/two_tree_recheck.py \
 | ID | 对应项 | 类型 | 引用或命令 | 结果 |
 | --- | --- | --- | --- | --- |
 | EV-00 | 建档 | trace | 孤儿标记 + 7 条 skip 的现场 | 链已定界 |
-| EV-01 | EC-01 | test | `test_witness_marker_is_stale.py` 四臂 | 待填 |
-| EV-02 | EC-02 | witness | 两枚见证 `--verify-only` 覆盖成立 | 待填 |
-| EV-03 | EC-03 | ledger | 链判据 + 台账判据 + push + run id | 待填 |
-| EV-04 | EC-04 | live | `evidence/GOAL-20261214-124-backend-recheck.json` | 待填 |
-| EV-05 | EC-05 | live | 刷新后的夹具 + live 对拍 | 待填 |
-| EV-06 | EC-06 | test | 消息里 `tools/*.py` 全存在 + 刷新工具幂等 | 待填 |
+| EV-01 | EC-01 | test | `test_witness_marker_is_stale.py` 四臂 + AST 守卫 | **13 passed**；真实孤儿标记 `pid 51148` 被点名 |
+| EV-02 | EC-02 | witness | 两枚见证 `--verify-only` 覆盖成立 | m0 `PASS: profile=m0; 23 deterministic checks`；记录见证 `PASS: record-witness; 5 checks` |
+| EV-03 | EC-03 | ledger | `test_goal_commit_chain_reaches_the_ledger.py` | **9 passed**；GOAL-123 台账补记 `e8f62d41`；豁免表仍 6 条；批次推送后回填 run id |
+| EV-04 | EC-04 | live | `evidence/GOAL-20261214-124-backend-recheck.json` | 五条全 `ok=true`（成本分「机制生效 / 总额显式不可计量」两读） |
+| EV-05 | EC-05 | live | 刷新后的夹具 + live 对拍 | live 37 条 ⇒ 零价 4 个；`RESEARCHOS_LIVE_E2E=1` 下 17 passed；`--check` 字节一致 |
+| EV-06 | EC-06 | test | 消息里 `tools/*.py` 全存在 + 刷新工具幂等 | 两条判据绿；夹具重渲染字节相同 |
 
 ## 验收条件
 
@@ -168,6 +168,7 @@ uv run --frozen --no-sync python -B tools/two_tree_recheck.py \
 ## 状态历史
 
 - 2026-12-14：建档。按用户「收口 + 复验 + 模型层」范围；全量打包验证排除。
+- 2026-12-14：**DONE**。六条 EC 全 PASS；复检 `RECHECK-20261214-124` = PASS。
 
 ## 影响报告
 

@@ -32,29 +32,29 @@
  "probe": {
   "protocol": "code_exec_probe_v1.yaml",
   "create_status": 200,
-  "run_id": "7216259e-fa2d-454c-aa05-b646db54dc78",
+  "run_id": "a2aadae4-9862-42d2-b6ff-cf797535e9d8",
   "state": "SUCCEEDED",
   "resumes": [],
   "artifacts": [
-   "5350f77f-18f8-403b-8579-1a8036ea0936:code_exec_report",
-   "5350f77f-18f8-403b-8579-1a8036ea0936:retrieval_context",
-   "tool-output:session-987335f0-2fe3-42a0-804d-b8acd19d8bf1:session:code_execute:1:stderr",
-   "tool-output:session-987335f0-2fe3-42a0-804d-b8acd19d8bf1:session:code_execute:1:stdout",
-   "tool-result:session-987335f0-2fe3-42a0-804d-b8acd19d8bf1:session:code_execute:1:code_execute"
+   "13bcb56f-0547-4f41-904c-153855a31fdb:code_exec_report",
+   "13bcb56f-0547-4f41-904c-153855a31fdb:retrieval_context",
+   "tool-output:session-7c8ab6fd-bc84-4fae-b0ad-59c9e89f47da:session:code_execute:1:stderr",
+   "tool-output:session-7c8ab6fd-bc84-4fae-b0ad-59c9e89f47da:session:code_execute:1:stdout",
+   "tool-result:session-7c8ab6fd-bc84-4fae-b0ad-59c9e89f47da:session:code_execute:1:code_execute"
   ],
   "artifact_previews": {
-   "5350f77f-18f8-403b-8579-1a8036ea0936:code_exec_report": "{\"content\":\"DONE — the `code_execute` call succeeded with exit code 0 and printed `CODE-EXEC-OK`.\",\"contract_id\":\"code_exec_probe\",\"conversation_id\":\"987335f0-2fe3-42a0-804d-b8acd19d8bf1\",\"declared_artifact\":\"code_exec_report\",\"fact_name\":\"session_message\",\"message_count\":2,\"session_id\":\"12ca70cb-3f43-45fe-a24a-c8292ce8434d\"}",
-   "5350f77f-18f8-403b-8579-1a8036ea0936:retrieval_context": "{\"entries\": [], \"reason\": \"run 7216259e-fa2d-454c-aa05-b646db54dc78 has no retrieved evidence to place in the context\", \"run_id\": \"7216259e-fa2d-454c-aa05-b646db54dc78\"}",
-   "tool-output:session-987335f0-2fe3-42a0-804d-b8acd19d8bf1:session:code_execute:1:stderr": "",
-   "tool-output:session-987335f0-2fe3-42a0-804d-b8acd19d8bf1:session:code_execute:1:stdout": "CODE-EXEC-OK\n",
-   "tool-result:session-987335f0-2fe3-42a0-804d-b8acd19d8bf1:session:code_execute:1:code_execute": "{\"elapsed_seconds\": 0.781, \"exit_code\": 0, \"failure_category\": null, \"image_digest\": \"sha256:e95de2424c6555d4906aab43388b99ee50f71ab7100ee64052456f28ff896099\", \"run_id\": \"exec-47cad093e1f147ed8b5459aeb8dd811d\", \"status\": \"SUCCEEDED\", \"stderr\": {\"artifact_id\": \"tool-output:session-987335f0-2fe3-42a0-804d-b8acd19d8bf1:session:code_execute:1:stderr\", \"digest\": \"sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\", \"original_size_bytes\": 0, \"size_bytes\": 0, \"truncated\": false}, \"stdout\": {\"artifact_id\": \"tool-output:session-987335f0-2fe3-42a0-804d-b8acd19d8bf1:session:code_execute:1:stdout\", \"digest\": \"sha256:cc93faac4e1483cd4e1412637eb1f623715be4f680b9b11bd6016995a11a13fc\", \"original_size_bytes\": 13, \"size_bytes\": 13, \"truncated\": false}}"
+   "13bcb56f-0547-4f41-904c-153855a31fdb:code_exec_report": "{\"content\":\"The single `code_execute` call succeeded with exit code 0 and printed CODE-EXEC-OK, so DONE.\",\"contract_id\":\"code_exec_probe\",\"conversation_id\":\"7c8ab6fd-bc84-4fae-b0ad-59c9e89f47da\",\"declared_artifact\":\"code_exec_report\",\"fact_name\":\"session_message\",\"message_count\":2,\"session_id\":\"1996254a-2ff4-470d-a920-5eb8c034887b\"}",
+   "13bcb56f-0547-4f41-904c-153855a31fdb:retrieval_context": "{\"entries\": [], \"reason\": \"run a2aadae4-9862-42d2-b6ff-cf797535e9d8 has no retrieved evidence to place in the context\", \"run_id\": \"a2aadae4-9862-42d2-b6ff-cf797535e9d8\"}",
+   "tool-output:session-7c8ab6fd-bc84-4fae-b0ad-59c9e89f47da:session:code_execute:1:stderr": "",
+   "tool-output:session-7c8ab6fd-bc84-4fae-b0ad-59c9e89f47da:session:code_execute:1:stdout": "CODE-EXEC-OK\n",
+   "tool-result:session-7c8ab6fd-bc84-4fae-b0ad-59c9e89f47da:session:code_execute:1:code_execute": "{\"elapsed_seconds\": 0.875, \"exit_code\": 0, \"failure_category\": null, \"image_digest\": \"sha256:e95de2424c6555d4906aab43388b99ee50f71ab7100ee64052456f28ff896099\", \"run_id\": \"exec-a3a5bb36ec034a1c8c54fad64ac97250\", \"status\": \"SUCCEEDED\", \"stderr\": {\"artifact_id\": \"tool-output:session-7c8ab6fd-bc84-4fae-b0ad-59c9e89f47da:session:code_execute:1:stderr\", \"digest\": \"sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\", \"original_size_bytes\": 0, \"size_bytes\": 0, \"truncated\": false}, \"stdout\": {\"artifact_id\": \"tool-output:session-7c8ab6fd-bc84-4fae-b0ad-59c9e89f47da:session:code_execute:1:stdout\", \"digest\": \"sha256:cc93faac4e1483cd4e1412637eb1f623715be4f680b9b11bd6016995a11a13fc\", \"original_size_bytes\": 13, \"size_bytes\": 13, \"truncated\": false}}"
   },
   "artifact_digests": {
-   "5350f77f-18f8-403b-8579-1a8036ea0936:code_exec_report": "sha256:92fc8f594728f240675ffbbb6e46a828956b8e18ec29ec29ef92e9b6a8d62f7c",
-   "5350f77f-18f8-403b-8579-1a8036ea0936:retrieval_context": "sha256:533e0ba5395ff4e152bb882a1e484ac0399a47af3b62b3814c51d05ac8e4f17d",
-   "tool-output:session-987335f0-2fe3-42a0-804d-b8acd19d8bf1:session:code_execute:1:stderr": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "tool-output:session-987335f0-2fe3-42a0-804d-b8acd19d8bf1:session:code_execute:1:stdout": "sha256:cc93faac4e1483cd4e1412637eb1f623715be4f680b9b11bd6016995a11a13fc",
-   "tool-result:session-987335f0-2fe3-42a0-804d-b8acd19d8bf1:session:code_execute:1:code_execute": "sha256:7d81df3c703469061e986502dbf2414a810cb87ef019e9b4ec6be3dc5f5c9fdd"
+   "13bcb56f-0547-4f41-904c-153855a31fdb:code_exec_report": "sha256:28c964cd4afab694c4430e9212d362cc6ab304c7bbb95c2bb9f9e6c34cb5010c",
+   "13bcb56f-0547-4f41-904c-153855a31fdb:retrieval_context": "sha256:5c6670a7077d97bb857a130504f483cffcb08112a25b93bece977b6f588331b3",
+   "tool-output:session-7c8ab6fd-bc84-4fae-b0ad-59c9e89f47da:session:code_execute:1:stderr": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "tool-output:session-7c8ab6fd-bc84-4fae-b0ad-59c9e89f47da:session:code_execute:1:stdout": "sha256:cc93faac4e1483cd4e1412637eb1f623715be4f680b9b11bd6016995a11a13fc",
+   "tool-result:session-7c8ab6fd-bc84-4fae-b0ad-59c9e89f47da:session:code_execute:1:code_execute": "sha256:8422d6bd306668a683c09b46c86c6d08af4950d019a1b0f9346ce33749735937"
   },
   "cost": {
    "http": 200,
@@ -70,7 +70,7 @@
    "dimensions": [
     {
      "dimension": "experiment",
-     "resource_key": "5350f77f-18f8-403b-8579-1a8036ea0936",
+     "resource_key": "13bcb56f-0547-4f41-904c-153855a31fdb",
      "status": "MONETARY_UNAVAILABLE",
      "minor_units": null
     }
@@ -78,31 +78,32 @@
   },
   "artifact_alias_checks": [
    {
-    "artifact_id": "5350f77f-18f8-403b-8579-1a8036ea0936:code_exec_report",
-    "digest": "sha256:92fc8f594728f240675ffbbb6e46a828956b8e18ec29ec29ef92e9b6a8d62f7c",
-    "tool_resolved_id": "5350f77f-18f8-403b-8579-1a8036ea0936:code_exec_report",
+    "artifact_id": "13bcb56f-0547-4f41-904c-153855a31fdb:code_exec_report",
+    "digest": "sha256:28c964cd4afab694c4430e9212d362cc6ab304c7bbb95c2bb9f9e6c34cb5010c",
+    "tool_resolved_id": "13bcb56f-0547-4f41-904c-153855a31fdb:code_exec_report",
     "tool_rejected_1_to_n": null,
     "named_on_reject": null,
     "alias_recognized": true,
     "resolved_to_this_id": true
    },
    {
-    "artifact_id": "5350f77f-18f8-403b-8579-1a8036ea0936:retrieval_context",
-    "digest": "sha256:533e0ba5395ff4e152bb882a1e484ac0399a47af3b62b3814c51d05ac8e4f17d",
-    "tool_resolved_id": "5350f77f-18f8-403b-8579-1a8036ea0936:retrieval_context",
+    "artifact_id": "13bcb56f-0547-4f41-904c-153855a31fdb:retrieval_context",
+    "digest": "sha256:5c6670a7077d97bb857a130504f483cffcb08112a25b93bece977b6f588331b3",
+    "tool_resolved_id": "13bcb56f-0547-4f41-904c-153855a31fdb:retrieval_context",
     "tool_rejected_1_to_n": null,
     "named_on_reject": null,
     "alias_recognized": true,
     "resolved_to_this_id": true
    },
    {
-    "artifact_id": "tool-output:session-987335f0-2fe3-42a0-804d-b8acd19d8bf1:session:code_execute:1:stderr",
+    "artifact_id": "tool-output:session-7c8ab6fd-bc84-4fae-b0ad-59c9e89f47da:session:code_execute:1:stderr",
     "digest": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "tool_resolved_id": null,
     "tool_rejected_1_to_n": true,
     "named_on_reject": [
      "'tool-output:session-02881842-5313-41de-b214-2b0438301257:session:code_execute:1:stderr'",
      "'tool-output:session-1721ada4-0588-480c-8fcb-70609d975885:session:code_execute:1:stderr'",
+     "'tool-output:session-7c8ab6fd-bc84-4fae-b0ad-59c9e89f47da:session:code_execute:1:stderr'",
      "'tool-output:session-823df845-c0cf-41d8-9c6b-29db50719fe2:session:code_execute:1:stderr'",
      "'tool-output:session-987335f0-2fe3-42a0-804d-b8acd19d8bf1:session:code_execute:1:stderr'"
     ],
@@ -110,13 +111,14 @@
     "resolved_to_this_id": false
    },
    {
-    "artifact_id": "tool-output:session-987335f0-2fe3-42a0-804d-b8acd19d8bf1:session:code_execute:1:stdout",
+    "artifact_id": "tool-output:session-7c8ab6fd-bc84-4fae-b0ad-59c9e89f47da:session:code_execute:1:stdout",
     "digest": "sha256:cc93faac4e1483cd4e1412637eb1f623715be4f680b9b11bd6016995a11a13fc",
     "tool_resolved_id": null,
     "tool_rejected_1_to_n": true,
     "named_on_reject": [
      "'tool-output:session-02881842-5313-41de-b214-2b0438301257:session:code_execute:1:stdout'",
      "'tool-output:session-1721ada4-0588-480c-8fcb-70609d975885:session:code_execute:1:stdout'",
+     "'tool-output:session-7c8ab6fd-bc84-4fae-b0ad-59c9e89f47da:session:code_execute:1:stdout'",
      "'tool-output:session-823df845-c0cf-41d8-9c6b-29db50719fe2:session:code_execute:1:stdout'",
      "'tool-output:session-987335f0-2fe3-42a0-804d-b8acd19d8bf1:session:code_execute:1:stdout'"
     ],
@@ -124,9 +126,9 @@
     "resolved_to_this_id": false
    },
    {
-    "artifact_id": "tool-result:session-987335f0-2fe3-42a0-804d-b8acd19d8bf1:session:code_execute:1:code_execute",
-    "digest": "sha256:7d81df3c703469061e986502dbf2414a810cb87ef019e9b4ec6be3dc5f5c9fdd",
-    "tool_resolved_id": "tool-result:session-987335f0-2fe3-42a0-804d-b8acd19d8bf1:session:code_execute:1:code_execute",
+    "artifact_id": "tool-result:session-7c8ab6fd-bc84-4fae-b0ad-59c9e89f47da:session:code_execute:1:code_execute",
+    "digest": "sha256:8422d6bd306668a683c09b46c86c6d08af4950d019a1b0f9346ce33749735937",
+    "tool_resolved_id": "tool-result:session-7c8ab6fd-bc84-4fae-b0ad-59c9e89f47da:session:code_execute:1:code_execute",
     "tool_rejected_1_to_n": null,
     "named_on_reject": null,
     "alias_recognized": true,
@@ -139,20 +141,17 @@
   "direction": "count primes by trial division up to a small bound",
   "direction_status": 200,
   "create_status": 200,
-  "run_id": "7bbca5a7-f65d-44d9-af1e-034bba34329b",
+  "run_id": "0f032a7e-bf4b-4718-884d-f9bbbb06b626",
   "state": "SUCCEEDED",
   "resumes": [],
   "experiment_status": 200,
   "experiment_rows": [
    {
-    "id": "06485f34-96e3-4455-b6f5-1ed827a2ce50",
-    "code_digest": "sha256:a6f71f500d6bc36c1cdaedec2eeab91b94c36f6d0a3a36b63ee12994a9fc6c15",
+    "id": "f5dc1b19-53f7-4e71-b445-0d62918d6b8f",
+    "code_digest": "sha256:d7f89e4d718850d2e16256122d24272b8bc7f698752acd7f0795a6b93d465bc0",
     "audit_status": "PASS",
     "audit_verified": true
    }
-  ],
-  "code_digests": [
-   "sha256:a6f71f500d6bc36c1cdaedec2eeab91b94c36f6d0a3a36b63ee12994a9fc6c15"
   ],
   "cost": {
    "http": 200,
@@ -168,12 +167,15 @@
    "dimensions": [
     {
      "dimension": "experiment",
-     "resource_key": "d8f6689e-a88e-4160-a4aa-7cf0516237e4",
+     "resource_key": "131edadf-c973-439b-8f8f-fd6b3c6b7ee8",
      "status": "MONETARY_UNAVAILABLE",
      "minor_units": null
     }
    ]
-  }
+  },
+  "code_digests": [
+   "sha256:d7f89e4d718850d2e16256122d24272b8bc7f698752acd7f0795a6b93d465bc0"
+  ]
  },
  "write_and_execute": {
   "ok": true,
@@ -182,11 +184,11 @@
    "state": "SUCCEEDED",
    "marker_present": true,
    "artifacts": [
-    "5350f77f-18f8-403b-8579-1a8036ea0936:code_exec_report",
-    "5350f77f-18f8-403b-8579-1a8036ea0936:retrieval_context",
-    "tool-output:session-987335f0-2fe3-42a0-804d-b8acd19d8bf1:session:code_execute:1:stderr",
-    "tool-output:session-987335f0-2fe3-42a0-804d-b8acd19d8bf1:session:code_execute:1:stdout",
-    "tool-result:session-987335f0-2fe3-42a0-804d-b8acd19d8bf1:session:code_execute:1:code_execute"
+    "13bcb56f-0547-4f41-904c-153855a31fdb:code_exec_report",
+    "13bcb56f-0547-4f41-904c-153855a31fdb:retrieval_context",
+    "tool-output:session-7c8ab6fd-bc84-4fae-b0ad-59c9e89f47da:session:code_execute:1:stderr",
+    "tool-output:session-7c8ab6fd-bc84-4fae-b0ad-59c9e89f47da:session:code_execute:1:stdout",
+    "tool-result:session-7c8ab6fd-bc84-4fae-b0ad-59c9e89f47da:session:code_execute:1:code_execute"
    ]
   },
   "stale_reading_reason": "旧证据 GOAL-20261201-120-code-exec-live.json 是 2026-12-01 的读数；本行是本轮当前树上的重跑"
@@ -208,7 +210,7 @@
    "dimensions": [
     {
      "dimension": "experiment",
-     "resource_key": "5350f77f-18f8-403b-8579-1a8036ea0936",
+     "resource_key": "13bcb56f-0547-4f41-904c-153855a31fdb",
      "status": "MONETARY_UNAVAILABLE",
      "minor_units": null
     }
@@ -216,7 +218,7 @@
    "pricing_mechanism_active": true,
    "total_measurable": false,
    "unpriced_dimensions": [
-    "5350f77f-18f8-403b-8579-1a8036ea0936"
+    "13bcb56f-0547-4f41-904c-153855a31fdb"
    ]
   },
   "stale_reading_reason": "旧证据里 `$0.00` 早于 `tier-20261201-v1` 生效；本轮已取证 `pricing_frozen`"
@@ -226,31 +228,32 @@
   "command": "读面 provider `artifact_read({\"artifact_id\": \"sha256:<digest>\"})`（别名是工具面解析，不是 HTTP 路由）",
   "reading": [
    {
-    "artifact_id": "5350f77f-18f8-403b-8579-1a8036ea0936:code_exec_report",
-    "digest": "sha256:92fc8f594728f240675ffbbb6e46a828956b8e18ec29ec29ef92e9b6a8d62f7c",
-    "tool_resolved_id": "5350f77f-18f8-403b-8579-1a8036ea0936:code_exec_report",
+    "artifact_id": "13bcb56f-0547-4f41-904c-153855a31fdb:code_exec_report",
+    "digest": "sha256:28c964cd4afab694c4430e9212d362cc6ab304c7bbb95c2bb9f9e6c34cb5010c",
+    "tool_resolved_id": "13bcb56f-0547-4f41-904c-153855a31fdb:code_exec_report",
     "tool_rejected_1_to_n": null,
     "named_on_reject": null,
     "alias_recognized": true,
     "resolved_to_this_id": true
    },
    {
-    "artifact_id": "5350f77f-18f8-403b-8579-1a8036ea0936:retrieval_context",
-    "digest": "sha256:533e0ba5395ff4e152bb882a1e484ac0399a47af3b62b3814c51d05ac8e4f17d",
-    "tool_resolved_id": "5350f77f-18f8-403b-8579-1a8036ea0936:retrieval_context",
+    "artifact_id": "13bcb56f-0547-4f41-904c-153855a31fdb:retrieval_context",
+    "digest": "sha256:5c6670a7077d97bb857a130504f483cffcb08112a25b93bece977b6f588331b3",
+    "tool_resolved_id": "13bcb56f-0547-4f41-904c-153855a31fdb:retrieval_context",
     "tool_rejected_1_to_n": null,
     "named_on_reject": null,
     "alias_recognized": true,
     "resolved_to_this_id": true
    },
    {
-    "artifact_id": "tool-output:session-987335f0-2fe3-42a0-804d-b8acd19d8bf1:session:code_execute:1:stderr",
+    "artifact_id": "tool-output:session-7c8ab6fd-bc84-4fae-b0ad-59c9e89f47da:session:code_execute:1:stderr",
     "digest": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "tool_resolved_id": null,
     "tool_rejected_1_to_n": true,
     "named_on_reject": [
      "'tool-output:session-02881842-5313-41de-b214-2b0438301257:session:code_execute:1:stderr'",
      "'tool-output:session-1721ada4-0588-480c-8fcb-70609d975885:session:code_execute:1:stderr'",
+     "'tool-output:session-7c8ab6fd-bc84-4fae-b0ad-59c9e89f47da:session:code_execute:1:stderr'",
      "'tool-output:session-823df845-c0cf-41d8-9c6b-29db50719fe2:session:code_execute:1:stderr'",
      "'tool-output:session-987335f0-2fe3-42a0-804d-b8acd19d8bf1:session:code_execute:1:stderr'"
     ],
@@ -258,13 +261,14 @@
     "resolved_to_this_id": false
    },
    {
-    "artifact_id": "tool-output:session-987335f0-2fe3-42a0-804d-b8acd19d8bf1:session:code_execute:1:stdout",
+    "artifact_id": "tool-output:session-7c8ab6fd-bc84-4fae-b0ad-59c9e89f47da:session:code_execute:1:stdout",
     "digest": "sha256:cc93faac4e1483cd4e1412637eb1f623715be4f680b9b11bd6016995a11a13fc",
     "tool_resolved_id": null,
     "tool_rejected_1_to_n": true,
     "named_on_reject": [
      "'tool-output:session-02881842-5313-41de-b214-2b0438301257:session:code_execute:1:stdout'",
      "'tool-output:session-1721ada4-0588-480c-8fcb-70609d975885:session:code_execute:1:stdout'",
+     "'tool-output:session-7c8ab6fd-bc84-4fae-b0ad-59c9e89f47da:session:code_execute:1:stdout'",
      "'tool-output:session-823df845-c0cf-41d8-9c6b-29db50719fe2:session:code_execute:1:stdout'",
      "'tool-output:session-987335f0-2fe3-42a0-804d-b8acd19d8bf1:session:code_execute:1:stdout'"
     ],
@@ -272,9 +276,9 @@
     "resolved_to_this_id": false
    },
    {
-    "artifact_id": "tool-result:session-987335f0-2fe3-42a0-804d-b8acd19d8bf1:session:code_execute:1:code_execute",
-    "digest": "sha256:7d81df3c703469061e986502dbf2414a810cb87ef019e9b4ec6be3dc5f5c9fdd",
-    "tool_resolved_id": "tool-result:session-987335f0-2fe3-42a0-804d-b8acd19d8bf1:session:code_execute:1:code_execute",
+    "artifact_id": "tool-result:session-7c8ab6fd-bc84-4fae-b0ad-59c9e89f47da:session:code_execute:1:code_execute",
+    "digest": "sha256:8422d6bd306668a683c09b46c86c6d08af4950d019a1b0f9346ce33749735937",
+    "tool_resolved_id": "tool-result:session-7c8ab6fd-bc84-4fae-b0ad-59c9e89f47da:session:code_execute:1:code_execute",
     "tool_rejected_1_to_n": null,
     "named_on_reject": null,
     "alias_recognized": true,
@@ -285,7 +289,7 @@
  },
  "paused_resume": {
   "ok": true,
-  "command": "采集器 `_settle`：PAUSED ⇒ 等 next_retry_at ⇒ POST /runs/{id}/resume",
+  "command": "采集器 `settle`：PAUSED ⇒ 等 next_retry_at ⇒ POST /runs/{id}/resume",
   "reading": {
    "final_state": "SUCCEEDED",
    "resumes": []
@@ -299,14 +303,14 @@
    "state": "SUCCEEDED",
    "experiment_rows": [
     {
-     "id": "06485f34-96e3-4455-b6f5-1ed827a2ce50",
-     "code_digest": "sha256:a6f71f500d6bc36c1cdaedec2eeab91b94c36f6d0a3a36b63ee12994a9fc6c15",
+     "id": "f5dc1b19-53f7-4e71-b445-0d62918d6b8f",
+     "code_digest": "sha256:d7f89e4d718850d2e16256122d24272b8bc7f698752acd7f0795a6b93d465bc0",
      "audit_status": "PASS",
      "audit_verified": true
     }
    ],
    "code_digests": [
-    "sha256:a6f71f500d6bc36c1cdaedec2eeab91b94c36f6d0a3a36b63ee12994a9fc6c15"
+    "sha256:d7f89e4d718850d2e16256122d24272b8bc7f698752acd7f0795a6b93d465bc0"
    ]
   },
   "stale_reading_reason": "旧证据 GOAL-20261202-122-authored-k15.json 是 2026-12-02 的 k=15 读数；本行只复验「一条 authored run 仍能从计划产脚本并执行」，不改分母、不重跑 k=15"

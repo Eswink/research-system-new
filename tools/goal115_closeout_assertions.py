@@ -150,8 +150,9 @@ def _free_model_verdicts(root: Path, toolbox: Any) -> list[Any]:
     return [
         toolbox.verdict(
             "free-model-set-is-non-vacuous",
-            len(free) == 2,
-            f"零价集合必须恰是 2 个（2026-12-01 实查），实得 {sorted(free)}",
+            len(free) == 4,
+            "零价集合必须恰是 4 个（2026-12-14 实查：beam-contributor / iceman / "
+            f"muse-ember-1.1-free / subq-savant-1.4-free），实得 {sorted(free)}",
         ),
         toolbox.verdict(
             "free-model-every-configured-name-is-zero-price",

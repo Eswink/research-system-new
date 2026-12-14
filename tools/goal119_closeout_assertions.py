@@ -340,8 +340,8 @@ def _ec07(root: Path, documents: list[dict[str, Any]], toolbox: Any) -> list[Any
         ),
         toolbox.verdict(
             "ec07-live-targets-match-the-directory",
-            '{"main/beam-free", "main/iceman-contributor-free"}' in live,
-            "live 常量必须是 {beam, iceman}",
+            '{"main/beam-contributor", "main/iceman-contributor-free"}' in live,
+            "live 常量必须是 {beam-contributor, iceman}（2026-12-14：beam-free 下架后接位）",
         ),
         toolbox.verdict(
             "ec07-tier-records-the-authorized-pair",

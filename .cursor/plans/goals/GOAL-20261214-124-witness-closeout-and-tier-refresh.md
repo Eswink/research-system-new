@@ -2,12 +2,12 @@
 id: GOAL-20261214-124
 slug: witness-closeout-and-tier-refresh
 title: 真收口 —— 孤儿见证标记、两枚见证、未推提交、零价集合刷新
-status: ACTIVE
+status: ACHIEVED
 created_at: 2026-12-14
 updated_at: 2026-12-14
 owners:
   - root-agent
-latest_recheck: null
+latest_recheck: .cursor/plans/rechecks/RECHECK-20261214-124-witness-closeout-and-tier-refresh.md
 budget:
   max_cycles: 30
   per_cycle_minutes: 180
@@ -44,7 +44,7 @@ exit_criteria:
       反证四臂：① 活 pid 的标记 ⇒ 仍 skip（不误报为陈旧）；② 死 pid 的标记 ⇒ **不** skip
       且输出点名「陈旧标记已忽略」；③ 标记缺失 ⇒ 正常判据路径；④ pid 字段缺失或不可解析
       ⇒ 也按陈旧（不能因解析失败就 skip）。空真守卫：四臂必须都各自可执行。
-    status: PENDING
+    status: PASS
   - id: EC-02
     criterion: >-
       **两枚见证都绿且都覆盖当前树**：今天 `M0-WITNESS.json` 是
@@ -57,7 +57,7 @@ exit_criteria:
       `run_m0_with_witness.py --verify-only` ⇒ 覆盖成立（退出 0）；
       `run_record_witness.py` ⇒ `PASS: record-witness; 5 checks` 且覆盖成立；
       反证：只重封一枚 ⇒ 另一枚的覆盖判据红。
-    status: PENDING
+    status: PASS
   - id: EC-03
     criterion: >-
       **账目收实**：GOAL-123 的台账只记到 `130830f7` 三行，其后 5 个提交
@@ -69,7 +69,7 @@ exit_criteria:
       链判据与台账判据同时绿；`git rev-list --count origin/main..HEAD` 归零；
       批次 tip 的 CI 八 job 至终态且台账有 `actions/runs/<id>`；
       反证：再加一条 `_UNTAGGED_EXEMPT` ⇒ 红（豁免表必须有界）。
-    status: PENDING
+    status: PASS
   - id: EC-04
     criterion: >-
       **后端已交付能力复验**（用户日志里的「老读数」都早于 2026-12-02，不是当前状态）：
@@ -83,7 +83,7 @@ exit_criteria:
       证据 JSON `.cursor/plans/goals/evidence/GOAL-20261214-124-backend-recheck.json`：
       五条各带一条可执行命令与读数；任一条读不到 ⇒ 点名失败（不写「应该没问题」）。
       若某条是**读数陈旧**而非能力回归，必须分开写。
-    status: PENDING
+    status: PASS
   - id: EC-05
     criterion: >-
       **零价集合刷新（实查，不是加两行）**：用一次真实 `GET /models` 重写
@@ -98,7 +98,7 @@ exit_criteria:
       开启 live 开关时 `test_the_live_catalog_still_agrees` 绿（live == recorded）；
       反证：夹具与 live 不一致 ⇒ 红；把新模型加进 `allow_models` 却不进零价集合 ⇒ 红；
       反证：把已下架的 free 留在集合里 ⇒ 红。
-    status: PENDING
+    status: PASS
   - id: EC-06
     criterion: >-
       **修「假修法」**：`test_free_model_only_policy.py:208` 的失败消息点名
@@ -108,7 +108,7 @@ exit_criteria:
     verify: >-
       反证：把消息里提到的每个 `tools/*.py` 路径逐个 `Path.exists()` ⇒ 全真；
       刷新工具跑一次能产出与当前夹具同构的 JSON（幂等：再跑一次字节相同）。
-    status: PENDING
+    status: PASS
 fix_policy:
   same_signature_retries: 3
   cycle_fix_retries: 10
@@ -227,13 +227,17 @@ EC 表见 frontmatter。前情：GOAL-123 实现了六条 EC（六个提交落�
 
 | # | 子 PLAN | commits | 本地验证 | CI run/结论 | 修复 | 剩余差距 | 下一轮输入 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | （建档，无子 PLAN） | 见「CI 台账」 | 治理 `validate_bundle.py` 绿；记录面判据绿 | 见「CI 台账」 | — | EC-01…06 全 PENDING | cycle 1 = WP-A 孤儿标记（EC-01） |
+| 0 | （建档，无子 PLAN） | `e6e0b383`（建档：孤儿标记根因链 + 假修法 + 两枚见证读数 + 子 PLAN + MAINLINE 序 92） | 治理 `validate_bundle.py` 绿；记录面判据绿 | —（未推送；批次收口统一推送） | — | EC-01…06 全 PENDING | cycle 1 = WP-A 孤儿标记（EC-01） |
+| 1 | PLAN-20261214-129（WP-A/WP-E/WP-D/WP-C） | `045c4a61`（共用陈旧判定 + 四臂判据）；`60e76c95`（实查刷新零价集合 + 刷新工具 + 判据）；`50b57629`（五条后端复验 + 证据 JSON） | `test_witness_marker_is_stale.py` 13 passed；`tests/loaders` 68 passed 1 skipped；live 开关下 17 passed；后端复验五条全 `ok=true`；链判据 9 passed（补记 `e8f62d41` 后） | —（未推送；批次收口统一推送） | **复验实现两次自误**：① 把 `sha256:` 别名当 HTTP 路由（404）⇒ 改走 provider 的 `artifact_read`；② 把工具解析后的 JSON 与 HTTP 原始字节对拍 ⇒ 改为「唯一解析 / 1:N 点名拒绝」两形态。**`beam-free` 已下架** ⇒ 评审 A 与创新点评审改落 `beam-contributor` | EC-01…EC-06 = PASS | 收口批次（记录定稿 → 翻终态 → 全量 m0 + witness → 记录见证 → 一次 push → 回填 run id） |
 
 ## 状态历史
 
 - 2026-12-14：建档（序 92）。用户「先看全貌」后指定范围：收口 + 复验 + 模型层；
   前端与自托管移 GOAL-125，全量打包验证排除。建档期实测到孤儿标记（pid 已死 12 天）
   导致 7 条判据 skip，以及一条判词点名不存在工具的假修法。
+- 2026-12-14：**ACHIEVED**。六条 EC 全 PASS；两枚见证都绿且都覆盖当前树；
+  GOAL-123 台账补记 `e8f62d41`（豁免表仍 6 条）；后端五条复验全成立；零价集合按实查
+  刷新为四个 free（`beam-free` 下架、`beam-contributor` 接位）。收口验证器 0 FAIL。
 
 ## 残余与未覆盖范围
 
@@ -286,6 +290,12 @@ EC 表见 frontmatter。前情：GOAL-123 实现了六条 EC（六个提交落�
 - `W-34`（**本轮实测**）`M0-WITNESS.in-progress` 的 schema 只有 `pid` 与 `head`，**没有时间戳**。
   EC-01 的陈旧判定只能靠 pid 存活；若将来要按时间判，需要写标记时补 `started_at`
   （本轮不强制，但登记）。
+- `W-35`（**本轮复验实测**）`examples/config/pricing.yaml` 只登记了 `input-tokens` /
+  `output-tokens` 两种单位；用量记录里的 `MODEL_REQUESTS`（`requests`）与
+  `AGENT_TURNS`（`turns`）在价目表里**没有条目** ⇒ 任一 run 的总额都会因为这两维落
+  `MONETARY_UNAVAILABLE`（`pricing_version` 已冻结生效也救不了）。本轮**不改价目**
+  （那是用户授权面），只如实登记：要给出可计量总额，需要为这两维定价或把它们归入
+  免计费的显式类别（例如 `ZERO` 条目），二者都是产品决策。
 
 ### 未覆盖范围
 
@@ -313,4 +323,7 @@ EC 表见 frontmatter。前情：GOAL-123 实现了六条 EC（六个提交落�
 
 | 提交 | run | 结论 | 说明 |
 | --- | --- | --- | --- |
-| （建档提交） | —（未推送；批次收口统一推送） | —（未推送） | GOAL-124 建档 + 子 PLAN + MAINLINE 序 92 |
+| `e6e0b383` | —（未推送；批次收口统一推送） | —（未推送） | GOAL-124 建档 + 子 PLAN + MAINLINE 序 92 |
+| `045c4a61` | —（未推送；批次收口统一推送） | —（未推送） | EC-01 共用陈旧判定 + 四臂判据 + 两处判据接入 + 射程登记 |
+| `60e76c95` | —（未推送；批次收口统一推送） | —（未推送） | EC-05/EC-06 实查刷新零价集合 + 刷新工具 + 判据（下架点名 / 幂等 / 路径存在） |
+| `50b57629` | —（未推送；批次收口统一推送） | —（未推送） | EC-04 五条后端复验 + 证据 JSON + 射程登记 |
