@@ -18,9 +18,13 @@ ENV PATH="/app/.venv/bin:${PATH}" \
     PYTHONUNBUFFERED=1 \
     PYTHONUTF8=1
 
+# GOAL-20261214-125 EC-04b：会话工作区目录也在此预建（命名卷首次挂载会以 root:root
+# 覆盖镜像里的目录 ⇒ 必须让镜像层里**已经有**这个路径，Docker 才会把卷属主沿用镜像的
+# uid。`/var/lib/research-os/workspaces` 缺这一行时容器内 mkdir 必 `EACCES`。
 RUN groupadd --system --gid 10001 researchos \
     && useradd --system --uid 10001 --gid researchos --home-dir /app researchos \
     && mkdir -p /var/lib/research-os/artifacts /var/lib/research-os/control \
+        /var/lib/research-os/workspaces \
     && chown -R researchos:researchos /var/lib/research-os
 
 WORKDIR /app

@@ -1,0 +1,256 @@
+# Research OS 自托管栈（GOAL-20261214-125 EC-04a/04b/05）。
+#
+# 与 `infra/compose/research-validation.yaml` 的关系：
+# - 验证栈是**默认安全**的 internal-only 栈（`research_internal: internal: true` +
+#   `research_edge` 关 masquerade），它刻意的「无外部路由」是它的用途，**本文件不改它**；
+# - 本文件是**自托管交付面**：同一组七个服务 + 三个应用镜像（`Dockerfile.python` /
+#   `Dockerfile.console` / `Dockerfile.postgres`，不新建镜像），外加两处真实阻断的修复：
+#
+#   EC-04a 出网：`api` 需要到 LLM 中转站的 HTTPS。`research_internal` 是 internal-only，
+#              `research_edge` 关 NAT，`loopback_proxy.py` 是固定目标入站转发、不支持
+#              `CONNECT` ⇒ 新建**专用 egress 网络**（bridge + enable_ip_masquerade: true）
+#              只给 `api` 挂（它要发模型请求；worker 与 console 不需要）。
+#   EC-04b 写面：`x-python-service` 是 `read_only: true`，`data/` 在只读层 ⇒ 会话工作区
+#              创建必 `EROFS`。加 `research_os_workspaces` 卷，并把
+#              `RESEARCHOS_WORKSPACE_SNAPSHOT_ROOT`（**代码读的那个变量名**）指到卷内。
+#
+# 安全边界（README 的安装节逐条写清）：
+# - 只有 `host-proxy` 发布端口，且**只绑 127.0.0.1**；`api` / `worker-gateway` /
+#   `postgres` / `otel-collector` / `console` 都不发布端口；
+# - 凭据只在 `.env.selfhost`（gitignored），不进镜像、不进 compose 明文；
+# - Docker socket **不**挂进任何服务（真 worker 走宿主，不是 root）；
+# - 出网只到配置的 LLM 中转站域名（进程内白名单是后续项，见 GOAL 的 `W-35`）。
+
+name: research-os-selfhost
+
+x-python-service: &python-service
+  image: research-os/python:${RESEARCHOS_IMAGE_TAG:-local}
+  build:
+    context: .
+    dockerfile: infra/docker/research/Dockerfile.python
+  restart: unless-stopped
+  init: true
+  read_only: true
+  cap_drop: [ALL]
+  security_opt:
+    - no-new-privileges:true
+  tmpfs:
+    - /tmp:rw,noexec,nosuid,size=64m
+
+services:
+  postgres:
+    image: research-os/postgres:16-alpine-pinned
+    build:
+      context: .
+      dockerfile: infra/docker/research/Dockerfile.postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: research_os
+      POSTGRES_USER: research_os
+      POSTGRES_PASSWORD: ${RESEARCHOS_POSTGRES_PASSWORD:?set RESEARCHOS_POSTGRES_PASSWORD in .env.selfhost}
+    volumes:
+      - research_os_postgres:/var/lib/postgresql/data
+    networks:
+      - research_internal
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U research_os -d research_os]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+      start_period: 5s
+
+  otel-collector:
+    image: research-os/otel-collector:0.139.0
+    build:
+      context: ./adapters/otel/collector
+    restart: unless-stopped
+    volumes:
+      - research_os_otel_data:/var/lib/otelcol
+    networks:
+      - research_internal
+    healthcheck:
+      test: [CMD, /otelcol-contrib, validate, --config, /etc/otelcol-contrib/config.yaml]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  api:
+    <<: *python-service
+    command:
+      - -m
+      - uvicorn
+      - --factory
+      - services.api.app:create_app
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
+    environment:
+      RESEARCHOS_POSTGRES_DSN: postgresql://research_os:${RESEARCHOS_POSTGRES_PASSWORD}@postgres:5432/research_os
+      RESEARCHOS_DB_PATH: /var/lib/research-os/control/control.db
+      RESEARCHOS_ARTIFACT_BLOB_DIR: /var/lib/research-os/artifacts
+      # EC-04b：会话工作区根 = 卷内；**与快照根逐字同名**。
+      RESEARCHOS_WORKSPACE_SNAPSHOT_ROOT: /var/lib/research-os/workspaces
+      # EC-05：控制面 token（中间件读 `RESEARCHOS_CONTROL_PLANE_TOKEN`）。
+      RESEARCHOS_CONTROL_PLANE_TOKEN: ${RESEARCHOS_CONTROL_PLANE_TOKEN:?set RESEARCHOS_CONTROL_PLANE_TOKEN in .env.selfhost}
+      # LLM 中转站凭据：`llm_endpoints.yaml` 的 `credential_ref: LLM_MAIN_KEY`。
+      LLM_MAIN_KEY: ${LLM_MAIN_KEY:?set LLM_MAIN_KEY in .env.selfhost}
+      RESEARCHOS_OTEL_ENABLED: ${RESEARCHOS_OTEL_ENABLED:-false}
+      RESEARCHOS_OTEL_ENDPOINT: http://otel-collector:4318
+      RESEARCHOS_ALLOW_LOCALHOST_ENDPOINTS: "0"
+    volumes:
+      - research_os_control_data:/var/lib/research-os/control
+      - research_os_artifacts:/var/lib/research-os/artifacts
+      - research_os_workspaces:/var/lib/research-os/workspaces
+    networks:
+      # 内网：postgres / otel / console / gateway。
+      - research_internal
+      # EC-04a：唯一出网腿（到 LLM 中转站）。
+      - research_egress
+    depends_on:
+      postgres:
+        condition: service_healthy
+      otel-collector:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -B
+        - -c
+        - "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health', timeout=2).read()"
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+
+  worker-gateway:
+    <<: *python-service
+    command: [-m, services.api.worker_gateway]
+    environment:
+      RESEARCHOS_POSTGRES_DSN: postgresql://research_os:${RESEARCHOS_POSTGRES_PASSWORD}@postgres:5432/research_os
+      RESEARCHOS_ARTIFACT_BLOB_DIR: /var/lib/research-os/artifacts
+      RESEARCHOS_WORKER_GATEWAY_HOST: 127.0.0.1
+      RESEARCHOS_WORKER_GATEWAY_PORT: "8081"
+      RESEARCHOS_WORKER_GATEWAY_REQUIRE_TLS: "0"
+      WORKER_ENROLLMENT_SECRET: ${WORKER_ENROLLMENT_SECRET:?set WORKER_ENROLLMENT_SECRET in .env.selfhost}
+    volumes:
+      - research_os_artifacts:/var/lib/research-os/artifacts
+    networks:
+      - research_internal
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -B
+        - -c
+        - "from urllib.request import urlopen; urlopen('http://127.0.0.1:8081/worker/v1/health', timeout=2).read()"
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 5s
+
+  worker:
+    <<: *python-service
+    command: [-m, services.worker, --worker-id, selfhost-worker]
+    network_mode: service:worker-gateway
+    environment:
+      RESEARCHOS_WORKER_GATEWAY_URL: http://127.0.0.1:8081
+      RESEARCHOS_WORKER_ENROLLMENT_SECRET: ${WORKER_ENROLLMENT_SECRET:?set WORKER_ENROLLMENT_SECRET in .env.selfhost}
+      RESEARCHOS_WORKER_EXECUTION_BACKEND: deterministic
+      RESEARCHOS_WORKER_BACKEND_KINDS: DOCKER
+      RESEARCHOS_WORKER_CAPABILITIES: compose_validation
+      RESEARCHOS_WORKER_ID: selfhost-worker
+      RESEARCHOS_OTEL_ENABLED: ${RESEARCHOS_OTEL_ENABLED:-false}
+      RESEARCHOS_OTEL_ENDPOINT: http://otel-collector:4318
+    depends_on:
+      worker-gateway:
+        condition: service_healthy
+
+  console:
+    image: research-os/console:${RESEARCHOS_IMAGE_TAG:-local}
+    build:
+      context: .
+      dockerfile: infra/docker/research/Dockerfile.console
+    restart: unless-stopped
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m
+      - /app/apps/web/node_modules/.vite-temp:rw,noexec,nosuid,size=16m,uid=1000,gid=1000,mode=0700
+    environment:
+      RESEARCHOS_API_PROXY_TARGET: http://api:8000
+    networks:
+      - research_internal
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:5173').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 5s
+
+  host-proxy:
+    <<: *python-service
+    command:
+      - /app/infra/docker/research/loopback_proxy.py
+      - --listen
+      - 8000=api:8000
+      - --listen
+      - 5173=console:5173
+      - --listen
+      - 5432=postgres:5432
+      - --listen
+      - 4318=otel-collector:4318
+    ports:
+      # 只绑 loopback：改成 0.0.0.0 就是把控制面 + 凭据暴露到网络上。
+      - "127.0.0.1:${RESEARCHOS_API_HOST_PORT:-8000}:8000"
+      - "127.0.0.1:${RESEARCHOS_CONSOLE_HOST_PORT:-5173}:5173"
+      - "127.0.0.1:${RESEARCHOS_POSTGRES_HOST_PORT:-15432}:5432"
+      - "127.0.0.1:${RESEARCHOS_OTEL_HOST_PORT:-4318}:4318"
+    networks:
+      - research_internal
+      - research_edge
+    depends_on:
+      api:
+        condition: service_healthy
+      console:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      otel-collector:
+        condition: service_healthy
+
+networks:
+  # 与验证栈同名的两组网络语义（internal-only + 关 masquerade）：本文件不放松它们。
+  research_internal:
+    internal: true
+  research_edge:
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.enable_ip_masquerade: "false"
+  # EC-04a：**新建**的专用出网网络（只挂 `api`），不改上面两组。
+  research_egress:
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.enable_ip_masquerade: "true"
+
+volumes:
+  research_os_postgres:
+  research_os_control_data:
+  research_os_artifacts:
+  # EC-04b：会话工作区（只读根上唯一可写的工作区面）。
+  research_os_workspaces:
+  research_os_otel_data:
