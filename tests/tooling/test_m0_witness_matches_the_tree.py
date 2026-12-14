@@ -23,6 +23,7 @@
 
 from __future__ import annotations
 
+import ast
 import json
 import subprocess
 import sys
@@ -39,6 +40,27 @@ MARKER = ROOT / ".cursor" / "plans" / "goals" / "evidence" / "M0-WITNESS.in-prog
 TOOL = ROOT / "tools" / "run_m0_with_witness.py"
 
 
+def _marker_module() -> Any:
+    """共用陈旧判定（`tools/witness_marker.py`）；两处判据必须用**同一份**判定。
+
+    为什么抽出去：2026-12-02 的 `pid 51148` 标记留在树里 12 天，而这里只判
+    `MARKER.is_file()` ⇒ 7 条判据永久 `skip`（GOAL-124 EC-01）。skip 不是绿。
+    """
+    name = "witness_marker"
+    module = sys.modules.get(name)
+    if module is not None:
+        return module
+    import importlib.util
+
+    path = ROOT / "tools" / "witness_marker.py"
+    spec = importlib.util.spec_from_file_location(name, path)
+    assert spec is not None and spec.loader is not None, f"无法加载 {path}"
+    loaded = importlib.util.module_from_spec(spec)
+    sys.modules[name] = loaded
+    spec.loader.exec_module(loaded)
+    return loaded
+
+
 def _in_progress() -> bool:
     """**第三种状态**：「正由见证入口跑着」（见证尚未写）。
 
@@ -48,8 +70,17 @@ def _in_progress() -> bool:
     区分方式不靠猜：见证入口在 `subprocess.run` 之前写下标记、在 `finally` 里删除
     ⇒ 标记在场就是「正在进行」，判据**跳过并点名**（不是静默通过：`skip` 在
     `-q` 输出里可见，且 `-rs` 会给出理由）。
+
+    **但「在场」必须再问一句「那个 pid 还活着吗」**：标记只有 `pid` 与 `head`，
+    进程崩溃/被杀时 `finally` 来不及跑 ⇒ 标记留在树里，skip 就会永久成立。
+    陈旧 ⇒ **不** skip、打印点名，并走正常判据路径（让真实的红可见）。
     """
-    return MARKER.is_file()
+    state, reason = _marker_module().marker_state(MARKER)
+    if state == "live":
+        return True
+    if state == "stale":
+        print(f"忽略陈旧 m0 见证标记（{reason}）⇒ 不当作「正在跑」，走正常覆盖判据。")
+    return False
 
 
 def _tool_module() -> Any:
@@ -182,16 +213,41 @@ def test_the_witness_is_committed_not_scratch() -> None:
     )
 
 
+def _calls_is_file_on_marker(tree: ast.AST) -> bool:
+    """AST 判：是否存在 `MARKER.is_file()` 调用（按真调用形态，不按字面量）。"""
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call) or not isinstance(node.func, ast.Attribute):
+            continue
+        target = node.func.value
+        if isinstance(target, ast.Name) and target.id == "MARKER" and node.func.attr == "is_file":
+            return True
+    return False
+
+
 def test_the_in_progress_state_is_a_real_third_state_not_a_silent_pass() -> None:
-    """**第三态不得退化成静默通过**：标记在场 ⇒ `skip`（理由可见），而非 `pass`。
+    """**第三态不得退化成静默通过**：标记在场**且 pid 活着** ⇒ `skip`（理由可见），而非 `pass`。
 
     为什么单列一条：`pytest.skip` 与「断言恒真」在 `-q` 输出里**只差一个字母**（`.` vs `s`）。
     如果没人钉住这个语义，将来把 `_witness()` 里的 `skip` 改成 `return {}` 就会让
     「门正在跑」与「从没跑过」再次不可区分 —— 那正是本判据存在的理由。
+
+    **GOAL-124 EC-01 加强**：只判「文件在场」会让一个死进程留下的标记永久压住 7 条判据
+    （2026-12-02 的 `pid 51148` 实测）。所以第三态 = 在场 **且** `marker_state == LIVE`；
+    陈旧分支必须**点名**并落到正常判据路径（不静默、不 skip）。
     """
     source = Path(__file__).read_text(encoding="utf-8")
     assert "pytest.skip(" in source, "第三态必须用 skip（可见），不能用静默 return"
-    assert "MARKER.is_file()" in source, "第三态必须由**标记的在场**判定，不靠猜"
+    # 第三态必须由共用判定给出（在场 + 存活），不得回到「只判文件在不在」。
+    assert "marker_state(MARKER)" in source, "第三态必须由 `witness_marker.marker_state` 判定"
+    assert 'state == "live"' in source, "只有 pid 存活才允许 skip"
+    assert 'state == "stale"' in source and "print(" in source, "陈旧必须点名并走正常路径"
+    # 反向：**按 AST 判**「没有回到只判文件在场」——写字符串判会让本判据自己命中
+    # （`MARKER.is_file()` 这个字面量就写在本文件里，MEM 的「判据扫描自己」同族）。
+    tree = ast.parse(source, filename=str(Path(__file__)))
+    assert not _calls_is_file_on_marker(tree), (
+        "代码里仍有 `MARKER.is_file()` ⇒ 回到只看文件在不在，"
+        "死 pid 的标记会永久 skip（EC-01 的根因）"
+    )
     # 反向：标记路径与工具里的 `MARKER` 逐字一致（改了一边而没改另一边 ⇒ 第三态失效）。
     tool_source = TOOL.read_text(encoding="utf-8")
     assert "M0-WITNESS.in-progress" in tool_source, tool_source[:400]

@@ -75,13 +75,44 @@ def _m0_tool() -> Any:
     return _load("run_m0_with_witness_cross", M0_TOOL)
 
 
+def _marker_module() -> Any:
+    """与 `test_m0_witness_matches_the_tree.py` **同一份**陈旧判定（GOAL-124 EC-01）。
+
+    两处各写一套会让「死 pid 标记」在一边被判陈旧、另一边仍 skip —— 那正是要消灭的
+    不可归因形态；判定只有一个来源 `tools/witness_marker.py`。
+    """
+    name = "witness_marker"
+    module = sys.modules.get(name)
+    if module is not None:
+        return module
+    import importlib.util
+
+    path = ROOT / "tools" / "witness_marker.py"
+    spec = importlib.util.spec_from_file_location(name, path)
+    assert spec is not None and spec.loader is not None, f"无法加载 {path}"
+    loaded = importlib.util.module_from_spec(spec)
+    sys.modules[name] = loaded
+    spec.loader.exec_module(loaded)
+    return loaded
+
+
+def _running(path: Path, label: str) -> bool:
+    """标记**在场且 pid 存活** ⇒ 真（调用方 skip）；陈旧 ⇒ 点名并返回假。"""
+    state, reason = _marker_module().marker_state(path)
+    if state == "live":
+        return True
+    if state == "stale":
+        print(f"忽略陈旧{label}（{reason}）⇒ 不当作「正在跑」，走正常覆盖判据。")
+    return False
+
+
 def _witness() -> dict[str, Any]:
-    if MARKER.is_file():
+    if _running(MARKER, "记录见证标记"):
         pytest.skip(
             "记录见证正由入口运行（标记在场）⇒ 见证要等门跑完才写。"
             "本次覆盖由**跑完后写下的见证**证明，不在门内部自证。"
         )
-    if M0_MARKER.is_file():
+    if _running(M0_MARKER, " m0 见证标记"):
         pytest.skip(
             "全量 m0 正由见证入口运行（`M0-WITNESS.in-progress` 在场）⇒ 本判据在 m0 的 "
             "`python/tests` 里跑，而记录见证只在记录定稿后才封。**这不是静默通过**："
