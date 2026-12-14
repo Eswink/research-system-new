@@ -5968,7 +5968,7 @@
       },
       {
         "path": "apps/web/tests/e2e/design-outlines.json",
-        "sha256": "d58a1c99da0cb2e235be25a00f0b5a27f62b8e10"
+        "sha256": "efbc9c900c0d0d299cbf778e86fb436f41a372ef"
       },
       {
         "path": "apps/web/tests/e2e/endpoint-credential-boundary.spec.ts",
@@ -15075,7 +15075,7 @@
         "sha256": "497c0cd949de58d74a4ac8b74bc61de56b785001"
       }
     ],
-    "head": "e6ee1d6f526dfc811dd9b34c95f09de3ea92f4cc"
+    "head": "bfdb1f4ad29d2f82fa98b95af302dc7f4acc8c83"
   },
   "fingerprint_before": {
     "files": [
@@ -21045,7 +21045,7 @@
       },
       {
         "path": "apps/web/tests/e2e/design-outlines.json",
-        "sha256": "d58a1c99da0cb2e235be25a00f0b5a27f62b8e10"
+        "sha256": "efbc9c900c0d0d299cbf778e86fb436f41a372ef"
       },
       {
         "path": "apps/web/tests/e2e/endpoint-credential-boundary.spec.ts",
@@ -30152,11 +30152,11 @@
         "sha256": "497c0cd949de58d74a4ac8b74bc61de56b785001"
       }
     ],
-    "head": "e6ee1d6f526dfc811dd9b34c95f09de3ea92f4cc"
+    "head": "bfdb1f4ad29d2f82fa98b95af302dc7f4acc8c83"
   },
   "green": true,
   "note": "见证绑定的是**跑门那一刻**的树。之后任何受判文件改动都会让 tests/tooling/test_m0_witness_matches_the_tree.py 判红（除非重跑本入口）。",
-  "ran_at_head": "e6ee1d6f526dfc811dd9b34c95f09de3ea92f4cc",
+  "ran_at_head": "bfdb1f4ad29d2f82fa98b95af302dc7f4acc8c83",
   "terminal_line": "PASS: profile=m0; 23 deterministic checks",
   "tree_changed_during_the_run": false
 }
