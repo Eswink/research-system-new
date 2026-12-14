@@ -1446,7 +1446,7 @@
       },
       {
         "path": ".cursor/plans/ALL_PLAN.md",
-        "sha256": "adbd107a1a30de1021e5f5d7e97ecdd6b15d6f91"
+        "sha256": "175570e1d945b87f02c26b67791a84306ea8b357"
       },
       {
         "path": ".cursor/plans/archive/PLAN-20260810-001-cursor-governance-bootstrap.md",
@@ -1970,11 +1970,19 @@
       },
       {
         "path": ".cursor/plans/goals/GOAL-20261202-123-two-phase-commit-and-two-layer-witness.md",
-        "sha256": "01a1afd29900fef445303de9f85923ce8362a05d"
+        "sha256": "616566267a2935690902f68aac8f2fe35a1ad876"
+      },
+      {
+        "path": ".cursor/plans/goals/GOAL-20261214-124-witness-closeout-and-tier-refresh.md",
+        "sha256": "76714cce4fae1fb76ca27d257baf5bc359c41a1f"
+      },
+      {
+        "path": ".cursor/plans/goals/GOAL-20261214-125-frontend-coverage-and-selfhost.md",
+        "sha256": "cf797fb3bf4e7acaf43aa24044b4f935bf959eec"
       },
       {
         "path": ".cursor/plans/goals/MAINLINE.md",
-        "sha256": "3d86c9e4eeed9e2c063654ac496442e7c380712d"
+        "sha256": "606d47ec25f7ec4c70816d46254c50add907d17b"
       },
       {
         "path": ".cursor/plans/goals/README.md",
@@ -3259,6 +3267,10 @@
       {
         "path": ".cursor/plans/goals/evidence/GOAL-20261202-122-authored-k15.json",
         "sha256": "877c47ff56c8449165a9430af304291594bbe234"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261214-124-backend-recheck.json",
+        "sha256": "2d1081d1417279fdef2f744ca624a7d015dec1eb"
       },
       {
         "path": ".cursor/plans/m12-r1_remediation_plan_aaca9616.plan.md",
@@ -4838,7 +4850,11 @@
       },
       {
         "path": ".cursor/plans/rechecks/RECHECK-20261202-123-two-phase-commit-and-two-layer-witness.md",
-        "sha256": "404efca7a90d3ae449543b99ba62ab69ec7395bd"
+        "sha256": "f6a7689bc797081cba24117d839145da09a9df5c"
+      },
+      {
+        "path": ".cursor/plans/rechecks/RECHECK-20261214-124-witness-closeout-and-tier-refresh.md",
+        "sha256": "1859b751db0356210ef0da21f74308b8205c75db"
       },
       {
         "path": ".cursor/plans/research_console_全站重建_9c821507.plan.md",
@@ -6353,6 +6369,14 @@
         "sha256": "a2dff6d246b061a2aec4bee04e4aae54a8e895d4"
       },
       {
+        "path": ".cursor/plans/tasks/PLAN-20261214-129-witness-closeout-and-tier-refresh.md",
+        "sha256": "f811333229af8f2be2f294bb03b0f9cb997020ee"
+      },
+      {
+        "path": ".cursor/plans/tasks/PLAN-20261214-130-frontend-coverage-and-selfhost.md",
+        "sha256": "7b1f421bfb7f829107bd3e3ffeb32a478ad9e06e"
+      },
+      {
         "path": ".cursor/plans/控制台高保真重建_9be64bbc.plan.md",
         "sha256": "6e8c5c37a700f6a659d5844060ab0ccb10138101"
       },
@@ -6613,7 +6637,7 @@
         "sha256": "48b212666b37e584a8a84b2f4970c552c3d745b2"
       }
     ],
-    "head": "130830f78193ed23620a60ce43796169752114e1"
+    "head": "925144f3645989bf8a0dd319eff6812f7afb5139"
   },
   "fingerprint_before": {
     "files": [
@@ -8023,7 +8047,7 @@
       },
       {
         "path": ".cursor/plans/ALL_PLAN.md",
-        "sha256": "adbd107a1a30de1021e5f5d7e97ecdd6b15d6f91"
+        "sha256": "175570e1d945b87f02c26b67791a84306ea8b357"
       },
       {
         "path": ".cursor/plans/archive/PLAN-20260810-001-cursor-governance-bootstrap.md",
@@ -8547,11 +8571,19 @@
       },
       {
         "path": ".cursor/plans/goals/GOAL-20261202-123-two-phase-commit-and-two-layer-witness.md",
-        "sha256": "01a1afd29900fef445303de9f85923ce8362a05d"
+        "sha256": "616566267a2935690902f68aac8f2fe35a1ad876"
+      },
+      {
+        "path": ".cursor/plans/goals/GOAL-20261214-124-witness-closeout-and-tier-refresh.md",
+        "sha256": "76714cce4fae1fb76ca27d257baf5bc359c41a1f"
+      },
+      {
+        "path": ".cursor/plans/goals/GOAL-20261214-125-frontend-coverage-and-selfhost.md",
+        "sha256": "cf797fb3bf4e7acaf43aa24044b4f935bf959eec"
       },
       {
         "path": ".cursor/plans/goals/MAINLINE.md",
-        "sha256": "3d86c9e4eeed9e2c063654ac496442e7c380712d"
+        "sha256": "606d47ec25f7ec4c70816d46254c50add907d17b"
       },
       {
         "path": ".cursor/plans/goals/README.md",
@@ -9836,6 +9868,10 @@
       {
         "path": ".cursor/plans/goals/evidence/GOAL-20261202-122-authored-k15.json",
         "sha256": "877c47ff56c8449165a9430af304291594bbe234"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261214-124-backend-recheck.json",
+        "sha256": "2d1081d1417279fdef2f744ca624a7d015dec1eb"
       },
       {
         "path": ".cursor/plans/m12-r1_remediation_plan_aaca9616.plan.md",
@@ -11415,7 +11451,11 @@
       },
       {
         "path": ".cursor/plans/rechecks/RECHECK-20261202-123-two-phase-commit-and-two-layer-witness.md",
-        "sha256": "404efca7a90d3ae449543b99ba62ab69ec7395bd"
+        "sha256": "f6a7689bc797081cba24117d839145da09a9df5c"
+      },
+      {
+        "path": ".cursor/plans/rechecks/RECHECK-20261214-124-witness-closeout-and-tier-refresh.md",
+        "sha256": "1859b751db0356210ef0da21f74308b8205c75db"
       },
       {
         "path": ".cursor/plans/research_console_全站重建_9c821507.plan.md",
@@ -12930,6 +12970,14 @@
         "sha256": "a2dff6d246b061a2aec4bee04e4aae54a8e895d4"
       },
       {
+        "path": ".cursor/plans/tasks/PLAN-20261214-129-witness-closeout-and-tier-refresh.md",
+        "sha256": "f811333229af8f2be2f294bb03b0f9cb997020ee"
+      },
+      {
+        "path": ".cursor/plans/tasks/PLAN-20261214-130-frontend-coverage-and-selfhost.md",
+        "sha256": "7b1f421bfb7f829107bd3e3ffeb32a478ad9e06e"
+      },
+      {
         "path": ".cursor/plans/控制台高保真重建_9be64bbc.plan.md",
         "sha256": "6e8c5c37a700f6a659d5844060ab0ccb10138101"
       },
@@ -13190,11 +13238,11 @@
         "sha256": "48b212666b37e584a8a84b2f4970c552c3d745b2"
       }
     ],
-    "head": "130830f78193ed23620a60ce43796169752114e1"
+    "head": "925144f3645989bf8a0dd319eff6812f7afb5139"
   },
   "green": true,
   "note": "记录面见证：受判面 = .cursor/（两枚见证自身在自我指涉边界外）。它与 M0-WITNESS.json 互不顶替：产品面改动不该让本见证失效，记录面改动不该让 m0 见证失效。",
-  "ran_at_head": "130830f78193ed23620a60ce43796169752114e1",
+  "ran_at_head": "925144f3645989bf8a0dd319eff6812f7afb5139",
   "terminal_line": "PASS: record-witness; 5 checks",
   "tree_changed_during_the_run": false
 }
