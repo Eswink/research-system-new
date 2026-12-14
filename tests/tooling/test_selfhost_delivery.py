@@ -26,7 +26,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[2]
 SELFHOST = ROOT / "infra" / "compose" / "selfhost.yaml"
 VALIDATION = ROOT / "infra" / "compose" / "research-validation.yaml"
-INSTALL = ROOT / "scripts" / "install.sh"
+INSTALL = ROOT / "infra" / "selfhost" / "install.sh"
 ENV_TEMPLATE = ROOT / ".env.selfhost.example"
 WORKSPACE_WIRING = ROOT / "services" / "api" / "workspace_wiring.py"
 README = ROOT / "README.md"

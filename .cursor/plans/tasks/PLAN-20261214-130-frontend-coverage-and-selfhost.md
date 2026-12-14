@@ -178,12 +178,12 @@ uv run --frozen --no-sync python -B tools/two_tree_recheck.py \
 | ID | 对应项 | 类型 | 引用或命令 | 结果 |
 | --- | --- | --- | --- | --- |
 | EV-00 | 建档 | trace | 前端门 / compose / 镜像三条追踪 | 两处初稿已更正 |
-| EV-01 | EC-01/02 | test | `backend-route-coverage.test.ts` 第二层 | 待填 |
-| EV-02 | EC-03 | e2e | 六组页面专属 testid | 待填 |
-| EV-03 | EC-04a | run | 容器内 HTTPS 取真 | 待填 |
-| EV-04 | EC-04b | run | 容器内 workspace 写取真 + 重启持久 | 待填 |
-| EV-05 | EC-05 | script | `install.sh --dry-run` + 幂等 | 待填 |
-| EV-06 | EC-06 | doc | README 安装节 + 变量名对拍 | 待填 |
+| EV-01 | EC-01/02 | test | `apps/web/tests/unit/route-consumers.test.ts` | 4/4 pass；反证臂红；白名单 5→2 |
+| EV-02 | EC-03 | e2e | `apps/web/tests/unit/page-identity.test.ts` + 单路由重录 | 3/3 pass；10 条换页面专属；反证臂红 |
+| EV-03 | EC-04a | run | 容器内 HTTPS 到中转站 | 403（网络通、无凭据）；internal-only DNS 失败 |
+| EV-04 | EC-04b | run | 容器内写 + 重启持久 | `WROTE ok`；`down`+`up` 后仍在；只读根 EROFS |
+| EV-05 | EC-05 | script | `infra/selfhost/install.sh` | 七服务 healthy；重跑 env 不变；端口占用 exit 1 |
+| EV-06 | EC-06 | doc | README 安装节 + 变量名对拍 | `test_selfhost_delivery.py` 10 passed |
 
 ## 验收条件
 
@@ -200,6 +200,10 @@ uv run --frozen --no-sync python -B tools/two_tree_recheck.py \
   全量打包验证排除；应用镜像不新建（已存在）。
 
 ## 影响报告
+
+## 无可复用事实
+
+本轮的判据形态（调用点第二层 / 页面身份结构判据）与自托管实测读数已写进 RECHECK 与 GOAL 残余；无独立可复用工程记忆新增（G1 决策记录在 GOAL 正文）。
 
 - **Domain/API/schema**：无。前端只加 testid 与断言，后端契约不动。
 - **安全/凭据**：**出网是新安全面**（`W-35`）；凭据只进 `.env.selfhost`，不进镜像；

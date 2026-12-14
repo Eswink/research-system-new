@@ -13,7 +13,7 @@ import { useResource, type ResourceState } from "../../hooks/useResource";
 import { useI18n } from "../../i18n/useI18n";
 import styles from "../shared/LivePage.module.css";
 import { AgentCreateDialog } from "./AgentCreateDialog";
-import { AgentCatalog } from "./TeamAgentCatalog";
+import { AgentCatalog } from "./AgentCatalog";
 import { RoleDefinitions, TeamTemplates } from "./TeamDefinitions";
 import { TeamPreflight } from "./TeamPreflight";
 import { TeamPageHeader } from "./TeamPageHeader";

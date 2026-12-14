@@ -170,11 +170,10 @@ _VERIFIERS: tuple[str, ...] = (
     "tools/verify_goal121_closeout.py",
     "tools/verify_goal122_closeout.py",  # GOAL-20261202-122 EC-06
     "tools/verify_goal123_closeout.py",  # GOAL-20261202-123 EC-06
-    "tools/verify_goal124_closeout.py",  # GOAL-20261214-124 EC-01…EC-06
-    "tools/verify_goal125_closeout.py",  # GOAL-20261214-125 EC-01…EC-06（EC-04 分 a/b）
+    "tools/verify_goal124_closeout.py",
+    "tools/verify_goal125_closeout.py",
 )
-#: 断言**内联**的旧一代验证器（逐条登记 + 理由非空；与 `_VERIFIERS` 的分区判据同形）。
-LEGACY_INLINE: tuple[tuple[str, str], ...] = (
+LEGACY_INLINE: tuple[tuple[str, str], ...] = (  # 旧一代内联断言（逐条登记 + 理由非空）
     ("tools/verify_goal015_closeout.py", "旧一代：断言内联，无外部断言集（该形态尚未引入）"),
     ("tools/verify_goal023_closeout.py", "旧一代：断言内联，无外部断言集"),
     ("tools/verify_goal024_closeout.py", "旧一代：断言内联，无外部断言集"),
