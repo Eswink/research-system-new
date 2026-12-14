@@ -334,3 +334,10 @@ EC 表见 frontmatter。前情：GOAL-123 实现了六条 EC（六个提交落�
 不带 GOAL 编号、只改 `.cursor/` ⇒ 按 README 的自我指涉边界不欠台账行；
 该批 tip 的 CI 读数 = M0 `actions/runs/49297521067` 八 job 全 success、Push
 `actions/runs/49297520783` success；产品面无改动 ⇒ m0 见证仍覆盖同一棵树。
+
+**收口修复批次（`112765ea`，record-only，不列自己）**：上一回填把批次读数写成了一行
+台账（`提交` 格里没有反引号哈希、且哈希不在链里）⇒ CI 的两个全量 job 如实判红
+（`actions/runs/49303175787`：`quality-ubuntu-latest` / `quality-windows-latest` failure，
+**这是判据抓到的真缺陷，不是 flakes**）。修复把这行改成散文说明；该修复 tip 的
+CI 全绿：M0 `actions/runs/49310195374` 八 job 全 success、Push
+`actions/runs/49310193799` success。
