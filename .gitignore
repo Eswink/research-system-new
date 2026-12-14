@@ -1,6 +1,8 @@
 .env
 .env.*
 !.env.example
+# 自托管模板（GOAL-20261214-125 EC-05）：只有占位符，不是配置；真配置是 .env.selfhost。
+!.env.selfhost.example
 .venv/
 __pycache__/
 *.py[cod]

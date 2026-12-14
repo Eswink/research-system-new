@@ -161,6 +161,88 @@ Milestone 主线保持暂停；M18/M19 与 HPC Track 仅在
 multi-node、Slurm 或 HPC 支持。已完成事项、Remaining Technical Debt 与候选能力
 映射见 `BACKLOG.md`。
 
+## 自托管安装
+
+`docker-compose.yml` + `scripts/install.sh` 是本仓的**自托管交付面**（与
+`infra/compose/research-validation.yaml` 的验证栈分开：验证栈刻意 internal-only，本栈额外
+提供出网腿与可写工作区）。它**不**新建应用镜像——复用既有的
+`infra/docker/research/Dockerfile.python` / `Dockerfile.console` / `Dockerfile.postgres`。
+
+**声称收窄（如实登记）**：本栈保证「装得起来 + 文档可信」，**不含**干净机器从零跑通的
+全量打包验证；也不保证任何项目安全（见上文边界）。
+
+### 前置
+
+- Docker Engine 23+ 或 Docker Desktop（含 `docker buildx`）；
+- Docker Compose **v2.20+**（`docker compose version`；v1 的 `docker-compose` 不支持 `--wait`）；
+- 约 **10 GB** 空闲磁盘（镜像 + 卷）；
+- 宿主 `127.0.0.1` 上 `8000` / `5173` / `15432` / `4318` 空闲（可用
+  `RESEARCHOS_*_HOST_PORT` 改）；
+- 一个 LLM 中转站的 API key（`OPENAI_COMPATIBLE`，填进 `LLM_MAIN_KEY`）。
+
+### 三步启动
+
+```bash
+# ① 环境文件：可读模板；也可以直接跑 ②，脚本会差量生成
+cp .env.selfhost.example .env.selfhost
+
+# ② 装：依赖检查 → 差量写 .env.selfhost（mode 600）→ docker compose up -d --wait
+LLM_MAIN_KEY=sk-... bash scripts/install.sh
+#    只预演不落地：bash scripts/install.sh --dry-run
+#    重跑安全：已存在的 .env.selfhost 值不会被覆盖（--force 才重写）
+
+# ③ 打开
+open http://127.0.0.1:5173          # macOS；Linux 用 xdg-open
+```
+
+脚本**幂等**：第二次运行不会覆盖已有的 `RESEARCHOS_CONTROL_PLANE_TOKEN` / `LLM_MAIN_KEY` /
+PG 密码，也不会重建卷。停止：`docker compose down`（加 `-v` 会删数据卷）。
+
+### 必填配置
+
+| 键 | 作用 | 备注 |
+| --- | --- | --- |
+| `RESEARCHOS_CONTROL_PLANE_TOKEN` | **写面**认证（`POST`/`PATCH`/`PUT`/`DELETE` 要 `Authorization: Bearer`） | 读面不认证（既有设计）；脚本随机生成 |
+| `LLM_MAIN_KEY` | 中转站凭据（`llm_endpoints.yaml` 的 `credential_ref`） | 空值脚本**拒绝启动**，不伪造 |
+| `RESEARCHOS_POSTGRES_PASSWORD` | PostgreSQL 密码 | 脚本生成 URL-safe 随机串（含 `@`/`:`/`/` 会破坏 DSN） |
+| `WORKER_ENROLLMENT_SECRET` | worker ↔ gateway 注册密钥 | worker 进程**不**拿 PG / LLM 凭据 |
+
+可选：`RESEARCHOS_IMAGE_TAG`、`RESEARCHOS_API_HOST_PORT`（默认 8000）、
+`RESEARCHOS_CONSOLE_HOST_PORT`（5173）、`RESEARCHOS_POSTGRES_HOST_PORT`（15432）、
+`RESEARCHOS_OTEL_HOST_PORT`（4318）、`RESEARCHOS_OTEL_ENABLED`。
+
+**与 `.env.example` 的区别**（两个文件不能互相替代）：`.env.example` 是开发者的操作清单，
+它的 DSN 写死宿主 `127.0.0.1:15432`，照抄进容器会连不上 `postgres:5432`；本栈的 app 服务
+用 container 网络里的 DSN，宿主端口只给 `127.0.0.1` 上的外部工具用。
+
+### 常见故障
+
+| 现象 | 原因与处置 |
+| --- | --- |
+| `ports already in use` | 宿主端口被占；`ss -ltnp` 找出进程，或设 `RESEARCHOS_*_HOST_PORT` |
+| `password authentication failed for user "research_os"` | `research_os_postgres` 卷是用**旧的**密码初始化的；`docker compose down -v` 重来（会删数据），或把卷里的密码改回 `.env.selfhost` 的值 |
+| `Permission denied: /var/lib/research-os/workspaces` | 卷被别的进程以 root 初始化过；`docker compose down -v` 让镜像层里的属主生效（`Dockerfile.python` 预建该目录） |
+| 模型请求超时 / DNS 失败 | `api` 必须挂 `research_egress`；`docker network inspect research-os-selfhost_research_egress` 确认，且中转站域名可解析 |
+| 写接口 401 | 缺 `Authorization: Bearer $RESEARCHOS_CONTROL_PLANE_TOKEN`（读接口不需要） |
+
+### 安全边界（必读）
+
+- **默认只绑 loopback**：所有发布端口都是 `127.0.0.1:`。改成 `0.0.0.0` 等于把控制面与
+  凭据暴露到网络——那不是受支持的配置。
+- **出网只到中转站域名**：`api` 是唯一挂 `research_egress` 的服务，它因此可以到配置的
+  `base_url`。**注意**：进程内还没有按 `network_domains` 的出口白名单（后续项），
+  所以「只出到中转站」目前是部署面 + 文档承诺，不是内核强制。
+- **控制面 token 在 `docker inspect` 可见**：它经环境变量进容器。轮换 = 改
+  `.env.selfhost` 里那一行并 `docker compose up -d`。
+- **凭据不进镜像**：`LLM_MAIN_KEY` / PG 密码 / token 只在 `.env.selfhost`（gitignored，
+  mode 600）；`.dockerignore` 排除 `.env*`。构建时不要用 `--build-arg` 传凭据。
+- **Docker socket 不挂进 compose**（`docker.sock` 零命中）：挂 socket ≈ 容器内 root。
+  真实 worker 走宿主 Docker，compose 里的 `worker` 用确定性验证后端。
+- **AGPL-3.0 §13 义务**：把本仓作为网络服务提供给别人，**必须**向该服务的用户提供对应源码
+  （见上文「定位 / 许可 / 边界」）。
+- 判据：`tests/tooling/test_selfhost_delivery.py` 钉住上述结构（egress 只挂 `api`、
+  端口只绑 loopback、workspace 卷与变量同名、安装脚本幂等）。
+
 ## 开发入口
 
 1. `AGENTS.md`
