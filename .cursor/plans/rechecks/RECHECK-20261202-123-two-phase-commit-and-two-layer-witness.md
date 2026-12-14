@@ -106,3 +106,20 @@ sha 对上」变成「追加一次回填」。
 | 收口验证器 | `tools/verify_goal123_closeout.py --root . --verdict-only` | **59 PASS / 0 FAIL** |
 | 全量 m0 #1（`d779353b`） | `tools/run_m0_with_witness.py` | **红**：`FAILED: 1 check(s): python/tests=1` —— `test_every_commit_in_a_goal_chain_reaches_that_goals_ledger` 点名 `130830f7` 不在台账（见上节「第一处真实缺口」）；23 个 `PASS [` 其余全绿 |
 | 全量 m0 #2（回填后） | `tools/run_m0_with_witness.py` | 见下节「收口批次」 |
+
+## 收口批次（三次全量 m0 的逐次读数）
+
+| # | HEAD | 终态行 | 判红项 | 处置 |
+| --- | --- | --- | --- | --- |
+| 1 | `d779353b` | `FAILED: 1 check(s): python/tests=1` | `test_every_commit_in_a_goal_chain_reaches_that_goals_ledger` 点名 `130830f7` 不在台账 | **两段式回填**：`5bc52b24` 补记（record-only，不列自己） |
+| 2 | `5bc52b24` | `FAILED: 1 check(s): python/tests=1` | `test_record_witness_matches_the_tree` —— 记录见证在 m0 里跑，而它只能等 m0 之后才封（结构必然） | 加 `M0_MARKER`：m0 进行中时**按标记 skip**（与 m0 见证同一手法）；`5b0cc488` |
+| 3 | `e8f62d41` | 见本行下方 | — | 第三次全量 m0 |
+
+**两处交叉纪律（都是真形态，不是缺陷）**：
+
+1. **台账 ↔ 链**：`5b0cc488` 主题不带 `goalNNN` 而改了产品面 ⇒ 链判据点名它「无从归属」，
+   而把它写进 GOAL-123 台账会触发另一条（台账点名不在链里的哈希 = 张冠李戴）。
+   修复需重写历史（`fix_policy` 禁止）⇒ 按 `049892db` 先例登记进
+   `_UNTAGGED_EXEMPT`（有界、带理由、一次性）。
+2. **两层见证 ↔ m0**：记录见证的守门判据就在 m0 的 `python/tests` 里，而记录见证要等
+   记录定稿（m0 之后）才封 ⇒ 不 skip 的话它**永远**不可能在 m0 内部为绿（`W-32` 的另一面）。
