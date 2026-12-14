@@ -353,7 +353,7 @@ EC 表见 frontmatter。前情：GOAL-124 把账收实；本轮把「前端真�
 
 | 提交 | run | 结论 | 说明 |
 | --- | --- | --- | --- |
-| `a40bf162` | 49379128360（M0 Quality Gates）+ 5 个其它 run | 7/8 success；`console-frontend` failure（`plan-team` 结构签名） | 上一批 tip `efca9751` 的 CI；已修于 `a40bf162`（footer 抽取把「并预检」写成「和预检」）；其余 job 全 success |
+| `a40bf162` | 49379128360（M0 Quality Gates）+ 5 个其它 run；批次后 tip `78e9650f` 的 49391560713（M0 Quality Gates，8 个 job）+ 49391559592（Push on main） | 首轮 7/8 success（`console-frontend` failure，`plan-team` 结构签名）；**修复后 8/8 success** | 首轮失败因 footer 抽取把「并预检」写成「和预检」；`a40bf162` 重录 plan-team outline；第二轮全部 8 个 job 至终态成功 |
 | `70e0f5d2` | —（未推送；本地优先批次收口） | —（未推送） | EC-01/02：调用点第二层判据 + 白名单 5→2 + 11 条死路由接线 |
 | `01c8f4e4` | —（未推送；本地优先批次收口） | —（未推送） | EC-03：10 条 console-main → 页面专属 testid + 结构判据 + 单路由重录 |
 | `81f0002f` | —（未推送；本地优先批次收口） | —（未推送） | EC-04a/04b：egress 网络 + workspace 卷/变量同源 + 镜像可启动（openhands-sdk/目录属主） |
