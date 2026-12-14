@@ -1012,7 +1012,7 @@
       },
       {
         "path": "apps/web/src/api/client.ts",
-        "sha256": "89c281f787375ecb31ad82801f41863087e43ef3"
+        "sha256": "94d2ac4556fb56532eb6596e05c60b81ad6e32e3"
       },
       {
         "path": "apps/web/src/api/controlPlaneToken.ts",
@@ -3852,7 +3852,7 @@
       },
       {
         "path": "apps/web/src/features/governance/MemoryPanel.tsx",
-        "sha256": "24e1dee52de61815f3fc9fdf797cf812939a0cab"
+        "sha256": "3fa81bf3706b724ad8a61963aa7d9827a90aa6c5"
       },
       {
         "path": "apps/web/src/features/governance/PolicyPanel.tsx",
@@ -3883,8 +3883,12 @@
         "sha256": "2272ce19f6aed8613c40f89ffe467a48fa101313"
       },
       {
+        "path": "apps/web/src/features/integrations/RegistrationPinUpdate.tsx",
+        "sha256": "6b17782fac126cb3ee1329da52e1ef474e67c9d2"
+      },
+      {
         "path": "apps/web/src/features/integrations/RegistryActions.tsx",
-        "sha256": "af33971159d5636b698dd52a34dae383c6a70cf0"
+        "sha256": "df6f64b7edaa0216a1ece08561ff5c2e85f67ea2"
       },
       {
         "path": "apps/web/src/features/integrations/RegistryDraftFields.tsx",
@@ -3935,8 +3939,12 @@
         "sha256": "de57bb948db1562de33db1fe6151134ea4d194a4"
       },
       {
+        "path": "apps/web/src/features/library/LibraryDetailDrawer.tsx",
+        "sha256": "36e951246566cb5f340bc90f6c78512ce3e9e071"
+      },
+      {
         "path": "apps/web/src/features/library/LibraryPage.tsx",
-        "sha256": "ca7d72405de3ce1b72f266814daf25416eed884d"
+        "sha256": "bcb1eef880692c0c44a74799332c02ca8b877c4e"
       },
       {
         "path": "apps/web/src/features/library/ResourceCreateBar.tsx",
@@ -3944,7 +3952,7 @@
       },
       {
         "path": "apps/web/src/features/library/libraryColumns.tsx",
-        "sha256": "8c02dc61dec2b3f6646be71daea6474bff9ae064"
+        "sha256": "4d8fce1a09bb62220fdc11947ce158face68a007"
       },
       {
         "path": "apps/web/src/features/lineage/LineagePage.tsx",
@@ -4132,7 +4140,7 @@
       },
       {
         "path": "apps/web/src/features/protocol/editor/DraftLibrary.tsx",
-        "sha256": "92278a0d1749802e0f676628c45f03be9f2f565a"
+        "sha256": "d80bc203ad21327fc32220fc81b623ee4503f389"
       },
       {
         "path": "apps/web/src/features/protocol/editor/EditorBanners.tsx",
@@ -4296,7 +4304,7 @@
       },
       {
         "path": "apps/web/src/features/runs/RunPanel.tsx",
-        "sha256": "3cc8114a746f50f432ae81e7839646ccb110228e"
+        "sha256": "5896a58d64f918ec6b061c7b73a63ab7dc5c820e"
       },
       {
         "path": "apps/web/src/features/runs/TimelineView.tsx",
@@ -4483,6 +4491,10 @@
         "sha256": "bf3e04bb157887903dd1d460729065eb2d8d10f7"
       },
       {
+        "path": "apps/web/src/features/team/AgentCatalog.tsx",
+        "sha256": "2b64e261bdef3484c49bbfea5061473d8e5b6441"
+      },
+      {
         "path": "apps/web/src/features/team/AgentCreateDialog.tsx",
         "sha256": "c130746178eb7bd9edf59114def371a508f47048"
       },
@@ -4491,16 +4503,24 @@
         "sha256": "d8b33bfe423c012a4ae77f40d63357745feed4dc"
       },
       {
+        "path": "apps/web/src/features/team/AgentRowActions.tsx",
+        "sha256": "98c24aba40d3ba1bfdc9dd82b17f461633c1a274"
+      },
+      {
+        "path": "apps/web/src/features/team/CustomContractForm.tsx",
+        "sha256": "f463832e548903f430b1441a55a90b6971cd1541"
+      },
+      {
         "path": "apps/web/src/features/team/TeamAgentCards.tsx",
-        "sha256": "39afaa6451a17bcb8e5d809bf1370cda6f630059"
+        "sha256": "2956f1248d314def35f16ce1142a359fd5452665"
       },
       {
         "path": "apps/web/src/features/team/TeamDefinitions.tsx",
-        "sha256": "16a0971de877b166cb01989e1a47fdb5e2818291"
+        "sha256": "3864a34b7afc579e56fc5cfdc0d34d46a491b08d"
       },
       {
         "path": "apps/web/src/features/team/TeamPage.tsx",
-        "sha256": "44cf5c31a60ce66d9238354167e2813429c5a0da"
+        "sha256": "a0eac3e7b2b21c9703b929c3da3783186bb42743"
       },
       {
         "path": "apps/web/src/features/team/TeamPageHeader.tsx",
@@ -4511,8 +4531,16 @@
         "sha256": "6eb17d93b3c8a7b32f0127daef50538fd5b91019"
       },
       {
+        "path": "apps/web/src/features/team/TeamWorkflowFooter.tsx",
+        "sha256": "bab3c53173cdc953f0e1015cdefa8e9da52041b8"
+      },
+      {
         "path": "apps/web/src/features/team/agentCreateModel.ts",
         "sha256": "8a43634a8c365ca99a5ed4db2f830a28a11b7441"
+      },
+      {
+        "path": "apps/web/src/features/team/customContractDocument.ts",
+        "sha256": "ddd715a51cd4a27b6db0aa8bd2c1996163b69ab5"
       },
       {
         "path": "apps/web/src/features/team/modelBinding.ts",
@@ -4528,7 +4556,7 @@
       },
       {
         "path": "apps/web/src/features/workspace/WorkspaceSnapshotPanel.tsx",
-        "sha256": "40f9591e38d409317cb325a73dcd9a95a7cfde4b"
+        "sha256": "a2ef2926e395d1520fb8b5220941346d3d43cd70"
       },
       {
         "path": "apps/web/src/features/workspace/WorkspaceView.tsx",
@@ -4776,7 +4804,7 @@
       },
       {
         "path": "apps/web/tests/e2e/design-fidelity.spec.ts",
-        "sha256": "c4f6ccd0e829c74167e368757fd397ec7cc7a144"
+        "sha256": "0e3a839bc09e725405348a5c151f77da70723dc9"
       },
       {
         "path": "apps/web/tests/e2e/design-fidelity.spec.ts-snapshots/command-center-dark-compact-en-linux.png",
@@ -5940,7 +5968,7 @@
       },
       {
         "path": "apps/web/tests/e2e/design-outlines.json",
-        "sha256": "81beedfe96b9c5bcdb48f59bc52962abeb38e376"
+        "sha256": "d58a1c99da0cb2e235be25a00f0b5a27f62b8e10"
       },
       {
         "path": "apps/web/tests/e2e/endpoint-credential-boundary.spec.ts",
@@ -6263,6 +6291,10 @@
         "sha256": "6dfc41f94d17a837c171e5f8f9bcbe0ada144e3b"
       },
       {
+        "path": "apps/web/tests/unit/page-identity.test.ts",
+        "sha256": "6edb738f789954a63fbd19e6d7951b374cab1a75"
+      },
+      {
         "path": "apps/web/tests/unit/page-support-coverage.test.ts",
         "sha256": "4e3f055aa53ede9ad0c61b0b6d572667009dec45"
       },
@@ -6279,6 +6311,14 @@
         "sha256": "d8f6793c36a6b421eb1adc9b828cdbe93f9a552f"
       },
       {
+        "path": "apps/web/tests/unit/route-consumers.test.ts",
+        "sha256": "c87f5e5a5641535e9f596e1a2b10366d9e48ef4e"
+      },
+      {
+        "path": "apps/web/tests/unit/route-consumers.ts",
+        "sha256": "50b73c167c58ed8bacbd24e62bce551b8cae28d1"
+      },
+      {
         "path": "apps/web/tests/unit/run-api.test.ts",
         "sha256": "43fea285fcdb762a82fa28e1cdad4231ee257b83"
       },
@@ -6292,7 +6332,7 @@
       },
       {
         "path": "apps/web/tests/unit/unconsumed-registry.ts",
-        "sha256": "2ce41a1c4b4f80b730c1e8cdbeb3a4e622df537b"
+        "sha256": "920b8a68e8af675f71a64b9192537319954a6e6d"
       },
       {
         "path": "apps/web/tests/unit/wizard-flow.test.ts",
@@ -6664,7 +6704,7 @@
       },
       {
         "path": "docs/frontend/UNCONSUMED.md",
-        "sha256": "a23d478069d81a8659c035d542d65ea47fbd023c"
+        "sha256": "dc4cacff7d1fd5e00ae1a0b408bc655cd9bab064"
       },
       {
         "path": "docs/future/OPTIONAL_EXTERNAL_AGENT_BACKENDS.md",
@@ -6732,7 +6772,7 @@
       },
       {
         "path": "docs/operations/REPOSITORY_HYGIENE.md",
-        "sha256": "06e2b8fc5cc6e3a6a09c9e471403ed6abf1d954b"
+        "sha256": "c57b05a0666e894323446d983e83ad0a735e5b1d"
       },
       {
         "path": "docs/operations/RESEARCH_COMPOSE.md",
@@ -9488,7 +9528,7 @@
       },
       {
         "path": "pyproject.toml",
-        "sha256": "78db964edceda542a3ec10416458796e332a8fcb"
+        "sha256": "039df3621b9bcb212df05aa80d87f8f637e30005"
       },
       {
         "path": "schemas/agent-spec.schema.json",
@@ -10192,7 +10232,7 @@
       },
       {
         "path": "services/api/workspace_wiring.py",
-        "sha256": "86f9752d37231ade46b33f84a035433a12164f26"
+        "sha256": "abcdce64e3545300bb11f921230707116b68ee5d"
       },
       {
         "path": "services/worker/__init__.py",
@@ -13504,7 +13544,7 @@
       },
       {
         "path": "tests/tooling/test_closeout_verifiers_run_their_own_assertions.py",
-        "sha256": "8d8b530c2d1de0ae2c39d28f125aae120e197cc8"
+        "sha256": "9e64f19f288fb218c6dec4b1110752369b61b7e2"
       },
       {
         "path": "tests/tooling/test_collector_resumes.py",
@@ -13668,7 +13708,7 @@
       },
       {
         "path": "tests/tooling/test_repository_root_layout.py",
-        "sha256": "a69360061fc4e9e1f64dd6cf952ff6966f0f6a0f"
+        "sha256": "203adcc4b51979e6630934ef612666ba4f5faee6"
       },
       {
         "path": "tests/tooling/test_research_compose.py",
@@ -13681,6 +13721,10 @@
       {
         "path": "tests/tooling/test_resume_coverage_declaration_matches_source.py",
         "sha256": "1f321b4243cdc66e03d08a53ea4f923472cd5fe5"
+      },
+      {
+        "path": "tests/tooling/test_selfhost_delivery.py",
+        "sha256": "180848ecc24daf38980abbdb715481a9f3b9aa93"
       },
       {
         "path": "tests/tooling/test_short_archive_revision_rows_are_registered.py",
@@ -13696,7 +13740,7 @@
       },
       {
         "path": "tests/tooling/test_tooling_scripts_meet_product_gates.py",
-        "sha256": "1276fe5491fffc756cf4719326cdd78c704203ff"
+        "sha256": "d1cc9fda0e94d849aef6ad3483a9e8c49812e6a5"
       },
       {
         "path": "tests/tooling/test_toolpack_capability_policy_pending.py",
@@ -14455,6 +14499,10 @@
         "sha256": "6bbcb3f5ccaf704fba17e6769fc9c14d1510b904"
       },
       {
+        "path": "tools/goal125_closeout_assertions.py",
+        "sha256": "a9a98ba0820d26d4e3533b327cfa82a1a64592d7"
+      },
+      {
         "path": "tools/m12_ncbi_smoke.py",
         "sha256": "44c8ccdd3b83960486ebb0487f1e3364a676e0c7"
       },
@@ -15003,6 +15051,10 @@
         "sha256": "b5e03ee96642b04a7ad1034d54e68837072a1315"
       },
       {
+        "path": "tools/verify_goal125_closeout.py",
+        "sha256": "4a5c1d9dd71d538cec14e78188f4078b16e7e1d6"
+      },
+      {
         "path": "tools/verify_run_reproducibility.py",
         "sha256": "db0507461f6c99e9a4ee335e90c8036c17c539ac"
       },
@@ -15020,10 +15072,10 @@
       },
       {
         "path": "uv.lock",
-        "sha256": "73d257d05a4ece925392ad6652f96bcbe0ed9152"
+        "sha256": "497c0cd949de58d74a4ac8b74bc61de56b785001"
       }
     ],
-    "head": "d70ff7773432ae1e74dab256d073bac4cbb7af1a"
+    "head": "e6ee1d6f526dfc811dd9b34c95f09de3ea92f4cc"
   },
   "fingerprint_before": {
     "files": [
@@ -16037,7 +16089,7 @@
       },
       {
         "path": "apps/web/src/api/client.ts",
-        "sha256": "89c281f787375ecb31ad82801f41863087e43ef3"
+        "sha256": "94d2ac4556fb56532eb6596e05c60b81ad6e32e3"
       },
       {
         "path": "apps/web/src/api/controlPlaneToken.ts",
@@ -18877,7 +18929,7 @@
       },
       {
         "path": "apps/web/src/features/governance/MemoryPanel.tsx",
-        "sha256": "24e1dee52de61815f3fc9fdf797cf812939a0cab"
+        "sha256": "3fa81bf3706b724ad8a61963aa7d9827a90aa6c5"
       },
       {
         "path": "apps/web/src/features/governance/PolicyPanel.tsx",
@@ -18908,8 +18960,12 @@
         "sha256": "2272ce19f6aed8613c40f89ffe467a48fa101313"
       },
       {
+        "path": "apps/web/src/features/integrations/RegistrationPinUpdate.tsx",
+        "sha256": "6b17782fac126cb3ee1329da52e1ef474e67c9d2"
+      },
+      {
         "path": "apps/web/src/features/integrations/RegistryActions.tsx",
-        "sha256": "af33971159d5636b698dd52a34dae383c6a70cf0"
+        "sha256": "df6f64b7edaa0216a1ece08561ff5c2e85f67ea2"
       },
       {
         "path": "apps/web/src/features/integrations/RegistryDraftFields.tsx",
@@ -18960,8 +19016,12 @@
         "sha256": "de57bb948db1562de33db1fe6151134ea4d194a4"
       },
       {
+        "path": "apps/web/src/features/library/LibraryDetailDrawer.tsx",
+        "sha256": "36e951246566cb5f340bc90f6c78512ce3e9e071"
+      },
+      {
         "path": "apps/web/src/features/library/LibraryPage.tsx",
-        "sha256": "ca7d72405de3ce1b72f266814daf25416eed884d"
+        "sha256": "bcb1eef880692c0c44a74799332c02ca8b877c4e"
       },
       {
         "path": "apps/web/src/features/library/ResourceCreateBar.tsx",
@@ -18969,7 +19029,7 @@
       },
       {
         "path": "apps/web/src/features/library/libraryColumns.tsx",
-        "sha256": "8c02dc61dec2b3f6646be71daea6474bff9ae064"
+        "sha256": "4d8fce1a09bb62220fdc11947ce158face68a007"
       },
       {
         "path": "apps/web/src/features/lineage/LineagePage.tsx",
@@ -19157,7 +19217,7 @@
       },
       {
         "path": "apps/web/src/features/protocol/editor/DraftLibrary.tsx",
-        "sha256": "92278a0d1749802e0f676628c45f03be9f2f565a"
+        "sha256": "d80bc203ad21327fc32220fc81b623ee4503f389"
       },
       {
         "path": "apps/web/src/features/protocol/editor/EditorBanners.tsx",
@@ -19321,7 +19381,7 @@
       },
       {
         "path": "apps/web/src/features/runs/RunPanel.tsx",
-        "sha256": "3cc8114a746f50f432ae81e7839646ccb110228e"
+        "sha256": "5896a58d64f918ec6b061c7b73a63ab7dc5c820e"
       },
       {
         "path": "apps/web/src/features/runs/TimelineView.tsx",
@@ -19508,6 +19568,10 @@
         "sha256": "bf3e04bb157887903dd1d460729065eb2d8d10f7"
       },
       {
+        "path": "apps/web/src/features/team/AgentCatalog.tsx",
+        "sha256": "2b64e261bdef3484c49bbfea5061473d8e5b6441"
+      },
+      {
         "path": "apps/web/src/features/team/AgentCreateDialog.tsx",
         "sha256": "c130746178eb7bd9edf59114def371a508f47048"
       },
@@ -19516,16 +19580,24 @@
         "sha256": "d8b33bfe423c012a4ae77f40d63357745feed4dc"
       },
       {
+        "path": "apps/web/src/features/team/AgentRowActions.tsx",
+        "sha256": "98c24aba40d3ba1bfdc9dd82b17f461633c1a274"
+      },
+      {
+        "path": "apps/web/src/features/team/CustomContractForm.tsx",
+        "sha256": "f463832e548903f430b1441a55a90b6971cd1541"
+      },
+      {
         "path": "apps/web/src/features/team/TeamAgentCards.tsx",
-        "sha256": "39afaa6451a17bcb8e5d809bf1370cda6f630059"
+        "sha256": "2956f1248d314def35f16ce1142a359fd5452665"
       },
       {
         "path": "apps/web/src/features/team/TeamDefinitions.tsx",
-        "sha256": "16a0971de877b166cb01989e1a47fdb5e2818291"
+        "sha256": "3864a34b7afc579e56fc5cfdc0d34d46a491b08d"
       },
       {
         "path": "apps/web/src/features/team/TeamPage.tsx",
-        "sha256": "44cf5c31a60ce66d9238354167e2813429c5a0da"
+        "sha256": "a0eac3e7b2b21c9703b929c3da3783186bb42743"
       },
       {
         "path": "apps/web/src/features/team/TeamPageHeader.tsx",
@@ -19536,8 +19608,16 @@
         "sha256": "6eb17d93b3c8a7b32f0127daef50538fd5b91019"
       },
       {
+        "path": "apps/web/src/features/team/TeamWorkflowFooter.tsx",
+        "sha256": "bab3c53173cdc953f0e1015cdefa8e9da52041b8"
+      },
+      {
         "path": "apps/web/src/features/team/agentCreateModel.ts",
         "sha256": "8a43634a8c365ca99a5ed4db2f830a28a11b7441"
+      },
+      {
+        "path": "apps/web/src/features/team/customContractDocument.ts",
+        "sha256": "ddd715a51cd4a27b6db0aa8bd2c1996163b69ab5"
       },
       {
         "path": "apps/web/src/features/team/modelBinding.ts",
@@ -19553,7 +19633,7 @@
       },
       {
         "path": "apps/web/src/features/workspace/WorkspaceSnapshotPanel.tsx",
-        "sha256": "40f9591e38d409317cb325a73dcd9a95a7cfde4b"
+        "sha256": "a2ef2926e395d1520fb8b5220941346d3d43cd70"
       },
       {
         "path": "apps/web/src/features/workspace/WorkspaceView.tsx",
@@ -19801,7 +19881,7 @@
       },
       {
         "path": "apps/web/tests/e2e/design-fidelity.spec.ts",
-        "sha256": "c4f6ccd0e829c74167e368757fd397ec7cc7a144"
+        "sha256": "0e3a839bc09e725405348a5c151f77da70723dc9"
       },
       {
         "path": "apps/web/tests/e2e/design-fidelity.spec.ts-snapshots/command-center-dark-compact-en-linux.png",
@@ -20965,7 +21045,7 @@
       },
       {
         "path": "apps/web/tests/e2e/design-outlines.json",
-        "sha256": "81beedfe96b9c5bcdb48f59bc52962abeb38e376"
+        "sha256": "d58a1c99da0cb2e235be25a00f0b5a27f62b8e10"
       },
       {
         "path": "apps/web/tests/e2e/endpoint-credential-boundary.spec.ts",
@@ -21288,6 +21368,10 @@
         "sha256": "6dfc41f94d17a837c171e5f8f9bcbe0ada144e3b"
       },
       {
+        "path": "apps/web/tests/unit/page-identity.test.ts",
+        "sha256": "6edb738f789954a63fbd19e6d7951b374cab1a75"
+      },
+      {
         "path": "apps/web/tests/unit/page-support-coverage.test.ts",
         "sha256": "4e3f055aa53ede9ad0c61b0b6d572667009dec45"
       },
@@ -21304,6 +21388,14 @@
         "sha256": "d8f6793c36a6b421eb1adc9b828cdbe93f9a552f"
       },
       {
+        "path": "apps/web/tests/unit/route-consumers.test.ts",
+        "sha256": "c87f5e5a5641535e9f596e1a2b10366d9e48ef4e"
+      },
+      {
+        "path": "apps/web/tests/unit/route-consumers.ts",
+        "sha256": "50b73c167c58ed8bacbd24e62bce551b8cae28d1"
+      },
+      {
         "path": "apps/web/tests/unit/run-api.test.ts",
         "sha256": "43fea285fcdb762a82fa28e1cdad4231ee257b83"
       },
@@ -21317,7 +21409,7 @@
       },
       {
         "path": "apps/web/tests/unit/unconsumed-registry.ts",
-        "sha256": "2ce41a1c4b4f80b730c1e8cdbeb3a4e622df537b"
+        "sha256": "920b8a68e8af675f71a64b9192537319954a6e6d"
       },
       {
         "path": "apps/web/tests/unit/wizard-flow.test.ts",
@@ -21689,7 +21781,7 @@
       },
       {
         "path": "docs/frontend/UNCONSUMED.md",
-        "sha256": "a23d478069d81a8659c035d542d65ea47fbd023c"
+        "sha256": "dc4cacff7d1fd5e00ae1a0b408bc655cd9bab064"
       },
       {
         "path": "docs/future/OPTIONAL_EXTERNAL_AGENT_BACKENDS.md",
@@ -21757,7 +21849,7 @@
       },
       {
         "path": "docs/operations/REPOSITORY_HYGIENE.md",
-        "sha256": "06e2b8fc5cc6e3a6a09c9e471403ed6abf1d954b"
+        "sha256": "c57b05a0666e894323446d983e83ad0a735e5b1d"
       },
       {
         "path": "docs/operations/RESEARCH_COMPOSE.md",
@@ -24513,7 +24605,7 @@
       },
       {
         "path": "pyproject.toml",
-        "sha256": "78db964edceda542a3ec10416458796e332a8fcb"
+        "sha256": "039df3621b9bcb212df05aa80d87f8f637e30005"
       },
       {
         "path": "schemas/agent-spec.schema.json",
@@ -25217,7 +25309,7 @@
       },
       {
         "path": "services/api/workspace_wiring.py",
-        "sha256": "86f9752d37231ade46b33f84a035433a12164f26"
+        "sha256": "abcdce64e3545300bb11f921230707116b68ee5d"
       },
       {
         "path": "services/worker/__init__.py",
@@ -28529,7 +28621,7 @@
       },
       {
         "path": "tests/tooling/test_closeout_verifiers_run_their_own_assertions.py",
-        "sha256": "8d8b530c2d1de0ae2c39d28f125aae120e197cc8"
+        "sha256": "9e64f19f288fb218c6dec4b1110752369b61b7e2"
       },
       {
         "path": "tests/tooling/test_collector_resumes.py",
@@ -28693,7 +28785,7 @@
       },
       {
         "path": "tests/tooling/test_repository_root_layout.py",
-        "sha256": "a69360061fc4e9e1f64dd6cf952ff6966f0f6a0f"
+        "sha256": "203adcc4b51979e6630934ef612666ba4f5faee6"
       },
       {
         "path": "tests/tooling/test_research_compose.py",
@@ -28706,6 +28798,10 @@
       {
         "path": "tests/tooling/test_resume_coverage_declaration_matches_source.py",
         "sha256": "1f321b4243cdc66e03d08a53ea4f923472cd5fe5"
+      },
+      {
+        "path": "tests/tooling/test_selfhost_delivery.py",
+        "sha256": "180848ecc24daf38980abbdb715481a9f3b9aa93"
       },
       {
         "path": "tests/tooling/test_short_archive_revision_rows_are_registered.py",
@@ -28721,7 +28817,7 @@
       },
       {
         "path": "tests/tooling/test_tooling_scripts_meet_product_gates.py",
-        "sha256": "1276fe5491fffc756cf4719326cdd78c704203ff"
+        "sha256": "d1cc9fda0e94d849aef6ad3483a9e8c49812e6a5"
       },
       {
         "path": "tests/tooling/test_toolpack_capability_policy_pending.py",
@@ -29480,6 +29576,10 @@
         "sha256": "6bbcb3f5ccaf704fba17e6769fc9c14d1510b904"
       },
       {
+        "path": "tools/goal125_closeout_assertions.py",
+        "sha256": "a9a98ba0820d26d4e3533b327cfa82a1a64592d7"
+      },
+      {
         "path": "tools/m12_ncbi_smoke.py",
         "sha256": "44c8ccdd3b83960486ebb0487f1e3364a676e0c7"
       },
@@ -30028,6 +30128,10 @@
         "sha256": "b5e03ee96642b04a7ad1034d54e68837072a1315"
       },
       {
+        "path": "tools/verify_goal125_closeout.py",
+        "sha256": "4a5c1d9dd71d538cec14e78188f4078b16e7e1d6"
+      },
+      {
         "path": "tools/verify_run_reproducibility.py",
         "sha256": "db0507461f6c99e9a4ee335e90c8036c17c539ac"
       },
@@ -30045,14 +30149,14 @@
       },
       {
         "path": "uv.lock",
-        "sha256": "73d257d05a4ece925392ad6652f96bcbe0ed9152"
+        "sha256": "497c0cd949de58d74a4ac8b74bc61de56b785001"
       }
     ],
-    "head": "d70ff7773432ae1e74dab256d073bac4cbb7af1a"
+    "head": "e6ee1d6f526dfc811dd9b34c95f09de3ea92f4cc"
   },
   "green": true,
   "note": "见证绑定的是**跑门那一刻**的树。之后任何受判文件改动都会让 tests/tooling/test_m0_witness_matches_the_tree.py 判红（除非重跑本入口）。",
-  "ran_at_head": "d70ff7773432ae1e74dab256d073bac4cbb7af1a",
+  "ran_at_head": "e6ee1d6f526dfc811dd9b34c95f09de3ea92f4cc",
   "terminal_line": "PASS: profile=m0; 23 deterministic checks",
   "tree_changed_during_the_run": false
 }
