@@ -1,8 +1,10 @@
 import type { RunDetailDto, TaskDto } from "../../api/types";
+import { api } from "../../api/client";
 import { Chip } from "../../components/Chip";
 import { PanelSection } from "../../components/PanelSection";
 import { ResourceBoundary } from "../../components/ResourceBoundary";
 import { EmptyState } from "../../components/States";
+import { useAsyncAction } from "../../hooks/useAsyncAction";
 import { useI18n } from "../../i18n/useI18n";
 import { KeyValueList } from "../shared/KeyValueList";
 import styles from "../shared/LivePage.module.css";
@@ -77,7 +79,7 @@ function RunPanelsection({ zh, flow }: RunPanelsectionProps) {
       ) : (
         <div className={styles.split}>
           <ResourceBoundary state={flow.tasks}>
-            <TaskList tasks={flow.tasks.data ?? []} />
+            <TaskList tasks={flow.tasks.data ?? []} onRetried={flow.tasks.reload} />
           </ResourceBoundary>
           <ResourceBoundary state={flow.replay}>
             <TimelineView events={flow.events} />
@@ -227,7 +229,7 @@ function fingerprintLabel(run: RunDetailDto, zh: boolean): string {
   return fingerprint.status;
 }
 
-function TaskList({ tasks }: { tasks: TaskDto[] }) {
+function TaskList({ tasks, onRetried }: { tasks: TaskDto[]; onRetried: () => void }) {
   const { language } = useI18n();
   const zh = language === "zh";
   return (
@@ -238,7 +240,7 @@ function TaskList({ tasks }: { tasks: TaskDto[] }) {
         ) : (
           <ul className={styles.list}>
             {tasks.map((task) => (
-              <li key={task.task_id} className={styles.card}>
+              <li key={task.task_id} className={styles.card} data-testid="run-task-row">
                 <div className={styles.cardHead}>
                   <strong>{task.contract_id}</strong>
                   <Chip>{task.status}</Chip>
@@ -250,11 +252,48 @@ function TaskList({ tasks }: { tasks: TaskDto[] }) {
                     { label: "Attempt", value: task.attempt },
                   ]}
                 />
+                <TaskRetryControl task={task} zh={zh} onRetried={onRetried} />
               </li>
             ))}
           </ul>
         )}
       </PanelSection>
     </div>
+  );
+}
+
+/**
+ * 单任务重试（GOAL-20261214-125 EC-01：`POST /tasks/{id}/retry` 此前只有 client 方法、
+ * 无调用点 = 死代码）。只在**可重试态**出现：`FAILED` / `CANCELLED`。
+ *
+ * 为什么不给所有任务一个按钮：重试一个 `SUCCEEDED` 的任务会重复其副作用，服务端拒绝
+ * 是最后一道网；界面不提供不该按的入口。失败原文照呈现（不翻译、不吞）。
+ */
+function TaskRetryControl({
+  task,
+  zh,
+  onRetried,
+}: {
+  task: TaskDto;
+  zh: boolean;
+  onRetried: () => void;
+}) {
+  const action = useAsyncAction(onRetried);
+  if (task.status !== "FAILED" && task.status !== "CANCELLED") return null;
+  return (
+    <span className={styles.cardHead}>
+      <button
+        type="button"
+        className="btn sm"
+        data-testid={`task-retry-${task.task_id}`}
+        disabled={action.busy}
+        onClick={() => {
+          action.run(() => api.retryTask(task.task_id));
+        }}
+      >
+        {zh ? "重试此任务" : "Retry this task"}
+      </button>
+      {action.error !== null && <span className={styles.metadata}>{action.error}</span>}
+    </span>
   );
 }

@@ -143,6 +143,8 @@ export const api = {
   pauseRun: (runId: string) => runClient.pause(runId),
   resumeRun: (runId: string) => runClient.resume(runId),
   runTasks: (runId: string) => runClient.tasks(runId),
+  /** 单任务重试（GOAL-125 EC-02：`runClient.retryTask()` 此前无调用点）。 */
+  retryTask: (taskId: string) => runClient.retryTask(taskId),
   runEvents: (runId: string) => runClient.events(runId),
   listApprovals: () => runClient.listApprovals(),
   runApprovals: (runId: string) => runClient.runApprovals(runId),
@@ -201,6 +203,8 @@ export const api = {
   }) => libraryClient.create(payload),
   updateLibrary: (resourceId: string, payload: { name?: string; status?: "ACTIVE" | "ARCHIVED" }) =>
     libraryClient.update(resourceId, payload),
+  /** 单件资源读面（GOAL-125 EC-02：此前 `libraryClient.detail()` 无调用点 = 死方法）。 */
+  libraryDetail: (resourceId: string) => libraryClient.detail(resourceId),
 
   // ── ops 只读投影（PLAN-045：alerts/incidents/schedules/data-health）──
   opsAlerts: () => opsViewClient.alerts(),
@@ -286,6 +290,8 @@ export const api = {
     curator_approved: boolean;
   }) => memoryClient.propose(payload),
   deleteMemory: (memoryId: string) => memoryClient.remove(memoryId),
+  /** 按**显式时点**读时效（GOAL-125 EC-02：`memoryClient.validity(at)` 此前无调用点）。 */
+  memoryValidity: (at: string) => memoryClient.validity(at),
 
   // ── policy（WP-C PLAN-049）──
   policyCapabilities: () => policyClient.capabilities(),

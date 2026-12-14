@@ -25,7 +25,80 @@ export function MemoryPanel() {
         )}
       </ResourceBoundary>
       {view.data !== null && <p className={styles.notice}>{view.data.scope_note}</p>}
+      <MemoryValidityPanel zh={zh} />
       <MemoryProposeForm zh={zh} onCommitted={view.reload} />
+    </div>
+  );
+}
+
+/**
+ * 按**显式时点**读时效（GOAL-20261214-125 EC-02）。
+ *
+ * `GET /projects/{id}/memory/validity?at=` 此前只有 client 方法、无调用点。它和列表
+ * 的差别不是「同一份数据的另一种排版」：列表回答「现在是什么」，时效面回答
+ * 「**你问的那个时点**这条记忆还有效吗」，且服务端**不读挂钟**（同一时点必得同一结论）。
+ * 因此这里必须让用户填时点、并原样显示服务端判定的时点（不本地补 `Date.now()`）。
+ */
+function MemoryValidityPanel({ zh }: { zh: boolean }) {
+  const [at, setAt] = useState("");
+  const [asked, setAsked] = useState<string | null>(null);
+  const view = useResource(asked === null ? null : `memory-validity:${asked}`, () =>
+    api.memoryValidity(asked ?? ""),
+  );
+  return (
+    <div className={styles.toolbar} data-testid="memory-validity">
+      <input
+        className="input"
+        value={at}
+        placeholder={zh ? "时点（ISO-8601，如 2026-12-14T00:00:00Z）" : "As-of (ISO-8601)"}
+        aria-label={zh ? "时效判定时点" : "Validity as-of"}
+        data-testid="memory-validity-at"
+        onChange={(event) => {
+          setAt(event.target.value);
+        }}
+      />
+      <button
+        className="btn sm"
+        type="button"
+        data-testid="memory-validity-ask"
+        disabled={at.trim() === "" || view.phase === "loading"}
+        onClick={() => {
+          setAsked(at.trim());
+        }}
+      >
+        {zh ? "按此时点判定" : "Judge at this instant"}
+      </button>
+      <ResourceBoundary state={view}>
+        {view.data !== null && <MemoryValidityRows data={view.data} zh={zh} />}
+      </ResourceBoundary>
+    </div>
+  );
+}
+
+function MemoryValidityRows({
+  data,
+  zh,
+}: {
+  data: Awaited<ReturnType<typeof api.memoryValidity>>;
+  zh: boolean;
+}) {
+  const records = data.records ?? [];
+  return (
+    <div data-testid="memory-validity-result">
+      <p className={styles.metadata}>
+        {zh ? `判定时点 ${data.at}` : `Judged at ${data.at}`} · {data.scope_note}
+      </p>
+      {records.length === 0 ? (
+        <p className={styles.metadata}>{zh ? "该时点没有可判定的记录" : "No judged records"}</p>
+      ) : (
+        <ul className={styles.list}>
+          {records.map((record) => (
+            <li key={record.id} className="mono" data-testid={`memory-validity-${record.id}`}>
+              {record.id} · {record.validity ?? "—"} · {record.scope}
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

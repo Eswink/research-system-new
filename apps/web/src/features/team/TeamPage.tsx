@@ -110,11 +110,12 @@ function TeamPagesection({
             agents={agents.data}
             models={models.phase === "ready" ? models.data : null}
             onSaved={afterSave}
+            onChanged={refresh}
           />
         )}
       </ResourceBoundary>
       <ResourceBoundary state={models}>{null}</ResourceBoundary>
-      <DefinitionsSplit roles={roles} templates={templates} />
+      <DefinitionsSplit roles={roles} templates={templates} onChanged={refresh} />
       <TeamPreflight
         protocol={referenceProtocol}
         report={preflight.result}
@@ -139,17 +140,21 @@ function TeamPagesection({
 function DefinitionsSplit({
   roles,
   templates,
+  onChanged,
 }: {
   roles: ResourceState<RoleDefinitionDto[]>;
   templates: ResourceState<TeamTemplateDto[]>;
+  onChanged: () => void;
 }) {
   return (
     <div className={styles.split}>
       <ResourceBoundary state={roles}>
-        {roles.data !== null && <RoleDefinitions roles={roles.data} />}
+        {roles.data !== null && <RoleDefinitions roles={roles.data} onChanged={onChanged} />}
       </ResourceBoundary>
       <ResourceBoundary state={templates}>
-        {templates.data !== null && <TeamTemplates templates={templates.data} />}
+        {templates.data !== null && (
+          <TeamTemplates templates={templates.data} onChanged={onChanged} />
+        )}
       </ResourceBoundary>
     </div>
   );
@@ -177,10 +182,12 @@ function AgentCatalog({
   agents,
   models,
   onSaved,
+  onChanged,
 }: {
   agents: AgentSpecDto[];
   models: ModelReadDto[] | null;
   onSaved: () => void;
+  onChanged: () => void;
 }) {
   const { language } = useI18n();
   const zh = language === "zh";
@@ -209,6 +216,7 @@ function AgentCatalog({
         editing,
         models,
         acknowledge,
+        onChanged,
       }}
     />
   );
@@ -217,6 +225,7 @@ function AgentCatalog({
 interface TeamPageContentProps {
   zh: boolean;
   agents: AgentSpecDto[];
+  onChanged: () => void;
   filter: string;
   setFilter: Dispatch<SetStateAction<string>>;
   filtered: AgentSpecDto[];
@@ -238,10 +247,13 @@ function TeamPageContent({
   editing,
   models,
   acknowledge,
+  onChanged,
 }: TeamPageContentProps) {
   return (
     <>
-      <TeamPagePanelSection {...{ zh, agents, filter, setFilter, filtered, setEditingId }} />
+      <TeamPagePanelSection
+        {...{ zh, agents, filter, setFilter, filtered, setEditingId, onChanged }}
+      />
       {savedId !== null && (
         <p role="status" className={styles.notice}>
           {savedId} ·
@@ -273,6 +285,7 @@ function TeamPageContent({
 interface TeamPagePanelSectionProps {
   zh: boolean;
   agents: AgentSpecDto[];
+  onChanged: () => void;
   filter: string;
   setFilter: Dispatch<SetStateAction<string>>;
   filtered: AgentSpecDto[];
@@ -286,6 +299,7 @@ function TeamPagePanelSection({
   setFilter,
   filtered,
   setEditingId,
+  onChanged,
 }: TeamPagePanelSectionProps) {
   return (
     <PanelSection
@@ -304,7 +318,7 @@ function TeamPagePanelSection({
         />
       }
     >
-      <AgentCards agents={filtered} onEdit={setEditingId} />
+      <AgentCards agents={filtered} onEdit={setEditingId} onChanged={onChanged} />
     </PanelSection>
   );
 }

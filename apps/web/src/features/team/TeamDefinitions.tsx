@@ -6,8 +6,15 @@ import { EmptyState } from "../../components/States";
 import { useI18n } from "../../i18n/useI18n";
 import { KeyValueList } from "../shared/KeyValueList";
 import styles from "../shared/LivePage.module.css";
+import { CustomContractForm } from "./CustomContractForm";
 
-export function RoleDefinitions({ roles }: { roles: RoleDefinitionDto[] }) {
+export function RoleDefinitions({
+  roles,
+  onChanged,
+}: {
+  roles: RoleDefinitionDto[];
+  onChanged: () => void;
+}) {
   const { language } = useI18n();
   const zh = language === "zh";
   const [selectedId, setSelectedId] = useState("");
@@ -25,6 +32,7 @@ export function RoleDefinitions({ roles }: { roles: RoleDefinitionDto[] }) {
               "instances; tasks are execution units.",
             ].join("")}
       </p>
+      <CustomContractForm kind="role" zh={zh} onCreated={onChanged} />
       <div className={styles.toolbar}>
         {roles.map((role) => (
           <button
@@ -65,7 +73,13 @@ function RoleDetail({ role }: { role: RoleDefinitionDto }) {
   );
 }
 
-export function TeamTemplates({ templates }: { templates: TeamTemplateDto[] }) {
+export function TeamTemplates({
+  templates,
+  onChanged,
+}: {
+  templates: TeamTemplateDto[];
+  onChanged: () => void;
+}) {
   const { language } = useI18n();
   const zh = language === "zh";
   return (
@@ -73,6 +87,7 @@ export function TeamTemplates({ templates }: { templates: TeamTemplateDto[] }) {
       title={zh ? "团队模板 · 只读" : "Team templates · read only"}
       count={templates.length}
     >
+      <CustomContractForm kind="team-template" zh={zh} onCreated={onChanged} />
       {templates.length === 0 ? (
         <EmptyState message={zh ? "没有团队模板" : "No team templates"} />
       ) : (

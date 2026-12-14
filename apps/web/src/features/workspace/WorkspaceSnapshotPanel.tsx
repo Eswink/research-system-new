@@ -3,6 +3,7 @@ import { useState } from "react";
 import { api } from "../../api/client";
 import type {
   RunWorkspaceSnapshotDto,
+  WorkspaceSnapshotCapabilityDto,
   WorkspaceSnapshotDiffDto,
   WorkspaceSnapshotFileDto,
   WorkspaceSnapshotTreeDto,
@@ -23,15 +24,64 @@ import styles from "../shared/LivePage.module.css";
  * 执行时的工作区"。文件级 diff 只比路径/大小/sha256（内容行级 diff 在制品面板）。
  */
 export function WorkspaceSnapshotPanel({ runId, zh }: { runId: string; zh: boolean }) {
+  const capability = useResource("workspace-snapshot-capability", () =>
+    api.workspaceSnapshotCapability(),
+  );
   const snapshots = useResource(`run-workspace-snapshots:${runId}`, () =>
     api.runWorkspaceSnapshots(runId),
   );
   return (
     <div className={styles.stack} data-testid="workspace-snapshot-panel">
+      <SnapshotCapabilityCard state={capability} zh={zh} />
       <SnapshotRecordCard state={snapshots} zh={zh} />
       {snapshots.data !== null && <SnapshotExplorer recorded={snapshots.data.snapshots} zh={zh} />}
     </div>
   );
+}
+
+/**
+ * 能力面（GOAL-20261214-125 EC-02：`GET /workspace-snapshots` 此前无调用点）。
+ *
+ * 它回答的是**存储层是否配置**、保留几份、单份上限多少 —— 与「这个 run 记录了哪些
+ * digest」是两件事。没有这一层，页面在「快照存储未配置」时会把 503 说成「本 run 没记录」。
+ */
+function SnapshotCapabilityCard({
+  state,
+  zh,
+}: {
+  state: {
+    phase: string;
+    data: WorkspaceSnapshotCapabilityDto | null;
+    error: string | null;
+  };
+  zh: boolean;
+}) {
+  if (state.data === null) {
+    return state.error === null ? null : <EmptyState message={state.error} />;
+  }
+  const data = state.data;
+  return (
+    <p className={styles.metadata} data-testid="workspace-snapshot-capability">
+      {capabilitySentence(data, zh)} · {data.note}
+    </p>
+  );
+}
+
+function capabilitySentence(data: WorkspaceSnapshotCapabilityDto, zh: boolean): string {
+  const configured = data.configured
+    ? zh
+      ? "快照存储已配置"
+      : "snapshot store configured"
+    : zh
+      ? "快照存储未配置"
+      : "snapshot store not configured";
+  const retained = zh
+    ? `保留 ${String(data.retained_snapshots)} 份`
+    : `${String(data.retained_snapshots)} retained`;
+  const limit = zh
+    ? `单份上限 ${String(data.max_files_per_snapshot)} 文件`
+    : `max ${String(data.max_files_per_snapshot)} files`;
+  return `${configured} · ${retained} · ${limit}`;
 }
 
 interface SnapshotRecordCardProps {

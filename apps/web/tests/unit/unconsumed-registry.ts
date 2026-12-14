@@ -40,10 +40,23 @@ export function isPlaceholder(reason: string): boolean {
   return PLACEHOLDER.test(reason.trim());
 }
 
-/** 从文档里读白名单（只认「第一列是大写 HTTP 方法」的数据行）。 */
+/**
+ * 从文档里读白名单（只认「第一列是大写 HTTP 方法」的数据行）。
+ *
+ * **只读 `## 登记表` 一节**（GOAL-20261214-125 EC-01 实测缺陷）：文档里还有
+ * 「已接线留档」与「本轮接法」两张同形表格 —— 首列也是 HTTP 方法、次列也是 `/…` 路径。
+ * 早先的实现扫全文，于是把这些**留档**行读成了**豁免**条目；「白名单里出现已有调用点的
+ * 路由 ⇒ 红」这条判据会因此把留档判成洗白，方向恰是反的（实测 10 条假命中）。
+ * 切片后 `## 登记表` 是唯一权威区段。
+ */
 export function readWhitelist(): Entry[] {
   const rows: Entry[] = [];
-  for (const line of readFileSync(WHITELIST, "utf8").split("\n")) {
+  const text = readFileSync(WHITELIST, "utf8");
+  const heading = /^##\s*登记表\s*$/m.exec(text);
+  const after = heading === null ? "" : text.slice(heading.index + heading[0].length);
+  const next = /^##\s/m.exec(after);
+  const scoped = next === null ? after : after.slice(0, next.index);
+  for (const line of scoped.split("\n")) {
     const trimmed = line.trim();
     if (!trimmed.startsWith("|")) continue;
     const cells = trimmed

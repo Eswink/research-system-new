@@ -16,6 +16,18 @@
 能接线的就接线（那是本文件存在的意义的反面）。本轮已经把 7 条接上了消费者，
 剩下的每一条都写在下面并给出理由。
 
+**第二轮（GOAL-20261214-125 EC-02）：白名单从 5 条收缩到 2 条。**
+
+上一版这里的 5 条里有 **3 条其实已经有 client 方法**（`libraryClient.detail()`、
+`memoryClient.validity()`、`runClient.retryTask()`）—— 它们缺的不是「没有能力」，
+而是**没有调用点**：界面上点不到。按「能接线的就接线」的规则，这 3 条本轮接进了页面
+（库页的「详情/归档」、记忆页的「按此时点判定」、运行页的「重试此任务」），
+因此不再登记在这里。
+
+同时 `apps/web/tests/unit/route-consumers.test.ts` 把这条纪律做成了机械判据：
+**白名单里出现一条已经有调用点的路由 ⇒ 红**（拿白名单刷覆盖率），
+且白名单必须恰好只剩下面 2 条 —— 加了新行就会红，逼着写下理由并更新判据。
+
 ## 登记表
 
 | 方法 | 路径 | 理由 |
@@ -33,11 +45,25 @@
 | `PUT /projects/{id}/direction` | `projectsClient.setDirection()` + `ProjectDirectionEditor`（ProjectsPage 每行）：空输入 = 清除（发 `null`）。 |
 | `POST` / `GET` `/projects/{id}/programs`、`GET /programs/{id}`、`POST /programs/{id}/advance` | 新 `programsClient.ts` + `ProgramsSection`（ProjectsPage）：列表 + 「推进一轮」按钮，按钮显示服务端返回的决定本身。**只做最小读面**，完整程序页不在本轮。 |
 
-另有 3 条**只加了 client 方法但 UI 仍不消费** —— 它们是本轮新写的，等于「加了个方法然后
-不住何地方调它」。这类**必须**登记，否则就是死代码：
+另有 3 条此前**只加了 client 方法但 UI 不消费**（等于「加了个方法然后不在任何地方调它」）。
+**GOAL-20261214-125 EC-02 已把它们接进了页面**，因此它们退出了白名单：
 
-| 方法 | 路径 | 理由 |
+| 方法 | 路径 | 接法（本轮） |
 | --- | --- | --- |
-| GET | /library/{resource_id} | 库页面用列表 + 行内字段已够（`libraryClient.list` 带全部展示字段），没有单独的详情页需求。`libraryClient.detail()` 已备好，等真的出现「打开单件资源」交互时直接用。 |
-| GET | /projects/{project_id}/memory/validity | 时效读面要**调用方给时点**（`at`，不读挂钟）。记忆页目前只展示列表；「在某时点这条记忆是否还有效」是复核工作流的一部分，尚未有该交互。`memoryClient.validity(at)` 已备好。 |
-| POST | /tasks/{task_id}/retry | 服务端能力，前端暂不暴露：现有 UI 只有 run 级 pause/resume/cancel。「挑单个 task 重试」需要先有任务级故障处置交互（哪个任务失败、为什么、重试会不会重复副作用），本轮不做。`runClient.retryTask()` 已备好。 |
+| GET | /library/{resource_id} | `libraryClient.detail()` → `LibraryDetailDrawer`（库页每行「详情」）：抽屉给列表为省宽度截断/未展示的 `created_at` / `updated_at` / 完整 `content_ref`。 |
+| GET | /projects/{project_id}/memory/validity | `memoryClient.validity(at)` → `MemoryValidityPanel`（记忆页）：用户填**显式时点**，逐条显示服务端判定（不在前端补挂钟）。 |
+| POST | /tasks/{task_id}/retry | `runClient.retryTask()` → `TaskRetryControl`（运行页任务卡）：只在 `FAILED` / `CANCELLED` 出现，两段式确认，服务端 detail 原样呈现。 |
+
+同一轮还接上了另外 8 条同样只有 client 方法的路由（此前既没接线、也没登记 ——
+第一层判据只判字面量，所以没被发现）：
+
+| 方法 | 路径 | 接法（本轮） |
+| --- | --- | --- |
+| POST | /agents/{agent_id}/clone | `AgentRowActions`（团队页每张 Agent 卡「克隆」）。 |
+| DELETE | /agents/{agent_id} | 同上「删除」（两段式确认；契约基线项由服务端 404 拒绝，原样显示）。 |
+| POST | /roles/custom | `CustomContractForm`（团队页 Role 面板）：提交整份契约文档 JSON。 |
+| POST | /team-templates/custom | `CustomContractForm`（团队页 TeamTemplate 面板）。 |
+| DELETE | /protocol-drafts/{draft_id} | `DraftDeleteButton`（协议编辑器草稿库每行）。 |
+| PATCH | /tool-provider-registrations/{provider_id} | `RegistrationPinUpdate`（集成页注册表每行「改 pin」，只动 `pinned_revision`）。 |
+| GET | /workspace-snapshots | `SnapshotCapabilityCard`（运行工作区快照面板）：存储是否配置 / 保留份数 / 单文件上限。 |
+

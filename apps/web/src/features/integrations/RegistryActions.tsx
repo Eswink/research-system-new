@@ -5,6 +5,7 @@ import type { ToolProviderRegistrationDto } from "../../api/types";
 import { ErrorState } from "../../components/States";
 import { useAsyncAction } from "../../hooks/useAsyncAction";
 import styles from "../ops-view/OpsActions.module.css";
+import { RegistrationPinUpdate } from "./RegistrationPinUpdate";
 
 /**
  * 注册行内动作（G15）：健康复核 / 批准 / 吊销。
@@ -30,6 +31,7 @@ export function RegistryActions({
   }
   return (
     <span className={styles.row} data-testid="registry-actions">
+      <RegistrationPinUpdate registration={registration} zh={zh} onDone={onDone} />
       <HealthCheckButton providerId={registration.id} zh={zh} onDone={onDone} />
       {registration.state === "PENDING" && (
         <ApproveButton providerId={registration.id} zh={zh} onDone={onDone} />
