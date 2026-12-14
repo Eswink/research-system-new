@@ -163,7 +163,7 @@ multi-node、Slurm 或 HPC 支持。已完成事项、Remaining Technical Debt �
 
 ## 自托管安装
 
-`docker-compose.yml` + `scripts/install.sh` 是本仓的**自托管交付面**（与
+`infra/compose/selfhost.yaml` + `scripts/install.sh` 是本仓的**自托管交付面**（与
 `infra/compose/research-validation.yaml` 的验证栈分开：验证栈刻意 internal-only，本栈额外
 提供出网腿与可写工作区）。它**不**新建应用镜像——复用既有的
 `infra/docker/research/Dockerfile.python` / `Dockerfile.console` / `Dockerfile.postgres`。
@@ -196,7 +196,15 @@ open http://127.0.0.1:5173          # macOS；Linux 用 xdg-open
 ```
 
 脚本**幂等**：第二次运行不会覆盖已有的 `RESEARCHOS_CONTROL_PLANE_TOKEN` / `LLM_MAIN_KEY` /
-PG 密码，也不会重建卷。停止：`docker compose down`（加 `-v` 会删数据卷）。
+PG 密码，也不会重建卷。停止与其它命令（**必须带同一个 `-f`**）：
+
+```bash
+docker compose --env-file .env.selfhost -f infra/compose/selfhost.yaml down    # 加速 -v 会删数据卷
+docker compose --env-file .env.selfhost -f infra/compose/selfhost.yaml ps
+```
+
+自托管栈放在 `infra/compose/` 而不是仓库根：`tests/tooling/test_repository_root_layout.py`
+是既有卫生门（根目录只留白名单 YAML、不许 `docker-compose*.yml`），本栈遵守它。
 
 ### 必填配置
 

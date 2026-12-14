@@ -24,6 +24,9 @@ EXPECTED_COMPOSE_FILES = {
     "otel-evidence.yaml",
     "personal-production.yaml",
     "research-validation.yaml",
+    # GOAL-20261214-125 EC-04a/04b：自托管交付栈（专用 egress 网络 + 可写 workspace 卷）。
+    # 它是**第五个活动栈**，与验证栈并存：验证栈保持 internal-only 的默认安全声明。
+    "selfhost.yaml",
 }
 
 

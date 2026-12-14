@@ -24,7 +24,7 @@ from typing import Any, cast
 import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
-SELFHOST = ROOT / "docker-compose.yml"
+SELFHOST = ROOT / "infra" / "compose" / "selfhost.yaml"
 VALIDATION = ROOT / "infra" / "compose" / "research-validation.yaml"
 INSTALL = ROOT / "scripts" / "install.sh"
 ENV_TEMPLATE = ROOT / ".env.selfhost.example"
@@ -141,6 +141,22 @@ def test_installer_is_idempotent_by_structure() -> None:
     dry_run_exit = source.index('if [ "${DRY_RUN}" -eq 1 ]; then')
     write_step = source.index('say "== writing ${ENV_FILE} =="')
     assert dry_run_exit < write_step
+
+
+def test_installer_fails_loudly_and_reuses_its_own_ports() -> None:
+    """三条实测缺陷的机械形态（都是「看起来成功」的假绿）：
+
+    ① `up` 失败必须非零退出（早先退出 0 并照样打印 `Research OS is up`）；
+    ② 端口检查读**配置值**而不是硬编码缺省（PG 配成 25432 时不该去查 15432）；
+    ③ 幂等重跑时本栈自己占着的端口不算冲突（早先第二次运行必然 exit 1）。
+    """
+    source = INSTALL.read_text(encoding="utf-8")
+    assert 'if ! docker compose --project-directory . --env-file "${ENV_FILE}"' in source
+    assert "exit 1" in source  # fail() 的形态
+    assert "configured_port" in source and "PORT_KEYS" in source
+    assert "stack_port_is_ours" in source
+    # 反证：把「本栈占用」当成冲突的分支不该再单独存在。
+    assert 'if [ "${ours}" -eq 1 ]; then' in source
 
 
 def test_env_template_carries_no_real_value() -> None:

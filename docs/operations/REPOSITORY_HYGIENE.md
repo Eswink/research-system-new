@@ -65,7 +65,9 @@
 
 ## 5. Compose 调用约定
 
-四个栈统一从仓库根调用，并显式固定项目目录：
+五个栈（`postgres-test` / `otel-evidence` / `personal-production` / `research-validation` /
+`selfhost` —— 最后一个是 GOAL-20261214-125 EC-04a/04b 的自托管交付栈）统一从仓库根调用，
+并显式固定项目目录：
 
 ```text
 docker compose --project-directory . -f infra/compose/<stack>.yaml ...
@@ -74,3 +76,6 @@ docker compose --project-directory . -f infra/compose/<stack>.yaml ...
 `--project-directory .` 保证文件移动后 build context、bind mount 与根 `.env`
 仍以仓库根解析；省略它会把相对路径解析到 `infra/compose/` 下，造成构建上下文与
 凭据加载回归。清理卷必须显式评估后使用 `down -v`，默认只用 `down`。
+
+`selfhost.yaml` 的环境文件是 `--env-file .env.selfhost`（由 `scripts/install.sh` 生成、
+gitignored）；验证栈仍读根 `.env`。两者**不共用**凭据文件。
