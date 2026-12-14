@@ -273,6 +273,9 @@ IN_SCOPE: tuple[str, ...] = (
     "tools/refresh_free_model_catalog.py",
     "tools/goal124_closeout_assertions.py",
     "tools/verify_goal124_closeout.py",
+    # GOAL-125 收口资产（前端调用点/页面身份 + 自托管交付两处阻断）。
+    "tools/goal125_closeout_assertions.py",
+    "tools/verify_goal125_closeout.py",
 )
 
 

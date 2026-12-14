@@ -2,12 +2,12 @@
 id: GOAL-20261214-125
 slug: frontend-coverage-and-selfhost
 title: 前端调用点覆盖 + 自托管交付（含出网与 workspace 两处阻断修复）
-status: ACTIVE
+status: ACHIEVED
 created_at: 2026-12-14
-updated_at: 2026-12-14
+updated_at: 2026-12-15
 owners:
   - root-agent
-latest_recheck: null
+latest_recheck: .cursor/plans/rechecks/RECHECK-20261214-125-frontend-coverage-and-selfhost.md
 budget:
   max_cycles: 30
   per_cycle_minutes: 180
@@ -40,7 +40,7 @@ exit_criteria:
       反证两臂：① 把某个调用点注释掉 ⇒ 判据红并点名该路由；② 只保留 client 方法、
       删掉调用点 ⇒ 红。空真守卫：断言受判路由数 > 100（沿用既有 `:170` 的守卫形态），
       且「找到的调用点数」非零。
-    status: PENDING
+    status: PASS
   - id: EC-02
     criterion: >-
       **白名单诚实化**：`docs/frontend/UNCONSUMED.md` 的 5 条里 **3 条其实已有 client
@@ -53,7 +53,7 @@ exit_criteria:
     verify: >-
       反证：白名单里出现一条**已有调用点**的路由 ⇒ 红（那是「用白名单刷覆盖率」）；
       反证：白名单只剩 2 条后，判据仍绿（说明另 3 条真的接上了调用点）。
-    status: PENDING
+    status: PASS
   - id: EC-03
     criterion: >-
       **页面断言下限**：`apps/web/tests/e2e/design-outlines.json` 的 35 个键里有
@@ -65,7 +65,7 @@ exit_criteria:
     verify: >-
       反证：把某组的新断言改回 `console-main` ⇒ 红；
       空真守卫：六个组每个都必须能找到一条「非 `console-main` 的 testid 断言」。
-    status: PENDING
+    status: PASS
   - id: EC-04a
     criterion: >-
       **出网修复（阻断一）**：今天 `api` 只挂 `research_internal`（`internal: true`
@@ -80,7 +80,7 @@ exit_criteria:
       容器内取真：`docker compose run --rm api python -c "urlopen('https://opencode.ai/…')"`
       ⇒ 成功；反证：不挂 egress 网络 ⇒ 失败（DNS/路由）；反证：`api` 端口绑到 `0.0.0.0`
       ⇒ 红；反证：`--network none` 下仍「通」⇒ 判据本身有问题（须复核）。
-    status: PENDING
+    status: PASS
   - id: EC-04b
     criterion: >-
       **workspace 修复（阻断二）**：三处写面里 control 与 artifacts **有卷**
@@ -95,7 +95,7 @@ exit_criteria:
       容器内取真：mkdir + write_text 成功；反证：不挂卷 ⇒ `EROFS` / `EACCES`；
       反证：`docker compose down && up` 后文件仍在（卷持久）；
       反证：卷挂载点与 `RESEARCHOS_WORKSPACE_SNAPSHOT_ROOT` 不一致 ⇒ 红。
-    status: PENDING
+    status: PASS
   - id: EC-05
     criterion: >-
       **安装脚本与环境模板**：新增 `scripts/install.sh`（+ `.ps1` 视平台）：
@@ -107,7 +107,7 @@ exit_criteria:
     verify: >-
       反证：缺 token 也能启动 ⇒ 红；反证：重跑两次 ⇒ 第二次不覆盖已有 .env 且退出 0；
       反证：凭据出现在镜像层或 `docker compose config` 的明文 ✓ ⇒ 红（凭据只在 .env）。
-    status: PENDING
+    status: PASS
   - id: EC-06
     criterion: >-
       **文档**：README 今天 207 行、**无安装节**。新增安装节：前置（Docker + Compose v2）/
@@ -121,7 +121,7 @@ exit_criteria:
       反证：文档里的每条命令逐个可执行（`--dry-run` 或 `config -q`）；
       反证：文档提到的环境变量名与 `services/api/settings.py` 读的**逐个同名**
       （写错名 = 假文档）。
-    status: PENDING
+    status: PASS
 fix_policy:
   same_signature_retries: 3
   cycle_fix_retries: 10
@@ -313,6 +313,13 @@ EC 表见 frontmatter。前情：GOAL-124 把账收实；本轮把「前端真�
   仍需一轮（需先有稳定的导航 testid 契约）。
 - `W-37`（**本轮实测**）`.env.example` 的 DSN 写死宿主 `127.0.0.1:15432`：
   与 compose 内部 `postgres:5432` 不同名 ⇒ 照抄会连不上。EC-05 生成模板时修。
+- `W-38`（**本轮实测**）自托管只用**本机** Docker 验证（七服务 healthy + 四条反证）：
+  未做干净机器全量验证（用户明确排除），Windows/macOS/Linux 宿主差异（端口、卷属主、
+  路径分隔符）未经实测。
+- `W-39`（**本轮实测**）调用点判据只要求「`src/features` 或 `LiveConsole` 里有调用」，
+  **不判路由可达**：没有任何 e2e 真的点击导航（全部 `page.goto`）。`W-36` 的延续。
+- `W-40`（**本轮实测**）`scripts/install.sh` 只有 POSIX bash 版；Windows 原生（非 WSL）
+  用户需要 PowerShell 版，本轮未写。
 
 ### 未覆盖范围
 
