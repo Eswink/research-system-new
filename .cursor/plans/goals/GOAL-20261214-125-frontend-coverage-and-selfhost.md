@@ -376,3 +376,7 @@ EC 表见 frontmatter。前情：GOAL-124 把账收实；本轮把「前端真�
 （`bd703929`，8/8 success）、`actions/runs/49409789265`（`b0afb7b4`，8/8 success）；
 Push on main 对应 `49391559592` / `49397785426` / `49403632570` / `49409789463` success；
 产品面零改动 ⇒ m0 见证仍覆盖同一棵树。
+
+**台账逐行 run id 补齐后的 tip（`87c6290e`，record-only，不列自己）**：M0
+`actions/runs/49415418290` 八 job 全 success、Push on main
+`actions/runs/49415416112` success。此后不再追加读数。
