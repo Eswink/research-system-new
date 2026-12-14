@@ -341,3 +341,7 @@ EC 表见 frontmatter。前情：GOAL-123 实现了六条 EC（六个提交落�
 **这是判据抓到的真缺陷，不是 flakes**）。修复把这行改成散文说明；该修复 tip 的
 CI 全绿：M0 `actions/runs/49310195374` 八 job 全 success、Push
 `actions/runs/49310193799` success。
+
+**最终 tip（`2a010a5d`，record-only，不列自己）**：M0 `actions/runs/49316818426` 八 job
+全 success、Push `actions/runs/49316817566` success；远端 tip 解析出的 GOAL `status`
+= 终态。
