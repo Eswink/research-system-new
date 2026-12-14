@@ -14,12 +14,8 @@
 
 from __future__ import annotations
 
-import ast
 import os
 import re
-import subprocess
-import sys
-from collections.abc import Iterator, Sequence
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -29,13 +25,15 @@ TOOLS_DIR = "tools"
 #: 规范页里「点名一个脚本」的合法形态（**通配写法不算点名**）。
 _SCRIPT_PATH = re.compile(r"tools/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+\.py")
 
-#: 规模的既有计数口径（与 `tests/tooling/test_python_source_limits.py` 同源）。
-MAX_FILE_LINES = 450
-MAX_FUNCTION_LINES = 50
-
 #: **必备清单**（源码里固化；射程下界由它给出，不由文档给出）。射程**之外**的历史遗留
 #: 单列在 `tests/tooling/tooling_legacy.py`：本文件贴着 450 行硬上限。语义不变。
 from tests.tooling.tooling_legacy import LEGACY_OUT_OF_SCOPE  # noqa: E402
+from tests.tooling.tooling_product_gates import (  # noqa: E402
+    format_problems,
+    lint_problems,
+    size_problems,
+    typecheck_problems,
+)
 
 IN_SCOPE: tuple[str, ...] = (
     "tools/run_m0_with_witness.py",
@@ -264,25 +262,22 @@ IN_SCOPE: tuple[str, ...] = (
     "tools/goal122_authored_readings.py",
     "tools/goal122_readings_support.py",
     "tools/goal122_closeout_assertions.py",
-    "tools/verify_goal122_closeout.py",  # GOAL-20261202-122 EC-05/EC-06
-    # GOAL-20261202-123 EC-03：两层见证的记录面入口（产品面见证已收窄，不含 .cursor/）。
+    "tools/verify_goal122_closeout.py",
+    # GOAL-123 EC-03 记录面入口；GOAL-124 的见证判定、复验读数、刷新入口与收口资产。
     "tools/run_record_witness.py",
     "tools/goal123_closeout_assertions.py",
-    "tools/verify_goal123_closeout.py",  # GOAL-20261202-123 EC-06
-    # GOAL-20261214-124 EC-01：两处见证判据共用的标记存活/陈旧判定。
+    "tools/verify_goal123_closeout.py",
     "tools/witness_marker.py",
-    # GOAL-20261214-124 EC-04/EC-05：后端五条复验读数 + 零价夹具刷新入口。
     "tools/goal124_backend_readings.py",
     "tools/goal124_backend_recheck.py",
     "tools/refresh_free_model_catalog.py",
-    # GOAL-20261214-124 EC-01…EC-06：收口资产（验证器 + 断言集）。
     "tools/goal124_closeout_assertions.py",
     "tools/verify_goal124_closeout.py",
 )
 
 
 def tools_python_scripts() -> tuple[str, ...]:
-    """`tools/` 下的全部 `.py`（**不**跟随符号链接；悬空链接会让 `rglob` 直接炸）。"""
+    """`tools/` 下的全部 `.py`（**不**跟随符号链接：悬空链接会让 `rglob` 炸）。"""
     found: list[str] = []
     for base, directories, files in os.walk(ROOT / TOOLS_DIR, followlinks=False):
         directories[:] = [item for item in directories if item != "__pycache__"]
@@ -295,9 +290,8 @@ def tools_python_scripts() -> tuple[str, ...]:
 def doc_named_scripts() -> tuple[str, ...]:
     """规范页点名的 `tools/**.py`（推导出射程，不需手改清单）。
 
-    只认**真实路径形态**（字母 / 数字 / `_` / `.` / `-` / `/`）——
-    像 `tools/**.py` 这样的**通配写法**是散文里的泛指，**不是**点名；
-    把它当路径会让射程里出现一个不存在的文件（本判据的第一次自跑就抓到了这一点）。
+    只认**真实路径形态**；`tools/**.py` 这类通配写法是散文泛指、**不是**点名（把它
+    当路径会让射程引用一个不存在的文件 —— 本判据第一次自跑就抓到了这一点）。
     """
     text = CONVENTIONS_DOC.read_text(encoding="utf-8") if CONVENTIONS_DOC.is_file() else ""
     named: set[str] = set()
@@ -311,66 +305,6 @@ def doc_named_scripts() -> tuple[str, ...]:
 def scope() -> tuple[str, ...]:
     """射程 = 必备清单 ∪ 规范页点名。"""
     return tuple(sorted(set(IN_SCOPE) | set(doc_named_scripts())))
-
-
-def _run(command: Sequence[str]) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
-        [sys.executable, "-m", *command],
-        cwd=str(ROOT),
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-        check=False,
-    )
-
-
-def _gate(root: Path, relatives: Sequence[str], argv: Sequence[str], label: str) -> list[str]:
-    """跑一道门：不通过即返回问题（不是「打印一下」）；三个包装共用这一份。"""
-    paths = [str(root.joinpath(*item.split("/"))) for item in relatives]
-    result = _run([*argv, *paths])
-    if result.returncode == 0:
-        return []
-    return [f"{label} 不通过：{result.stdout.strip() or result.stderr.strip()}"]
-
-
-def format_problems(root: Path, relatives: Sequence[str]) -> list[str]:
-    """`ruff format --check`：不通过即返回问题（不是「打印一下」）。"""
-    return _gate(root, relatives, ["ruff", "format", "--check"], "ruff format --check")
-
-
-def lint_problems(root: Path, relatives: Sequence[str]) -> list[str]:
-    """`ruff check`：既有配置（含 `max-complexity = 10`、行宽 100）原样生效。"""
-    return _gate(root, relatives, ["ruff", "check"], "ruff check")
-
-
-def typecheck_problems(root: Path, relatives: Sequence[str]) -> list[str]:
-    """`mypy`：既有 `strict = true` 配置；**实测可稳定机械执行** ⇒ 不得假绿。"""
-    return _gate(root, relatives, ["mypy"], "mypy")
-
-
-def function_spans(path: Path) -> Iterator[tuple[str, int]]:
-    tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
-    for node in ast.walk(tree):
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.end_lineno:
-            yield node.name, node.end_lineno - node.lineno + 1
-
-
-def size_problems(root: Path, relatives: Sequence[str]) -> list[str]:
-    """规模：函数 ≤ 50 行（`end_lineno - lineno + 1`）、文件 ≤ 450 行（`splitlines()`）。"""
-    problems: list[str] = []
-    for relative in relatives:
-        path = root.joinpath(*relative.split("/"))
-        if not path.is_file():
-            problems.append(f"{relative} 不存在")
-            continue
-        line_count = len(path.read_text(encoding="utf-8").splitlines())
-        if line_count > MAX_FILE_LINES:
-            problems.append(f"{relative} 超过 {MAX_FILE_LINES} 行（{line_count}）")
-        oversized = [name for name, span in function_spans(path) if span > MAX_FUNCTION_LINES]
-        if oversized:
-            problems.append(f"{relative} 有超过 {MAX_FUNCTION_LINES} 行的函数：{oversized}")
-    return problems
 
 
 def test_the_pinned_scope_contains_the_entry_and_the_assertion_set() -> None:
