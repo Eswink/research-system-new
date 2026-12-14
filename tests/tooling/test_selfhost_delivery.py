@@ -173,7 +173,7 @@ def test_env_template_carries_no_real_value() -> None:
 def test_readme_documents_the_install_flow_and_the_boundaries() -> None:
     text = README.read_text(encoding="utf-8")
     for required in (
-        "scripts/install.sh",
+        "infra/selfhost/install.sh",
         "RESEARCHOS_CONTROL_PLANE_TOKEN",
         "LLM_MAIN_KEY",
         "127.0.0.1",

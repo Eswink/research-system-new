@@ -1,9 +1,11 @@
 ---
 id: RECHECK-20261214-125
-goal: GOAL-20261214-125
-title: 独立复检 — 前端调用点覆盖 + 自托管交付（含出网与 workspace 两处阻断）
+slug: frontend-coverage-and-selfhost
+title: GOAL-20261214-125 收口复检 —— 前端调用点覆盖 + 自托管交付（含出网与 workspace 两处阻断）
+plan_id: PLAN-20261214-130
+parent_goal: GOAL-20261214-125
 result: PASS_WITH_WARNINGS
-status: PASS_WITH_WARNINGS
+status: COMPLETED
 created_at: 2026-12-15
 updated_at: 2026-12-15
 verifier: tools/verify_goal125_closeout.py
@@ -26,6 +28,20 @@ verify_paths:
 
 **PASS_WITH_WARNINGS 的理由在 W-38…W-40**：出网的进程内白名单仍缺（部署面承诺）、
 `click-through` 导航 e2e 仍缺、自托管只用本机 Docker 验证过（不做干净机器全量验证）。
+
+## 检查结果
+
+七条 EC 全 PASS（明细见「逐条证据」表）；残余 `W-38…W-40` 是 `PASS_WITH_WARNINGS` 的理由。
+
+| EC | 结论 |
+| --- | --- |
+| EC-01 调用点判据 | PASS |
+| EC-02 白名单诚实化 | PASS |
+| EC-03 页面身份断言 | PASS |
+| EC-04a 出网修复 | PASS |
+| EC-04b workspace 修复 | PASS |
+| EC-05 安装脚本与环境模板 | PASS |
+| EC-06 README 安装节与安全边界 | PASS |
 
 ## 逐条证据
 

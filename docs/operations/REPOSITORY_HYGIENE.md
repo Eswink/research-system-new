@@ -77,5 +77,5 @@ docker compose --project-directory . -f infra/compose/<stack>.yaml ...
 仍以仓库根解析；省略它会把相对路径解析到 `infra/compose/` 下，造成构建上下文与
 凭据加载回归。清理卷必须显式评估后使用 `down -v`，默认只用 `down`。
 
-`selfhost.yaml` 的环境文件是 `--env-file .env.selfhost`（由 `scripts/install.sh` 生成、
+`selfhost.yaml` 的环境文件是 `--env-file .env.selfhost`（由 `infra/selfhost/install.sh` 生成、
 gitignored）；验证栈仍读根 `.env`。两者**不共用**凭据文件。

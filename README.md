@@ -163,7 +163,7 @@ multi-node、Slurm 或 HPC 支持。已完成事项、Remaining Technical Debt �
 
 ## 自托管安装
 
-`infra/compose/selfhost.yaml` + `scripts/install.sh` 是本仓的**自托管交付面**（与
+`infra/compose/selfhost.yaml` + `infra/selfhost/install.sh` 是本仓的**自托管交付面**（与
 `infra/compose/research-validation.yaml` 的验证栈分开：验证栈刻意 internal-only，本栈额外
 提供出网腿与可写工作区）。它**不**新建应用镜像——复用既有的
 `infra/docker/research/Dockerfile.python` / `Dockerfile.console` / `Dockerfile.postgres`。
@@ -187,8 +187,8 @@ multi-node、Slurm 或 HPC 支持。已完成事项、Remaining Technical Debt �
 cp .env.selfhost.example .env.selfhost
 
 # ② 装：依赖检查 → 差量写 .env.selfhost（mode 600）→ docker compose up -d --wait
-LLM_MAIN_KEY=sk-... bash scripts/install.sh
-#    只预演不落地：bash scripts/install.sh --dry-run
+LLM_MAIN_KEY=sk-... bash infra/selfhost/install.sh
+#    只预演不落地：bash infra/selfhost/install.sh --dry-run
 #    重跑安全：已存在的 .env.selfhost 值不会被覆盖（--force 才重写）
 
 # ③ 打开

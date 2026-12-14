@@ -27,7 +27,7 @@ from typing import Any
 GOAL = ".cursor/plans/goals/GOAL-20261214-125-frontend-coverage-and-selfhost.md"
 PLAN = ".cursor/plans/tasks/PLAN-20261214-130-frontend-coverage-and-selfhost.md"
 COMPOSE = "infra/compose/selfhost.yaml"
-INSTALL = "scripts/install.sh"
+INSTALL = "infra/selfhost/install.sh"
 ENV_TEMPLATE = ".env.selfhost.example"
 README = "README.md"
 UNCONSUMED = "docs/frontend/UNCONSUMED.md"
@@ -246,7 +246,7 @@ def _ec0506_verdicts(root: Path, toolbox: Any) -> list[Any]:
         ),
         toolbox.verdict(
             "readme-documents-the-installer",
-            "scripts/install.sh" in readme and "docker inspect" in readme,
+            "infra/selfhost/install.sh" in readme and "docker inspect" in readme,
             "EC-06：README 必须有安装节并说清 token 可见性",
         ),
     ]

@@ -2,14 +2,14 @@
 id: PLAN-20261214-130
 slug: frontend-coverage-and-selfhost
 title: GOAL-125 子计划 —— 调用点判据、六组页面断言、出网与 workspace 修复、自托管交付
-status: IN_PROGRESS
+status: DONE
 created_at: 2026-12-14
 updated_at: 2026-12-14
 parent_goal: GOAL-20261214-125
 owners:
   - root-agent
 subagent_parallel_limit: 3
-latest_recheck: null
+latest_recheck: .cursor/plans/rechecks/RECHECK-20261214-125-frontend-coverage-and-selfhost.md
 memory_entries: []
 ---
 
@@ -38,13 +38,13 @@ memory_entries: []
 
 ## 交付面（checkbox）
 
-- [ ] EC-01 调用点判据（client 方法必须有调用点）
-- [ ] EC-02 白名单诚实化（3 条移出，只留 2 条）
-- [ ] EC-03 六个 tag 组补页面专属断言
-- [ ] EC-04a 出网修复（专用 egress 网络或 CONNECT 代理）
-- [ ] EC-04b workspace 修复（卷 + 变量对齐）
-- [ ] EC-05 安装脚本与环境模板（含控制面 token）
-- [ ] EC-06 README 安装节 + 安全边界
+- [x] EC-01 调用点判据（client 方法必须有调用点）
+- [x] EC-02 白名单诚实化（3 条移出，只留 2 条）
+- [x] EC-03 六个 tag 组补页面专属断言
+- [x] EC-04a 出网修复（专用 egress 网络或 CONNECT 代理）
+- [x] EC-04b workspace 修复（卷 + 变量对齐）
+- [x] EC-05 安装脚本与环境模板（含控制面 token）
+- [x] EC-06 README 安装节 + 安全边界
 
 ## 实施清单
 

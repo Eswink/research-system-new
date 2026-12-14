@@ -15,11 +15,11 @@
 #   干净机器从零跑通）。
 # - `--dry-run`：只做检查并把将要写入的键名打印出来（**不打印值**），不写文件、不启动。
 #
-# 用法：bash scripts/install.sh [--force] [--dry-run]
-#   或：LLM_MAIN_KEY=sk-... bash scripts/install.sh
+# 用法：bash infra/selfhost/install.sh [--force] [--dry-run]
+#   或：LLM_MAIN_KEY=sk-... bash infra/selfhost/install.sh
 set -euo pipefail
 
-ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "${ROOT_DIR}"
 
 ENV_FILE=".env.selfhost"
@@ -225,7 +225,7 @@ write_env_file() {
   [ -n "${enrollment}" ] || enrollment="$(random_secret 40)"
 
   {
-    printf '# Research OS 自托管环境（scripts/install.sh 生成；chmod 600；gitignored）\n'
+    printf '# Research OS 自托管环境（infra/selfhost/install.sh 生成；chmod 600；gitignored）\n'
     printf '# 控制面 token 会经环境传进容器：`docker inspect` 能看到，轮换即换这一行。\n'
     printf 'RESEARCHOS_CONTROL_PLANE_TOKEN=%s\n' "${token}"
     printf 'LLM_MAIN_KEY=%s\n' "${llm_key}"
