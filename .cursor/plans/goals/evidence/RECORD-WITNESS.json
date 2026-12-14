@@ -5,9 +5,9 @@
       "deselected": [
         "tests/tooling/test_m0_witness_matches_the_tree.py::test_the_witness_is_for_the_tree_we_are_looking_at"
       ],
-      "exit_code": 1,
+      "exit_code": 0,
       "name": "pytest-tests-tooling",
-      "passed": false
+      "passed": true
     },
     {
       "command": "-m pytest tests/architecture/python -q",
@@ -1974,7 +1974,7 @@
       },
       {
         "path": ".cursor/plans/goals/GOAL-20261214-124-witness-closeout-and-tier-refresh.md",
-        "sha256": "535763df70f97629f87cf70a82b15aac5ab439ad"
+        "sha256": "8f0bc599080968ee5cad07bcd3aff87970fdeac6"
       },
       {
         "path": ".cursor/plans/goals/GOAL-20261214-125-frontend-coverage-and-selfhost.md",
@@ -6637,7 +6637,7 @@
         "sha256": "48b212666b37e584a8a84b2f4970c552c3d745b2"
       }
     ],
-    "head": "ae9e9f8edfe4f54632d090168da732990bcdaf66"
+    "head": "b71f77045d8a746b4edd57e7993dcb7c08cbc0d3"
   },
   "fingerprint_before": {
     "files": [
@@ -8575,7 +8575,7 @@
       },
       {
         "path": ".cursor/plans/goals/GOAL-20261214-124-witness-closeout-and-tier-refresh.md",
-        "sha256": "535763df70f97629f87cf70a82b15aac5ab439ad"
+        "sha256": "8f0bc599080968ee5cad07bcd3aff87970fdeac6"
       },
       {
         "path": ".cursor/plans/goals/GOAL-20261214-125-frontend-coverage-and-selfhost.md",
@@ -13238,11 +13238,11 @@
         "sha256": "48b212666b37e584a8a84b2f4970c552c3d745b2"
       }
     ],
-    "head": "ae9e9f8edfe4f54632d090168da732990bcdaf66"
+    "head": "b71f77045d8a746b4edd57e7993dcb7c08cbc0d3"
   },
-  "green": false,
+  "green": true,
   "note": "记录面见证：受判面 = .cursor/（两枚见证自身在自我指涉边界外）。它与 M0-WITNESS.json 互不顶替：产品面改动不该让本见证失效，记录面改动不该让 m0 见证失效。",
-  "ran_at_head": "ae9e9f8edfe4f54632d090168da732990bcdaf66",
-  "terminal_line": "FAILED: record-witness; failed checks: pytest-tests-tooling",
+  "ran_at_head": "b71f77045d8a746b4edd57e7993dcb7c08cbc0d3",
+  "terminal_line": "PASS: record-witness; 5 checks",
   "tree_changed_during_the_run": false
 }
