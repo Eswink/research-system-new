@@ -323,9 +323,9 @@ EC 表见 frontmatter。前情：GOAL-123 实现了六条 EC（六个提交落�
 
 | 提交 | run | 结论 | 说明 |
 | --- | --- | --- | --- |
-| `e6e0b383` | —（未推送；批次收口统一推送） | —（未推送） | GOAL-124 建档 + 子 PLAN + MAINLINE 序 92 |
-| `045c4a61` | —（未推送；批次收口统一推送） | —（未推送） | EC-01 共用陈旧判定 + 四臂判据 + 两处判据接入 + 射程登记 |
-| `60e76c95` | —（未推送；批次收口统一推送） | —（未推送） | EC-05/EC-06 实查刷新零价集合 + 刷新工具 + 判据（下架点名 / 幂等 / 路径存在） |
-| `50b57629` | —（未推送；批次收口统一推送） | —（未推送） | EC-04 五条后端复验 + 证据 JSON + 射程登记 |
-| `eb67fd40` | —（未推送；批次收口统一推送） | —（未推送） | 收口资产：`verify_goal124_closeout.py`（54 条，首版缺 `__main__` 守卫 ⇒ 无输出 exit 0 的假绿，已修）+ RECHECK + MAINLINE 进展行 + GOAL/PLAN 回写 + GOAL-123 台账补记 + 三处旧断言按实查更新 + **删除孤儿 `M0-WITNESS.in-progress`**（pid 51148，2026-12-02 起已死） |
-| `d70ff777` | —（未推送；批次收口统一推送） | —（未推送） | 质量门重构：四道门实现移到 `tests/tooling/tooling_product_gates.py`（判据贴 450 行上限）；mypy 显式传 `--config-file`（按压用例的 `tmp_path` 里没有配置，strict 静默失效 ⇒ 只有该门空转） |
+| `e6e0b383` | https://github.com/Eswink/research-system-new/actions/runs/49292279146（批次 tip `bf1b5a85`；covered_by） | **success**（八 job 全 success） | GOAL-124 建档 + 子 PLAN + MAINLINE 序 92 |
+| `045c4a61` | 同上（同一批 push 的 tip 读数为准） | **success** | EC-01 共用陈旧判定 + 四臂判据 + 两处判据接入 + 射程登记 |
+| `60e76c95` | 同上 | **success** | EC-05/EC-06 实查刷新零价集合 + 刷新工具 + 判据（下架点名 / 幂等 / 路径存在） |
+| `50b57629` | 同上 | **success** | EC-04 五条后端复验 + 证据 JSON + 射程登记 |
+| `eb67fd40` | 同上 | **success** | 收口资产：`verify_goal124_closeout.py`（54 条，首版缺 `__main__` 守卫 ⇒ 无输出 exit 0 的假绿，已修）+ RECHECK + MAINLINE 进展行 + GOAL/PLAN 回写 + GOAL-123 台账补记 + 三处旧断言按实查更新 + **删除孤儿 `M0-WITNESS.in-progress`**（pid 51148，2026-12-02 起已死） |
+| `d70ff777` | 同上 | **success** | 质量门重构：四道门实现移到 `tests/tooling/tooling_product_gates.py`（判据贴 450 行上限）；mypy 显式传 `--config-file`（按压用例的 `tmp_path` 里没有配置，strict 静默失效 ⇒ 只有该门空转） |
