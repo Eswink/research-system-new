@@ -22,7 +22,7 @@ import { assertOutlines, buildOutline } from "./design-outline";
 import { stubApi } from "./stub-api";
 
 const ALL_ROUTES: readonly { name: string; hash: string; testid: string }[] = [
-  { name: "plan-overview", hash: "#/plan/overview", testid: "console-main" },
+  { name: "plan-overview", hash: "#/plan/overview", testid: "overview-page" },
   { name: "plan-protocol", hash: "#/plan/protocol", testid: "protocol-editor" },
   { name: "plan-team", hash: "#/plan/team", testid: "team-page" },
   {
@@ -30,9 +30,9 @@ const ALL_ROUTES: readonly { name: string; hash: string; testid: string }[] = [
     hash: "#/portfolio/projects",
     testid: "projects-page",
   },
-  { name: "portfolio-experiments", hash: "#/portfolio/experiments", testid: "console-main" },
+  { name: "portfolio-experiments", hash: "#/portfolio/experiments", testid: "experiments-page" },
   { name: "portfolio-runs-history", hash: "#/portfolio/runs-history", testid: "run-history" },
-  { name: "portfolio-compare", hash: "#/portfolio/compare", testid: "console-main" },
+  { name: "portfolio-compare", hash: "#/portfolio/compare", testid: "compare-page" },
   { name: "run-timeline", hash: "#/run/timeline", testid: "run-panel" },
   // GOAL-007 cycle 4 = EC-04：**选中 run** 的运行页。既有 `run-timeline` 基线不选 run
   // （`runs-empty`），而执行体披露行只在选中 run 时渲染 ⇒ 只留那一条基线的话，新分支在
@@ -54,7 +54,7 @@ const ALL_ROUTES: readonly { name: string; hash: string; testid: string }[] = [
     testid: "run-panel",
   },
   { name: "run-approvals", hash: "#/run/approvals", testid: "approvals-panel" },
-  { name: "run-workspace", hash: "#/run/workspace", testid: "console-main" },
+  { name: "run-workspace", hash: "#/run/workspace", testid: "workspace-page" },
   { name: "library-prompts", hash: "#/library/prompts", testid: "library-prompt-page" },
   { name: "library-datasets", hash: "#/library/datasets", testid: "library-dataset-page" },
   {
@@ -63,23 +63,27 @@ const ALL_ROUTES: readonly { name: string; hash: string; testid: string }[] = [
     testid: "library-notebook-page",
   },
   { name: "library-model-registry", hash: "#/library/model-registry", testid: "models-page" },
-  { name: "library-lineage", hash: "#/library/lineage", testid: "console-main" },
+  { name: "library-lineage", hash: "#/library/lineage", testid: "lineage-page" },
   { name: "library-endpoints", hash: "#/library/endpoints", testid: "endpoints-home" },
   { name: "library-setup", hash: "#/library/setup", testid: "relay-wizard" },
   { name: "evidence-claims", hash: "#/evidence/claims", testid: "inspection-panel" },
   { name: "insights-reports", hash: "#/insights/reports", testid: "reports-page" },
-  { name: "insights-cost-analytics", hash: "#/insights/cost-analytics", testid: "console-main" },
+  {
+    name: "insights-cost-analytics",
+    hash: "#/insights/cost-analytics",
+    testid: "cost-analytics-page",
+  },
   { name: "ops-alerts", hash: "#/ops/alerts", testid: "alerts-page" },
   { name: "ops-incidents", hash: "#/ops/incidents", testid: "incidents-page" },
   { name: "ops-schedules", hash: "#/ops/schedules", testid: "schedules-page" },
   { name: "ops-integrations", hash: "#/ops/integrations", testid: "integrations-page" },
   { name: "ops-data-health", hash: "#/ops/data-health", testid: "data-health-page" },
   { name: "ops-matrix", hash: "#/ops/matrix", testid: "example-page-ops-matrix" },
-  { name: "ops-compute", hash: "#/ops/compute", testid: "console-main" },
+  { name: "ops-compute", hash: "#/ops/compute", testid: "compute-page" },
   { name: "ops-observability", hash: "#/ops/observability", testid: "operations-panel" },
-  { name: "govern-budget", hash: "#/govern/budget", testid: "console-main" },
-  { name: "govern-audit", hash: "#/govern/audit", testid: "console-main" },
-  { name: "settings", hash: "#/settings/settings", testid: "console-main" },
+  { name: "govern-budget", hash: "#/govern/budget", testid: "budget-page" },
+  { name: "govern-audit", hash: "#/govern/audit", testid: "governance-page" },
+  { name: "settings", hash: "#/settings/settings", testid: "settings-page" },
   {
     name: "notifications",
     hash: "#/notifications/notifications",
