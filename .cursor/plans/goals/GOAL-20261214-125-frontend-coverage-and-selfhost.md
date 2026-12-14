@@ -255,7 +255,7 @@ EC 表见 frontmatter。前情：GOAL-124 把账收实；本轮把「前端真�
 | 0 | （建档，无子 PLAN） | `e6e0b383` | 治理 `validate_bundle.py` 绿；记录面判据绿 | 见「CI 台账」 | — | EC-01…06 全 PENDING | cycle 1 = WP-A 调用点判据（EC-01） |
 | 1 | PLAN-20261214-130 | `70e0f5d2`、`01c8f4e4` | `pnpm test` 110 pass；eslint 0 error；tsc 0；`route-consumers.test.ts` 4/4；`page-identity.test.ts` 3/3；两条反证臂红；设计基线单路由重录 4 键 | 见「CI 台账」 | `readWhitelist()` 读全文（10 假命中）；调用点扫描不剥注释（反证臂假绿） | EC-04a/04b/05/06 PENDING | cycle 2 = 自托管 compose（egress + workspace） |
 | 2 | PLAN-20261214-130 | `81f0002f`、`a41bac52`、`21a77287` | 容器内 HTTPS 403（通）、internal-only DNS 失败；写面 `WROTE ok`、`down`+`up` 持久；只读根 EROFS；拼错变量被忽略；安装器实跑七服务 healthy、重跑 env 逐字节不变、端口占用 exit 1 | 见「CI 台账」 | 镜像缺 `openhands-sdk`（根因：只在 dev 组）；命名卷 root:root ⇒ EACCES；根 `scripts/` 被禁；安装器四处假绿（SIGPIPE/端口默认值/`up` 失败仍 0/重跑被自己端口拦） | 全量 m0 收口 | cycle 3 = 收口 |
-| 3 | PLAN-20261214-130 | `0ee9c1cb`、`74b175cf`、`5472de9b` | verify_goal125 66/0；两树复检 TWO-TREE PASS；m0 首跑 12 failed 全记录/治理类 → 逐个修（_VERIFIERS、RECHECK 格式、阶梯收录、台账、进展表格、根 scripts 禁令、openhands_sdk 判据、TeamPage 行数） | 见「CI 台账」 | 见左栏 | 无（待重跑 m0） | 收口 |
+| 3 | PLAN-20261214-130 | `0ee9c1cb`、`74b175cf`、`5472de9b`、`e6ee1d6f`、`a40bf162` | verify_goal125 66/0；两树复检 TWO-TREE PASS；m0 首跑 12 failed 全记录/治理类 → 逐个修（_VERIFIERS、RECHECK 格式、阶梯收录、台账、进展表格、根 scripts 禁令、openhands_sdk 判据、TeamPage 行数） | 见「CI 台账」 | 见左栏 | 无（待重跑 m0） | 收口 |
 
 ## 状态历史
 
@@ -353,6 +353,7 @@ EC 表见 frontmatter。前情：GOAL-124 把账收实；本轮把「前端真�
 
 | 提交 | run | 结论 | 说明 |
 | --- | --- | --- | --- |
+| `a40bf162` | 49379128360（M0 Quality Gates）+ 5 个其它 run | 7/8 success；`console-frontend` failure（`plan-team` 结构签名） | 上一批 tip `efca9751` 的 CI；已修于 `a40bf162`（footer 抽取把「并预检」写成「和预检」）；其余 job 全 success |
 | `70e0f5d2` | —（未推送；本地优先批次收口） | —（未推送） | EC-01/02：调用点第二层判据 + 白名单 5→2 + 11 条死路由接线 |
 | `01c8f4e4` | —（未推送；本地优先批次收口） | —（未推送） | EC-03：10 条 console-main → 页面专属 testid + 结构判据 + 单路由重录 |
 | `81f0002f` | —（未推送；本地优先批次收口） | —（未推送） | EC-04a/04b：egress 网络 + workspace 卷/变量同源 + 镜像可启动（openhands-sdk/目录属主） |
@@ -361,4 +362,6 @@ EC 表见 frontmatter。前情：GOAL-124 把账收实；本轮把「前端真�
 | `0ee9c1cb` | —（未推送；本地优先批次收口） | —（未推送） | 收口资产（verify_goal125 + 断言集）+ GOAL/MAINLINE 记录 + IN_SCOPE/_VERIFIERS 登记 |
 | `74b175cf` | —（未推送；本地优先批次收口） | —（未推送） | 清 m0 首跑 5 类失败（TeamPage 行数/根 scripts 禁令/openhands_sdk 锁定/RECHECK 治理形/记录注册） |
 | `5472de9b` | —（未推送；本地优先批次收口） | —（未推送） | 清最后 6 项（命名门/450 行闸/自托管判据路径/PLAN DONE 无复用事实与 EV 填实） |
+| `e6ee1d6f` | —（未推送；本地优先批次收口） | —（未推送） | 台账回填 74b175cf/5472de9b（record-only 提交） |
+| `a40bf162` | ——（批次已推，CI 见台账下一行） | —（待回填） | 修 CI `console-frontend` 结构签名：footer 抽取把「并预检」写成「和预检」⇒ 重录 plan-team outline |
 | `e6e0b383` | —（未推送；批次收口统一推送） | —（未推送） | GOAL-125 建档 + 子 PLAN + MAINLINE 序 93 |
