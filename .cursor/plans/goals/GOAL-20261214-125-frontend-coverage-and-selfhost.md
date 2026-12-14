@@ -365,3 +365,9 @@ EC 表见 frontmatter。前情：GOAL-124 把账收实；本轮把「前端真�
 | `e6ee1d6f` | —（未推送；本地优先批次收口） | —（未推送） | 台账回填 74b175cf/5472de9b（record-only 提交） |
 | `a40bf162` | ——（批次已推，CI 见台账下一行） | —（待回填） | 修 CI `console-frontend` 结构签名：footer 抽取把「并预检」写成「和预检」⇒ 重录 plan-team outline |
 | `e6e0b383` | —（未推送；批次收口统一推送） | —（未推送） | GOAL-125 建档 + 子 PLAN + MAINLINE 序 93 |
+
+**回填批次（record-only，不列自己）**：后续几条只改 `.cursor/` 的提交不带 GOAL 编号、
+不进链；该批 tip 的 CI 读数 = M0 `actions/runs/49403633576` 八 job 全 success、
+Push on main `actions/runs/49403632570` success（产品面零改动 ⇒ m0 见证仍覆盖同一棵树）。
+
+**终态 tip（record-only）**：`bd703929`，M0 `actions/runs/49403633576` 八 job 全 success。
