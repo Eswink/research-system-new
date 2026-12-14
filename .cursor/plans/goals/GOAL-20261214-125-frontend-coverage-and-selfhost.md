@@ -353,21 +353,26 @@ EC 表见 frontmatter。前情：GOAL-124 把账收实；本轮把「前端真�
 
 | 提交 | run | 结论 | 说明 |
 | --- | --- | --- | --- |
-| `a40bf162` | 49379128360（M0 Quality Gates）+ 5 个其它 run；批次后 tip `78e9650f` 的 49391560713（M0 Quality Gates，8 个 job）+ 49391559592（Push on main） | 首轮 7/8 success（`console-frontend` failure，`plan-team` 结构签名）；**修复后 8/8 success** | 首轮失败因 footer 抽取把「并预检」写成「和预检」；`a40bf162` 重录 plan-team outline；第二轮全部 8 个 job 至终态成功；终态 tip `5466f6a8` 的 49397789395（M0，8 个 job 全 success）+ 49397785426（Push on main） |
-| `70e0f5d2` | —（未推送；本地优先批次收口） | —（未推送） | EC-01/02：调用点第二层判据 + 白名单 5→2 + 11 条死路由接线 |
-| `01c8f4e4` | —（未推送；本地优先批次收口） | —（未推送） | EC-03：10 条 console-main → 页面专属 testid + 结构判据 + 单路由重录 |
-| `81f0002f` | —（未推送；本地优先批次收口） | —（未推送） | EC-04a/04b：egress 网络 + workspace 卷/变量同源 + 镜像可启动（openhands-sdk/目录属主） |
-| `a41bac52` | —（未推送；本地优先批次收口） | —（未推送） | EC-05/06：install.sh 幂等 + 模板 + README 安装节 + 自托管判据 + .gitignore 例外 |
-| `21a77287` | —（未推送；本地优先批次收口） | —（未推送） | 栈移到 infra/compose/selfhost.yaml + 安装器四处假绿修复 |
-| `0ee9c1cb` | —（未推送；本地优先批次收口） | —（未推送） | 收口资产（verify_goal125 + 断言集）+ GOAL/MAINLINE 记录 + IN_SCOPE/_VERIFIERS 登记 |
-| `74b175cf` | —（未推送；本地优先批次收口） | —（未推送） | 清 m0 首跑 5 类失败（TeamPage 行数/根 scripts 禁令/openhands_sdk 锁定/RECHECK 治理形/记录注册） |
-| `5472de9b` | —（未推送；本地优先批次收口） | —（未推送） | 清最后 6 项（命名门/450 行闸/自托管判据路径/PLAN DONE 无复用事实与 EV 填实） |
-| `e6ee1d6f` | —（未推送；本地优先批次收口） | —（未推送） | 台账回填 74b175cf/5472de9b（record-only 提交） |
-| `a40bf162` | ——（批次已推，CI 见台账下一行） | —（待回填） | 修 CI `console-frontend` 结构签名：footer 抽取把「并预检」写成「和预检」⇒ 重录 plan-team outline |
-| `e6e0b383` | —（未推送；批次收口统一推送） | —（未推送） | GOAL-125 建档 + 子 PLAN + MAINLINE 序 93 |
+| `e6e0b383` | https://github.com/Eswink/research-system-new/actions/runs/49292279146（批次 tip `bf1b5a85`；covered_by: bf1b5a85） | **success**（八 job 全 success） | GOAL-125 建档 + 子 PLAN + MAINLINE 序 93（与 GOAL-124 同批推送） |
+| `70e0f5d2` | https://github.com/Eswink/research-system-new/actions/runs/49379128360（批次 tip `efca9751`；covered_by: efca9751） | 首轮 M0 判红（7/8 success；`console-frontend` failure） | EC-01/02：调用点第二层判据 + 白名单 5→2 + 11 条死路由接线 |
+| `01c8f4e4` | 同上（`covered_by: efca9751`） | 同一批 tip 读数：首轮 M0 判红（7/8 success；`console-frontend` failure） | EC-03：10 条 console-main → 页面专属 testid + 结构判据 + 单路由重录 |
+| `81f0002f` | 同上（`covered_by: efca9751`） | 同一批 tip 读数：首轮 M0 判红（7/8 success；`console-frontend` failure） | EC-04a/04b：egress 网络 + workspace 卷/变量同源 + 镜像可启动（openhands-sdk/目录属主） |
+| `a41bac52` | 同上（`covered_by: efca9751`） | 同一批 tip 读数：首轮 M0 判红（7/8 success；`console-frontend` failure） | EC-05/06：install.sh 幂等 + 模板 + README 安装节 + 自托管判据 + .gitignore 例外 |
+| `21a77287` | 同上（`covered_by: efca9751`） | 同一批 tip 读数：首轮 M0 判红（7/8 success；`console-frontend` failure） | 栈移到 infra/compose/selfhost.yaml + 安装器四处假绿修复 |
+| `0ee9c1cb` | 同上（`covered_by: efca9751`） | 同一批 tip 读数：首轮 M0 判红（7/8 success；`console-frontend` failure） | 收口资产（verify_goal125 + 断言集）+ GOAL/MAINLINE 记录 + IN_SCOPE/_VERIFIERS 登记 |
+| `74b175cf` | 同上（`covered_by: efca9751`） | 同一批 tip 读数：首轮 M0 判红（7/8 success；`console-frontend` failure） | 清 m0 首跑 5 类失败（TeamPage 行数/根 scripts 禁令/openhands_sdk 锁定/RECHECK 治理形/记录注册） |
+| `5472de9b` | 同上（`covered_by: efca9751`） | 同一批 tip 读数：首轮 M0 判红（7/8 success；`console-frontend` failure） | 清最后 6 项（命名门/450 行闸/自托管判据路径/PLAN DONE 无复用事实与 EV 填实） |
+| `e6ee1d6f` | 同上（`covered_by: efca9751`） | 同一批 tip 读数：首轮 M0 判红（7/8 success；`console-frontend` failure） | 台账回填 74b175cf/5472de9b（record-only 提交） |
+| `a40bf162` | https://github.com/Eswink/research-system-new/actions/runs/49391560713（批次 tip `78e9650f`；covered_by: 78e9650f） | **success**（八 job 全 success） | 修 `console-frontend` 结构签名（footer 抽取把「并预检」写成「和预检」⇒ 重录 plan-team outline）；该批 `console-frontend` 已绿 |
 
-**回填批次（record-only，不列自己）**：后续几条只改 `.cursor/` 的提交不带 GOAL 编号、
-不进链；该批 tip 的 CI 读数 = M0 `actions/runs/49403633576` 八 job 全 success、
-Push on main `actions/runs/49403632570` success（产品面零改动 ⇒ m0 见证仍覆盖同一棵树）。
+**首轮判红的归因（如实登记，不留白）**：批次 tip `efca9751` 的 M0 Quality Gates
+`actions/runs/49379128360` **7/8 success、`console-frontend` failure** —— 结构签名门抓到
+`plan-team` 漂移，根因是抽 `TeamWorkflowFooter` 时把「并预检」写成「和预检」。
+`a40bf162` 修复（文案还原 + 单路由重录 outline，容器复算 `drift: []`）。
 
-**终态 tip（record-only）**：`bd703929`，M0 `actions/runs/49403633576` 八 job 全 success。
+**回填批次（record-only，不列自己）**：后续只改 `.cursor/` 的提交不带 GOAL 编号、
+不进链；各批 tip 的 CI 读数 = M0 `actions/runs/49391560713`（`78e9650f`，8/8 success）、
+`actions/runs/49397789395`（`5466f6a8`，8/8 success）、`actions/runs/49403633576`
+（`bd703929`，8/8 success）、`actions/runs/49409789265`（`b0afb7b4`，8/8 success）；
+Push on main 对应 `49391559592` / `49397785426` / `49403632570` / `49409789463` success；
+产品面零改动 ⇒ m0 见证仍覆盖同一棵树。
