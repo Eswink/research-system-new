@@ -271,6 +271,9 @@ IN_SCOPE: tuple[str, ...] = (
     "tools/verify_goal123_closeout.py",  # GOAL-20261202-123 EC-06
     # GOAL-20261214-124 EC-01：两处见证判据共用的标记存活/陈旧判定。
     "tools/witness_marker.py",
+    # GOAL-20261214-124 EC-04/EC-05：后端五条复验读数 + 零价夹具刷新入口。
+    "tools/goal124_backend_recheck.py",
+    "tools/refresh_free_model_catalog.py",
 )
 
 
