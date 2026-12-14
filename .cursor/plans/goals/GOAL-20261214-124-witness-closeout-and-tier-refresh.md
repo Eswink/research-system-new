@@ -345,3 +345,6 @@ CI 全绿：M0 `actions/runs/49310195374` 八 job 全 success、Push
 **最终 tip（`2a010a5d`，record-only，不列自己）**：M0 `actions/runs/49316818426` 八 job
 全 success、Push `actions/runs/49316817566` success；远端 tip 解析出的 GOAL `status`
 = 终态。
+
+**收口尾（`d455203e`，record-only，不列自己）**：M0 `actions/runs/49323452899` 八 job
+全 success、Push `actions/runs/49323451424` success。此后不再追加读数（回填只追到本条）。
