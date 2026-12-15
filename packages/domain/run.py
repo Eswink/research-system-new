@@ -56,6 +56,14 @@ class ResearchRun:
     # 归属必须与 run 的写入**同一次**落 canonical（不设「先起 run 后绑定」的窗口）。
     program_id: str | None = None
     program_index: int | None = None
+    # GOAL-20261215-127 EC-09：**异步启动**行的 durable 参数（`POST /runs` 带
+    # `async: true` 时先把 run 落 `READY`，由控制面守护线程认领后启动）。
+    # 全部缺省 `None`/`False` ⇒ 既有行（同步与旧行）逐字不变；它们随 run 落
+    # canonical（`RunStore` 编解码），守护线程认领时据此重建同一装配链。
+    # `trace_id` 保留调用方给的关联 id；`accept_authored_experiments` 保留每 run
+    # 接受位（与冻结期的 acceptance 同一事实，冻结期照旧按它写事件）。
+    accept_authored_experiments: bool = False
+    trace_id: str | None = None
     created_at: Timestamp = field(default_factory=Timestamp.now)
     updated_at: Timestamp = field(default_factory=Timestamp.now)
 
@@ -94,6 +102,8 @@ class ResearchRun:
             protocol_body=self.protocol_body,
             program_id=self.program_id,
             program_index=self.program_index,
+            accept_authored_experiments=self.accept_authored_experiments,
+            trace_id=self.trace_id,
             created_at=self.created_at,
             updated_at=Timestamp.now(),
         )
@@ -126,6 +136,8 @@ class ResearchRun:
             protocol_body=self.protocol_body,
             program_id=self.program_id,
             program_index=self.program_index,
+            accept_authored_experiments=self.accept_authored_experiments,
+            trace_id=self.trace_id,
             created_at=self.created_at,
             updated_at=Timestamp.now(),
         )
@@ -145,6 +157,8 @@ class ResearchRun:
             protocol_body=self.protocol_body,
             program_id=self.program_id,
             program_index=self.program_index,
+            accept_authored_experiments=self.accept_authored_experiments,
+            trace_id=self.trace_id,
             created_at=self.created_at,
             updated_at=Timestamp.now(),
         )

@@ -26,6 +26,16 @@ class RunStore(Protocol):
 
     def for_program(self, program_id: str) -> tuple[ResearchRun, ...]: ...
 
+    def claim_ready_run(self) -> ResearchRun | None: ...
+
+    """原子认领一条 `READY` 的 run（GOAL-20261215-127 EC-09）。
+
+    认领 = 条件更新 `READY → START → RUNNING`（只对仍处 `READY` 的行生效）并返回
+    迁移后的 run 行；没有可认领行 / 竞争失败 ⇒ `None`。并发认领同一行只有一个赢家
+    （SQLite 条件更新 `rowcount == 1` / PG `FOR UPDATE SKIP LOCKED` + 条件更新），
+    因此「两次认领同一条 ⇒ 只执行一次」由存储层仲裁，不靠调用方互斥。
+    """
+
     """某研究程序的全部 run，按 `program_index` **升序**（GOAL-20261008-037 EC-01）。
 
     它是「程序推进到第几轮」的唯一 canonical 查询面：驱动据此判序号与去重，

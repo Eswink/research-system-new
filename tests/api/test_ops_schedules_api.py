@@ -44,6 +44,8 @@ _BUILTIN_NAMES = {
     "retry_dispatch",
     # GOAL-20261019-089 EC-03：程序推进也是内置定义（可启停、不可删）。
     "program_advance",
+    # GOAL-20261215-127 EC-09：异步 run 队列的消费者。
+    "run_queue",
 }
 
 

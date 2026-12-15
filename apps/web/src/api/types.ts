@@ -1679,6 +1679,8 @@ export interface RunStartPayloadDto {
   trace_id?: string;
   /** GOAL-120 EC-04: this run explicitly accepts plan-authored experiment scripts */
   accept_authored_experiments?: boolean;
+  /** GOAL-127 EC-09: enqueue a READY run and return immediately */
+  async?: boolean;
 }
 
 export interface ClusterViewDto {

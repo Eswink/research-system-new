@@ -70,6 +70,12 @@ FALLBACK_ENTRIES: tuple[ScheduleEntry, ...] = (
         purpose="按落库事实推进研究程序（第 N 轮终态后进入第 N+1 轮）",
         enabled=True,
     ),
+    ScheduleEntry(
+        name="run_queue",
+        interval_seconds=15.0,
+        purpose="认领 READY run 并启动执行（异步启动入口的消费者）",
+        enabled=True,
+    ),
 )
 
 #: 名称/终态冲突类消息片段（其余 InvalidInputError 视为取值域 → 422）。

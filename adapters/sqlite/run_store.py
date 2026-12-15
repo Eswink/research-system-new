@@ -19,6 +19,8 @@ from adapters.sqlite.db import RUNS_SCHEMA_SQL, connect, now_iso
 from packages.domain.core import ID, Digest, Timestamp
 from packages.domain.protocol_source import ProtocolBody, ProtocolSource
 from packages.domain.run import ResearchRun
+from packages.domain.run_state import ResearchRunState
+from packages.domain.state_base import InvalidTransitionError
 
 # 与 db.SCHEMA_SQL 同源：`runs` 是共享 canonical 表（控制面写入、派发面只读 state）。
 _SCHEMA = RUNS_SCHEMA_SQL
@@ -101,6 +103,40 @@ class SqliteRunStore(SqliteAdapterBase):
         self._record("for_program", program_id, result=str(len(runs)))
         return tuple(runs)
 
+    def claim_ready_run(self) -> ResearchRun | None:
+        """原子认领一条 READY 的 run：条件更新 READY → START（→ RUNNING）（EC-09）。"""
+        self._ensure_open()
+        ready = ResearchRunState.State.READY
+        with self._conn:
+            rows = self._conn.execute(
+                "SELECT run_json FROM runs WHERE json_extract(run_json, '$.state') = ?"
+                " ORDER BY created_at, run_id LIMIT 1",
+                (ready,),
+            ).fetchall()
+            if not rows:
+                self._record("claim_ready_run", "-", result="none")
+                return None
+            candidate = _decode(json.loads(rows[0][0]))
+            try:
+                claimed = candidate.transition(ResearchRunState.Transition.START)
+            except InvalidTransitionError:
+                self._record("claim_ready_run", candidate.id.value, result="invalid")
+                return None
+            cursor = self._conn.execute(
+                "UPDATE runs SET run_json = ?"
+                " WHERE run_id = ? AND json_extract(run_json, '$.state') = ?",
+                (
+                    json.dumps(_encode(claimed), ensure_ascii=False, sort_keys=True),
+                    claimed.id.value,
+                    ready,
+                ),
+            )
+            if cursor.rowcount != 1:
+                self._record("claim_ready_run", claimed.id.value, result="lost")
+                return None
+        self._record("claim_ready_run", claimed.id.value, result="claimed")
+        return claimed
+
 
 def _encode(run: ResearchRun) -> dict[str, Any]:
     return {
@@ -118,6 +154,9 @@ def _encode(run: ResearchRun) -> dict[str, Any]:
         "protocol_body": _encode_body(run.protocol_body),
         "program_id": run.program_id,
         "program_index": run.program_index,
+        # GOAL-20261215-127 EC-09：异步 READY 行的启动参数（旧行缺键 ⇒ 默认值）。
+        "accept_authored_experiments": run.accept_authored_experiments,
+        "trace_id": run.trace_id,
         "created_at": run.created_at.value.isoformat(),
         "updated_at": run.updated_at.value.isoformat(),
     }
@@ -180,6 +219,8 @@ def _decode(record: dict[str, Any]) -> ResearchRun:
         protocol_body=_decode_body(record.get("protocol_body")),
         program_id=record.get("program_id"),
         program_index=record.get("program_index"),
+        accept_authored_experiments=bool(record.get("accept_authored_experiments", False)),
+        trace_id=record.get("trace_id"),
         created_at=Timestamp(datetime.fromisoformat(record["created_at"])),
         updated_at=Timestamp(datetime.fromisoformat(record["updated_at"])),
     )

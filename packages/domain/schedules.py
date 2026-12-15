@@ -48,6 +48,8 @@ class ScheduleJob(StrEnum):
     #: GOAL-20261019-089 EC-03：**研究程序的周期推进**（与 `POST /programs/{id}/advance`
     #: 同一条装配链）。它让「第 N 轮终态后进入第 N+1 轮」不再需要人工点一次。
     PROGRAM_ADVANCE = "program_advance"
+    #: GOAL-20261215-127 EC-09：**异步 run 队列入口**的消费者（认领 READY run 并启动）。
+    RUN_QUEUE = "run_queue"
 
 
 JOB_PURPOSE: dict[ScheduleJob, str] = {
@@ -57,6 +59,7 @@ JOB_PURPOSE: dict[ScheduleJob, str] = {
     ScheduleJob.WORKER_REAPER: "把心跳过期的 worker 标记为 LOST",
     ScheduleJob.RETRY_DISPATCH: "重排到期的停车 run 自动续跑（交付下一次尝试）",
     ScheduleJob.PROGRAM_ADVANCE: "按落库事实推进研究程序（第 N 轮终态后进入第 N+1 轮）",
+    ScheduleJob.RUN_QUEUE: "认领 READY run 并启动执行（异步启动入口的消费者）",
 }
 
 
@@ -138,6 +141,14 @@ BUILTIN_SCHEDULES: tuple[ScheduleDefinition, ...] = (
         name=ScheduleJob.PROGRAM_ADVANCE.value,
         job=ScheduleJob.PROGRAM_ADVANCE,
         interval_seconds=30.0,
+        builtin=True,
+    ),
+    # GOAL-20261215-127 EC-09：异步 run 队列的消费者（与 POST /runs async=true 的
+    # READY 行同一 canonical：只能经 `RunStore.claim_ready_run` 原子认领）。
+    ScheduleDefinition(
+        name=ScheduleJob.RUN_QUEUE.value,
+        job=ScheduleJob.RUN_QUEUE,
+        interval_seconds=15.0,
         builtin=True,
     ),
 )

@@ -22,6 +22,10 @@ class RunStartDto(StrictRequestDto):
     #: GOAL-20261201-120 EC-04：显式接受「计划撰写的实验脚本」（authored）。
     #: 缺省 false ⇒ 声明了 authored 的契约会拒冻并点名这个字段。
     accept_authored_experiments: bool = False
+    #: GOAL-20261215-127 EC-09：**异步启动**。`true` ⇒ run 行置 `READY` 立即返回
+    #: run_id（preflight/冻结/执行由控制面守护线程认领后走同一条装配链）；
+    #: 缺省 `false` ⇒ 同步路径逐字不变。
+    async_: bool = Field(default=False, alias="async")
 
 
 class PausedDispatchDto(BaseModel):

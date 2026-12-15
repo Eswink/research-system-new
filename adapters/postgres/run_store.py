@@ -12,6 +12,8 @@ from adapters.postgres.db import dsn_from_env, now_iso
 from packages.domain.core import ID, Digest, Timestamp
 from packages.domain.protocol_source import ProtocolBody, ProtocolSource
 from packages.domain.run import ResearchRun
+from packages.domain.run_state import ResearchRunState
+from packages.domain.state_base import InvalidTransitionError
 
 
 class PostgresRunStore(PostgresAdapterBase):
@@ -101,6 +103,40 @@ class PostgresRunStore(PostgresAdapterBase):
         self._record("for_program", program_id, result=str(len(runs)))
         return runs
 
+    def claim_ready_run(self) -> ResearchRun | None:
+        """原子认领一条 READY 的 run（FOR UPDATE SKIP LOCKED + 条件更新；EC-09）。"""
+        self._ensure_open()
+        ready = ResearchRunState.State.READY
+        with self._conn.transaction():
+            row: Any = self._conn.execute(
+                "SELECT run_json FROM runs WHERE run_json ->> 'state' = %s"
+                " ORDER BY created_at, run_id LIMIT 1 FOR UPDATE SKIP LOCKED",
+                (ready,),
+            ).fetchone()
+            if row is None:
+                self._record("claim_ready_run", "-", result="none")
+                return None
+            candidate = _decode(_json_of(row["run_json"]))
+            try:
+                claimed = candidate.transition(ResearchRunState.Transition.START)
+            except InvalidTransitionError:
+                self._record("claim_ready_run", candidate.id.value, result="invalid")
+                return None
+            cursor: Any = self._conn.execute(
+                "UPDATE runs SET run_json = %s::jsonb"
+                " WHERE run_id = %s AND run_json ->> 'state' = %s",
+                (
+                    json.dumps(_encode(claimed), ensure_ascii=False, sort_keys=True),
+                    claimed.id.value,
+                    ready,
+                ),
+            )
+            if cursor.rowcount != 1:
+                self._record("claim_ready_run", claimed.id.value, result="lost")
+                return None
+        self._record("claim_ready_run", claimed.id.value, result="claimed")
+        return claimed
+
 
 def _json_of(value: Any) -> dict[str, Any]:
     if isinstance(value, str):
@@ -126,6 +162,9 @@ def _encode(run: ResearchRun) -> dict[str, Any]:
         "protocol_body": _encode_body(run.protocol_body),
         "program_id": run.program_id,
         "program_index": run.program_index,
+        # GOAL-20261215-127 EC-09：异步 READY 行的启动参数（旧行缺键 ⇒ 默认值）。
+        "accept_authored_experiments": run.accept_authored_experiments,
+        "trace_id": run.trace_id,
         "created_at": run.created_at.value.isoformat(),
         "updated_at": run.updated_at.value.isoformat(),
     }
@@ -188,6 +227,8 @@ def _decode(record: dict[str, Any]) -> ResearchRun:
         protocol_body=_decode_body(record.get("protocol_body")),
         program_id=record.get("program_id"),
         program_index=record.get("program_index"),
+        accept_authored_experiments=bool(record.get("accept_authored_experiments", False)),
+        trace_id=record.get("trace_id"),
         created_at=Timestamp(datetime.fromisoformat(record["created_at"])),
         updated_at=Timestamp(datetime.fromisoformat(record["updated_at"])),
     )

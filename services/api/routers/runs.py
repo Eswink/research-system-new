@@ -37,6 +37,7 @@ from services.api.run_execution_view import run_execution_dto
 from services.api.run_loop_budget import run_loop_budget_dto
 from services.api.run_pause_view import paused_dispatch_view
 from services.api.run_phase_view import run_phases_dto
+from services.api.run_queue import enqueue_async_run
 from services.api.run_rebuild_view import rebuild_readiness_dto
 
 router = APIRouter(prefix="/runs", tags=["runs"])
@@ -122,6 +123,11 @@ def start_run(project_id: str, payload: RunStartDto, request: Request) -> RunDet
     deps: ApiDeps = get_deps(request)
     run_id = ID.generate()
     draft_ref = draft_ref_of(payload.draft_id, payload.draft_revision)
+    if payload.async_:
+        # GOAL-20261215-127 EC-09：异步入口只登记 READY 行并立即返回；执行由
+        # `RunQueueDispatcher` 认领后走同一条装配链（同步路径逐字不变）。
+        enqueue_async_run(deps, project_id, run_id, payload)
+        return _run_state_dto(deps, run_id.value)
     req = ExecutionRequest(
         deps,
         payload.protocol_path,

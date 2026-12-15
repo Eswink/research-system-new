@@ -56,6 +56,8 @@ class ExecutionInputs:
     program_index: int | None = None
     #: GOAL-20261201-120 EC-04：本 run **显式接受**计划撰写的实验脚本（缺省 false）。
     accept_authored_experiments: bool = False
+    #: GOAL-20261215-127 EC-09：调用方给的 trace id（异步认领时据此重建同一条关联）。
+    trace_id: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -232,6 +234,8 @@ def execution_inputs(req: ExecutionRequest) -> ExecutionInputs:
         protocol_body,
         program_id=req.program_id,
         program_index=req.program_index,
+        accept_authored_experiments=req.accept_authored_experiments,
+        trace_id=req.trace_id,
     )
 
 

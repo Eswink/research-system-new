@@ -7154,6 +7154,11 @@
             "title": "Accept Authored Experiments",
             "type": "boolean"
           },
+          "async": {
+            "default": false,
+            "title": "Async",
+            "type": "boolean"
+          },
           "draft_id": {
             "anyOf": [
               {

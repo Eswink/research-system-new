@@ -55,6 +55,7 @@ from services.api.routers import (
     tool_registrations,
     workspace_snapshots,
 )
+from services.api.run_queue import RunQueueDispatcher
 from services.api.run_resume import rebuild_and_resume
 from services.api.scheduler import (
     OutboxRelayScheduler,
@@ -259,6 +260,28 @@ def _start_program_advance(deps: ApiDeps) -> "ProgramAdvanceScheduler | None":
         return None
 
 
+def _start_run_queue(deps: ApiDeps) -> "RunQueueDispatcher | None":
+    """GOAL-20261215-127 EC-09：异步 run 队列的消费者。
+
+    Gated on the run store and the orchestration service (dispatch reuses
+    `execution_inputs` / `run_from_execution`, the same assembly chain as the
+    synchronous POST). Without them there is nothing to claim or start.
+    """
+    if getattr(deps, "runs_store", None) is None or deps.runs is None:
+        return None
+    try:
+        dispatcher = RunQueueDispatcher(
+            deps,
+            interval_seconds=15.0,
+            telemetry=getattr(deps, "telemetry", None),
+            control=_schedule_control(deps),
+        )
+        dispatcher.start()
+        return dispatcher
+    except Exception:
+        return None
+
+
 def _stop_schedulers(*schedulers: Any) -> None:
     """Reverse-order daemon shutdown; a failing stop must not block the rest."""
     for sched in schedulers:
@@ -292,6 +315,7 @@ async def _lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     reaper_sched: WorkerReaperScheduler | None = None
     dispatch_sched: RetryDispatchScheduler | None = None
     queue_dispatcher: ExperimentQueueDispatcher | None = None
+    run_queue_dispatcher: RunQueueDispatcher | None = None
     program_advance: ProgramAdvanceScheduler | None = None
     telemetry = getattr(deps, "telemetry", None) if deps is not None else None
     if deps is not None and deps.runs is not None:
@@ -302,6 +326,8 @@ async def _lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         dispatch_sched = _start_retry_dispatch(deps)
     if deps is not None:
         queue_dispatcher = _start_experiment_queue(deps)
+        # GOAL-20261215-127 EC-09：异步 run 队列的认领消费者。
+        run_queue_dispatcher = _start_run_queue(deps)
         # GOAL-20261019-089 EC-03：程序的**周期**推进（与手动端点同一条装配链）。
         program_advance = _start_program_advance(deps)
     yield
@@ -310,6 +336,7 @@ async def _lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         retention_sched,
         outbox_sched,
         queue_dispatcher,
+        run_queue_dispatcher,
         program_advance,
         dispatch_sched,
         lease_sched,
