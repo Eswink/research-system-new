@@ -326,7 +326,7 @@ EC 表见 frontmatter。前情：GOAL-124 把账收实、GOAL-125 把前端调�
 | # | 子 PLAN | commits | 本地验证 | CI run/结论 | 修复 | 剩余差距 | 下一轮输入 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | （建档，无子 PLAN） | 见「CI 台账」 | 治理 `validate_bundle.py` 绿；记录面判据绿 | 见「CI 台账」 | — | EC-01…10 全 PENDING | cycle 1 = WP-A 旗舰写/执行会话面（EC-01） |
-| 1 | PLAN-20261215-131 | `07a0fb2b`、`88cd5ee3`、`b7f663a6`、`c54fc42f`、`3531c193`、`0661e9b0`、`3cf077db`、`37f15fe7`、`be70a02e`、`c50d6cb6`、`c5bf8b90`、`104a1cf7`、`8257826c`、`9af488b5`、`c8437f01` | 十条 EC 定向套件全绿（架构/契约/应用/API/前端 e2e + 两门结构判据）；live 取证 `GOAL-20261215-126-live-readings.json`（cost ok / paused ok）；`check_ledger_run_attribution` 0 problem；`verify_goal126` 0 FAIL | —（未推送；批次收口统一推送） | 修掉 5 处真缺陷：usage_id 全局常量致模型用量撞键丢账 / 旗舰 authored 绕过每 run acceptance / run 行执行后才落导致 HTTP pause 不可达 / 重入后缀无持久事实 / failed_phase 把 manuscript 记成 report；另把出网收成共享声明主机白名单与点击可达 e2e、install.ps1、GOAL-099 三行覆盖哈希 | W-1…W-48（W-46…48 为本轮新增：外部检索可达性 / 成本分量化 / 同步 run 入口）；U-1…U-10 | 收口 |
+| 1 | PLAN-20261215-131 | `07a0fb2b`、`88cd5ee3`、`b7f663a6`、`c54fc42f`、`3531c193`、`0661e9b0`、`3cf077db`、`37f15fe7`、`be70a02e`、`c50d6cb6`、`c5bf8b90`、`104a1cf7`、`8257826c`、`9af488b5`、`c8437f01`、`0ae21b0c` | 十条 EC 定向套件全绿（架构/契约/应用/API/前端 e2e + 两门结构判据）；live 取证 `GOAL-20261215-126-live-readings.json`（cost ok / paused ok）；`check_ledger_run_attribution` 0 problem；`verify_goal126` 0 FAIL | —（未推送；批次收口统一推送） | 修掉 5 处真缺陷：usage_id 全局常量致模型用量撞键丢账 / 旗舰 authored 绕过每 run acceptance / run 行执行后才落导致 HTTP pause 不可达 / 重入后缀无持久事实 / failed_phase 把 manuscript 记成 report；另把出网收成共享声明主机白名单与点击可达 e2e、install.ps1、GOAL-099 三行覆盖哈希 | W-1…W-48（W-46…48 为本轮新增：外部检索可达性 / 成本分量化 / 同步 run 入口）；U-1…U-10 | 收口 |
 
 ## 状态历史
 
@@ -448,3 +448,13 @@ EC 表见 frontmatter。前情：GOAL-124 把账收实、GOAL-125 把前端调�
 | `8257826c` | —（未推送；批次收口统一推送） | —（未推送） | 收口验证器与断言集 |
 | `9af488b5` | —（未推送；批次收口统一推送） | —（未推送） | 收口修复：拆分超限模块（重入/调度/事件）并重绿记录面判据 |
 | `c8437f01` | —（未推送；批次收口统一推送） | —（未推送） | 收口修复：清 m0 的 mypy/ESLint/OpenAPI 快照漂移 |
+| `0ae21b0c` | —（未推送；批次收口统一推送） | —（未推送） | 收口修复：worker 声明式回环网关放行 + install.ps1 跨平台磁盘检查 / dry-run 环境判据 |
+
+**批次推送与 CI 读数（首轮，如实登记）**：`75f1f626`（含 `07a0fb2b`…`c8437f01`）的 M0
+`actions/runs/49508248899` **5/8 success、3 job failure**：`collector-quality`（7 个 distributed
+场景全部因 worker 网关 `127.0.0.1` 被默认 egress 策略拒绝而超时）、`quality-ubuntu-latest`
+（`install.ps1` 的 `Split-Path -Qualifier` 在 Linux 上不可解析 + 两个 worker drain 用例同因）、
+`quality-windows-latest`（无 Docker daemon 时两个自托管 dry-run 行为用例判红）。Push on main
+`49508245999` 3/3 success。修复 `0ae21b0c`：worker 显式配置的回环网关按声明主机放行；
+`install.ps1` 用 `[System.IO.Path]::GetPathRoot` 做可移植磁盘检查；dry-run 行为用例在
+Docker daemon 不可达时点名 skip（结构判据仍常驻）。
