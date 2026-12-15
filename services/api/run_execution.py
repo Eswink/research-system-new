@@ -17,7 +17,7 @@ from dataclasses import dataclass, replace
 from packages.application.ports import CatalogSnapshot, PreflightContext, ProjectSettings
 from packages.application.run_orchestration.commands import StartRunCommand
 from packages.domain.core import ID, Digest
-from packages.domain.protocol_source import ProtocolBody
+from packages.domain.protocol_source import ProtocolBody, ProtocolSource
 from packages.domain.protocols import ProtocolDefinition
 from packages.domain.run import ResearchRun
 from services.api.catalog_merge import merged_catalog_snapshot, merged_project_settings
@@ -185,6 +185,23 @@ def _live_preflight(
     )
 
 
+def _resolve_protocol(
+    deps: ApiDeps, req: ExecutionRequest
+) -> tuple[ProtocolDefinition, ProtocolBody | None, ProtocolSource | None]:
+    """协议来源解析（冻结正文优先；单列守函数长度门，语义逐字不变）。"""
+    if req.protocol_body is not None:
+        # 冻结正文优先（GOAL-004 cycle 1）：重建不再依赖那份外部文件还在。
+        # 来源参数可有可无——重建只认正文（命令里的来源仅用于记账，缺省不改 run 行）。
+        source = (
+            protocol_source_of(req.protocol_path, req.draft_ref)
+            if (req.protocol_path or req.draft_ref)
+            else None
+        )
+        return parse_frozen_protocol(req.protocol_body), req.protocol_body, source
+    protocol, protocol_body = load_protocol_with_body(deps, req.protocol_path, req.draft_ref)
+    return protocol, protocol_body, protocol_source_of(req.protocol_path, req.draft_ref)
+
+
 def execution_inputs(req: ExecutionRequest) -> ExecutionInputs:
     """加载协议/目录/项目并构建命令（override 时 catalog/project 与 preflight 同源）。
 
@@ -194,19 +211,7 @@ def execution_inputs(req: ExecutionRequest) -> ExecutionInputs:
     设置行；未注册 404——不回退他项目设置，不伪装归属）。
     """
     deps = req.deps
-    if req.protocol_body is not None:
-        # 冻结正文优先（GOAL-004 cycle 1）：重建不再依赖那份外部文件还在。
-        # 来源参数可有可无——重建只认正文（命令里的来源仅用于记账，缺省不改 run 行）。
-        protocol = parse_frozen_protocol(req.protocol_body)
-        protocol_body = req.protocol_body
-        source = (
-            protocol_source_of(req.protocol_path, req.draft_ref)
-            if (req.protocol_path or req.draft_ref)
-            else None
-        )
-    else:
-        protocol, protocol_body = load_protocol_with_body(deps, req.protocol_path, req.draft_ref)
-        source = protocol_source_of(req.protocol_path, req.draft_ref)
+    protocol, protocol_body, source = _resolve_protocol(deps, req)
     catalog = merged_catalog_snapshot(deps)
     project = merged_project_settings(deps, req.project_id)
     preflight = deps.preflight_override

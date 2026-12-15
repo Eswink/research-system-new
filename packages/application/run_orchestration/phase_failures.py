@@ -82,19 +82,55 @@ def failure_step(  # noqa: PLR0913 - 失败分叉的完整事实（容忍/回边
     失败可以回边改脚本；分类组合（必须 `EXECUTION_FAILURE`）由 `classify_rejection` 判。
     """
     if tctx.contract.failure_policy_view().tolerated:
-        deps.emit(
-            EventType.TASK_FAILED,
-            {
-                "task_id": tctx.task.id.value,
-                "message": message,
-                "failure_policy": tctx.contract.failure_policy_view().on_task_failure,
-            },
-            tctx.ctx.run_id,
-            tctx.ctx.trace_id,
-            tctx.task.id.value,
-        )
+        _emit_tolerated(deps, tctx, message)
         return PhaseStep(tolerated_failure=message, verdict=verdict)
-    rejection = rejection_for(
+    rejection = _rejection_for(
+        deps,
+        tctx,
+        message,
+        gate_rejected=gate_rejected,
+        failure_category=failure_category,
+        document=document,
+        experiment_failed=experiment_failed,
+        audit_incomplete=audit_incomplete,
+        review_unavailable=review_unavailable,
+        review_rejected=review_rejected,
+    )
+    if rejection is not None:
+        return PhaseStep(rejected=rejection, verdict=verdict)
+    return PhaseStep(failure=deps.fail(tctx.ctx.run_id, message, system_failure), verdict=verdict)
+
+
+def _emit_tolerated(deps: Any, tctx: Any, message: str) -> None:
+    """被容忍失败仍要发 `task.failed`（载荷逐字同既有；单列守函数长度门）。"""
+    deps.emit(
+        EventType.TASK_FAILED,
+        {
+            "task_id": tctx.task.id.value,
+            "message": message,
+            "failure_policy": tctx.contract.failure_policy_view().on_task_failure,
+        },
+        tctx.ctx.run_id,
+        tctx.ctx.trace_id,
+        tctx.task.id.value,
+    )
+
+
+def _rejection_for(  # noqa: PLR0913 - 失败事实逐项来自调用方（与 failure_step 同一组）
+    deps: Any,
+    tctx: Any,
+    message: str,
+    *,
+    gate_rejected: bool,
+    failure_category: str | None,
+    document: str | None,
+    experiment_failed: bool,
+    audit_incomplete: bool,
+    review_unavailable: bool,
+    review_rejected: bool,
+) -> Any:
+    """`failure_step` 的回边判定（单列守函数长度门；语义逐字不变）。"""
+    return rejection_for(
         getattr(deps, "back_edges", None),
         run_id=tctx.ctx.run_id,
         phase_id=tctx.spec_context.phase_id,
@@ -108,9 +144,6 @@ def failure_step(  # noqa: PLR0913 - 失败分叉的完整事实（容忍/回边
         review_unavailable=review_unavailable,
         review_rejected=review_rejected,
     )
-    if rejection is not None:
-        return PhaseStep(rejected=rejection, verdict=verdict)
-    return PhaseStep(failure=deps.fail(tctx.ctx.run_id, message, system_failure), verdict=verdict)
 
 
 def failure_or_deferred(deps: Any, tctx: Any, execution: Any) -> PhaseStep:

@@ -64,34 +64,41 @@ def _seed_arm_experiment(
         store = FakeExperimentStore()
         deps.experiment_store = store
     store.save_run(
-        ExperimentRun(
-            id=ID(experiment_run_id),
-            plan_id=ID.generate(),
-            spec=ExperimentRunSpec(
-                input_digest=Digest.of_bytes(b"input"),
-                arm=arm,
-            ),
-            result=ExperimentRunResult(
-                execution_run_id=experiment_run_id,
-                metrics=(
-                    MetricValue(
-                        metric=Metric(name="effect_size", kind=MetricKind.NUMBER),
-                        value=Decimal(str(metric_value)),
-                    ),
+        _arm_run(experiment_run_id=experiment_run_id, arm=arm, metric_value=metric_value)
+    )
+    _seed_metrics_artifact(deps, experiment_run_id, metric_value)
+    _seed_evidence_chain(deps, run_id=run_id, experiment_run_id=experiment_run_id)
+
+
+def _arm_run(*, experiment_run_id: str, arm: str, metric_value: float) -> ExperimentRun:
+    """一条带臂名与指标的多臂实验行（读面聚合的输入事实）。"""
+    return ExperimentRun(
+        id=ID(experiment_run_id),
+        plan_id=ID.generate(),
+        spec=ExperimentRunSpec(input_digest=Digest.of_bytes(b"input"), arm=arm),
+        result=ExperimentRunResult(
+            execution_run_id=experiment_run_id,
+            metrics=(
+                MetricValue(
+                    metric=Metric(name="effect_size", kind=MetricKind.NUMBER),
+                    value=Decimal(str(metric_value)),
                 ),
             ),
-            state=ExperimentRunState.State.SUCCEEDED,
-        )
+        ),
+        state=ExperimentRunState.State.SUCCEEDED,
     )
+
+
+def _seed_metrics_artifact(deps: Any, experiment_run_id: str, metric_value: float) -> None:
+    """写下 `{id}:metrics` 制品（读面按 artifact id 取指标）。"""
     import json as _json
 
     from packages.domain.artifacts import Artifact
 
-    artifact_id = f"{experiment_run_id}:metrics"
     content = _json.dumps({"metrics": {"effect_size": metric_value}}).encode("utf-8")
     deps.artifacts.put(
         Artifact(
-            id=artifact_id,
+            id=f"{experiment_run_id}:metrics",
             digest=Digest.of_bytes(content),
             size_bytes=len(content),
             media_type="application/json",
@@ -99,6 +106,10 @@ def _seed_arm_experiment(
         ),
         content,
     )
+
+
+def _seed_evidence_chain(deps: Any, *, run_id: str, experiment_run_id: str) -> None:
+    """证据链：来源 → 证据 → claim → SUPPORTS 关系（读面据此投影）。"""
     ledger = deps.ledger
     ledger.register_source(
         SourceRecord(

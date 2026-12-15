@@ -309,38 +309,10 @@ async def _lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     if auth is not None and not auth.enabled:
         _log.warning("%s", auth_disabled_warning())
     deps: ApiDeps | None = getattr(app.state, "deps", None)
-    lease_sched: LeaseRecoveryScheduler | None = None
-    outbox_sched: OutboxRelayScheduler | None = None
-    retention_sched: RetentionScheduler | None = None
-    reaper_sched: WorkerReaperScheduler | None = None
-    dispatch_sched: RetryDispatchScheduler | None = None
-    queue_dispatcher: ExperimentQueueDispatcher | None = None
-    run_queue_dispatcher: RunQueueDispatcher | None = None
-    program_advance: ProgramAdvanceScheduler | None = None
     telemetry = getattr(deps, "telemetry", None) if deps is not None else None
-    if deps is not None and deps.runs is not None:
-        lease_sched = _start_lease_scheduler(deps)
-        outbox_sched = _start_outbox_scheduler(deps)
-        retention_sched = _start_retention_scheduler(deps)
-        reaper_sched = _start_worker_reaper(deps)
-        dispatch_sched = _start_retry_dispatch(deps)
-    if deps is not None:
-        queue_dispatcher = _start_experiment_queue(deps)
-        # GOAL-20261215-127 EC-09：异步 run 队列的认领消费者。
-        run_queue_dispatcher = _start_run_queue(deps)
-        # GOAL-20261019-089 EC-03：程序的**周期**推进（与手动端点同一条装配链）。
-        program_advance = _start_program_advance(deps)
+    sectors = _start_schedulers(deps)
     yield
-    _stop_schedulers(
-        reaper_sched,
-        retention_sched,
-        outbox_sched,
-        queue_dispatcher,
-        run_queue_dispatcher,
-        program_advance,
-        dispatch_sched,
-        lease_sched,
-    )
+    _stop_schedulers(*sectors)
     if telemetry is not None:
         shutdown = getattr(telemetry, "shutdown", None)
         if callable(shutdown):
@@ -348,6 +320,28 @@ async def _lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
                 shutdown()
             except Exception:
                 pass
+
+
+def _start_schedulers(deps: ApiDeps | None) -> tuple[Any, ...]:
+    """启动控制面守护线程（顺序固定；返回值供停机按逆序收敛）。"""
+    started: list[Any] = []
+    if deps is not None and deps.runs is not None:
+        started.extend((
+            _start_lease_scheduler(deps),
+            _start_outbox_scheduler(deps),
+            _start_retention_scheduler(deps),
+            _start_worker_reaper(deps),
+            _start_retry_dispatch(deps),
+        ))
+    if deps is not None:
+        started.extend((
+            _start_experiment_queue(deps),
+            # GOAL-20261215-127 EC-09：异步 run 队列的认领消费者。
+            _start_run_queue(deps),
+            # GOAL-20261019-089 EC-03：程序的周期推进（与手动端点同一条装配链）。
+            _start_program_advance(deps),
+        ))
+    return tuple(started)
 
 
 def create_app(deps: ApiDeps | None = None) -> FastAPI:

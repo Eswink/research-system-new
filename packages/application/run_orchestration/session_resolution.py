@@ -143,9 +143,8 @@ def _spec_context(  # noqa: PLR0913 - 装配面：context + phase/agent/role/目
         agent=agent,
         frozen_manifest_digest=context.frozen_manifest_digest,
         # GOAL-20261215-127 EC-01：会话的**有效 Tool Set** 是本相自己声明的 provider
-        # （按相收紧，W-42）；adapter 侧 `session_tool_ids(frozen, run_chain)` 因此
-        # 逐字等于按相会话工具面。协议的冻结事实仍由 manifest 的 `effective_tools`
-        # 承载，preflight 策略/凭据/健康判定不变。
+        # （按相收紧，W-42）；adapter 侧 `session_tool_ids(frozen, run_chain)` 因此逐字
+        # 等于按相会话工具面；协议冻结事实仍由 manifest 的 `effective_tools` 承载。
         frozen_tool_set=phase_tool_providers(context.plan, phase.id),
         endpoint=endpoint,
         model=model,
@@ -158,24 +157,21 @@ def _spec_context(  # noqa: PLR0913 - 装配面：context + phase/agent/role/目
         # GOAL-028 EC-01：本 phase 的会话工具绑定（唯一解释点在这里；adapter 侧消费）。
         # 越界 / 一 provider 两名字 ⇒ 点名的 ValueError。
         session_tool_bindings=session_tool_bindings(context.plan, phase.id),
-        # GOAL-20261103-105 EC-03：本相的运行链参数随 spec 走（协议相级声明）。
-        # 本层只搬运；取值决策在 `execute_run_chain_capabilities`（那里有 deps 可回落）。
+        # GOAL-20261103-105 EC-03：本相运行链参数随 spec 走（本层只搬运；取值决策在
+        # `execute_run_chain_capabilities`，那里有 deps 可回落）。
         run_chain_arguments=phase.run_chain_arguments,
         # GOAL-010 EC-02：phase **声明**的输入制品随 spec 走到结果注册处，在那里成为
-        # 「非模型自述」的来源。声明在协议里（产品面），校验在注册处（对象必须在库且
-        # 内容可重算）——本层只搬运、不解释。
+        # 「非模型自述」的来源（声明在协议里，校验在注册处：对象在库且内容可重算）。
         declared_input_artifacts=tuple(phase.inputs),
-        # GOAL-20261016-081 EC-04：本 phase 从**上游产物**读的输入（编译期已校验结构面）。
-        # 本层只搬运 `(产出方, 产物名)`；「解析成真实 task id + 定性质」在执行期。
+        # GOAL-20261016-081 EC-04：本 phase 从**上游产物**读的输入（编译期已校验结构面）；
+        # 本层只搬运 `(产出方, 产物名)`，解析成真实 task id + 定性质在执行期。
         cross_phase_inputs=tuple(phase.cross_phase_inputs),
-        # GOAL-20261014-077 EC-02：**本次 run 的领域实体**随 spec 交下去。执行的**当时**
-        # 存储里还没有这一行（控制面在编排返回后才落库）⇒ 需要它的执行体（报告汇编读
-        # run 的协议 / 状态）只能从这里取「在场的那份事实」。缺省既有的 `None` 语义不变。
+        # GOAL-20261014-077 EC-02：**本次 run 的领域实体**随 spec 交下去（执行当时存储里
+        # 还没有这一行）⇒ 需要它的执行体只能从这里取在场事实；缺省 `None` 语义不变。
         run=context.run,
-        # GOAL-20261019-089 EC-02：**本项目的研究方向**（canonical 事实，组合根在执行前
-        # 解析）。缺省 `None` ⇒ 提示词没有那一段（既有形态逐字节不变）。
+        # GOAL-20261019-089 EC-02：本项目的研究方向（组合根在执行前解析；缺省 None）。
         direction=context.direction,
-        # GOAL-120 EC-01：租约事实（写/执行工具按它判「无租约不得写入」；缺 ⇒ 装配即拒）。
+        # GOAL-120 EC-01：租约事实（写/执行工具按它判「无租约不得写入」；缺 ⇒ 拒）。
         workspace_lease=workspace_lease,
         workspace_lease_required=_lease_required(context, phase.id),
     )

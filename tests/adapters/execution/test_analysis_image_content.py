@@ -143,40 +143,37 @@ def test_the_analysis_script_produces_its_four_artifacts() -> None:
     assert 0.0 <= payload["effect_size"] <= 1.0, payload
 
 
-def test_the_analysis_script_reads_the_declared_data_artifact(tmp_path: Path) -> None:
-    """GOAL-20261215-127 EC-06：声明了 `EXPERIMENT_PARAM_DATA_PATH` ⇒ 读它（指标来自真数据）。
+_DATA_CSV = chr(10).join([
+    "group,value",
+    "control,1.0",
+    "control,1.2",
+    "treatment,5.0",
+    "treatment,5.4",
+    "placebo,3.0",
+    "placebo,3.3",
+]) + chr(10)
 
-    对照臂（无数据）由上面的 `test_the_analysis_script_produces_its_four_artifacts` 守着：
-    `n_samples == 191`。本臂换一份 tiny CSV ⇒ 指标变（样本量 6、均值是 CSV 的值）且
-    `analysis_result.json` 的 `data_path` 回声声明的路径。
-    """
-    if not _image_present():
-        pytest.skip(f"{IMAGE} 未构建")
-    data = chr(10).join([
-        "group,value",
-        "control,1.0",
-        "control,1.2",
-        "treatment,5.0",
-        "treatment,5.4",
-        "placebo,3.0",
-        "placebo,3.3",
-    ]) + chr(10)
-    (tmp_path / "data.csv").write_text(data, encoding="utf-8")
+
+def _write_data_case(tmp_path: Path) -> None:
+    """写入 tiny CSV 与分析脚本（容器只读挂载 `/run-input`）。"""
+    (tmp_path / "data.csv").write_text(_DATA_CSV, encoding="utf-8")
     (tmp_path / "analysis.py").write_text(
         (ROOT / SCRIPT).read_text(encoding="utf-8"), encoding="utf-8"
     )
-    mounts = [
-        "-v",
-        f"{str(tmp_path).replace(chr(92), '/')}:/run-input:ro",
-    ]
-    result = subprocess.run(
+
+
+def _run_data_case(tmp_path: Path) -> subprocess.CompletedProcess[str]:
+    """在分析镜像里跑一次声明数据路径的脚本（离线、`--network none`）。"""
+    host_dir = str(tmp_path).replace(chr(92), "/")
+    return subprocess.run(
         [
             "docker",
             "run",
             "--rm",
             "--network",
             "none",
-            *mounts,
+            "-v",
+            f"{host_dir}:/run-input:ro",
             "-e",
             "EXPERIMENT_PARAM_DATA_PATH=/workspace/data/data.csv",
             IMAGE,
@@ -191,6 +188,19 @@ def test_the_analysis_script_reads_the_declared_data_artifact(tmp_path: Path) ->
         timeout=300,
         check=False,
     )
+
+
+def test_the_analysis_script_reads_the_declared_data_artifact(tmp_path: Path) -> None:
+    """GOAL-20261215-127 EC-06：声明了 `EXPERIMENT_PARAM_DATA_PATH` ⇒ 读它（指标来自真数据）。
+
+    对照臂（无数据）由上面的 `test_the_analysis_script_produces_its_four_artifacts` 守着：
+    `n_samples == 191`。本臂换一份 tiny CSV ⇒ 指标变（样本量 6、均值是 CSV 的值）且
+    `analysis_result.json` 的 `data_path` 回声声明的路径。
+    """
+    if not _image_present():
+        pytest.skip(f"{IMAGE} 未构建")
+    _write_data_case(tmp_path)
+    result = _run_data_case(tmp_path)
     assert result.returncode == 0, result.stderr
     assert "---RESULT---" in result.stdout, result.stdout
     payload = json.loads(result.stdout.split("---RESULT---", 1)[1].strip())

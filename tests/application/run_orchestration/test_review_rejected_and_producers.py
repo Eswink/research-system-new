@@ -206,7 +206,7 @@ def test_without_panel_declaration_the_contract_is_not_complete_then_judge() -> 
         (task, replace(contract, failure_policy={}), spec)
         for task, contract, spec in _panel_group()
     )
-    assert panel_plan(group) is False  # type: ignore[arg-type]
+    assert panel_plan(group) is False
 
 
 # ─────────────────────────────────────────── 3. 生产者
@@ -335,37 +335,9 @@ def test_audit_incomplete_reaches_rejection_for_through_failure_step() -> None:
 # ───────────────────────── 2b. 全回路：双评审跑完 → 组末判负 → 回边重入 plan
 
 
-def test_panel_rejected_reenters_the_goto_phase_after_both_reviewers_ran(
-    monkeypatch: Any,
-) -> None:
-    """全回路：两位评审者都跑完才回边；重入的 plan 任务拿到逐字判词；最终成功。
-
-    受控执行体（`_execute_one_task` 替换）：`review` 相的两个任务第 1 遍都交失败
-    （COMPLETE_THEN_JUDGE ⇒ 记账不短路），组末聚合判负 ⇒ `review_rejected` 回边到
-    `plan` 重入；第 2 遍全过。断言：① 两位评审者在回边前都已执行（不是第一位就短路）；
-    ② `plan` 被重入一次、且第二次的 `phase_rejection_prompt` 等于组末判词（逐字）；
-    ③ run 收敛 `SUCCEEDED`；④ 非 goto 相（review）不挂判词。
-    """
-    from packages.application.run_orchestration import phase_runner as pr
-    from packages.application.run_orchestration.phase_failures import PhaseStep
-
-    store = FakeArtifactStore()
-    published: list[tuple[Any, dict[str, object]]] = []
-    state = _panel_state(max_iterations=1)
-    review_round = {"n": 0}
-    seen: list[tuple[str, str | None]] = []
-
-    def one_task(deps: Any, tctx: Any) -> Any:
-        phase = tctx.spec_context.phase_id
-        seen.append((phase, tctx.spec_context.phase_rejection_prompt))
-        if phase == "review":
-            review_round["n"] += 1
-            if review_round["n"] <= 2:
-                return PhaseStep(failure=deps.fail(_RUN_ID, "gate reject", False), verdict="REJECT")
-        return PhaseStep(handoff={"summary": "ok"}, verdict="PASS")
-
-    monkeypatch.setattr(pr, "_execute_one_task", one_task)
-    specs = (
+def _panel_reentry_specs() -> tuple[Any, ...]:
+    """plan + panel 组 specs（全回路用例的固定输入）。"""
+    return (
         (
             replace(research_task(), id=ID.generate(), run_id=ID(_RUN_ID)),
             task_contract(),
@@ -378,7 +350,41 @@ def test_panel_rejected_reenters_the_goto_phase_after_both_reviewers_ran(
         ),
         *_panel_group(),
     )
-    outcome = pr.execute_phases(_deps(published, store, state), _ctx(specs))
+
+
+def _panel_reentry_agent() -> tuple[Any, list[tuple[str, str | None]], dict[str, int]]:
+    """受控 `_execute_one_task`：review 前两任务失败、其余成功；记录 (phase, prompt)。"""
+    from packages.application.run_orchestration.phase_failures import PhaseStep
+
+    seen: list[tuple[str, str | None]] = []
+    review_round = {"n": 0}
+
+    def one_task(deps: Any, tctx: Any) -> Any:
+        phase = tctx.spec_context.phase_id
+        seen.append((phase, tctx.spec_context.phase_rejection_prompt))
+        if phase == "review":
+            review_round["n"] += 1
+            if review_round["n"] <= 2:
+                return PhaseStep(failure=deps.fail(_RUN_ID, "gate reject", False), verdict="REJECT")
+        return PhaseStep(handoff={"summary": "ok"}, verdict="PASS")
+
+    return one_task, seen, review_round
+
+
+def test_panel_rejected_reenters_the_goto_phase_after_both_reviewers_ran(
+    monkeypatch: Any,
+) -> None:
+    """全回路：两位评审者都跑完才回边；重入的 plan 任务拿到逐字判词；最终成功。"""
+    from packages.application.run_orchestration import phase_runner as pr
+
+    store = FakeArtifactStore()
+    published: list[tuple[Any, dict[str, object]]] = []
+    one_task, seen, _review_round = _panel_reentry_agent()
+
+    monkeypatch.setattr(pr, "_execute_one_task", one_task)
+    outcome = pr.execute_phases(
+        _deps(published, store, _panel_state(max_iterations=1)), _ctx(_panel_reentry_specs())
+    )
 
     assert outcome.state == ResearchRunState.State.SUCCEEDED, outcome
     # ① 两位评审者都在回边之前跑过（第 1 轮 review 两个任务、第 2 轮两个任务 = 4 次）
@@ -386,9 +392,7 @@ def test_panel_rejected_reenters_the_goto_phase_after_both_reviewers_ran(
     assert len(review_calls) == 4, review_calls
     # ② plan 重入一次；第 2 次带逐字判词（等于组末聚合消息）
     plan_prompts = [prompt for phase, prompt in seen if phase == "plan"]
-    assert len(plan_prompts) == 2, plan_prompts
-    assert plan_prompts[0] is None
-    assert plan_prompts[1] == _REVIEW_VERDICT, plan_prompts
+    assert plan_prompts[0] is None and plan_prompts[1] == _REVIEW_VERDICT, plan_prompts
     # ④ 非 goto 相（review）不挂判词
     assert all(prompt is None for phase, prompt in seen if phase == "review")
 

@@ -78,9 +78,7 @@ def runner_deps(  # noqa: PLR0913 - 装配面：Port 聚合 + 现场面（齐了
         approvals=deps.approvals,
         # GOAL-20261019-089 EC-01：运行链要解析跨相输入的真实制品 id（身份面 = 本装配的
         # workflow 引擎；不声明跨相输入的 phase 逐字节不变）。
-        capabilities=_with_project_retmax(
-            _with_workflow(deps.capabilities, deps.workflow), context
-        ),
+        capabilities=_capabilities_for(deps, context),
         experiment_task=deps.experiment_task,
         # GOAL-2026-077 EC-02 报告汇编缝 / GOAL-117 EC-03 审计缝（缺省 None ⇒ 点名拒绝）。
         report_task=deps.report_task,
@@ -104,6 +102,11 @@ def runner_deps(  # noqa: PLR0913 - 装配面：Port 聚合 + 现场面（齐了
         budget_policy=_budget_policy_of(context),
         **round_loop_fields(_loops_for(deps, context), faces.resolve_sessions(context)),
     )
+
+
+def _capabilities_for(deps: "OrchestrationDependencies", context: "RunContext") -> Any:
+    """本 run 的能力步装配面（项目级 retmax 覆写 + workflow 身份；单列守函数长度门）。"""
+    return _with_project_retmax(_with_workflow(deps.capabilities, deps.workflow), context)
 
 
 def _loops_for(deps: "OrchestrationDependencies", context: "RunContext") -> tuple[Any, ...]:

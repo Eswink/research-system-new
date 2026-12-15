@@ -121,4 +121,48 @@ def park_for_retry(
     )
 
 
-__all__ = ["park_for_retry", "pause_for_human_gate", "pause_if_requested"]
+def stop_or_edge_refusal(
+    deps: Any,
+    state: Any,
+    rejection: Any,
+    ctx: Any,
+) -> str | None:
+    """重入前的拒绝理由（GOAL-20261215-127 EC-03 + 既有回边上限）；不拒 ⇒ None。
+
+    判定顺序固定：本相 `StopConditions`（max_iterations / budget_exhausted 硬限）→
+    回边声明与次数上限；拒因逐字落进失败消息（读面可判）。从 `phase_runner` 搬出
+    （该文件贴 450 行硬上限）；判定与返回逐字不变。
+    """
+    refusal = _stop_condition_refusal(deps, state, rejection, ctx.run_id)
+    if refusal is not None:
+        return refusal
+    edge = state.declaration(rejection.phase_id, rejection.trigger)
+    if edge is None or not state.can_reenter(rejection.phase_id, rejection.trigger):
+        return str(rejection.verdict_text)
+    return None
+
+
+def _stop_condition_refusal(
+    deps: Any,
+    state: Any,
+    rejection: Any,
+    run_id: str,
+) -> str | None:
+    """本相 `StopConditions` 的拒绝理由（GOAL-20261215-127 EC-03）；无声明/未触顶 ⇒ None。"""
+    from packages.application.run_orchestration.stop_conditions_runtime import (
+        usage_at_hard_limit,
+    )
+
+    at_hard_limit = usage_at_hard_limit(
+        deps.budget, run_id=run_id, policy=getattr(deps, "budget_policy", None)
+    )
+    refusal = state.stop_condition_refusal(rejection.phase_id, at_hard_limit=at_hard_limit)
+    return str(refusal) if refusal is not None else None
+
+
+__all__ = [
+    "park_for_retry",
+    "pause_for_human_gate",
+    "pause_if_requested",
+    "stop_or_edge_refusal",
+]
