@@ -292,6 +292,9 @@ def _sqlite_orchestration(
         register_session_tools=sqlite_session_tools(faces, ports, allocator=allocator),
         telemetry=telemetry,
         session_workspaces=allocator,
+        # GOAL-20261215-126 EC-03：会话 LLM 的 token 费率来自同一张配置价表
+        # （SDK telemetry 算得出成本；投影再按单一来源去重）。
+        pricing=ports.pricing,
     )
     return RunOrchestrationService(
         OrchestrationDependencies(

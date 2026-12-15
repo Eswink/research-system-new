@@ -19,13 +19,31 @@ from packages.domain.budget import LedgerCostStatus, ResourceType, UsageLedgerEn
 
 @dataclass(frozen=True, slots=True)
 class UsageContext:
-    """记账上下文（避免参数爆炸）。"""
+    """记账上下文（避免参数爆炸）。
+
+    `usage_scope`（GOAL-20261215-126 EC-03）：**一次会话**的稳定作用域（adapter 的
+    `session_id`）。SDK 的 `LLM.usage_id` 出厂恒为 `"default"` ⇒ 若用它直接拼 entry_id，
+    同一 SQLite 库里**第二次会话起**每一条都会撞 `duplicate entry_id`（记账被 fail-open
+    吞掉，成本视图因此永远看不到新 run 的模型用量）。作用域进 entry_id 前缀后，每条
+    会话的条目全局唯一，重复调用（同一次会话重放）仍然幂等。
+
+    `run_id`：会话用量**直接**归到 run（`UsageLedgerEntry.run_id`），不依赖
+    「task ⊆ 本 run 任务投影」这条间接过滤。
+    """
 
     source: str
     task_id: str | None = None
     agent_id: str | None = None
     model_id: str | None = None
     now: datetime | None = None
+    run_id: str | None = None
+    usage_scope: str | None = None
+
+
+def _entry_id(context: UsageContext, usage_id: str, suffix: str) -> str:
+    """entry_id：有会话作用域时前置它（缺省逐字保持既有形态）。"""
+    scope = f"{context.usage_scope}:" if context.usage_scope else ""
+    return f"{scope}{usage_id}:{suffix}"
 
 
 def _utc_now() -> datetime:
@@ -57,13 +75,14 @@ def observed_model_names(stats: ConversationStats) -> tuple[str, ...]:
 def _tokens_entry(usage_id: str, count: int, context: UsageContext, unit: str) -> UsageLedgerEntry:
     """一类 token 的用量条目（GOAL-120 EC-05：输入/输出分开，计价按 unit 精确匹配）。"""
     return UsageLedgerEntry(
-        entry_id=f"{usage_id}:{unit}",
+        entry_id=_entry_id(context, usage_id, unit),
         resource_type=ResourceType.MODEL_TOKENS,
         quantity=count,
         unit=unit,
         cost_status=LedgerCostStatus.UNKNOWN,
         source=context.source,
         occurred_at=context.now or _utc_now(),
+        run_id=context.run_id,
         task_id=context.task_id,
         agent_id=context.agent_id,
         model_id=context.model_id,
@@ -72,13 +91,14 @@ def _tokens_entry(usage_id: str, count: int, context: UsageContext, unit: str) -
 
 def _requests_entry(usage_id: str, count: int, context: UsageContext) -> UsageLedgerEntry:
     return UsageLedgerEntry(
-        entry_id=f"{usage_id}:requests",
+        entry_id=_entry_id(context, usage_id, "requests"),
         resource_type=ResourceType.MODEL_REQUESTS,
         quantity=count,
         unit="requests",
         cost_status=LedgerCostStatus.UNKNOWN,
         source=context.source,
         occurred_at=context.now or _utc_now(),
+        run_id=context.run_id,
         task_id=context.task_id,
         agent_id=context.agent_id,
         model_id=context.model_id,
@@ -87,13 +107,14 @@ def _requests_entry(usage_id: str, count: int, context: UsageContext) -> UsageLe
 
 def _cost_entry(usage_id: str, cost_cents: int, context: UsageContext) -> UsageLedgerEntry:
     return UsageLedgerEntry(
-        entry_id=f"{usage_id}:cost",
+        entry_id=_entry_id(context, usage_id, "cost"),
         resource_type=ResourceType.MODEL_COST,
         quantity=1,
         unit="usd-cents",
         cost_status=LedgerCostStatus.KNOWN,
         source=context.source,
         occurred_at=context.now or _utc_now(),
+        run_id=context.run_id,
         task_id=context.task_id,
         agent_id=context.agent_id,
         model_id=context.model_id,

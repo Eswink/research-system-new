@@ -229,6 +229,13 @@ class SessionBuilder:
                 # 必须可见）。spec 现在携带执行目标，这个事实在 adapter 侧可见；缺目标
                 # 时保持 None——不猜、不回填别的 model。
                 model_id=entry.spec.model.id if entry.spec.model is not None else None,
+                # GOAL-20261215-126 EC-03：run 归属 + **会话作用域**。SDK 的 usage_id
+                # 出厂是 `"default"` ⇒ 不带作用域时 entry_id 是全局常量，同库第二次会话
+                # 起整批记账撞 duplicate（fail-open 吞掉 ⇒ 成本视图看不到新 run 的模型
+                # 用量）。作用域用 adapter 自己的 session_id：**每条会话唯一**、同一会话
+                # 内重放仍幂等。
+                run_id=entry.spec.run_id,
+                usage_scope=entry.session_id,
             )
             entries = publish_usage(stats, self._budget_ledger, context)
             if self._usage_reporter is not None:

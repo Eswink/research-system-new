@@ -152,6 +152,7 @@ def _gated_session_target(
 def session_llm_factory(
     credentials: CredentialResolver,
     policy: EndpointUrlPolicy,
+    pricing: Any | None = None,
 ) -> Any:
     """spec → OpenHands LLM 的**受门**工厂（EC-03 / PLAN-20260919-109）。
 
@@ -166,7 +167,9 @@ def session_llm_factory(
         from adapters.openhands.llm_factory import build_llm
 
         endpoint, model, credential = _gated_session_target(spec, credentials, policy)
-        return build_llm(endpoint, model, credential)
+        # GOAL-20261215-126 EC-03：价表随工厂进来 ⇒ SDK telemetry 用配置价目算成本
+        # （`Cost calculation failed` 警告消失）；缺表 ⇒ 不喂 rates（未定价不报 0）。
+        return build_llm(endpoint, model, credential, pricing=pricing)
 
     return build
 
@@ -180,6 +183,7 @@ def _openhands_runtime(  # noqa: PLR0913 - composition root 装配参数
     register_session_tools: Any | None = None,
     telemetry: Any | None = None,
     session_workspaces: Any | None = None,
+    pricing: Any | None = None,
 ) -> AgentRuntime:
     """真实 adapter 装配（只构造，不出网）。
 
@@ -199,7 +203,7 @@ def _openhands_runtime(  # noqa: PLR0913 - composition root 装配参数
     deps = AdapterDependencies(
         credential_resolver=credentials,
         policy_evaluator=policy_evaluator,
-        build_llm=session_llm_factory(credentials, _endpoint_url_policy(settings)),
+        build_llm=session_llm_factory(credentials, _endpoint_url_policy(settings), pricing=pricing),
         # host shell **仍然默认 deny**（AGENTS.md §9）：`build_local_workspace` 在
         # allow_host_shell=False 时直接拒绝构造，所以这里必须显式传值——默认
         # `settings.workspace_allow_host_shell is False` 即保持拒绝，只有操作者显式
@@ -274,6 +278,7 @@ def build_agent_runtime(  # noqa: PLR0913 - keyword-only composition inputs（�
     register_session_tools: Any | None = None,
     telemetry: Any | None = None,
     session_workspaces: Any | None = None,
+    pricing: Any | None = None,
 ) -> AgentRuntime:
     """按选择结果装配 AgentRuntime（两个组合根的唯一装配入口）。
 
@@ -298,6 +303,7 @@ def build_agent_runtime(  # noqa: PLR0913 - keyword-only composition inputs（�
         register_session_tools=register_session_tools,
         telemetry=telemetry,
         session_workspaces=session_workspaces,
+        pricing=pricing,
     )
 
 

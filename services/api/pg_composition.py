@@ -259,6 +259,8 @@ def _pg_runtime(
         ),
         telemetry=config.telemetry,  # GOAL-113 EC-07：会话终态只读读数落槽
         session_workspaces=allocator,
+        # GOAL-20261215-126 EC-03：与 SQLite 根同一份价表来源（`_load_pricing()`）。
+        pricing=_load_pricing(),
     )
 
 

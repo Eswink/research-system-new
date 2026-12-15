@@ -11,6 +11,8 @@ runtime model identifier transformation 只存在于本模块：
 
 from __future__ import annotations
 
+from typing import Any
+
 from openhands.sdk.llm.llm import LLM
 from openhands.sdk.llm.utils.litellm_provider import LLMProvider
 
@@ -19,6 +21,23 @@ from packages.domain.enums import LLMProtocol
 from packages.domain.models import LLMEndpoint, ModelDefinition
 
 _LEGAL_PROTOCOLS = ", ".join(sorted(member.value for member in LLMProtocol))
+
+
+def _token_cost(pricing: Any, model_id: str, unit: str) -> float | None:
+    """按**配置价表**取该模型的每 token 美元价（缺失 ⇒ `None`，不猜、不报 0）。
+
+    换算：`unit_price_minor` 是 minor（美分）/`10**unit_scale` 个 token ⇒ 每 token 美元
+    = `unit_price_minor / 10**unit_scale / 100`。价表键是 `ModelDefinition.id`
+    （与 cost 投影的 `resource_key` 同源）。
+    """
+    if pricing is None:
+        return None
+    from packages.application.cost.pricing import PriceDimension
+
+    entry = pricing.price_for(PriceDimension.MODEL, model_id, unit)
+    if entry is None:
+        return None
+    return float(entry.unit_price_minor / (10**entry.unit_scale) / 100.0)
 
 
 def resolve_runtime_model_name(model_name: str, base_url: str, *, protocol: str) -> str:
@@ -47,6 +66,7 @@ def build_llm(
     credential: SecretValue,
     *,
     max_output_tokens: int | None = None,
+    pricing: Any | None = None,
 ) -> LLM:
     """按 Research OS 配置装配 OpenHands LLM 对象。
 
@@ -59,6 +79,13 @@ def build_llm(
     - `extra_headers` 透传给 SDK：中转站要求的路由头（opencode `/inference/go` 的
       `x-opencode-session`）**不发给它就无法发起请求**（实测 400 `MissingSessionID`，
       鉴权通过也拒）。缺省空 ⇒ 与改动前逐字节相同的 `LLM` 构造。
+    - `pricing`（GOAL-20261215-126 EC-03）：从**配置价表**喂 SDK 的
+      `input_cost_per_token` / `output_cost_per_token`（不硬编码）。SDK telemetry 因此
+      能算出成本、不再 `warnings.warn("Cost calculation failed: ...")`。**单一来源**：
+      价目只有这一张表；cost 投影对同一 model 分组只计一次（有 `MODEL_COST` 时丢弃
+      token 估值，见 `projection._without_double_counted_money`）。缺表或缺该模型的价目
+      ⇒ 两个字段保持 `None`（SDK 侧未定价，读面仍是 `MONETARY_UNAVAILABLE`/`UNKNOWN`，
+      绝不报 0）。
     """
     return LLM(
         model=resolve_runtime_model_name(
@@ -70,6 +97,8 @@ def build_llm(
         num_retries=endpoint.max_retries,
         max_output_tokens=max_output_tokens,
         extra_headers=dict(endpoint.extra_headers),
+        input_cost_per_token=_token_cost(pricing, model.id, "input-tokens"),
+        output_cost_per_token=_token_cost(pricing, model.id, "output-tokens"),
     )
 
 
