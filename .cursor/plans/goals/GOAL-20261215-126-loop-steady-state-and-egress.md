@@ -326,7 +326,7 @@ EC 表见 frontmatter。前情：GOAL-124 把账收实、GOAL-125 把前端调�
 | # | 子 PLAN | commits | 本地验证 | CI run/结论 | 修复 | 剩余差距 | 下一轮输入 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | （建档，无子 PLAN） | 见「CI 台账」 | 治理 `validate_bundle.py` 绿；记录面判据绿 | 见「CI 台账」 | — | EC-01…10 全 PENDING | cycle 1 = WP-A 旗舰写/执行会话面（EC-01） |
-| 1 | PLAN-20261215-131 | `07a0fb2b`、`88cd5ee3`、`b7f663a6`、`c54fc42f`、`3531c193`、`0661e9b0`、`3cf077db`、`37f15fe7`、`be70a02e`、`c50d6cb6`、`c5bf8b90`、`104a1cf7`、`8257826c` | 十条 EC 定向套件全绿（架构/契约/应用/API/前端 e2e + 两门结构判据）；live 取证 `GOAL-20261215-126-live-readings.json`（cost ok / paused ok）；`check_ledger_run_attribution` 0 problem；`verify_goal126` 0 FAIL | —（未推送；批次收口统一推送） | 修掉 5 处真缺陷：usage_id 全局常量致模型用量撞键丢账 / 旗舰 authored 绕过每 run acceptance / run 行执行后才落导致 HTTP pause 不可达 / 重入后缀无持久事实 / failed_phase 把 manuscript 记成 report；另把出网收成共享声明主机白名单与点击可达 e2e、install.ps1、GOAL-099 三行覆盖哈希 | W-1…W-48（W-46…48 为本轮新增：外部检索可达性 / 成本分量化 / 同步 run 入口）；U-1…U-10 | 收口 |
+| 1 | PLAN-20261215-131 | `07a0fb2b`、`88cd5ee3`、`b7f663a6`、`c54fc42f`、`3531c193`、`0661e9b0`、`3cf077db`、`37f15fe7`、`be70a02e`、`c50d6cb6`、`c5bf8b90`、`104a1cf7`、`8257826c`、`9af488b5` | 十条 EC 定向套件全绿（架构/契约/应用/API/前端 e2e + 两门结构判据）；live 取证 `GOAL-20261215-126-live-readings.json`（cost ok / paused ok）；`check_ledger_run_attribution` 0 problem；`verify_goal126` 0 FAIL | —（未推送；批次收口统一推送） | 修掉 5 处真缺陷：usage_id 全局常量致模型用量撞键丢账 / 旗舰 authored 绕过每 run acceptance / run 行执行后才落导致 HTTP pause 不可达 / 重入后缀无持久事实 / failed_phase 把 manuscript 记成 report；另把出网收成共享声明主机白名单与点击可达 e2e、install.ps1、GOAL-099 三行覆盖哈希 | W-1…W-48（W-46…48 为本轮新增：外部检索可达性 / 成本分量化 / 同步 run 入口）；U-1…U-10 | 收口 |
 
 ## 状态历史
 
@@ -433,4 +433,17 @@ EC 表见 frontmatter。前情：GOAL-124 把账收实、GOAL-125 把前端调�
 
 | 提交 | run | 结论 | 说明 |
 | --- | --- | --- | --- |
-| （建档提交） | —（未推送；留 GOAL 收口批次） | —（未推送） | GOAL-126 建档 + 子 PLAN + MAINLINE 序 94 |
+| `07a0fb2b` | —（未推送；批次收口统一推送） | —（未推送） | EC-01：旗舰协议补写/执行能力与 review 相绑定 |
+| `88cd5ee3` | —（未推送；批次收口统一推送） | —（未推送） | EC-04：artifact_read digest 边缘与 id 优先 |
+| `b7f663a6` | —（未推送；批次收口统一推送） | —（未推送） | EC-03：会话用量归 run + LLM 费率来自价表 |
+| `c54fc42f` | —（未推送；批次收口统一推送） | —（未推送） | EC-02：authored 实验持久化 acceptance 双门 |
+| `3531c193` | —（未推送；批次收口统一推送） | —（未推送） | EC-05：补偿落盘失败不留悬空 RUNNING |
+| `0661e9b0` | —（未推送；批次收口统一推送） | —（未推送） | EC-06：重入事实持久化与后缀续回 |
+| `3cf077db` | —（未推送；批次收口统一推送） | —（未推送） | EC-07：共享出网白名单 guard |
+| `37f15fe7` | —（未推送；批次收口统一推送） | —（未推送） | EC-08：点击可达八域 e2e |
+| `be70a02e` | —（未推送；批次收口统一推送） | —（未推送） | EC-09：install.ps1 与 .env.example 双 DSN |
+| `c50d6cb6` | —（未推送；批次收口统一推送） | —（未推送） | EC-05：执行期间 canonical 行可见 |
+| `c5bf8b90` | —（未推送；批次收口统一推送） | —（未推送） | EC-03/EC-05：live 读数采集器 |
+| `104a1cf7` | —（未推送；批次收口统一推送） | —（未推送） | EC-10：见证标记 started_at |
+| `8257826c` | —（未推送；批次收口统一推送） | —（未推送） | 收口验证器与断言集 |
+| `9af488b5` | —（未推送；批次收口统一推送） | —（未推送） | 收口修复：拆分超限模块（重入/调度/事件）并重绿记录面判据 |
