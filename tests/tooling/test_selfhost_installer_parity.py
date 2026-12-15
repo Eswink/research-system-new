@@ -86,14 +86,24 @@ def _no_install_side_effect(before: bool) -> None:
     assert (_ROOT / ".env.selfhost").exists() is before, "dry-run must not create the env file"
 
 
-def _docker_daemon_available() -> bool:
-    """dry-run 会照常做依赖检查；CI Windows runner 无 Docker daemon ⇒ 行为面按环境跳过。"""
+def _docker_preflight_available() -> bool:
+    """dry-run 会照常做依赖检查；CI runner 缺 daemon/compose/buildx ⇒ 行为面按环境跳过。"""
     if shutil.which("docker") is None:
         return False
-    probe = subprocess.run(  # noqa: S603 - fixed argv
-        ["docker", "info"], capture_output=True, timeout=60, check=False
-    )
-    return probe.returncode == 0
+    for command in (
+        ["docker", "info"],
+        ["docker", "compose", "version", "--short"],
+        ["docker", "buildx", "version"],
+    ):
+        try:
+            probe = subprocess.run(  # noqa: S603 - fixed argv
+                command, capture_output=True, timeout=60, check=False
+            )
+        except (OSError, subprocess.TimeoutExpired):
+            return False
+        if probe.returncode != 0:
+            return False
+    return True
 
 
 def _bash() -> str | None:
@@ -109,7 +119,8 @@ def _bash() -> str | None:
 
 @pytest.mark.skipif(_bash() is None, reason="bash unavailable")
 @pytest.mark.skipif(
-    not _docker_daemon_available(), reason="docker daemon unavailable (dry-run checks dependencies)"
+    not _docker_preflight_available(),
+    reason="docker preflight unavailable (dry-run checks daemon/compose/buildx)",
 )
 def test_the_shell_installer_dry_run_succeeds() -> None:
     before = (_ROOT / ".env.selfhost").exists()
@@ -130,7 +141,8 @@ def test_the_shell_installer_dry_run_succeeds() -> None:
 
 @pytest.mark.skipif(shutil.which("pwsh") is None, reason="pwsh unavailable")
 @pytest.mark.skipif(
-    not _docker_daemon_available(), reason="docker daemon unavailable (dry-run checks dependencies)"
+    not _docker_preflight_available(),
+    reason="docker preflight unavailable (dry-run checks daemon/compose/buildx)",
 )
 def test_the_powershell_installer_dry_run_succeeds() -> None:
     before = (_ROOT / ".env.selfhost").exists()
