@@ -17,7 +17,7 @@ from __future__ import annotations
 import json
 import re
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, cast
 
 from packages.application.run_orchestration import script_readings as readings
 from packages.application.run_orchestration.artifact_lineage import (
@@ -28,6 +28,7 @@ from packages.application.run_orchestration.audit_basis import audit_basis
 from packages.domain.artifacts import Artifact
 from packages.domain.core import Digest, Timestamp
 from packages.domain.enums import ArtifactState, FailureCategory, TrustLabel
+from packages.domain.events import EventType
 from packages.domain.evidence import (
     Claim,
     ClaimStatus,
@@ -43,6 +44,9 @@ AUDIT_MEDIA = "application/json"
 AUDIT_CLASSIFICATION = "iteration_audit"
 #: 判负事实自己的分类：`verdict_id` 键下的那条记录（GOAL-119 EC-02）。
 REJECTION_CLASSIFICATION = "phase_rejection"
+#: 重入事实的**先写**记录（GOAL-20261215-126 EC-06）：在跑后缀**之前**落盘，
+#: crash 后 `resume_rebuilt` 据此续回同一后缀（迭代号 / 判词 / goto / 改动前快照）。
+REENTRY_CLASSIFICATION = "iteration_reentry"
 #: 单个制品进入前后快照的上限（超过则**不参与** diff；审计里点名缺席而不是猜内容）。
 MAX_SNAPSHOT_BYTES = 262_144
 
@@ -79,6 +83,27 @@ class BackEdgeState:
             phase.id: tuple(phase.on_result) for phase in plan.phases if phase.on_result
         }
         return cls(declarations=declarations) if declarations else None
+
+    def seed_from_events(self, events: Any, run_id: str) -> None:
+        """从**持久事件**恢复每相进入次数（GOAL-20261215-126 EC-06）。
+
+        重启后 `BackEdgeState` 若是从 plan 重建，`entries` 归零 ⇒ `max_iterations`
+        可被重启绕过。`phase.started` 的 `iteration` 就是进入次数（1-based 连续），
+        取每个相的最大值即可；缺该字段的旧事件不参与（不猜）。
+        """
+        published = getattr(events, "published", ())
+        if callable(published):
+            published = published()
+        for envelope in published:
+            if str(getattr(envelope, "run_id", "") or "") != run_id:
+                continue
+            if getattr(envelope, "event_type", None) is not EventType.PHASE_STARTED:
+                continue
+            payload = getattr(envelope, "payload", None) or {}
+            phase_id = payload.get("phase_id")
+            iteration = payload.get("iteration")
+            if isinstance(phase_id, str) and phase_id and isinstance(iteration, int):
+                self.entries[phase_id] = max(self.entries.get(phase_id, 0), iteration)
 
     def enter(self, phase_id: str) -> int:
         """记录一次**进入**并返回 1-based 迭代序号（首次 = 1）。"""
@@ -219,11 +244,27 @@ def diff_artifacts(before: dict[str, str], after: dict[str, str]) -> list[dict[s
     return changes
 
 
+#: 审计自己的**记账制品**：不得参与 `changes` 的 diff（否则第二次重入会把第一份审计
+#: 当成「研究改动」；更糟的是重入先写记录，after 快照会把它读成一条新增）。
+_BOOKKEEPING_CLASSIFICATIONS = frozenset({
+    REENTRY_CLASSIFICATION,
+    AUDIT_CLASSIFICATION,
+    REJECTION_CLASSIFICATION,
+    "iteration_audit_snapshot",
+})
+
+
 def run_artifact_snapshot(store: Any, run_id: str) -> dict[str, str]:
-    """run 作用域制品的文本快照（`source_refs` 含 `run:<id>`；二进制/超限**跳过**）。"""
+    """run 作用域制品的文本快照（`source_refs` 含 `run:<id>`；二进制/超限**跳过**）。
+
+    审计自己的记账制品（重入记录 / 审计 / 快照 / 判负记录）**不进快照** —— 它们不是
+    研究产出，出现在 `changes` 里会让「重入改了什么」失真。
+    """
     snapshot: dict[str, str] = {}
     for meta in store.list_refs():
         if f"run:{run_id}" not in meta.source_refs:
+            continue
+        if str(getattr(meta, "classification", "")) in _BOOKKEEPING_CLASSIFICATIONS:
             continue
         if meta.size_bytes > MAX_SNAPSHOT_BYTES:
             continue
@@ -272,7 +313,7 @@ def write_phase_rejection(
     比它大 1。不读时钟：与 `iteration_audit` 同口径（run 事件流已带时间轴），
     同输入 ⇒ 同字节。
     """
-    payload = {
+    payload: dict[str, Any] = {
         "run_id": run_id,
         "phase_id": rejection.phase_id,
         "iteration": iteration,
@@ -359,6 +400,113 @@ def _register_audit_evidence(
     _register_audit_claim(ledger, run_id, artifact, rejection, iteration, evidence.id)
 
 
+def back_edge_state(plan: Any, *, events: Any = None, run_id: str = "") -> BackEdgeState | None:
+    """编译产物 → 回边状态；给了持久事件面就**恢复进入次数**（重启不归零）。"""
+    state = BackEdgeState.from_plan(plan)
+    if state is not None and events is not None:
+        state.seed_from_events(events, run_id)
+    return state
+
+
+def reentry_record_id(run_id: str, rejection: PhaseRejection, iteration: int) -> str:
+    """重入事实的制品 id（与审计 id 同一坐标，分类不同）。"""
+    return f"{run_id}:{REENTRY_CLASSIFICATION}:{rejection.phase_id}:{iteration}"
+
+
+def write_reentry_record(  # noqa: PLR0913 - 重入事实的字段清单（run/判负/迭代/goto/快照）
+    store: Any,
+    *,
+    run_id: str,
+    rejection: PhaseRejection,
+    iteration: int,
+    goto: str,
+    before: dict[str, str],
+) -> Artifact:
+    """**跑后缀之前**落重入事实（被拒相 / 迭代号 / verdict_id / goto / 改动前快照）。
+
+    没有这一条，进程在重入后缀里崩溃后 `resume_rebuilt` 只能看到「初始幂等键」的任务，
+    整个 `@iteration` 后缀会被当成从未存在（GOAL-125 `W-14`）。
+    """
+    payload: dict[str, Any] = {
+        "run_id": run_id,
+        "phase_id": rejection.phase_id,
+        "trigger": rejection.trigger.value,
+        "verdict_id": rejection.verdict_id,
+        "verdict_text": rejection.verdict_text,
+        "task_id": rejection.task_id,
+        "document": rejection.document,
+        "iteration": iteration,
+        "goto": goto,
+        "before": dict(before),
+    }
+    return _write_json(
+        store,
+        run_id=run_id,
+        artifact_id=reentry_record_id(run_id, rejection, iteration),
+        payload=payload,
+        source_refs=(f"task:{rejection.task_id}", f"phase:{rejection.phase_id}"),
+        classification=REENTRY_CLASSIFICATION,
+    )
+
+
+def pending_reentry(store: Any, run_id: str) -> dict[str, Any] | None:
+    """本 run **尚未收口**的重入事实（有记录、无 `iteration_audit`）；缺 ⇒ `None`。
+
+    多条候选（历次重入都留了记录）时取**迭代号最大**的那条 —— 一次只能有一个 pending
+    后缀在跑；已完成的重入有审计制品，因此不在此列。
+    """
+    pending: list[dict[str, Any]] = []
+    for meta in store.list_refs():
+        if str(getattr(meta, "classification", "")) != REENTRY_CLASSIFICATION:
+            continue
+        if f"run:{run_id}" not in getattr(meta, "source_refs", ()):
+            continue
+        try:
+            payload = json.loads(store.get(meta.id).decode("utf-8"))
+        except Exception:  # noqa: BLE001 - 读不出就不当作可续事实（不猜）
+            continue
+        phase_id = payload.get("phase_id")
+        iteration = payload.get("iteration")
+        if not isinstance(phase_id, str) or not isinstance(iteration, int):
+            continue
+        audit_id = f"{run_id}:{AUDIT_NAME}:{phase_id}:{iteration}"
+        if store.meta(audit_id) is None:
+            pending.append(payload)
+    return max(pending, key=lambda item: int(item["iteration"])) if pending else None
+
+
+def rejection_from_record(record: dict[str, Any]) -> PhaseRejection:
+    """重入记录 → `PhaseRejection`（字段同源；trigger 走闭集解析）。"""
+    return PhaseRejection(
+        phase_id=str(record["phase_id"]),
+        trigger=BackEdgeWhen(str(record["trigger"])),
+        verdict_id=str(record["verdict_id"]),
+        verdict_text=str(record["verdict_text"]),
+        task_id=str(record["task_id"]),
+        document=None if record.get("document") is None else str(record["document"]),
+    )
+
+
+def finish_pending_reentry(deps: Any, ctx: Any) -> None:
+    """续跑收口：把 pending 重入的 `iteration_audit` 写**一次**（已有 ⇒ 不重写）。"""
+    record = getattr(deps, "pending_reentry", None)
+    if not record:
+        return
+    rejection = rejection_from_record(record)
+    audit_id = f"{ctx.run_id}:{AUDIT_NAME}:{rejection.phase_id}:{int(record['iteration'])}"
+    if deps.artifacts.meta(audit_id) is not None:
+        return
+    write_iteration_audit(
+        deps.artifacts,
+        run_id=ctx.run_id,
+        rejection=rejection,
+        iteration=int(record["iteration"]),
+        goto=str(record["goto"]),
+        before=dict(record.get("before") or {}),
+        ledger=deps.ledger,
+    )
+
+
 def write_iteration_audit(  # noqa: PLR0913 - 审计字段即契约
     store: Any,
     *,
@@ -369,7 +517,15 @@ def write_iteration_audit(  # noqa: PLR0913 - 审计字段即契约
     before: dict[str, str],
     ledger: Any = None,
 ) -> Artifact:
-    """重入执行完之后落 `iteration_audit`（+ 改动前快照），返回审计制品。"""
+    """重入执行完之后落 `iteration_audit`（+ 改动前快照），返回审计制品。
+
+    **幂等**：同一 `(run, phase, iteration)` 的审计已存在 ⇒ 原样返回、**不重写**
+    （GOAL-20261215-126 EC-06：resume 收口不得产生第二份审计）。
+    """
+    audit_id = f"{run_id}:{AUDIT_NAME}:{rejection.phase_id}:{iteration}"
+    existing = store.meta(audit_id)
+    if existing is not None:
+        return cast(Artifact, existing)
     after = run_artifact_snapshot(store, run_id)
     changes = diff_artifacts(before, after)
     prefix = f"{run_id}:{AUDIT_NAME}:{rejection.phase_id}:{iteration}"
@@ -438,13 +594,20 @@ def _write_before_snapshot(  # noqa: PLR0913 - 快照写入的参数清单
 
 __all__ = [
     "AUDIT_NAME",
+    "REENTRY_CLASSIFICATION",
     "REJECTION_CLASSIFICATION",
     "BackEdgeState",
     "PhaseRejection",
+    "back_edge_state",
     "classify_rejection",
     "diff_artifacts",
+    "finish_pending_reentry",
+    "pending_reentry",
+    "reentry_record_id",
     "rejection_for",
+    "rejection_from_record",
     "run_artifact_snapshot",
     "write_iteration_audit",
     "write_phase_rejection",
+    "write_reentry_record",
 ]

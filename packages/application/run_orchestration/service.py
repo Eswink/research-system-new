@@ -54,6 +54,7 @@ from packages.application.run_orchestration.phase_runner import (
     PhaseContext,
     execute_phases,
 )
+from packages.application.run_orchestration.reentry_resume import align_specs, resume_specs
 from packages.application.run_orchestration.run_compile import compile_for_run
 from packages.application.run_orchestration.run_terminals import (
     compensate_failed_resume,
@@ -73,13 +74,11 @@ from packages.application.run_orchestration.runtime_fingerprint import (
 from packages.application.run_orchestration.session_resolution import resolve_sessions
 from packages.application.run_orchestration.task_executor import SessionSpecContext
 from packages.application.run_orchestration.usage_recording import record_cancelled_usage
-from packages.domain.core import ID
 from packages.domain.events import EventType
 from packages.domain.manifest import RunManifest
 from packages.domain.protocols import ProtocolDefinition
 from packages.domain.run import ResearchRun
 from packages.domain.run_state import ResearchRunState
-from packages.domain.task_state import ResearchTaskState
 from packages.domain.tasks import ResearchTask, TaskContract
 
 SessionSpec = tuple[ResearchTask, TaskContract, SessionSpecContext]
@@ -246,21 +245,18 @@ class RunOrchestrationService:
         - 未成功的任务必须换成 **canonical task id**——`resolve_sessions` 每次解析都
           生成新 id，而引擎按 idempotency key 去重，拿新 id 去 acquire 只会得到
           "这个任务不存在"（替身/持久化 adapter 同判据）。
+
+        GOAL-20261215-126 EC-06：进程在**重入后缀**里崩溃时，剩余工作不是「初始规格」——
+        那一版任务带着 `key@iteration` 幂等键。有 pending 重入记录 ⇒ 只续/对齐**同一后缀**
+        （同键、同迭代号），已完成不重跑、未完成重跑一次。
         """
         identities = {
             item.idempotency_key: item
             for item in self._deps.workflow.task_identities(context.run.id.value)
         }
-        remaining: list[SessionSpec] = []
-        for task, contract, spec_context in self._resolve_sessions(context):
-            identity = identities.get(task.idempotency_key or "")
-            if identity is None:
-                remaining.append((task, contract, spec_context))
-                continue
-            if identity.status == ResearchTaskState.State.SUCCEEDED:
-                continue
-            remaining.append((replace(task, id=ID(identity.task_id)), contract, spec_context))
-        return tuple(remaining)
+        resolved = self._resolve_sessions(context)
+        resumed = resume_specs(self._deps.artifacts, context.run.id.value, resolved, identities)
+        return resumed if resumed is not None else align_specs(resolved, identities)
 
     def _execute_with_context(
         self,
@@ -312,6 +308,9 @@ class RunOrchestrationService:
                 paused=paused,
                 collector=collector,
                 pause_requested=lambda: self.pause_requested(run_id),
+                # GOAL-126 EC-06：`command is None` = 续跑入口（pause/approval/rebuild）
+                # ⇒ 从持久事件恢复回边计数、读 pending 重入记录。
+                resuming=command is None,
             ),
             PhaseContext(
                 command=command,

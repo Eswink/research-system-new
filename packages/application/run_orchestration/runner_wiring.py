@@ -17,7 +17,10 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
-from packages.application.run_orchestration.back_edges_runtime import BackEdgeState
+from packages.application.run_orchestration.back_edges_runtime import (
+    back_edge_state,
+    pending_reentry,
+)
 from packages.application.run_orchestration.human_gates import pending_human_gates
 from packages.application.run_orchestration.outcomes import RunOutcome, TaskOutcome
 from packages.application.run_orchestration.phase_runner import (
@@ -59,6 +62,7 @@ def runner_deps(  # noqa: PLR0913 - 装配面：Port 聚合 + 现场面（齐了
     paused: list[tuple["SessionSpec", ...]],
     collector: Any | None,
     pause_requested: Callable[[], bool],
+    resuming: bool = False,
 ) -> PhaseRunnerDeps:
     """本 run 的 `PhaseRunnerDeps`（关键字与拆出前的原实现**同名同值**）。"""
     return PhaseRunnerDeps(
@@ -97,7 +101,14 @@ def runner_deps(  # noqa: PLR0913 - 装配面：Port 聚合 + 现场面（齐了
         on_pause=paused.append,
         on_observation=None if collector is None else collector.observe,
         pause_requested=pause_requested,
-        back_edges=BackEdgeState.from_plan(context.plan),  # GOAL-118：无 on_result ⇒ None
+        # GOAL-118：无 on_result ⇒ None；GOAL-126 EC-06：有事件面时从持久 `phase.started`
+        # 恢复每相进入次数（重启不归零 ⇒ max_iterations 不被绕过）。
+        # 只在**续跑**时读持久面（fresh run 不必扫整个 outbox；语义保持「重建即计数」）。
+        back_edges=back_edge_state(
+            context.plan, events=deps.events if resuming else None, run_id=run_id
+        ),
+        # GOAL-126 EC-06：crash 在重入后缀里 ⇒ 续回同一后缀、结束时补写恰一份审计。
+        pending_reentry=pending_reentry(deps.artifacts, run_id) if resuming else None,
         **round_loop_fields(deps.round_loops, faces.resolve_sessions(context)),
     )
 

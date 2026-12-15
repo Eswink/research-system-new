@@ -26,8 +26,10 @@ from packages.application.run_orchestration import phase_progress
 from packages.application.run_orchestration.audit_task import register_and_gate_assembly
 from packages.application.run_orchestration.back_edges_runtime import (
     PhaseRejection,
+    finish_pending_reentry,
     run_artifact_snapshot,
     write_iteration_audit,
+    write_reentry_record,
 )
 from packages.application.run_orchestration.outcomes import (
     RunOutcome,
@@ -123,6 +125,9 @@ def _execute_one_pass(
     outcomes: list[TaskOutcome] = []
     handoffs: dict[str, object] = {}
     failure = _run_groups(deps, ctx, list(_phase_groups(specs)), outcomes, handoffs)
+    # GOAL-20261215-126 EC-06：resume 续回的重入在**本遍结束时**收口审计（恰一次；
+    # 已有审计的路径在这里是 no-op）。
+    finish_pending_reentry(deps, ctx)
     if failure is not None:
         return failure
     tolerating = tuple(outcome for outcome in outcomes if outcome.failure_policy is not None)
@@ -201,10 +206,20 @@ def _reenter(  # noqa: PLR0913 - 回边重入的完整现场
         )
     before = run_artifact_snapshot(deps.artifacts, ctx.run_id)
     iteration = state.begin_reentry(rejection, ctx.run_id)
-    suffix = [
-        _with_rejection(_fresh_group(group, iteration), edge.goto, rejection.verdict_text)
-        for group in groups[goto_index:]
-    ]
+    # GOAL-20261215-126 EC-06：**先落重入事实再跑后缀**。crash 在下面这行之后 ⇒
+    # `pending_reentry` 读得到（迭代号 / 判词 / goto / 改动前快照），`resume_rebuilt`
+    # 因此能续回同一 `@iteration` 后缀，而不是把整段当成从未存在。
+    write_reentry_record(
+        deps.artifacts,
+        run_id=ctx.run_id,
+        rejection=rejection,
+        iteration=iteration,
+        goto=edge.goto,
+        before=before,
+    )
+    suffix = list(
+        _phase_groups(reentry_suffix(groups, edge.goto, iteration, rejection.verdict_text))
+    )
     failure = _run_groups(deps, ctx, suffix, outcomes, handoffs)
     write_iteration_audit(
         deps.artifacts,
@@ -260,6 +275,33 @@ def _group_index(groups: list[tuple[SessionSpec, ...]], phase_id: str) -> int | 
         if group[0][2].phase_id == phase_id:
             return index
     return None
+
+
+def group_specs(specs: tuple[SessionSpec, ...]) -> tuple[tuple[SessionSpec, ...], ...]:
+    """按相分组（`_remaining_specs` 也要用同一分组口径；公开包装，语义不变）。"""
+    return tuple(_phase_groups(specs))
+
+
+def reentry_suffix(
+    groups: list[tuple[SessionSpec, ...]] | tuple[tuple[SessionSpec, ...], ...],
+    goto: str,
+    iteration: int,
+    verdict_text: str,
+) -> tuple[SessionSpec, ...]:
+    """重入后缀：goto 相及其下游的**新任务**（新 id / `key@iteration` 幂等键）。
+
+    正常重入与 `resume_rebuilt` 续回共用这一处 —— 两处各写一份会让「同一后缀」在
+    重启后换一套幂等键（GOAL-20261215-126 EC-06）。
+    """
+    materialized = list(groups)
+    goto_index = _group_index(materialized, goto)
+    if goto_index is None:
+        return ()
+    return tuple(
+        task_spec
+        for group in materialized[goto_index:]
+        for task_spec in _with_rejection(_fresh_group(group, iteration), goto, verdict_text)
+    )
 
 
 def _phase_groups(

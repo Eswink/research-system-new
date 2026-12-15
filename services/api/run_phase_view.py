@@ -93,31 +93,48 @@ def _event_times(
 
     `outcome` / `artifact_ids` 取自 `phase.completed` 的 payload —— 它们是**相级事件的
     自有事实**，比从任务行反推更直接（见 `_derive` 的说明：有相根本没有任务行）。
+
+    GOAL-20261215-126 EC-06（`W-15`）：同一相可经回边**重入**（`iteration` 递增）。
+    读面必须看**最新一次进入**：若只按事件到达顺序覆盖，`manuscript` 的第一次
+    `phase.completed` 会把第二次（重入）的 `phase.started` 掩盖掉，终态判负时
+    `failed_phase` 就会落到下游的 `report`。这里按 `iteration` 分组、取最大者。
     """
     from packages.domain.events import EventType
 
-    times: dict[str, tuple[str | None, str | None, str | None, list[str]]] = {}
+    records: dict[str, dict[int, dict[str, Any]]] = {}
     if projection is None:
-        return times
+        return {}
     for envelope in projection.events(run_id):
         if envelope.event_type not in (EventType.PHASE_STARTED, EventType.PHASE_COMPLETED):
             continue
         phase_id = envelope.payload.get("phase_id")
         if not isinstance(phase_id, str) or not phase_id:
             continue
-        started, completed, outcome, artifacts = times.get(phase_id, (None, None, None, []))
+        raw_iteration = envelope.payload.get("iteration")
+        iteration = raw_iteration if isinstance(raw_iteration, int) else 1
+        entry = records.setdefault(phase_id, {}).setdefault(
+            iteration, {"started": None, "completed": None, "outcome": None, "artifacts": []}
+        )
         stamp = envelope.occurred_at.value.isoformat()
         if envelope.event_type is EventType.PHASE_STARTED:
-            started = stamp
+            entry["started"] = stamp
         else:
-            completed = stamp
+            entry["completed"] = stamp
             raw_outcome = envelope.payload.get("outcome")
-            outcome = raw_outcome if isinstance(raw_outcome, str) else None
+            entry["outcome"] = raw_outcome if isinstance(raw_outcome, str) else None
             raw_artifacts = envelope.payload.get("artifact_ids")
             if isinstance(raw_artifacts, (list, tuple)):
-                artifacts = [str(item) for item in raw_artifacts]
-        times[phase_id] = (started, completed, outcome, artifacts)
-    return times
+                entry["artifacts"] = [str(item) for item in raw_artifacts]
+    latest: dict[str, tuple[str | None, str | None, str | None, list[str]]] = {}
+    for phase_id, by_iteration in records.items():
+        entry = by_iteration[max(by_iteration)]
+        latest[phase_id] = (
+            entry["started"],
+            entry["completed"],
+            entry["outcome"],
+            list(entry["artifacts"]),
+        )
+    return latest
 
 
 def _phase_iterations(projection: Any, run_id: str) -> dict[str, list[int]]:
@@ -212,11 +229,17 @@ def run_phases_dto(run: Any, projection: Any, store: Any = None) -> list[PhasePr
         started, completed, outcome, from_events = times.get(phase_id, (None, None, None, []))
         # 制品：事件自报的 ∪ 任务行能归属的（并集，**不互相顶替** —— 两条来源各自可能缺）。
         produced.update(from_events)
+        state = _state_from(statuses, outcome, started, completed)
+        # GOAL-20261215-126 EC-06（`W-15`）：终态失败的 run 里，**已开始但从未完成**的相
+        # 就是被中断的那一相。重入后缀在 `manuscript` 判负时，`manuscript` 与第一次的
+        # `report` 都停在这种形态；按协议顺序取第一个 ⇒ `failed_phase == manuscript`。
+        if state == "RUNNING" and str(getattr(run, "state", "")) in {"FAILED", "CANCELLED"}:
+            state = str(getattr(run, "state"))
         phases.append(
             PhaseProgressDto(
                 phase_id=phase_id,
                 strategy=strategy,
-                state=_state_from(statuses, outcome, started, completed),
+                state=state,
                 artifact_ids=sorted(produced),
                 started_at=started,
                 completed_at=completed,
