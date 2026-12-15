@@ -168,3 +168,74 @@ def test_an_overrunning_command_is_killed(tmp_path: Path, backend: Any) -> None:
         )
     )
     assert payload["status"] == "TIMED_OUT", payload
+
+
+def _interrupt_harness(tmp_path: Path, backend: Any, state: dict[str, str]) -> Any:
+    """带 run state reader 的会话工具夹具（pause 探针读 `state["v"]`）。"""
+    from adapters.openhands.session_tool_invocation import (
+        make_tool_invoker,
+        register_conversation_run,
+    )
+
+    store = FakeArtifactStore()
+    root = tmp_path / "ws"
+    allocator = SessionWorkspaceAllocator(FileWorkspaceBackend(root), root=root)
+    entry = allocator.acquire("agent-exec")
+    allocator.bind_runtime_session(session_id="sess-docker", lease=entry.lease, root=entry.root)
+    provider = CodeExecProvider(
+        allocator,
+        store,
+        backend_factory=lambda: backend,
+        run_state_reader=lambda run_id: state["v"],
+    )
+    invoker = make_tool_invoker(
+        SessionToolSpec(provider_id="code_exec", tool_id="code_execute", capability="code.execute"),
+        providers={"code_exec": provider},
+        provider_specs={"code_exec": _SPEC},
+        artifacts=store,
+        policy=_Policy(),
+        actor="agent:executor",
+    )
+    conversation = SimpleNamespace(
+        id="sess-docker", workspace=SimpleNamespace(working_dir=entry.root)
+    )
+    register_conversation_run(str(conversation.id), "run-interrupt-e2e")
+    return invoker, conversation, allocator
+
+
+def test_a_paused_run_kills_the_inflight_container_within_a_poll_period(
+    tmp_path: Path, backend: Any
+) -> None:
+    """GOAL-20261215-127 EC-10：pause 打断 60s 容器在一个轮询周期内结束且无孤儿容器。"""
+    import threading
+    import time
+
+    from packages.domain.run_state import ResearchRunState
+
+    state = {"v": ResearchRunState.State.RUNNING}
+    invoker, conversation, allocator = _interrupt_harness(tmp_path, backend, state)
+
+    def pause() -> None:
+        time.sleep(1.0)
+        state["v"] = ResearchRunState.State.PAUSED
+
+    thread = threading.Thread(target=pause)
+    thread.start()
+    started = time.monotonic()
+    try:
+        payload = _summary(
+            invoker(
+                {"argv": ["python", "-c", "import time; time.sleep(60)"], "timeout_seconds": 600},
+                conversation,
+            )
+        )
+    finally:
+        thread.join()
+    elapsed = time.monotonic() - started
+    assert payload["status"] == "CANCELLED", payload
+    assert payload["interrupted"] is True
+    assert payload["interrupt_reason"] == ResearchRunState.State.PAUSED
+    assert elapsed < 10.0, f"暂停必须一个轮询周期内结束，实测 {elapsed:.1f}s"
+    assert allocator.for_session("sess-docker") is None, "打断 ⇒ 租约撤销"
+    remaining = docker.from_env().containers.list(filters={"name": "research-os-exec"})
+    assert remaining == [], f"residual containers: {[item.name for item in remaining]}"

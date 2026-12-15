@@ -179,6 +179,40 @@ class TestFailureMapping:
         assert run.status is ExecutionStatus.SUCCEEDED
         assert client.api.killed == []
 
+    def test_a_cancelled_probe_kills_within_one_poll_and_leaves_no_orphan(
+        self, tmp_path: Path
+    ) -> None:
+        """GOAL-20261215-127 EC-10：探针为真 ⇒ 一个轮询周期内 kill + 返回 CANCELLED + 无孤儿。
+
+        给 60 秒超时（不是等超时）：`_wait` 在第一次 inspect 之后立即调探针，容器被 kill
+        并 remove（`removed == ["cid-1"]`）。
+        """
+        client = StubClient()
+        client.api.running_sequence = [True]
+        probe_calls = 0
+
+        def cancelled() -> bool:
+            nonlocal probe_calls
+            probe_calls += 1
+            return True
+
+        run = _backend(client).execute(
+            _spec(workspace_path=str(tmp_path)), timeout_seconds=60, cancelled=cancelled
+        )
+        assert run.status is ExecutionStatus.CANCELLED
+        assert probe_calls == 1, "第一次轮询的探针为真即停（不继续轮询）"
+        assert client.api.killed == ["cid-1"]
+        assert client.api.removed == ["cid-1"], "kill 后容器必须移除（无孤儿）"
+
+    def test_without_a_probe_the_timeout_path_is_unchanged(self, tmp_path: Path) -> None:
+        """反证：不传探针 ⇒ 旧行为逐字不变（等超时 TIMED_OUT，探针不参与）。"""
+        client = StubClient()
+        client.api.running_sequence = [True]
+        run = _backend(client).execute(_spec(workspace_path=str(tmp_path)), timeout_seconds=1)
+        assert run.status is ExecutionStatus.TIMED_OUT
+        assert client.api.killed == ["cid-1"]
+        assert client.api.removed == ["cid-1"]
+
     def test_missing_image_is_permanent_configuration(self, tmp_path: Path) -> None:
         client = StubClient()
         client.api.image_error = ImageNotFound("missing")

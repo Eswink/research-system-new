@@ -226,6 +226,7 @@ def session_tool_face(  # noqa: PLR0913 - 装配面：Port 依赖就这么几件
     memory_store: Any = None,
     extra_providers: Mapping[str, Any] | None = None,
     session_workspaces: Any = None,
+    run_state_reader: Any = None,
 ) -> Any:
     """位置参数形式的出厂注册面（组合根侧读起来最短；语义见 `canonical_read_register`）。"""
     return canonical_read_register(
@@ -240,6 +241,7 @@ def session_tool_face(  # noqa: PLR0913 - 装配面：Port 依赖就这么几件
         memory_store=memory_store,
         extra_providers=extra_providers,
         session_workspaces=session_workspaces,
+        run_state_reader=run_state_reader,
     )
 
 
@@ -268,6 +270,8 @@ def sqlite_session_tools(faces: Any, ports: Any, *, allocator: Any = None) -> An
         memory_store=ports.memory_store,
         extra_providers=getattr(ports, "tool_providers", None),
         session_workspaces=allocator,
+        # GOAL-20261215-127 EC-10：在途 `code.execute` 打断探针读 canonical run 状态。
+        run_state_reader=getattr(getattr(ports, "workflow", None), "run_state", None),
     )
 
 
@@ -313,6 +317,7 @@ def _provider_instances(  # noqa: PLR0913 - 与注册面同一组 Port（收成�
     memory_store: Any | None,
     extra_providers: Mapping[str, Any] | None,
     session_workspaces: Any | None = None,
+    run_state_reader: Any = None,
 ) -> dict[str, Any]:
     """provider 实例表：canonical 读面 + 组合根手里已有的实例 + 写面（同一次构造）。"""
     canonical_reader = _canonical_reader(
@@ -337,7 +342,9 @@ def _provider_instances(  # noqa: PLR0913 - 与注册面同一组 Port（收成�
         )
 
         instances["authoring_write"] = authoring_write_provider(session_workspaces, artifacts)
-        instances["code_exec"] = code_exec_provider(session_workspaces, artifacts)
+        instances["code_exec"] = code_exec_provider(
+            session_workspaces, artifacts, run_state_reader=run_state_reader
+        )
         instances["workspace_code_read"] = workspace_code_read_provider(
             session_workspaces, artifacts
         )
@@ -358,6 +365,7 @@ def canonical_read_register(  # noqa: PLR0913 - 装配面：Port 依赖就这么
     bindings: Sequence[tuple[str, str, str]] = DEFAULT_SESSION_TOOL_BINDINGS,
     extra_providers: Mapping[str, Any] | None = None,
     session_workspaces: Any = None,
+    run_state_reader: Any = None,
 ) -> Any:
     """**出厂形态**的注册回调：用 canonical 读面当 provider 实例（两个组合根共用）。
 
@@ -367,9 +375,8 @@ def canonical_read_register(  # noqa: PLR0913 - 装配面：Port 依赖就这么
     评审者一旦用到 `literature.read` 就撞 `ToolDefinition 'literature.read' is not
     registered`（真实 run 实测）。传进来的实例与运行链共用**同一批**（同一次构造）。
 
-    `session_workspaces`（GOAL-120 EC-01/02）：租约分配面；在场 ⇒ 写面与执行面 provider
-    （`authoring_write` / `code_exec`）由它构造并进实例表（与
-    `production_session_provider_ids` 同源）。
+    `session_workspaces`（GOAL-120 EC-01/02）：租约分配面；在场 ⇒ 写面与执行面
+    provider 由它构造并进实例表；`run_state_reader`（GOAL-127 EC-10）传在途打断探针。
 
     实例在这儿造（而不是各组合根各造一份）的理由见 `_canonical_reader` 的说明；
     provider 的**声明**取自出厂目录（`tool_providers.yaml`）：目录里没有的 id **不进表**
@@ -385,6 +392,7 @@ def canonical_read_register(  # noqa: PLR0913 - 装配面：Port 依赖就这么
         memory_store=memory_store,
         extra_providers=extra_providers,
         session_workspaces=session_workspaces,
+        run_state_reader=run_state_reader,
     )
     return session_tool_register(
         providers=instance_for,

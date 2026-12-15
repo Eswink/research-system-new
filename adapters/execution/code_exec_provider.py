@@ -26,6 +26,7 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable
 
@@ -39,6 +40,7 @@ from packages.application.tool_plane.results import artifact_source_refs
 from packages.domain.artifacts import Artifact, verify_artifact_content
 from packages.domain.core import Digest
 from packages.domain.enums import ArtifactState, EndpointHealth, FailureCategory, ProviderType
+from packages.domain.run_state import ResearchRunState
 from packages.domain.tools import (
     ToolCallRecord,
     ToolHealthReport,
@@ -46,7 +48,7 @@ from packages.domain.tools import (
     ToolResultRecord,
     ToolSpec,
 )
-from packages.domain.workspace import ExecutionRun, ExecutionSpec
+from packages.domain.workspace import ExecutionRun, ExecutionSpec, ExecutionStatus
 
 _TOOL_CAPABILITIES: dict[str, str] = {"code_execute": "code.execute"}
 
@@ -73,6 +75,7 @@ class CodeExecProvider:
         backend_factory: Callable[[], Any],
         max_seconds: int = DEFAULT_MAX_SECONDS,
         max_output_bytes: int = MAX_OUTPUT_BYTES,
+        run_state_reader: Callable[[str], str | None] | None = None,
     ) -> None:
         self._allocator = allocator
         self._artifacts = artifacts
@@ -80,6 +83,9 @@ class CodeExecProvider:
         self._backend: Any | None = None
         self._max_seconds = max_seconds
         self._max_output_bytes = max_output_bytes
+        # GOAL-20261215-127 EC-10：canonical run 状态读取面（`WorkflowEngine.run_state`）。
+        # 缺席 ⇒ 不传 `cancelled` 探针（旧行为逐字不变）。
+        self._run_state_reader = run_state_reader
 
     def execute(
         self,
@@ -105,9 +111,52 @@ class CodeExecProvider:
             workspace_path=session.root,
             workdir=_workdir(args),
         )
-        run = self._execution_backend().execute(spec, timeout_seconds=timeout)
-        summary = _summary(run, self._artifacts, call, session.root, self._max_output_bytes)
+        probe, probe_state = self._cancellation_probe(context)
+        run = self._execution_backend().execute(spec, timeout_seconds=timeout, cancelled=probe)
+        interrupted_by = None
+        if probe is not None and run.status is ExecutionStatus.CANCELLED:
+            # 打断 ⇒ 记下原因并撤销本会话租约（后续读写/执行按无活动租约点名拒）。
+            interrupted_by = probe_state()
+            self._revoke_lease(session.lease)
+        face = _SummaryFace(self._artifacts, call, session.root, self._max_output_bytes)
+        summary = _summary(run, face, interrupted_by=interrupted_by)
         return spill_tool_result(self._artifacts, call, summary, threshold_bytes=1)
+
+    def _cancellation_probe(
+        self, context: ToolExecutionContext | None
+    ) -> tuple[Callable[[], bool] | None, Callable[[], str | None]]:
+        """协作式打断探针（读 canonical run state 的 PAUSED / CANCELLED）。
+
+        只有 `run_state_reader` 与 `context.run_id` **都在场**时才给探针；缺任一 ⇒
+        `(None, ...)`（旧行为逐字不变：backend 收到 `cancelled=None`）。
+        """
+        reader = self._run_state_reader
+        run_id = context.run_id if context is not None else None
+
+        def _none() -> str | None:
+            return None
+
+        if reader is None or not run_id:
+            return None, _none
+
+        def _state() -> str | None:
+            try:
+                return reader(run_id)
+            except Exception:  # noqa: BLE001 - 读状态失败不阻断执行（探针保守为「未打断」）
+                return None
+
+        def _cancelled() -> bool:
+            return _state() in (
+                ResearchRunState.State.PAUSED,
+                ResearchRunState.State.CANCELLED,
+            )
+
+        return _cancelled, _state
+
+    def _revoke_lease(self, lease: Any) -> None:
+        revoke = getattr(self._allocator, "revoke", None)
+        if callable(revoke):
+            revoke(lease)
 
     def _session(self, context: ToolExecutionContext | None) -> Any:
         session = None
@@ -190,18 +239,30 @@ def _workdir(args: dict[str, object]) -> str:
     return value
 
 
+@dataclass(frozen=True, slots=True)
+class _SummaryFace:
+    """`_summary` 的静态输入面（参数对象：`artifacts/call/root/max_bytes` 四件同层）。"""
+
+    artifacts: Any
+    call: ToolCallRecord
+    root: str
+    max_bytes: int
+
+
 def _summary(
     run: ExecutionRun,
-    artifacts: Any,
-    call: ToolCallRecord,
-    root: str,
-    max_bytes: int,
+    face: _SummaryFace,
+    interrupted_by: str | None = None,
 ) -> dict[str, object]:
     """摘要（内容只进 artifact）：stdout / stderr 各一段，截断可见。"""
-    workspace = Path(root)
+    artifacts, call, max_bytes = face.artifacts, face.call, face.max_bytes
+    workspace = Path(face.root)
     return {
         "status": run.status.value,
         "exit_code": run.exit_code,
+        # GOAL-20261215-127 EC-10：读面如实标注打断（状态保持可机判，不进正文）。
+        "interrupted": interrupted_by is not None,
+        "interrupt_reason": interrupted_by,
         "failure_category": None if run.failure_category is None else run.failure_category.value,
         "run_id": run.run_id,
         "elapsed_seconds": run.compute_usage_summary.get("elapsed_seconds"),

@@ -115,5 +115,30 @@ class SessionWorkspaceAllocator:
         self._by_root.pop(entry.root, None)
         self.backend.release_lease(entry.lease)
 
+    def revoke(self, lease: WorkspaceLease) -> bool:
+        """按**租约对象**撤销并移除登记（GOAL-20261215-127 EC-10 在途打断）。
+
+        与 `release(agent_session_id)` 同一清理语义，但身份取租约本身：运行时会话按
+        `session_id` 登记，而编排解析按 idempotency key 取得租约 —— 只有租约对象在两面
+        都相同。撤销后该会话的读写/执行工具按「无活动租约」点名拒绝（不静默重建）。
+        返回是否真的撤销了一份登记（不存在 ⇒ `False`，幂等）。
+        """
+        keys = [
+            key
+            for key, entry in self._by_session.items()
+            if entry.lease.workspace_id == lease.workspace_id
+            and entry.lease.agent_session_id == lease.agent_session_id
+        ]
+        if not keys:
+            return False
+        for key in keys:
+            entry = self._by_session.pop(key)
+            self._by_root.pop(entry.root, None)
+            try:
+                self.backend.release_lease(entry.lease)
+            except Exception:  # noqa: BLE001 - 撤销已不可用后端时仍移除本地登记（幂等）
+                pass
+        return True
+
 
 __all__ = ["SESSION_WRITE_SCOPES", "SessionWorkspace", "SessionWorkspaceAllocator"]

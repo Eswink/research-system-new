@@ -75,7 +75,12 @@ def workspace_code_read_provider(allocator: SessionWorkspaceAllocator, artifacts
     return AuthoringReadProvider(allocator, artifacts)
 
 
-def code_exec_provider(allocator: SessionWorkspaceAllocator, artifacts: Any) -> Any:
+def code_exec_provider(
+    allocator: SessionWorkspaceAllocator,
+    artifacts: Any,
+    *,
+    run_state_reader: Any = None,
+) -> Any:
     """`code.execute` 的执行面（argv-only；**惰性**连接 Docker：装配期零连接）。
 
     镜像与实验缝同一个沙箱镜像（`DEFAULT_EXPERIMENT_IMAGE`）：执行面只有一份镜像决策，
@@ -89,7 +94,12 @@ def code_exec_provider(allocator: SessionWorkspaceAllocator, artifacts: Any) -> 
 
         return DockerExecutionBackend(image=DEFAULT_EXPERIMENT_IMAGE)
 
-    return CodeExecProvider(allocator, artifacts, backend_factory=_backend)
+    return CodeExecProvider(
+        allocator,
+        artifacts,
+        backend_factory=_backend,
+        run_state_reader=run_state_reader,
+    )
 
 
 __all__ = [

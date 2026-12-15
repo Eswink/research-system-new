@@ -61,8 +61,7 @@ class PostgresAssembly:
     preflight_override: Any = None
     telemetry: Any = None
     # PLAN-20260919-107（EC-01）：runtime 与 ApiDeps 共用的凭据/policy 面——同一个
-    # `RegistryCredentialResolver` 实例必须两处共享（它是**有状态的**：API 注册的
-    # API Key 只活在实例内存里，`register()` 写进的是哪一个实例，另一个就解析不到）。
+    # `RegistryCredentialResolver` 实例必须两处共享（有状态：API 注册的 Key 只活在实例内存里）。
     runtime_inputs: Any = None
     #: GOAL-20261026-097：出厂检索 provider 实例（同一批同时给编排与预检健康探测）。
     tool_providers: Any = None
@@ -233,10 +232,7 @@ def _pg_runtime(
     inputs: _PgRuntimeInputs,
     allocator: Any = None,
 ) -> Any:
-    """PG 根的 runtime 装配（单列以守住 50 行函数门；语义逐字取自原 `_build_pg_orchestration`）。
-
-    与 SQLite 根**只差 Port 实例**（同一份装配决策：选择面 + 会话工具注册面）。
-    """
+    """PG 根的 runtime 装配（单列守 50 行函数门；与 SQLite 根只差 Port 实例）。"""
     return build_agent_runtime(
         config.effective,
         selection=inputs.selection,
@@ -257,6 +253,7 @@ def _pg_runtime(
             # GOAL-20261009-042 EC-02：`memory.read` 的来源（与 ApiDeps 同一实例）。
             c["memory"],
             session_workspaces=allocator,
+            run_state_reader=getattr(c["workflow"], "run_state", None),
         ),
         telemetry=config.telemetry,  # GOAL-113 EC-07：会话终态只读读数落槽
         session_workspaces=allocator,
@@ -279,8 +276,7 @@ def _build_pg_orchestration(
     （见 `PostgresAssembly.runtime_inputs`）。
 
     GOAL-20261004-029 EC-01(b)：**会话工具实现注册面**与 SQLite 根同侧（同一份
-    `session_tool_support` 装配决策，两边只差 Port 实例）——收 GOAL-028 `W-1` 的
-    装配面缺口：缺了它，出厂路径上「声明的绑定」永远解析不到实现。
+    `session_tool_support` 装配决策，只差 Port 实例）—— 收 GOAL-028 `W-1` 装配缺口。
     """
     return RunOrchestrationService(
         OrchestrationDependencies(
