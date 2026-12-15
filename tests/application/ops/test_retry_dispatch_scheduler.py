@@ -27,11 +27,17 @@ _RUN_ID = "3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d"
 class _RunStore:
     runs: list[ResearchRun] = field(default_factory=list)
     saved: list[tuple[str, str]] = field(default_factory=list)
+    #: GOAL-20261215-126 EC-05：按 canonical 状态注入写失败次数（模拟存储抖动）。
+    fail_states: dict[str, int] = field(default_factory=dict)
 
     def list_runs(self) -> list[ResearchRun]:
         return list(self.runs)
 
     def save_run(self, run: ResearchRun) -> None:
+        remaining = self.fail_states.get(run.state, 0)
+        if remaining > 0:
+            self.fail_states[run.state] = remaining - 1
+            raise RuntimeError("store write failed")
         self.saved.append((run.id.value, run.state))
 
 
@@ -198,9 +204,10 @@ def test_a_failed_compensation_is_recorded_and_the_pass_survives() -> None:
     assert runs.compensation_failures == [
         (_RUN_ID, "RuntimeError", ResearchRunState.State.RUNNING)
     ], "留痕要带上补偿失败的类型与当时 canonical 仍停的状态"
-    assert store.saved == [(_RUN_ID, ResearchRunState.State.RUNNING)], (
-        "补偿没落库 ⇒ canonical 不被伪造成 PAUSED"
-    )
+    assert store.saved == [
+        (_RUN_ID, ResearchRunState.State.RUNNING),
+        (_RUN_ID, ResearchRunState.State.PAUSED),
+    ], "GOAL-126 EC-05：补偿事件发布失败不妨碍状态迁移落库 ⇒ 不留悬空 RUNNING"
 
 
 def test_one_bad_run_does_not_break_the_compensation_of_another() -> None:
@@ -231,7 +238,10 @@ def test_even_an_unpublishable_failure_event_does_not_break_the_pass() -> None:
     assert scheduler._execute_pass() == 0
 
     assert runs.compensation_failures == [], "发布面也挂了 ⇒ 只剩遥测（这条边界是显式登记的）"
-    assert store.saved == [(_RUN_ID, ResearchRunState.State.RUNNING)]
+    assert store.saved == [
+        (_RUN_ID, ResearchRunState.State.RUNNING),
+        (_RUN_ID, ResearchRunState.State.PAUSED),
+    ], "GOAL-126 EC-05：事件发不出去也要把停车态写下去（不留悬空 RUNNING）"
 
 
 def test_a_compensated_run_can_be_resumed_on_the_next_pass() -> None:
@@ -323,3 +333,51 @@ def test_a_run_without_a_recorded_source_is_not_even_considered() -> None:
     assert store.saved == []
     assert rebuilder.attempts == []
     assert runs.resumed == []
+
+
+# --- GOAL-20261215-126 EC-05：补偿落盘失败不得留悬空 RUNNING -------------------
+
+
+def test_a_single_compensation_write_failure_is_absorbed_within_the_pass() -> None:
+    """一次写抖动：就地重试就够 —— 同一轮 pass 结束时 canonical 是 PAUSED。"""
+    scheduler, _, runs, store = _scheduler()
+    runs.boom = True
+    store.fail_states[ResearchRunState.State.PAUSED] = 1
+
+    assert scheduler._execute_pass() == 0
+
+    assert store.saved[-1] == (_RUN_ID, ResearchRunState.State.PAUSED), (
+        "补偿写失败一次仍须在同一轮内落成停车态"
+    )
+
+
+def test_a_persistent_compensation_write_failure_is_retried_on_the_next_pass() -> None:
+    """持续写失败：那一版 canonical 进重试队列；存储恢复后下一轮必须抹平。"""
+    scheduler, _, runs, store = _scheduler()
+    runs.boom = True
+    store.fail_states[ResearchRunState.State.PAUSED] = 99
+
+    assert scheduler._execute_pass() == 0
+    assert store.saved == [(_RUN_ID, ResearchRunState.State.RUNNING)], "写不进去时不得伪造 PAUSED"
+    assert scheduler._pending_saves, "这一版 canonical 必须在重试队列里（可重试的停车态）"
+
+    store.fail_states[ResearchRunState.State.PAUSED] = 0
+    scheduler._execute_pass()
+
+    assert store.saved[-1] == (_RUN_ID, ResearchRunState.State.PAUSED), (
+        "存储恢复后下一轮把停车态写平"
+    )
+    assert not scheduler._pending_saves, "写平之后队列必须清空"
+
+
+def test_a_failed_compensation_write_names_the_write_failure() -> None:
+    """点名原因：补偿失败事件说的是**写失败**，不是最初那次续跑失败。"""
+    scheduler, _, runs, store = _scheduler()
+    runs.boom = True
+    store.fail_states[ResearchRunState.State.PAUSED] = 99
+
+    scheduler._execute_pass()
+
+    assert runs.compensation_failures == [
+        (_RUN_ID, "RuntimeError", ResearchRunState.State.RUNNING)
+    ], runs.compensation_failures
