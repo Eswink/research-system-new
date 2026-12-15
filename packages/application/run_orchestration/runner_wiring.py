@@ -102,8 +102,21 @@ def runner_deps(  # noqa: PLR0913 - 装配面：Port 聚合 + 现场面（齐了
         pause_requested=pause_requested,
         **resume_fields(deps, context, run_id, resuming),
         budget_policy=_budget_policy_of(context),
-        **round_loop_fields(deps.round_loops, faces.resolve_sessions(context)),
+        **round_loop_fields(_loops_for(deps, context), faces.resolve_sessions(context)),
     )
+
+
+def _loops_for(deps: "OrchestrationDependencies", context: "RunContext") -> tuple[Any, ...]:
+    """本协议适用的 `RoundLoop` 元组（GOAL-20261215-127 EC-04）。
+
+    组合根把 `examples/config/round_loops.yaml` 读进 `deps.round_loops`（所有协议的
+    声明都在一起）；本 run 只取**本协议**（`protocol_id` 匹配或通用）的那几条 —— 别的
+    协议的循环不能驱动这次 run（`validate_loops` 也只看本协议）。
+    """
+    from services.api.round_loop_wiring import loops_for_protocol
+
+    plan = getattr(getattr(context, "plan", None), "protocol_id", None)
+    return loops_for_protocol(tuple(getattr(deps, "round_loops", ()) or ()), str(plan or ""))
 
 
 def _budget_policy_of(context: "RunContext") -> Any:

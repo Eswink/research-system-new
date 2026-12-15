@@ -1,0 +1,20 @@
+# GOAL-20261215-127 EC-04：RoundLoop 的**产品组合根声明**（两个组合根同链读取）。
+#
+# 每一条声明 = 一条 `RoundLoop`（`packages/application/run_orchestration/round_loop.py`）：
+#   - protocol_id：只对该协议生效（不写 ⇒ 通用；本文件不放通用条目）。
+#   - phases：循环覆盖的相（按执行序；`validate_loops` 要求覆盖协议的每一项相）。
+#   - max_rounds：上界护栏（>= 2）。
+#   - stop_when：结论停止判据（缺省 `converged_no_new_ids`）。
+#   - ids_path：本轮产出里标识列表的声明路径（缺省 `ids`）。
+#
+# 如今声明的这一条：两轮派生协议的**两轮循环**（`round1 → round2` 各跑一次即为一轮），
+# 最多 2 轮；`ids` 从内容里取（`content.ids`，与两轮派生链同一条路径）。
+round_loops:
+  two_round_derived_loop:
+    protocol_id: two_round_research_loop_v1_0_0
+    phases:
+      - round1
+      - round2
+    max_rounds: 2
+    stop_when: converged_no_new_ids
+    ids_path: content.ids

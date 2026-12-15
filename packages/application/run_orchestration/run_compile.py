@@ -27,5 +27,9 @@ def compile_for_run(
     context: PreflightContext,
 ) -> tuple[CompiledRunPlan | None, PreflightReport]:
     """编译 + 预检；把装配面的 `round_loops` 带进编译期共存守卫（缺省空 ⇒ 既有行为）。"""
-    loop_declarations: tuple[Any, ...] = deps.round_loops
+    from services.api.round_loop_wiring import loops_for_protocol
+
+    loop_declarations: tuple[Any, ...] = loops_for_protocol(
+        tuple(deps.round_loops), str(protocol.id)
+    )
     return compile_and_preflight(protocol, catalog, project, context, round_loops=loop_declarations)

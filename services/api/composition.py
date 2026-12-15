@@ -89,6 +89,7 @@ from services.api.retrieval_context_support import retrieval_context_builder
 from services.api.retrieval_wiring import retrieval_providers
 from services.api.review_material_support import review_material_builder
 from services.api.review_outcome_support import review_outcome_builder
+from services.api.round_loop_wiring import configured_round_loops
 from services.api.runtime_support import (
     RuntimeSelection,
     build_agent_runtime,
@@ -320,6 +321,9 @@ def _sqlite_orchestration(
             pricing_store=ports.pricing_store,
             approvals=ports.approvals,
             session_workspaces=allocator,
+            # GOAL-20261215-127 EC-04：配置面声明的 RoundLoop（项目/配置，不由代码硬编码）；
+            # 本 run 只消费 protocol_id 匹配的那几条（`runner_wiring._loops_for`）。
+            round_loops=configured_round_loops(),
         )
     )
 

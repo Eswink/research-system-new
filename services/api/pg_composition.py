@@ -223,6 +223,7 @@ from packages.application.run_orchestration.declared_consumption import (  # noq
 from services.api.executor_wiring import pg_executor_seams  # noqa: E402
 from services.api.project_direction_support import project_direction_builder  # noqa: E402
 from services.api.retrieval_wiring import retrieval_providers  # noqa: E402
+from services.api.round_loop_wiring import configured_round_loops  # noqa: E402
 from services.api.session_tool_support import session_tool_face  # noqa: E402
 
 
@@ -311,6 +312,8 @@ def _build_pg_orchestration(
             approvals=c["approvals"],
             # GOAL-120 EC-01：会话租约分配面（与 runtime / 会话工具同一实例）。
             session_workspaces=allocator,
+            # GOAL-20261215-127 EC-04：与 SQLite 根同一份配置面声明（同链）。
+            round_loops=configured_round_loops(),
         )
     )
 

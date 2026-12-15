@@ -67,6 +67,9 @@ class RoundLoop:
     #: 第 2 轮通常立刻判「无新标识」而停（**判据在正确工作**，但测不到多轮）。
     #: 本字段把「这一轮用哪批调用」写成声明，而不是在代码里按轮「如果就」。
     calls_by_round: tuple[tuple[Any, ...], ...] = ()
+    #: GOAL-20261215-127 EC-04：本循环**归属的协议 id**（装配配置按它选择性注入）。
+    #: `None` = 通用（不改既有测试构造；组合根的配置声明总会写 `protocol_id`）。
+    protocol_id: str | None = None
 
     def calls_for(self, round_index: int) -> tuple[Any, ...] | None:
         """该轮的调用声明（未声明 ⇒ `None`，调用方沿用既有那一批）。"""
@@ -89,6 +92,8 @@ class RoundLoop:
             raise ValueError(
                 f"unknown stop criterion {self.stop_when!r}; known: {sorted(STOP_CRITERIA)}"
             )
+        if self.protocol_id is not None and not self.protocol_id:
+            raise ValueError("round loop protocol_id must not be empty when given")
 
     def round_key(self, base_key: str, round_index: int) -> str:
         """第 `round_index` 轮（从 1 起）里任务幂等键的名字。
