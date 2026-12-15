@@ -2,14 +2,14 @@
 id: PLAN-20261215-131
 slug: loop-steady-state-and-egress
 title: GOAL-126 子计划 —— 五条复核闭环、重入断点、出网白名单、点击可达与自托管收尾
-status: IN_PROGRESS
+status: DONE
 created_at: 2026-12-15
 updated_at: 2026-12-15
 parent_goal: GOAL-20261215-126
 owners:
   - root-agent
 subagent_parallel_limit: 3
-latest_recheck: null
+latest_recheck: .cursor/plans/rechecks/RECHECK-20261215-126-loop-steady-state-and-egress.md
 memory_entries: []
 ---
 
@@ -48,16 +48,16 @@ memory_entries: []
 
 ## 交付面（checkbox）
 
-- [ ] EC-01 旗舰写 / 执行会话面（两旗舰协议 + `sort_analysis_v1` 注释）
-- [ ] EC-02 旗舰活实验 authored 双门（acceptance 持久化 + 执行期判门）
-- [ ] EC-03 成本可计量（model 维度 / total 有数）+ litellm 警告消除 + 不双计
-- [ ] EC-04 `artifact_read` digest 边缘（截断 / 非法长度 / 64-hex 冲突）
-- [ ] EC-05 `PAUSED` 真跑 + scheduler 补偿失败不留悬空 RUNNING
-- [ ] EC-06 重入断点可续（W-14）+ 失败归属（W-15）
-- [ ] EC-07 进程内出网白名单（W-35）
-- [ ] EC-08 点击可达 e2e（W-36 / W-39）
-- [ ] EC-09 自托管收尾（W-37 / W-40：`.env.example` DSN + `install.ps1`）
-- [ ] EC-10 记录 / 见证卫生（GOAL-099 三行 + `started_at`）
+- [x] EC-01 旗舰写 / 执行会话面（两旗舰协议 + `sort_analysis_v1` 注释）
+- [x] EC-02 旗舰活实验 authored 双门（acceptance 持久化 + 执行期判门）
+- [x] EC-03 成本可计量（model 维度 / total 有数）+ litellm 警告消除 + 不双计
+- [x] EC-04 `artifact_read` digest 边缘（截断 / 非法长度 / 64-hex 冲突）
+- [x] EC-05 `PAUSED` 真跑 + scheduler 补偿失败不留悬空 RUNNING
+- [x] EC-06 重入断点可续（W-14）+ 失败归属（W-15）
+- [x] EC-07 进程内出网白名单（W-35）
+- [x] EC-08 点击可达 e2e（W-36 / W-39）
+- [x] EC-09 自托管收尾（W-37 / W-40：`.env.example` DSN + `install.ps1`）
+- [x] EC-10 记录 / 见证卫生（GOAL-099 三行 + `started_at`）
 
 ## 实施清单
 
@@ -195,16 +195,16 @@ uv run --frozen --no-sync python -B tools/two_tree_recheck.py \
 | ID | 对应项 | 类型 | 引用或命令 | 结果 |
 | --- | --- | --- | --- | --- |
 | EV-00 | 建档 | trace | 五条复核 + 残余 + 出网设计空间三条只读探查 | 已定界 |
-| EV-01 | EC-01 | test | 旗舰协议逐相工具面判据 + 三条反证臂 | PENDING |
-| EV-02 | EC-02 | test | 四臂（只 profile / 只 acceptance / 都有 / shipped） | PENDING |
-| EV-03 | EC-03 | live | 真 run 的 GET /runs/{id}/cost + 警告缺席断言 | PENDING |
-| EV-04 | EC-04 | test | digest 四类输入 + 按 id 路径不变 | PENDING |
-| EV-05 | EC-05 | live | 真 run pause→resume→SUCCEEDED 读数 JSON | PENDING |
-| EV-06 | EC-06 | test | 重入后缀 crash/resume 定向测试 + failed_phase | PENDING |
-| EV-07 | EC-07 | test | 未声明主机零 socket + 正控制 + 结构判据 | PENDING |
-| EV-08 | EC-08 | e2e | 点击导航 8 域旅程 + 反证臂 + 单路由重录 | PENDING |
-| EV-09 | EC-09 | test/run | 两脚本键集对拍 + `-DryRun` + DSN 文档 | PENDING |
-| EV-10 | EC-10 | test | `check_ledger_run_attribution` 0 problem + 四臂 | PENDING |
+| EV-01 | EC-01 | test | 旗舰协议逐相工具面判据 + 三条反证臂 | PASS |
+| EV-02 | EC-02 | test | 四臂（只 profile / 只 acceptance / 都有 / shipped） | PASS |
+| EV-03 | EC-03 | live | 真 run 的 GET /runs/{id}/cost + 警告缺席断言 | PASS |
+| EV-04 | EC-04 | test | digest 四类输入 + 按 id 路径不变 | PASS |
+| EV-05 | EC-05 | live | 真 run pause→resume→SUCCEEDED 读数 JSON | PASS |
+| EV-06 | EC-06 | test | 重入后缀 crash/resume 定向测试 + failed_phase | PASS |
+| EV-07 | EC-07 | test | 未声明主机零 socket + 正控制 + 结构判据 | PASS |
+| EV-08 | EC-08 | e2e | 点击导航 8 域旅程 + 反证臂 + 单路由重录 | PASS |
+| EV-09 | EC-09 | test/run | 两脚本键集对拍 + `-DryRun` + DSN 文档 | PASS |
+| EV-10 | EC-10 | test | `check_ledger_run_attribution` 0 problem + 四臂 | PASS |
 
 ## 验收条件
 

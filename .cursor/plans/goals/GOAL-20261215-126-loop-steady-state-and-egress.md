@@ -2,12 +2,12 @@
 id: GOAL-20261215-126
 slug: loop-steady-state-and-egress
 title: 自迭代回路稳态、五条复核闭环与出网白名单
-status: ACTIVE
+status: ACHIEVED
 created_at: 2026-12-15
 updated_at: 2026-12-15
 owners:
   - root-agent
-latest_recheck: null
+latest_recheck: .cursor/plans/rechecks/RECHECK-20261215-126-loop-steady-state-and-egress.md
 budget:
   max_cycles: 30
   per_cycle_minutes: 180
@@ -49,7 +49,7 @@ exit_criteria:
       `authoring_write` / `code_exec` ⇒ 红并点名相与 provider；把 `workspace.write.code`
       写进 `review` 的能力列表但不补绑定 ⇒ 红。既有协议契约 / 冻结面判据若因冻结工具集变化
       需更新，逐条写理由。
-    status: PENDING
+    status: PASS
   - id: EC-02
     criterion: >-
       **旗舰活实验（authored）双门**：今天 `examples/contracts/task_contracts.yaml:141-162` 的
@@ -70,7 +70,7 @@ exit_criteria:
       shipped 设计无 acceptance ⇒ 照常执行且行为逐字不变。反证：去掉任一门的检查 ⇒ 判据红。
       另复验 `authored_experiment_v1` 真 run 仍 SUCCEEDED + `code_digest` 对上（可复读既有证据
       + 定向判据）。
-    status: PENDING
+    status: PASS
   - id: EC-03
     criterion: >-
       **成本可计量与警告消除**：GOAL-124 的证据里 `GET /runs/{id}/cost` 的 total 是
@@ -90,7 +90,7 @@ exit_criteria:
       反证：未定价模型报 0 ⇒ 红；总价双重计入（既表算又加 SDK 的 `accumulated_cost`）⇒
       两条合计断言判红；会话日志里仍出现 `Cost calculation failed` ⇒ 红。空真守卫：受判维度
       条目数 > 0、已定价 token 条目的 `minor_units` 非空。
-    status: PENDING
+    status: PASS
   - id: EC-04
     criterion: >-
       **`artifact_read` digest 边缘**：`adapters/canonical/artifact_lookup.py:24-52` 已认
@@ -106,7 +106,7 @@ exit_criteria:
       反证：把截断摘要的错误改回 `not in the canonical store` ⇒ 红；1:N 仍点名；空真守卫：
       至少 4 类输入（完整未知 / 截断 / 非 hex / 1:N）各有断言且错误消息不同；按 id 读既有
       路径逐字节不变。
-    status: PENDING
+    status: PASS
   - id: EC-05
     criterion: >-
       **`PAUSED` 真跑与补偿**：GOAL-124 只读了代码（证据 JSON `:290-297`，从未命中 PAUSED）；
@@ -122,7 +122,7 @@ exit_criteria:
       反证：未 pause 时 resume ⇒ 409（`_transition_or_409`）；pause 后仍派发新任务 ⇒ 红；
       补偿失败模拟（注入写盘异常）⇒ 断言 run 不在「RUNNING 且无 continuation」的悬空态；
       真跑读数落盘后再断言。
-    status: PENDING
+    status: PASS
   - id: EC-06
     criterion: >-
       **重入断点可续 + 失败归属（承接 GOAL-125 的 W-14 / W-15）**：今天
@@ -143,7 +143,7 @@ exit_criteria:
       各执行一次、已完成的不重复、`iteration_audit` 恰一份且 `iteration` 正确；反证：不落
       持久事实 ⇒ 现状能复现「resume 丢后缀」并判红；反证：重启后把 `max_iterations` 再给
       一轮 ⇒ 红。W-15：合成或真存的 phase_states 读数断言 `failed_phase == "manuscript"`。
-    status: PENDING
+    status: PASS
   - id: EC-07
     criterion: >-
       **进程内出网白名单（承接 GOAL-125 的 W-35）**：今天出网是进程级无约束——relay 共享
@@ -162,7 +162,7 @@ exit_criteria:
       反证：未声明主机 ⇒ 点名拒且 `transport.count == 0`；正控制：声明同主机 ⇒
       `transport.count == 1`；空白名单全拒；删掉某 client 的 guard ⇒ 结构判据红；既有声明
       齐全的路径行为逐字节不变。
-    status: PENDING
+    status: PASS
   - id: EC-08
     criterion: >-
       **点击可达 e2e（承接 GOAL-125 的 W-36 / W-39）**：今天所有 e2e 都 `page.goto("/#/…")`
@@ -175,7 +175,7 @@ exit_criteria:
     verify: >-
       反证：撤掉 / 改名某一条导航 testid 或链接 ⇒ 红并点名域名；e2e 里出现 `page.goto`
       到被测路由 ⇒ 判据红（旅程纯度）；页面身份判据与设计基线仍绿。
-    status: PENDING
+    status: PASS
   - id: EC-09
     criterion: >-
       **自托管收尾（承接 GOAL-125 的 W-37 / W-40）**：`.env.example:16-17` 的 DSN 写死宿主
@@ -189,7 +189,7 @@ exit_criteria:
       结构判据：两脚本生成的 `.env.selfhost` 键集一致（逐键同名）、必填键一致；反证：缺
       `LLM_MAIN_KEY` 仍能启动 ⇒ 红；重跑不覆盖 ⇒ 判据；没有 `pwsh` 的环境结构判据仍跑、
       有则加一次 `-DryRun` 实跑。文档环境变量名与 `services/api/settings.py` 逐个同名。
-    status: PENDING
+    status: PASS
   - id: EC-10
     criterion: >-
       **记录 / 见证卫生**：`tools/check_ledger_run_attribution.py --root .` 只剩 GOAL-099
@@ -203,7 +203,7 @@ exit_criteria:
     verify: >-
       反证：把占位符写回 ⇒ 点名；把新标记的 `started_at` 删掉（活 pid）⇒ 仍 live
       （向后兼容）、死 pid ⇒ 仍 stale 且点名；历史 GOAL-099 的收口验证器仍全过。
-    status: PENDING
+    status: PASS
 fix_policy:
   same_signature_retries: 3
   cycle_fix_retries: 10
@@ -326,11 +326,13 @@ EC 表见 frontmatter。前情：GOAL-124 把账收实、GOAL-125 把前端调�
 | # | 子 PLAN | commits | 本地验证 | CI run/结论 | 修复 | 剩余差距 | 下一轮输入 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | （建档，无子 PLAN） | 见「CI 台账」 | 治理 `validate_bundle.py` 绿；记录面判据绿 | 见「CI 台账」 | — | EC-01…10 全 PENDING | cycle 1 = WP-A 旗舰写/执行会话面（EC-01） |
+| 1 | PLAN-20261215-131 | `07a0fb2b`、`88cd5ee3`、`b7f663a6`、`c54fc42f`、`3531c193`、`0661e9b0`、`3cf077db`、`37f15fe7`、`be70a02e`、`c50d6cb6`、`c5bf8b90`、`104a1cf7`、`8257826c` | 十条 EC 定向套件全绿（架构/契约/应用/API/前端 e2e + 两门结构判据）；live 取证 `GOAL-20261215-126-live-readings.json`（cost ok / paused ok）；`check_ledger_run_attribution` 0 problem；`verify_goal126` 0 FAIL | —（未推送；批次收口统一推送） | 修掉 5 处真缺陷：usage_id 全局常量致模型用量撞键丢账 / 旗舰 authored 绕过每 run acceptance / run 行执行后才落导致 HTTP pause 不可达 / 重入后缀无持久事实 / failed_phase 把 manuscript 记成 report；另把出网收成共享声明主机白名单与点击可达 e2e、install.ps1、GOAL-099 三行覆盖哈希 | W-1…W-48（W-46…48 为本轮新增：外部检索可达性 / 成本分量化 / 同步 run 入口）；U-1…U-10 | 收口 |
 
 ## 状态历史
 
 - 2026-12-15：建档（序 94）。用户要求逐条复核五条问题并继续提高稳定性/可靠性/可用性；
   拍板：单轮合并、写/执行工具进旗舰会话面、旗舰链接上 authored 活实验。
+- 2026-12-15：**ACHIEVED**。十条 EC 全 PASS（各自带反证臂/定向判据 + live 读数）；独立复检 `RECHECK-20261215-126` PASS_WITH_WARNINGS；`verify_goal126` 0 FAIL；两枚见证封在最终记录之后；批次推送与 CI 读数在收口批次回填。
 
 ## 残余与未覆盖范围
 
@@ -397,6 +399,13 @@ EC 表见 frontmatter。前情：GOAL-124 把账收实、GOAL-125 把前端调�
   （`services/api/routers/approvals.py:263-266` 文档化语义）。
 - `W-45`（**本轮建档实测**，**本轮 EC-06**）`iteration_audit` 只在重入后缀跑完后写
   （`phase_runner.py:206-213`）；中途崩溃无审计事实。
+- `W-46`（**本轮实测**，EC-05 取证）检索腿（Europe PMC）依赖外部网络可达性：本轮 live 取证
+  观测到 `europe pmc request timed out`；暂停/成本取证改用无检索腿协议，不保证外部源可用。
+- `W-47`（**本轮实测**，EC-03）`usage_mapping._cost_entry` 把 SDK `accumulated_cost` 量化到
+  分并 `max(1, round(cost*100))` ⇒ 极小 run 至少记 1 分；只宣称「读面有数 + 单一来源」，不宣称
+  金额与上游逐分一致（`R-2`）。
+- `W-48`（**本轮实测**，EC-05）`POST /runs` 仍是同步阻塞请求（整链在线程池内执行）：本轮让
+  「执行期间 canonical 行可见」使并发 `POST /pause` 可达，但尚无后台队列化执行入口。
 
 ### 未覆盖范围
 

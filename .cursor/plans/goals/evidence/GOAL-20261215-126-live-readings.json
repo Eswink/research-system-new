@@ -1,0 +1,68 @@
+{
+  "schema": "goal126-live-readings-v1",
+  "cost": {
+    "protocol": "code_exec_probe_v1.yaml",
+    "create_status": 200,
+    "run_id": "84c10cbf-3ed5-453f-b473-ffd436cf2b4e",
+    "state": "SUCCEEDED",
+    "resumes": [],
+    "cost": {
+      "http": 200,
+      "pricing_version": "tier-20261201-v1",
+      "pricing_digest": "ff319f2551fccf95a9e8aec6d7204fc3d41a79ff48c188f0e30191e291e5ef6a",
+      "pricing_frozen": true,
+      "pricing_degraded_reason": null,
+      "total": {
+        "status": "PARTIALLY_METERED",
+        "minor_units": 1,
+        "currency": "USD"
+      },
+      "dimensions": [
+        {
+          "dimension": "experiment",
+          "resource_key": "57f3388a-6e7a-4feb-9389-0038e13a1c49",
+          "status": "MONETARY_UNAVAILABLE",
+          "minor_units": null
+        },
+        {
+          "dimension": "model",
+          "resource_key": "coding_beta",
+          "status": "ESTIMATED",
+          "minor_units": 1
+        }
+      ]
+    },
+    "model_dimensions": [
+      {
+        "dimension": "model",
+        "resource_key": "coding_beta",
+        "status": "ESTIMATED",
+        "minor_units": 1
+      }
+    ],
+    "cost_warnings": [],
+    "ok": true
+  },
+  "paused": {
+    "protocol": "authored_experiment_v1.yaml",
+    "direction_http": 200,
+    "run_id": "a150d295-3f22-424d-829c-3e09c53e9b62",
+    "runner_status": 200,
+    "runner_state": "PAUSED",
+    "pause_http": 200,
+    "pause_dispatch": "HELD",
+    "state_after_pause": "PAUSED",
+    "tasks_after_pause": 1,
+    "tasks_after_wait": 1,
+    "resume_http": 200,
+    "continuation": "RESUMED",
+    "final_state": "SUCCEEDED",
+    "resume_note": "paused execution context resumed; remaining tasks executed",
+    "ok": true
+  },
+  "summary": {
+    "schema": "goal126-live-readings-v1",
+    "ec03_ok": true,
+    "ec05_ok": true
+  }
+}
