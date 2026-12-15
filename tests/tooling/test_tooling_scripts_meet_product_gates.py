@@ -276,6 +276,11 @@ IN_SCOPE: tuple[str, ...] = (
     # GOAL-125 收口资产（前端调用点/页面身份 + 自托管交付两处阻断）。
     "tools/goal125_closeout_assertions.py",
     "tools/verify_goal125_closeout.py",
+    # GOAL-126 收口资产（循环稳态 + 出网白名单）。
+    "tools/goal126_closeout_assertions.py",
+    "tools/verify_goal126_closeout.py",
+    "tools/goal126_live_support.py",
+    "tools/goal126_live_readings.py",
 )
 
 
