@@ -195,6 +195,21 @@ LLM_MAIN_KEY=sk-... bash infra/selfhost/install.sh
 open http://127.0.0.1:5173          # macOS；Linux 用 xdg-open
 ```
 
+**Windows 原生（PowerShell，不是 WSL）**：同一份键集、同退出码语义（0 成功 / 1 失败 /
+2 未知参数）、同幂等纪律。需要 PowerShell 7（`pwsh`）：
+
+```powershell
+# 只预演（不写文件、不启动）
+pwsh infra/selfhost/install.ps1 -DryRun
+# 安装（LLM key 走环境变量；凭据只进 .env.selfhost，不打印值）
+$env:LLM_MAIN_KEY = "sk-..."
+pwsh infra/selfhost/install.ps1
+# 重写已有文件（会换掉 token 与 LLM key）：pwsh infra/selfhost/install.ps1 -Force
+```
+
+两个脚本的键集由 `tests/tooling/test_selfhost_installer_parity.py` 逐键对拍；缺
+`LLM_MAIN_KEY` 时两者都**拒绝启动**（不伪造 key）。
+
 脚本**幂等**：第二次运行不会覆盖已有的 `RESEARCHOS_CONTROL_PLANE_TOKEN` / `LLM_MAIN_KEY` /
 PG 密码，也不会重建卷。停止与其它命令（**必须带同一个 `-f`**）：
 
