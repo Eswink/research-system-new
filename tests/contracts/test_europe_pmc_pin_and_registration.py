@@ -180,6 +180,8 @@ class TestRegistration:
             # GOAL-20261201-120 EC-01/02：新增会话写面与执行面 provider（纯追加；NATIVE）
             "authoring_write",
             "code_exec",
+            # GOAL-20261215-127 EC-08：新增会话读代码面 provider（纯追加；NATIVE）。
+            "workspace_code_read",
         }
         ncbi = catalog["ncbi_eutils"]
         assert ncbi.capabilities == ["literature.search", "literature.read", "citation.inspect"]

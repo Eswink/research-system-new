@@ -83,6 +83,10 @@ policy:
       scope: ORGANIZATION
 
   allow_with_constraints:
+    # GOAL-20261215-127 EC-08：`workspace.read.code` 与会话写面同一条约束锚
+    # （租约 + `/code` 前缀）；只读文件、不写。
+    - capability: workspace.read.code
+      constraints: {requires_workspace_lease: true, path_prefix: /code}
     - capability: workspace.write.notes
       constraints: {path_prefix: /notes}
     - capability: workspace.write.code

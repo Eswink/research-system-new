@@ -338,6 +338,8 @@ REVIEW_BINDINGS = {
 #: 额外绑定了写/执行工具名；本装配把它们一并注册（对只绑四条的旧协议无影响 ——
 #: 未用到的名字不会被请求）。
 _FLAGSHIP_WRITE_EXEC_TOOLS = ("workspace.write.code", "code.execute")
+#: GOAL-20261215-127 EC-08：旗舰会话相新增读代码面绑定（`workspace.read.code`）。
+_FLAGSHIP_READ_CODE_TOOL = "workspace.read.code"
 
 
 def attach_session_tools(deps: Any) -> None:
@@ -353,7 +355,11 @@ def attach_session_tools(deps: Any) -> None:
 
     invokers = {
         tool_name: (lambda arguments, conversation=None, _n=tool_name: f"{_n} ok")
-        for tool_name in (*REVIEW_BINDINGS.values(), *_FLAGSHIP_WRITE_EXEC_TOOLS)
+        for tool_name in (
+            *REVIEW_BINDINGS.values(),
+            *_FLAGSHIP_WRITE_EXEC_TOOLS,
+            _FLAGSHIP_READ_CODE_TOOL,
+        )
     }
     settings = ApiSettings(
         agent_runtime="openhands",

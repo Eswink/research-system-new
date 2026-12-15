@@ -195,18 +195,45 @@ def test_a_shell_entry_is_refused_by_name(tmp_path: Path) -> None:
     assert "shell" in text and "argv array" in text, text
 
 
-def test_output_goes_to_artifacts_not_into_the_context(tmp_path: Path) -> None:
-    marker = "SECRET-STDOUT-MARKER-9f3a"
-    backend = _Backend(stdout=f"{marker}\n".encode(), stderr=b"warn\n")
+def test_output_goes_to_artifacts_and_a_bounded_preview_reaches_the_context(
+    tmp_path: Path,
+) -> None:
+    """GOAL-20261215-127 EC-08：全文只进 artifact；**有界摘要**（前 N 行 + 截断标注）进上下文。
+
+    语义变更（是 EC-08 的要求，不是放宽）：此前断言「marker 完全不在返回文本里」；
+    现在断言 (a) 全文 artifact 仍逐字节完整；(b) 返回文本带 `stdout_preview` 且前 N 行可见；
+    (c) 超过 N 行时摘要被截断并**标注**（全文仍只在 artifact 里）。
+    """
+    marker = "STDOUT-MARKER-9f3a"
+    backend = _Backend(stdout=(marker + chr(10)).encode(), stderr=b"warn" + bytes([10]))
     invoker, store, conversation = _fixture(tmp_path, backend)
     text = invoker({"argv": ["python", "probe.py"]}, conversation)
     payload = _summary(text)
-    assert marker not in text, "整段 stdout 不得进入上下文"
+    preview = payload["stdout_preview"]
+    assert preview["lines"] == [marker] and preview["truncated"] is False, preview
     out = payload["stdout"]
     assert out["size_bytes"] == len(marker) + 1
     assert out["truncated"] is False
-    assert store.get(out["artifact_id"]) == f"{marker}\n".encode()
-    assert store.get(payload["stderr"]["artifact_id"]) == b"warn\n"
+    assert store.get(out["artifact_id"]) == (marker + chr(10)).encode()
+    assert store.get(payload["stderr"]["artifact_id"]) == b"warn" + bytes([10])
+
+
+def test_an_oversized_stdout_preview_is_marked_truncated(tmp_path: Path) -> None:
+    """EC-08：摘要只给前 `PREVIEW_MAX_LINES` 行，超出时显式 `truncated` 标注。"""
+    from adapters.execution.code_exec_provider import PREVIEW_MAX_LINES
+
+    lines = chr(10).join(f"line-{index}" for index in range(PREVIEW_MAX_LINES + 5)) + chr(10)
+    backend = _Backend(stdout=lines.encode())
+    invoker, store, conversation = _fixture(tmp_path, backend)
+    payload = _summary(invoker({"argv": ["python", "many.py"]}, conversation))
+    preview = payload["stdout_preview"]
+    assert len(preview["lines"]) == PREVIEW_MAX_LINES, preview
+    assert preview["truncated"] is True, preview
+    assert preview["total_lines"] == PREVIEW_MAX_LINES + 5, preview
+    assert preview["truncated_marker"], preview
+    assert "line-0" in preview["lines"]
+    assert f"line-{PREVIEW_MAX_LINES}" not in preview["lines"]
+    assert store.get(payload["stdout"]["artifact_id"]) == lines.encode()
 
 
 def test_oversized_output_is_truncated_and_flagged(tmp_path: Path) -> None:

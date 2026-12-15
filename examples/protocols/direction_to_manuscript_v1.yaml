@@ -122,6 +122,7 @@ phases:
       - literature.search
       - literature.read
       - workspace.read
+      - workspace.read.code
       - evidence.read
       - workspace.write.code
       - code.execute
@@ -130,6 +131,7 @@ phases:
     session_tool_bindings:
       - {provider_id: m12_artifact, tool_name: artifact.read}
       - {provider_id: openhands_workspace, tool_name: workspace.read}
+      - {provider_id: workspace_code_read, tool_name: workspace.read.code}
       - {provider_id: ncbi_eutils, tool_name: literature.search}
       - {provider_id: europe_pmc, tool_name: literature.read}
       - {provider_id: authoring_write, tool_name: workspace.write.code}
@@ -166,6 +168,7 @@ phases:
       - artifact.read
       - evidence.read
       - workspace.read
+      - workspace.read.code
       - literature.search
       - literature.read
       # GOAL-20261215-126 EC-01：旗舰会话面开放写/执行（策略约束照旧：
@@ -178,6 +181,7 @@ phases:
     session_tool_bindings:
       - {provider_id: m12_artifact, tool_name: artifact.read}
       - {provider_id: openhands_workspace, tool_name: workspace.read}
+      - {provider_id: workspace_code_read, tool_name: workspace.read.code}
       - {provider_id: ncbi_eutils, tool_name: literature.search}
       - {provider_id: europe_pmc, tool_name: literature.read}
       - {provider_id: authoring_write, tool_name: workspace.write.code}
@@ -210,6 +214,7 @@ phases:
       - literature.search
       - literature.read
       - workspace.read
+      - workspace.read.code
       - evidence.read
       - deliverable.read
       - workspace.write.code
@@ -219,6 +224,7 @@ phases:
     session_tool_bindings:
       - {provider_id: m12_artifact, tool_name: artifact.read}
       - {provider_id: openhands_workspace, tool_name: workspace.read}
+      - {provider_id: workspace_code_read, tool_name: workspace.read.code}
       - {provider_id: ncbi_eutils, tool_name: literature.search}
       - {provider_id: europe_pmc, tool_name: literature.read}
       - {provider_id: authoring_write, tool_name: workspace.write.code}
@@ -355,6 +361,7 @@ phases:
       - literature.search
       - literature.read
       - workspace.read
+      - workspace.read.code
       - evidence.read
       - deliverable.read
       - workspace.write.code
@@ -364,6 +371,7 @@ phases:
     session_tool_bindings:
       - {provider_id: m12_artifact, tool_name: artifact.read}
       - {provider_id: openhands_workspace, tool_name: workspace.read}
+      - {provider_id: workspace_code_read, tool_name: workspace.read.code}
       - {provider_id: ncbi_eutils, tool_name: literature.search}
       - {provider_id: europe_pmc, tool_name: literature.read}
       - {provider_id: authoring_write, tool_name: workspace.write.code}

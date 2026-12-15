@@ -28,6 +28,7 @@ capabilities:
   - claim.read
   - target.read
   - workspace.read
+  - workspace.read.code
   - workspace.write.notes
   - workspace.write.code
   - workspace.delete

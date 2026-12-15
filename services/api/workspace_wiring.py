@@ -20,6 +20,7 @@ import os
 from pathlib import Path
 from typing import Any
 
+from adapters.canonical.authoring_read_provider import AuthoringReadProvider
 from adapters.canonical.authoring_write_provider import AuthoringWriteProvider
 from adapters.workspace.file_backend import FileWorkspaceBackend
 from packages.application.workspace.session_workspaces import SessionWorkspaceAllocator
@@ -69,6 +70,11 @@ def authoring_write_provider(allocator: SessionWorkspaceAllocator, artifacts: An
     return AuthoringWriteProvider(allocator, artifacts)
 
 
+def workspace_code_read_provider(allocator: SessionWorkspaceAllocator, artifacts: Any) -> Any:
+    """`workspace.read.code` 的执行面（与写面共用同一个租约分配面/后端）。"""
+    return AuthoringReadProvider(allocator, artifacts)
+
+
 def code_exec_provider(allocator: SessionWorkspaceAllocator, artifacts: Any) -> Any:
     """`code.execute` 的执行面（argv-only；**惰性**连接 Docker：装配期零连接）。
 
@@ -95,4 +101,5 @@ __all__ = [
     "session_workspace_allocator",
     "session_workspace_root",
     "snapshot_reader",
+    "workspace_code_read_provider",
 ]

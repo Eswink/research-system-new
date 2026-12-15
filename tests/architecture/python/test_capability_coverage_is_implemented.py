@@ -48,6 +48,7 @@ _PROVIDERS = "examples/config/tool_providers.yaml"
 _TOOL_SURFACES: tuple[str, ...] = (
     "adapters/canonical/read_surface.py",
     "adapters/canonical/authoring_write_provider.py",
+    "adapters/canonical/authoring_read_provider.py",
     "adapters/execution/code_exec_provider.py",
 )
 
@@ -107,6 +108,9 @@ _OUT_OF_SCOPE_REASONS: dict[str, str] = {
     "memory.write": "C 组：写面（门链 curator 面）",
     "workspace.write.notes": "已承接（openhands_workspace）—— 见 _ALREADY_承接",
     "workspace.write.code": "已承接（authoring_write，GOAL-120 EC-01 会话写面）",
+    "workspace.read.code": (
+        "已承接（workspace_code_read，GOAL-20261215-127 EC-08 会话读代码面）"
+    ),
     "gpu.use": "B 组：远程 GPU 执行面（M17 有 worker gateway，但无 canonical 读实体）",
     # --- D 组：默认 deny / 需审批（触达需拍板）---
     "external.publish": "D 组：policy.yaml 现为 require_approval ⇒ 接通审批通道需用户拍板",
@@ -293,7 +297,8 @@ def test_every_capability_is_classified() -> None:
     正是「条数变了 ⇒ 同轮复核分类」—— 本次复核已完成（`memory.read` 逐条登记如上）。
     """
     words = vocabulary()
-    assert len(words) == 47, ("能力词表条数变了，本判据的分类需同轮复核", len(words))
+    # GOAL-20261215-127 EC-08：词表 47 → 48（`workspace.read.code` 同轮登记在案）。
+    assert len(words) == 48, ("能力词表条数变了，本判据的分类需同轮复核", len(words))
     unclassified = sorted(
         name for name in words if name not in _IN_SCOPE and name not in _OUT_OF_SCOPE_REASONS
     )

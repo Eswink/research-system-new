@@ -53,6 +53,19 @@ class WorkspaceBackend(Protocol):
         """
         ...
 
+    def read_file(self, lease: WorkspaceLease, relative_path: str) -> bytes:
+        """在**活动租约**的工作区里读一个文件（GOAL-20261215-127 EC-08）。
+
+        三条硬约束与 `write_file` 对称：
+
+        - 租约必须是活动的（未持有 / 已过期 ⇒ 点名拒绝）；
+        - 路径必须是工作区内的相对路径（绝对路径 / `..` / 盘符 ⇒ 点名拒绝）；
+        - 路径上任何 symlink 组件或目标 symlink ⇒ 点名拒绝（不跟随链接读宿主文件）。
+
+        文件不存在 ⇒ `InvalidInputError`（点名路径）。调用方负责策略与大小上限。
+        """
+        ...
+
     def export_bundle(self, lease: WorkspaceLease, snapshot: WorkspaceSnapshot) -> bytes:
         """Serialize a snapshot's tree into a portable, canonical bundle (M16).
 

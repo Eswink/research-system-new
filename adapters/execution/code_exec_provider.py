@@ -208,6 +208,10 @@ def _summary(
         "image_digest": run.compute_usage_summary.get("image_digest"),
         "stdout": _output(artifacts, call, "stdout", workspace / STDOUT_LOG, max_bytes),
         "stderr": _output(artifacts, call, "stderr", workspace / STDERR_LOG, max_bytes),
+        # GOAL-20261215-127 EC-08：有界摘要进上下文（前 N 行 + 截断标注；全文仍在
+        # artifact 里，模型据此决定要不要读 artifact 或改脚本）。
+        "stdout_preview": _preview(workspace, STDOUT_LOG),
+        "stderr_preview": _preview(workspace, STDERR_LOG),
     }
 
 
@@ -245,6 +249,28 @@ def _output(
     }
 
 
+#: 摘要进上下文的**行数上限**（可见截断标注；全文只留在 artifact 里）。
+PREVIEW_MAX_LINES = 20
+
+
+def _preview(workspace: Path, name: str) -> dict[str, object]:
+    """有界摘要：前 `PREVIEW_MAX_LINES` 行 + `truncated` 标注（超限/超长都标）。"""
+    try:
+        raw = read_log_bytes(workspace, name)
+    except InvalidInputError:
+        return {"lines": [], "truncated": False, "total_lines": 0}
+    decoded = raw.decode("utf-8", errors="replace")
+    all_lines = decoded.splitlines()
+    shown = all_lines[:PREVIEW_MAX_LINES]
+    truncated = len(all_lines) > len(shown)
+    return {
+        "lines": shown,
+        "truncated": truncated,
+        "total_lines": len(all_lines),
+        "truncated_marker": "… (truncated; full output in the artifact)" if truncated else None,
+    }
+
+
 def _denied(reason: str) -> PermanentPortError:
     return PermanentPortError(
         f"code execute refused: {reason}", failure_category=FailureCategory.POLICY_DENIED
@@ -256,4 +282,5 @@ __all__ = [
     "DEFAULT_MAX_SECONDS",
     "DEFAULT_TIMEOUT_SECONDS",
     "MAX_OUTPUT_BYTES",
+    "PREVIEW_MAX_LINES",
 ]

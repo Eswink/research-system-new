@@ -59,6 +59,8 @@ DEFAULT_SESSION_TOOL_BINDINGS: tuple[tuple[str, str, str], ...] = (
     # `citation_validate`（与既有 `citation.inspect` 的 `citation_inspect` **不同名**）。
     ("citation.validate", "ncbi_citation", "citation_validate"),
     ("workspace.read", "openhands_workspace", "workspace_read"),
+    # GOAL-20261215-127 EC-08：读代码面的会话实现（实例由租约分配面构造）。
+    ("workspace.read.code", "workspace_code_read", "workspace_read_code"),
     # GOAL-20261008-036 EC-02：`review.read` 的承接 —— 读 GOAL-035 EC-01 的 canonical
     # 评审结论记录（`ReviewFindingStore.for_run`，与读面 `GET /runs/{id}/reviews` 同口径）。
     ("review.read", "m12_artifact", "review_read"),
@@ -143,7 +145,7 @@ def production_session_provider_ids(
     """
     ids = set(_CANONICAL_INSTANCE_ALIASES) | set(extra or {})
     if session_workspaces is not None:
-        ids.update({"authoring_write", "code_exec"})
+        ids.update({"authoring_write", "code_exec", "workspace_code_read"})
     return frozenset(ids)
 
 
@@ -328,10 +330,17 @@ def _provider_instances(  # noqa: PLR0913 - 与注册面同一组 Port（收成�
         **(dict(extra_providers) if extra_providers else {}),
     }
     if session_workspaces is not None:
-        from services.api.workspace_wiring import authoring_write_provider, code_exec_provider
+        from services.api.workspace_wiring import (
+            authoring_write_provider,
+            code_exec_provider,
+            workspace_code_read_provider,
+        )
 
         instances["authoring_write"] = authoring_write_provider(session_workspaces, artifacts)
         instances["code_exec"] = code_exec_provider(session_workspaces, artifacts)
+        instances["workspace_code_read"] = workspace_code_read_provider(
+            session_workspaces, artifacts
+        )
     return instances
 
 

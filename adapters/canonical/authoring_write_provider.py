@@ -41,8 +41,10 @@ _TOOL_CAPABILITIES: dict[str, str] = {"workspace_write": "workspace.write.code"}
 
 _TOOL_DESCRIPTION = (
     "Write one text file into this session's workspace. `path` must be workspace-relative "
-    "under /code (for example /code/probe.py) and `content` is the file's text. The write "
-    "needs a live workspace lease; it returns the content digest, not an echo of the text."
+    "under /code (for example /code/probe.py) and `content` is the file's text. Optional "
+    "`mode`: 'overwrite' (default) or 'append' (the combined file stays under the size "
+    "limit). The write needs a live workspace lease; it returns the content digest, not an "
+    "echo of the text."
 )
 
 #: 默认上限（策略只能收紧，不能放宽 —— 本工具不接受把上限调大的约束键）。
@@ -78,6 +80,7 @@ class AuthoringWriteProvider:
         args = read_tool_args(self._artifacts, call)
         path = _doc_path(_text_arg(args, "path"))
         content = _text_arg(args, "content")
+        mode = _write_mode(args)
         constraints = dict(context.constraints) if context is not None else {}
         prefix = _prefix_of(constraints, self._path_prefix)
         problems = violations(constraints, write_path=path)
@@ -86,7 +89,7 @@ class AuthoringWriteProvider:
         if not _within_prefix(path, prefix):
             raise _denied(f"write path {path!r} is outside the policy prefix {prefix!r}")
         session = self._session(context)
-        encoded = content.encode("utf-8")
+        encoded, appended = self._payload_for_mode(session, path, content, mode)
         lease_problems = lease_violations(
             session.lease,
             path=path.lstrip("/"),
@@ -104,9 +107,33 @@ class AuthoringWriteProvider:
         return spill_tool_result(
             self._artifacts,
             call,
-            {"path": path, "digest": digest, "size_bytes": len(encoded)},
+            {
+                "path": path,
+                "digest": digest,
+                "size_bytes": len(encoded),
+                "mode": mode,
+                "appended": appended,
+            },
             threshold_bytes=1,
         )
+
+    def _payload_for_mode(
+        self, session: Any, path: str, content: str, mode: str
+    ) -> tuple[bytes, bool]:
+        """按 `mode` 得到最终字节：overwrite=新字节；append=旧字节+新字节（缺旧文件按空）。"""
+        encoded = content.encode("utf-8")
+        if mode != "append":
+            return encoded, False
+        try:
+            existing = self._allocator.backend.read_file(session.lease, path.lstrip("/"))
+        except InvalidInputError as exc:
+            if "not found" in str(exc):
+                existing = b""
+            else:
+                raise _denied(str(exc)) from exc
+        except PermanentPortError as exc:
+            raise _denied(str(exc)) from exc
+        return existing + encoded, True
 
     def _session(self, context: ToolExecutionContext | None) -> Any:
         session = None
@@ -144,6 +171,16 @@ class AuthoringWriteProvider:
 
     def close(self) -> None:
         return None
+
+
+def _write_mode(args: dict[str, object]) -> str:
+    """`mode` 闭集：`overwrite`（缺省）或 `append`；其它值点名拒绝。"""
+    value = args.get("mode")
+    if value is None:
+        return "overwrite"
+    if not isinstance(value, str) or value not in ("overwrite", "append"):
+        raise _denied(f"workspace_write mode must be 'overwrite' or 'append', got {value!r}")
+    return value
 
 
 def _text_arg(args: dict[str, object], key: str) -> str:

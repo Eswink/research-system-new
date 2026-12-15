@@ -210,30 +210,56 @@ class FileWorkspaceBackend(WorkspaceBackend):
         self._record("write_file", relative_path, result=digest)
         return digest
 
+    def read_file(self, lease: WorkspaceLease, relative_path: str) -> bytes:
+        """租约内读文件：活动租约 + 相对路径 + 无符号链接组件（不跟随链接）。"""
+        self._enter("read_file", relative_path)
+        self._active_lease("read_file", lease)
+        try:
+            target = self._resolved_workspace_path(lease, relative_path, "read")
+            if target.is_symlink():
+                raise PermanentPortError(
+                    f"symlink component in workspace read path: {relative_path!r}",
+                    failure_category=FailureCategory.POLICY_DENIED,
+                )
+            if not target.is_file():
+                raise InvalidInputError(f"workspace file not found: {relative_path!r}")
+            content = target.read_bytes()
+        except (InvalidInputError, PermanentPortError) as exc:
+            self._record("read_file", relative_path, error=type(exc).__name__)
+            raise
+        self._record("read_file", relative_path, result=str(len(content)))
+        return content
+
     def _write_target(self, lease: WorkspaceLease, relative_path: str) -> Path:
+        """把工作区相对路径解析成宿主路径；三条越界一律点名拒绝。"""
+        return self._resolved_workspace_path(lease, relative_path, "write")
+
+    def _resolved_workspace_path(
+        self, lease: WorkspaceLease, relative_path: str, verb: str
+    ) -> Path:
         """把工作区相对路径解析成宿主路径；三条越界一律点名拒绝。"""
         normalized = relative_path.replace("\\", "/").strip()
         if not normalized:
-            raise InvalidInputError("workspace write path must not be empty")
+            raise InvalidInputError(f"workspace {verb} path must not be empty")
         candidate = Path(normalized)
         if candidate.is_absolute() or (len(normalized) > 1 and normalized[1] == ":"):
-            raise InvalidInputError(f"workspace write path must be relative: {relative_path!r}")
+            raise InvalidInputError(f"workspace {verb} path must be relative: {relative_path!r}")
         if ".." in candidate.parts:
-            raise InvalidInputError(f"workspace write path escapes upward: {relative_path!r}")
+            raise InvalidInputError(f"workspace {verb} path escapes upward: {relative_path!r}")
         root = self._dir_for(lease.workspace_id)
         current = root
         for part in candidate.parts:
             current = current / part
             if current.is_symlink():
                 raise PermanentPortError(
-                    "symlink component in workspace write path: "
+                    f"symlink component in workspace {verb} path: "
                     f"{current.relative_to(root).as_posix()!r}",
                     failure_category=FailureCategory.POLICY_DENIED,
                 )
         resolved = (root / candidate).resolve()
         if not resolved.is_relative_to(root.resolve()):
             raise InvalidInputError(
-                f"workspace write path escapes the workspace: {relative_path!r}"
+                f"workspace {verb} path escapes the workspace: {relative_path!r}"
             )
         return resolved
 

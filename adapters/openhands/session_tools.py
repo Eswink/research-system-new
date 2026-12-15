@@ -80,6 +80,9 @@ class SessionToolAction(Action):
     )
     path: str | None = Field(default=None, description="workspace-relative path.")
     content: str | None = Field(default=None, description="text to write into the workspace.")
+    mode: str | None = Field(
+        default=None, description="workspace.write.code write mode: 'overwrite' or 'append'."
+    )
     # GOAL-120 EC-02：沙箱执行的**参数数组**（字符串命令一律拒；没有 shell）。
     argv: list[str] | None = Field(
         default=None,
@@ -104,6 +107,7 @@ class SessionToolAction(Action):
         "run_id",
         "path",
         "content",
+        "mode",
         "argv",
         "cwd",
         "timeout_seconds",
@@ -148,6 +152,18 @@ _TOOL_DESCRIPTIONS: dict[str, str] = {
     "evidence.read": (
         "Read the evidence items this run already registered. Call it only when the task text "
         "refers to them by id."
+    ),
+    "workspace.read.code": (
+        "Read one text file from this session's workspace (workspace-relative `path` under "
+        "/code). Needs a live workspace lease; symlinks and oversized files are refused."
+    ),
+    "workspace.write.code": (
+        "Write or append one text file into this session's workspace. Requires `path` under "
+        "/code and `content`; optional `mode` is 'overwrite' (default) or 'append'."
+    ),
+    "code.execute": (
+        "Run a sandboxed command. Requires `argv` (a list of strings, no shell); optional "
+        "`cwd` and `timeout_seconds`. A bounded output preview is returned with the artifact."
     ),
 }
 

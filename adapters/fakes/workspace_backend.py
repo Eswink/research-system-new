@@ -147,6 +147,29 @@ class FakeWorkspaceBackend(FakeBase):
         self._record("write_file", relative_path, result=digest)
         return digest
 
+    def read_file(self, lease: WorkspaceLease, relative_path: str) -> bytes:
+        """租约内读文件（与 `FileWorkspaceBackend.read_file` 同语义的替身）。"""
+        from pathlib import Path
+
+        self._enter("read_file", relative_path)
+        self._active_lease("read_file", lease)
+        normalized = relative_path.replace("\\", "/").strip()
+        candidate = Path(normalized)
+        drive_absolute = len(normalized) > 1 and normalized[1] == ":"
+        if not normalized or candidate.is_absolute() or drive_absolute:
+            self._record("read_file", relative_path, error="InvalidInputError")
+            raise InvalidInputError(f"workspace read path must be relative: {relative_path!r}")
+        if ".." in candidate.parts:
+            self._record("read_file", relative_path, error="InvalidInputError")
+            raise InvalidInputError(f"workspace read path escapes upward: {relative_path!r}")
+        files = self._files.get(lease.workspace_id, {})
+        if normalized not in files:
+            self._record("read_file", relative_path, error="InvalidInputError")
+            raise InvalidInputError(f"workspace file not found: {relative_path!r}")
+        content = files[normalized]
+        self._record("read_file", relative_path, result=str(len(content)))
+        return content
+
     def files_of(self, workspace_id: str) -> dict[str, bytes]:
         """判据侧读取面：本工作区已写入的文件（不在 Port 契约内）。"""
         return dict(self._files.get(workspace_id, {}))

@@ -100,8 +100,10 @@ DEFINITION = {
 def _arm_text(iterations: int) -> str:
     """基础协议正文，仅把 `max_iterations` 那一行改成 `iterations`（唯一差异）。
 
-    GOAL-120 EC-09 把出厂默认从 2 改成 3 ⇒ 这里不再写死基准值，只要求**恰好一处**
-    `max_iterations:` —— 两臂的差异仍然只有这一行。
+    GOAL-120 EC-09 把出厂默认从 2 改成 3 ⇒ 这里不再写死基准值。
+    GOAL-20261215-127 EC-02 给 `review` 加了 `on_result` 回边（`max_iterations: 1`）⇒
+    基础协议里现在有**两处** `max_iterations:`（`review` 与 `report`）；两臂的差异
+    仍然只改 L2 回边那一处（`report` 的 `goto: manuscript` 块，即最后一处）。
     """
     import re
 
@@ -109,10 +111,21 @@ def _arm_text(iterations: int) -> str:
     lines = text.splitlines(keepends=True)
     pattern = re.compile(r"^\s*max_iterations:\s*\d+\s*$")
     hits = [index for index, line in enumerate(lines) if pattern.match(line)]
-    assert len(hits) == 1, f"基础协议里 max_iterations 不唯一：{len(hits)} 处（口径变了）"
-    indent = lines[hits[0]][: len(lines[hits[0]]) - len(lines[hits[0]].lstrip())]
-    lines[hits[0]] = f"{indent}max_iterations: {iterations}\n"
+    assert len(hits) >= 1, f"基础协议里没有 max_iterations：{len(hits)} 处（口径变了）"
+    target = _l2_back_edge_hit(lines, hits)
+    indent = lines[target][: len(lines[target]) - len(lines[target].lstrip())]
+    lines[target] = f"{indent}max_iterations: {iterations}\n"
     return "".join(lines)
+
+
+def _l2_back_edge_hit(lines: list[str], hits: list[int]) -> int:
+    """定位 `report` 相 `goto: manuscript` 那一处（L2 回边）；找不到就退回唯一一处。"""
+    for index in reversed(hits):
+        window = "".join(lines[max(0, index - 4) : index])
+        if "goto: manuscript" in window:
+            return index
+    assert len(hits) == 1, f"基础协议里 max_iterations 不唯一：{len(hits)} 处（口径变了）"
+    return hits[0]
 
 
 def _digest(path: str) -> str:

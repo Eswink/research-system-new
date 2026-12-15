@@ -101,9 +101,21 @@ def category_forms(names: list[str]) -> list[str]:
 
 
 def prefix_grants(names: list[str]) -> list[str]:
-    """段前缀形态的规则：`read` 覆盖 `read.x`（「成类放行」的结构特征）。"""
+    """段前缀形态的规则：`read` 覆盖 `read.x`（「成类放行」的结构特征）。
+
+    GOAL-20261215-127 EC-08：`workspace.read` 与 `workspace.read.code` 是**两个都登记在
+    能力词表里的具体能力**，策略面精确相等匹配（`PolicyRule.matches` 是 `==`）⇒ 两规则
+    各命名一个具体能力、并不存在「一条规则覆盖一类」。因此把「前缀本身也是词表里的
+    具体能力」的真前缀情况排除；前缀不是词表成员（如注入的 `literature.` / `read`）
+    仍被点名。
+    """
+    vocabulary = {
+        str(item) for item in _load(VOCABULARY_FILE).get("capabilities") or []
+    }
     hits: list[str] = []
     for name in names:
+        if name in vocabulary:
+            continue
         if any(other != name and other.startswith(f"{name}.") for other in names):
             hits.append(name)
     return sorted(hits)
