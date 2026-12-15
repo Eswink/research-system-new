@@ -67,12 +67,17 @@ class ExperimentRunSpec:
     environment_digest: Digest | None = None
     seed: int | None = None
     resource_profile: str | None = None
+    #: GOAL-20261215-127 EC-07：本实验所属的**臂名**（多臂 run 读面聚合用）。
+    #: 缺省 `None` ⇒ 单臂 / 非多臂（既有行逐字不变）。
+    arm: str | None = None
 
     def __post_init__(self) -> None:
         if self.command is not None and not self.command:
             raise ValueError("command must not be empty when provided")
         if self.seed is not None and self.seed < 0:
             raise ValueError("seed must be non-negative")
+        if self.arm is not None and not self.arm:
+            raise ValueError("arm must not be empty when provided")
 
 
 @dataclass(frozen=True, slots=True)

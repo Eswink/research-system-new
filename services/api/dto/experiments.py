@@ -23,6 +23,8 @@ class ExperimentRunRowDto(BaseModel):
     #: 与 `ExperimentRunDto.code_digest` 同一事实（项目行是镜像；GOAL-121 EC-02）。
     #: `None` = 该行没有声明 digest（旧行 / 非 authored）—— 不猜。
     code_digest: str | None = None
+    #: 与 `ExperimentRunDto.arm` 同一事实（项目行镜像）。
+    arm: str | None = None
     metrics: dict[str, object] = Field(default_factory=dict)
     reproduction_available: bool = False
 

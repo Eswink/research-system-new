@@ -727,6 +727,13 @@ task_contracts:
                                  "script": "examples/experiments/sort_analysis_baseline.py"}}
 
       Anything outside that list (including absolute paths) is refused by name.
+
+      Optionally you may instead author the experiment script yourself: use
+      `script_source: authored` together with a `script_text` key holding a complete
+      Python program (<= 64 KiB), and do not add a `script` key. This path stays
+      behind the system's two gates: the operator must create the run with per-run
+      acceptance (`accept_authored_experiments`) and the deployment must declare a
+      named safety profile; a run that has not accepted will be refused by name.
     required_capabilities:
       - artifact.read
       - evidence.read

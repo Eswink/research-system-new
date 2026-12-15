@@ -42,6 +42,8 @@ from services.api.dto.experiments import (
     ProjectExperimentsViewDto,
 )
 from services.api.dto.inspection import (
+    ArmComparisonDto,
+    ArmDeltaDto,
     AuditFindingDto,
     ExperimentRunDto,
     ExperimentViewDto,
@@ -110,6 +112,50 @@ def _apply_code_digest(deps: ApiDeps, experiment: ExperimentRunDto) -> None:
     experiment.code_digest = None if digest is None else str(digest)
 
 
+def _apply_arm(deps: ApiDeps, experiment: ExperimentRunDto) -> None:
+    """把 `ExperimentRunSpec.arm` 投影进读面（GOAL-20261215-127 EC-07；缺省 None）。"""
+    store = deps.experiment_store
+    if store is None:
+        return
+    try:
+        run = store.get_run(experiment.experiment_run_id)
+    except Exception:  # noqa: BLE001 - 实验行不在 ⇒ 读面如实缺席
+        return
+    spec = getattr(run, "spec", None)
+    arm = getattr(spec, "arm", None) if spec is not None else None
+    experiment.arm = None if arm is None else str(arm)
+
+
+def _arm_comparison(experiments: list[ExperimentRunDto]) -> ArmComparisonDto | None:
+    """两个命名臂的落库指标对比（GOAL-20261215-127 EC-07；纯读取，不重跑）。"""
+    from packages.application.experiments.arm_comparison import compare_arms
+
+    named = [item for item in experiments if item.arm]
+    if len(named) < 2:
+        return None
+    left, right = named[0], named[1]
+    assert left.arm is not None and right.arm is not None
+    comparison = compare_arms(left.arm, left.metrics, right.arm, right.metrics)
+    return ArmComparisonDto(
+        left_arm=comparison.left_arm,
+        right_arm=comparison.right_arm,
+        deltas=[
+            ArmDeltaDto(
+                metric=item.metric,
+                left_arm=item.left_arm,
+                right_arm=item.right_arm,
+                left_value=item.left_value,
+                right_value=item.right_value,
+                delta=item.delta,
+            )
+            for item in comparison.deltas
+        ],
+        missing_in_left=list(comparison.missing_in_left),
+        missing_in_right=list(comparison.missing_in_right),
+        not_numeric=list(comparison.not_numeric),
+    )
+
+
 def _metrics_for(deps: ApiDeps, artifact_id: str) -> dict[str, object]:
     """artifact 内容寻址读取 metrics（若可取；缺失/非 JSON 按不可得处理）。"""
     if deps.artifacts is None:
@@ -139,9 +185,12 @@ async def run_experiments(run_id: str, request: Request) -> ExperimentViewDto:
         _apply_audit(deps, experiment)
         # GOAL-20261201-121 EC-02：digest 与审计**互不遮蔽**（各自独立投影）。
         _apply_code_digest(deps, experiment)
+        # GOAL-20261215-127 EC-07：臂名进读面，并聚合两臂对比。
+        _apply_arm(deps, experiment)
     return ExperimentViewDto(
         experiments=experiments,
         reproduction_note=reproduction_note(experiments),
+        arm_comparison=_arm_comparison(experiments),
     )
 
 
@@ -225,6 +274,7 @@ async def project_experiments(project_id: str, request: Request) -> ProjectExper
             _enrich_metrics(deps, experiment)
             # GOAL-20261201-121 EC-02：项目行也要带 digest（镜像字段，两处同源）。
             _apply_code_digest(deps, experiment)
+            _apply_arm(deps, experiment)
             rows.append(ExperimentRunRowDto(run_id=run.id.value, **experiment.model_dump()))
     return ProjectExperimentsViewDto(experiments=rows, reproduction_note=REPRODUCTION_NOTE)
 

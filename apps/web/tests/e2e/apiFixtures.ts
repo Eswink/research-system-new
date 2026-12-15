@@ -206,6 +206,7 @@ export const EXPERIMENTS: ExperimentViewDto = {
       image_digest: "sha256:image",
       environment_digest: "sha256:environment",
       code_digest: "sha256:code",
+      arm: null,
       metrics: { accuracy: 0.85 },
       reproduction_available: false,
       audit_digest: null,
@@ -215,6 +216,7 @@ export const EXPERIMENTS: ExperimentViewDto = {
     },
   ],
   reproduction_note: "Persisted references only; reproduction is unavailable",
+  arm_comparison: null,
 };
 
 export const CLUSTER: ClusterViewDto = {

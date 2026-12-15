@@ -44,6 +44,8 @@ class ExperimentExecutionRequest:
     #: **真数据制品的摘要**（GOAL-20261215-127 EC-06）：进 `ExperimentRunSpec.input_digest`
     #: 的可复现性锚点。缺省 `None` ⇒ 既有 input_digest 逐字不变。
     data_digest: Digest | None = None
+    #: GOAL-20261215-127 EC-07：本实验所属的**臂名**（缺省 `None` ⇒ 单臂，既有不变）。
+    arm: str | None = None
 
 
 @dataclass(frozen=True, slots=True)

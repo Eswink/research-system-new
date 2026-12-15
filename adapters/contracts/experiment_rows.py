@@ -73,6 +73,7 @@ def encode_spec(spec: ExperimentRunSpec) -> dict[str, Any]:
         "environment_digest": str(spec.environment_digest) if spec.environment_digest else None,
         "seed": spec.seed,
         "resource_profile": spec.resource_profile,
+        "arm": spec.arm,
     }
 
 
@@ -84,6 +85,7 @@ def decode_spec(record: dict[str, Any]) -> ExperimentRunSpec:
         environment_digest=_opt_digest(record.get("environment_digest")),
         seed=record.get("seed"),
         resource_profile=record.get("resource_profile"),
+        arm=record.get("arm"),
     )
 
 

@@ -1290,6 +1290,8 @@ export interface ExperimentRunDto {
   environment_digest: string | null;
   /** 本次实验要跑的代码正文摘要（`sha256:…`）；旧行 / 非 authored 实验为 null */
   code_digest: string | null;
+  /** 本实验所属臂名（GOAL-20261215-127 EC-07）；单臂 / 旧行为 null */
+  arm: string | null;
   metrics: Record<string, unknown>;
   /** 审计在场（GOAL-035 EC-02 起由 run 路径在实验终态产出并落库） */
   reproduction_available: boolean;
@@ -1302,9 +1304,27 @@ export interface ExperimentRunDto {
   audit_findings: AuditFindingDto[];
 }
 
+export interface ArmDeltaDto {
+  metric: string;
+  left_arm: string;
+  right_arm: string;
+  left_value: string;
+  right_value: string;
+  delta: string;
+}
+export interface ArmComparisonDto {
+  left_arm: string;
+  right_arm: string;
+  deltas: ArmDeltaDto[];
+  missing_in_left: string[];
+  missing_in_right: string[];
+  not_numeric: string[];
+}
 export interface ExperimentViewDto {
   experiments: ExperimentRunDto[];
   reproduction_note: string;
+  /** 两个命名臂的落库指标对比（GOAL-20261215-127 EC-07）；<2 臂为 null */
+  arm_comparison: ArmComparisonDto | null;
 }
 export interface TelemetryTaskCountsDto {
   total: number;

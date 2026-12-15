@@ -395,6 +395,7 @@ class ExperimentExecutor:
             environment_digest=digest_of(dict(request.environment)),
             seed=request.seed,
             resource_profile=request.resource_profile,
+            arm=request.arm,
         )
 
     def _build_execution_spec(

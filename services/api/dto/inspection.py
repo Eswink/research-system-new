@@ -258,6 +258,8 @@ class ExperimentRunDto(BaseModel):
     #: EC-02）。**主读面**（手头的实验读面就是这一张）；`None` = 该行没有声明 digest
     #: （旧行 / 非 authored 实验）—— 读面如实缺席，**不猜**（不回填镜像或别的摘要）。
     code_digest: str | None = None
+    #: GOAL-20261215-127 EC-07：本实验所属臂名（单臂 / 旧行 `None`）。
+    arm: str | None = None
     metrics: dict[str, object] = Field(default_factory=dict)
     reproduction_available: bool = False
     audit_digest: str | None = None
@@ -266,8 +268,32 @@ class ExperimentRunDto(BaseModel):
     audit_findings: list[AuditFindingDto] = Field(default_factory=list)
 
 
+class ArmDeltaDto(BaseModel):
+    """一个指标在两臂上的读数与差值（GOAL-20261215-127 EC-07）。"""
+
+    metric: str
+    left_arm: str
+    right_arm: str
+    left_value: str
+    right_value: str
+    delta: str
+
+
+class ArmComparisonDto(BaseModel):
+    """两臂指标对比读数（由落库 metrics 算出；不以重跑冒充）。"""
+
+    left_arm: str
+    right_arm: str
+    deltas: list[ArmDeltaDto] = Field(default_factory=list)
+    missing_in_left: list[str] = Field(default_factory=list)
+    missing_in_right: list[str] = Field(default_factory=list)
+    not_numeric: list[str] = Field(default_factory=list)
+
+
 class ExperimentViewDto(BaseModel):
     """run 的 experiment 聚合视图；reproduction 诚实标注 unavailable。"""
 
     experiments: list[ExperimentRunDto] = Field(default_factory=list)
     reproduction_note: str = ""
+    #: GOAL-20261215-127 EC-07：本 run 两个臂的对比（<2 个命名臂 ⇒ `None`）。
+    arm_comparison: ArmComparisonDto | None = None

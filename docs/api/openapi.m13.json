@@ -598,6 +598,94 @@
         "title": "ApprovalDto",
         "type": "object"
       },
+      "ArmComparisonDto": {
+        "additionalProperties": false,
+        "description": "两臂指标对比读数（由落库 metrics 算出；不以重跑冒充）。",
+        "properties": {
+          "deltas": {
+            "items": {
+              "$ref": "#/components/schemas/ArmDeltaDto"
+            },
+            "title": "Deltas",
+            "type": "array"
+          },
+          "left_arm": {
+            "title": "Left Arm",
+            "type": "string"
+          },
+          "missing_in_left": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing In Left",
+            "type": "array"
+          },
+          "missing_in_right": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing In Right",
+            "type": "array"
+          },
+          "not_numeric": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Not Numeric",
+            "type": "array"
+          },
+          "right_arm": {
+            "title": "Right Arm",
+            "type": "string"
+          }
+        },
+        "required": [
+          "left_arm",
+          "right_arm"
+        ],
+        "title": "ArmComparisonDto",
+        "type": "object"
+      },
+      "ArmDeltaDto": {
+        "additionalProperties": false,
+        "description": "一个指标在两臂上的读数与差值（GOAL-20261215-127 EC-07）。",
+        "properties": {
+          "delta": {
+            "title": "Delta",
+            "type": "string"
+          },
+          "left_arm": {
+            "title": "Left Arm",
+            "type": "string"
+          },
+          "left_value": {
+            "title": "Left Value",
+            "type": "string"
+          },
+          "metric": {
+            "title": "Metric",
+            "type": "string"
+          },
+          "right_arm": {
+            "title": "Right Arm",
+            "type": "string"
+          },
+          "right_value": {
+            "title": "Right Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "metric",
+          "left_arm",
+          "right_arm",
+          "left_value",
+          "right_value",
+          "delta"
+        ],
+        "title": "ArmDeltaDto",
+        "type": "object"
+      },
       "ArtifactDiffDto": {
         "additionalProperties": false,
         "description": "两制品内容 diff（PLAN-047）：available=False 时 reason 必须在场且 lines 为空。",
@@ -2428,6 +2516,17 @@
         "additionalProperties": false,
         "description": "单个 experiment run 的只读视图（persisted truth）。\n\n`reproduction_*` 是**审计的读数**（GOAL-20261008-035 EC-02）：`audit_digest` 是封存\ndigest，`audit_status` 是域锚点检查的结论，`audit_verified` 是**重算**封存 digest 的\n结果（漂移/篡改检测），`audit_findings` 逐条给出发现。没有审计 ⇒ 三个字段缺席 +\n`reproduction_available=false`（诚实标注，不推测）。",
         "properties": {
+          "arm": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Arm"
+          },
           "artifact_ids": {
             "items": {
               "type": "string"
@@ -2533,6 +2632,17 @@
         "additionalProperties": false,
         "description": "项目级 experiment run 行（evidence 聚合 + run 归属）。",
         "properties": {
+          "arm": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Arm"
+          },
           "artifact_ids": {
             "items": {
               "type": "string"
@@ -2603,6 +2713,16 @@
         "additionalProperties": false,
         "description": "run 的 experiment 聚合视图；reproduction 诚实标注 unavailable。",
         "properties": {
+          "arm_comparison": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ArmComparisonDto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "experiments": {
             "items": {
               "$ref": "#/components/schemas/ExperimentRunDto"

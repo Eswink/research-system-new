@@ -97,6 +97,8 @@ def _build_request(
         research_run_id=run_id_text,
         # GOAL-20261215-127 EC-06：真数据制品摘要进可复现性锚点（缺省 None ⇒ 既有不变）。
         data_digest=_data_digest(assembly),
+        # GOAL-20261215-127 EC-07：臂名进 run spec（多臂读面聚合用；单臂 None）。
+        arm=None if arm is None else str(arm.name),
     )
 
 
