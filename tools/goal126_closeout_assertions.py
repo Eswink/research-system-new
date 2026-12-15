@@ -66,7 +66,8 @@ def _ec02_verdicts(root: Path, toolbox: Any) -> list[Any]:
         toolbox.verdict(
             "ec02-frozen-payload-persists-acceptance",
             "authored_experiments_accepted" in eventing
-            and "authored_experiments_accepted=preflight_context.authored_experiment_accepted"
+            and "authored_experiments_accepted=authored_accepted" in eventing
+            and "authored_accepted=preflight_context.authored_experiment_accepted"
             in _text(root, "packages/application/run_orchestration/service.py"),
         ),
         toolbox.verdict(
@@ -143,8 +144,8 @@ def _ec05_verdicts(root: Path, toolbox: Any) -> list[Any]:
         toolbox.verdict(
             "ec05-compensation-never-leaves-dangling-running",
             "_pending_saves" in scheduler
-            and "_save_or_queue" in scheduler
-            and "_retry_pending_saves" in scheduler,
+            and "save_or_queue" in scheduler
+            and "retry_pending" in scheduler,
         ),
         toolbox.verdict(
             "ec09-or-ec05-run-row-is-running-during-execution",
@@ -163,23 +164,23 @@ def _ec05_verdicts(root: Path, toolbox: Any) -> list[Any]:
 
 
 def _ec06_verdicts(root: Path, toolbox: Any) -> list[Any]:
-    runtime = _text(root, "packages/application/run_orchestration/back_edges_runtime.py")
+    persistence = _text(root, "packages/application/run_orchestration/reentry_persistence.py")
     runner = _text(root, "packages/application/run_orchestration/phase_runner.py")
     view = _text(root, "services/api/run_phase_view.py")
     return [
         toolbox.verdict(
             "ec06-reentry-record-is-written-before-suffix",
-            "write_reentry_record" in runtime and "write_reentry_record(" in runner,
+            "write_reentry_record" in persistence and "write_reentry_record(" in runner,
             "重入事实必须在跑后缀之前落盘",
         ),
         toolbox.verdict(
             "ec06-resume-rebuilds-same-suffix",
             _present(root, "packages/application/run_orchestration/reentry_resume.py")
-            and "pending_reentry" in runtime,
+            and "pending_reentry" in persistence,
         ),
         toolbox.verdict(
             "ec06-iteration-budget-survives-restart",
-            "seed_from_events" in runtime
+            "seed_entries" in persistence
             and "back_edge_state("
             in _text(root, "packages/application/run_orchestration/runner_wiring.py"),
         ),

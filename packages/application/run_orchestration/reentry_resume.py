@@ -17,9 +17,9 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import Any
 
-from packages.application.run_orchestration.back_edges_runtime import pending_reentry
 from packages.application.run_orchestration.phase_deps import SessionSpec
-from packages.application.run_orchestration.phase_runner import group_specs, reentry_suffix
+from packages.application.run_orchestration.reentry_groups import group_specs, reentry_suffix
+from packages.application.run_orchestration.reentry_persistence import pending_reentry
 from packages.domain.core import ID
 from packages.domain.task_state import ResearchTaskState
 

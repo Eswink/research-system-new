@@ -34,6 +34,7 @@ from packages.application.ports.worker_registry import WorkerRegistry
 from packages.domain.run_state import ResearchRunState
 from packages.domain.schedules import ScheduleJob
 from services.api.run_resume import RebuildRefused, continue_from_rebuild
+from services.api.scheduler_saves import retry_pending, save_or_queue
 
 
 class PeriodicDaemon:
@@ -333,9 +334,9 @@ class RetryDispatchScheduler(PeriodicDaemon):
             name="retry.dispatch_pass",
         ) as op:
             try:
-                self._retry_pending_saves()
+                retry_pending(self._runs_store, self._pending_saves)
                 dispatched = self._dispatch_due()
-                self._retry_pending_saves()
+                retry_pending(self._runs_store, self._pending_saves)
             except Exception:
                 op.set_outcome(OperationOutcome.FAILED, "retry_dispatch_failed")
                 raise
@@ -395,13 +396,17 @@ class RetryDispatchScheduler(PeriodicDaemon):
         except RebuildRefused:
             # 重建被拒：本进程一个任务都没执行 ⇒ 必须回到停车态；写失败也进重试队列
             # （GOAL-20261215-126 EC-05：不得停在「RUNNING 且无人续跑」）。
-            self._park(resumed.transition(ResearchRunState.Transition.PAUSE))
+            save_or_queue(
+                self._runs_store,
+                self._pending_saves,
+                resumed.transition(ResearchRunState.Transition.PAUSE),
+            )
             return 0
         except Exception as exc:  # noqa: BLE001 - 续跑失败 ⇒ 补偿，不吞掉
             self._compensate_failed_resume(run_id, resumed, exc)
             return 0
         final = replace(resumed, state=outcome.state)
-        if self._save_or_queue(final) is not None:
+        if save_or_queue(self._runs_store, self._pending_saves, final) is not None:
             return 0
         return 1
 
@@ -427,49 +432,15 @@ class RetryDispatchScheduler(PeriodicDaemon):
             # EC-05：补偿的事件发布失败不等于 run 该留在 RUNNING —— 迁移是确定性的，
             # 直接重算停车态；事件失败另记（下面统一留痕）。
             compensated = resumed.transition(ResearchRunState.Transition.PAUSE)
-            self._save_or_queue(compensated)
+            save_or_queue(self._runs_store, self._pending_saves, compensated)
             try:
                 self._runs.publish_compensation_failure(run_id, exc, resumed.state)
             except Exception:  # noqa: BLE001 - 地板：只剩遥测，仍不拖垮整轮
                 pass
             return
-        save_error = self._save_or_queue(compensated)
+        save_error = save_or_queue(self._runs_store, self._pending_saves, compensated)
         if save_error is not None:
             try:
                 self._runs.publish_compensation_failure(run_id, save_error, resumed.state)
             except Exception:  # noqa: BLE001 - 地板：只剩遥测，仍不拖垮整轮
                 pass
-
-    def _park(self, parked: Any) -> None:
-        """把 run 落回停车态（写失败进重试队列，不静默丢掉这一版 canonical）。"""
-        self._save_or_queue(parked)
-
-    def _save_or_queue(self, run: Any) -> BaseException | None:
-        """写 canonical：成功返回 `None`；重试用尽 ⇒ 排队并返回**这次写失败**。
-
-        返回值就是「点名原因」的来源：调用方据此发 `run.resume_compensation_failed`
-        （或至少不把失败读成成功）。
-        """
-        error = self._save_error(run)
-        if error is not None:
-            self._pending_saves[run.id.value] = run
-        return error
-
-    def _save_error(self, run: Any, *, attempts: int = 2) -> BaseException | None:
-        """就地重试写 canonical（一次抖动不该把 run 留在 RUNNING）。"""
-        last: BaseException | None = None
-        for _ in range(attempts):
-            try:
-                self._runs_store.save_run(run)
-            except Exception as exc:  # noqa: BLE001 - 存储抖动：重试一次，之后进队列
-                last = exc
-                continue
-            return None
-        return last
-
-    def _retry_pending_saves(self) -> None:
-        """重试上一轮没写成功的 canonical 版本（存储恢复后自动抹平）。"""
-        for run_id, run in list(self._pending_saves.items()):
-            if self._save_error(run) is not None:
-                continue
-            self._pending_saves.pop(run_id, None)

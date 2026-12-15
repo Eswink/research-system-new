@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import uuid
 from dataclasses import dataclass
+from typing import Any
 
 from packages.application.ports.event_publisher import EventPublisher
 from packages.application.principal_context import current_principal
@@ -116,4 +117,21 @@ def frozen_payload(
     }
 
 
-__all__ = ["EventSink", "EventTarget", "frozen_payload", "publish_event"]
+def publish_frozen_manifest(
+    publish: Any,
+    run: ResearchRun,
+    manifest: RunManifest,
+    *,
+    authored_accepted: bool,
+    trace_id: str,
+) -> None:
+    """发布 `MANIFEST_FROZEN`（payload 同源记录 per-run authored acceptance；GOAL-126 EC-02）。"""
+    publish(
+        EventType.MANIFEST_FROZEN,
+        frozen_payload(run, manifest, authored_experiments_accepted=authored_accepted),
+        run_id=run.id.value,
+        trace_id=trace_id,
+    )
+
+
+__all__ = ["EventSink", "EventTarget", "frozen_payload", "publish_frozen_manifest", "publish_event"]

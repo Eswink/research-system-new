@@ -17,15 +17,15 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
-from packages.application.run_orchestration.back_edges_runtime import (
-    back_edge_state,
-    pending_reentry,
-)
 from packages.application.run_orchestration.human_gates import pending_human_gates
 from packages.application.run_orchestration.outcomes import RunOutcome, TaskOutcome
 from packages.application.run_orchestration.phase_runner import (
     PhaseContext,
     PhaseRunnerDeps,
+)
+from packages.application.run_orchestration.reentry_persistence import (
+    back_edge_state,
+    pending_reentry,
 )
 from packages.application.run_orchestration.round_loop_runner import round_loop_fields
 from packages.domain.events import EventType
@@ -85,8 +85,7 @@ def runner_deps(  # noqa: PLR0913 - 装配面：Port 聚合 + 现场面（齐了
         # GOAL-2026-077 EC-02 报告汇编缝 / GOAL-117 EC-03 审计缝（缺省 None ⇒ 点名拒绝）。
         report_task=deps.report_task,
         audit_task=deps.audit_task,  # GOAL-117 EC-03
-        # GOAL-20261014-078 EC-01：检索内容 → 会话上下文的装配器（缺省 None ⇒
-        # 会话不带检索上下文；既有装配语义逐字节不变）。
+        # GOAL-20261014-078 EC-01：检索内容 → 会话上下文装配器（缺省 None ⇒ 切换语义不变）。
         retrieval_context=deps.retrieval_context,
         # GOAL-20261018-082 EC-01：前序知识（缺省 None ⇒ 提示词逐字不变）。
         prior_knowledge=deps.prior_knowledge,
@@ -101,16 +100,21 @@ def runner_deps(  # noqa: PLR0913 - 装配面：Port 聚合 + 现场面（齐了
         on_pause=paused.append,
         on_observation=None if collector is None else collector.observe,
         pause_requested=pause_requested,
-        # GOAL-118：无 on_result ⇒ None；GOAL-126 EC-06：有事件面时从持久 `phase.started`
-        # 恢复每相进入次数（重启不归零 ⇒ max_iterations 不被绕过）。
-        # 只在**续跑**时读持久面（fresh run 不必扫整个 outbox；语义保持「重建即计数」）。
-        back_edges=back_edge_state(
-            context.plan, events=deps.events if resuming else None, run_id=run_id
-        ),
-        # GOAL-126 EC-06：crash 在重入后缀里 ⇒ 续回同一后缀、结束时补写恰一份审计。
-        pending_reentry=pending_reentry(deps.artifacts, run_id) if resuming else None,
+        **resume_fields(deps, context, run_id, resuming),
         **round_loop_fields(deps.round_loops, faces.resolve_sessions(context)),
     )
+
+
+def resume_fields(
+    deps: "OrchestrationDependencies", context: "RunContext", run_id: str, resuming: bool
+) -> dict[str, Any]:
+    """续跑面：从持久 `phase.started` 恢复回边计数 + 读 pending 重入（fresh run 不扫 outbox）。"""
+    return {
+        "back_edges": back_edge_state(
+            context.plan, events=deps.events if resuming else None, run_id=run_id
+        ),
+        "pending_reentry": pending_reentry(deps.artifacts, run_id) if resuming else None,
+    }
 
 
 def run_context(  # noqa: PLR0913 - 与拆出前的 `_start_run_impl` 同一组输入（照抄既有豁免）

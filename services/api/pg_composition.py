@@ -358,20 +358,13 @@ def build_postgres_apideps(assembly: PostgresAssembly) -> ApiDeps:
     PLAN-20260919-107：凭据/policy 面沿用 `assembly.runtime_inputs` 的**同一实例**。
     """
     from adapters.fakes.artifact_store import FakeArtifactStore
-    from adapters.relay.gateway import OpenAIChatGateway
 
     credentials, bindings = _apideps_shared_faces(assembly)
     deps = ApiDeps(
         endpoint_store=assembly.endpoint_store,
         model_store=assembly.model_store,
         credentials=credentials,
-        gateway=assembly.gateway_override
-        or OpenAIChatGateway(
-            default_timeout_seconds=assembly.effective.endpoint_timeout_seconds,
-            telemetry=assembly.telemetry,
-            # GOAL-20261215-126 EC-07：relay 的声明主机 = 本次请求 endpoint 的 base_url。
-            egress_policy=_endpoint_url_policy(assembly.effective),
-        ),
+        gateway=_pg_gateway(assembly),
         events=assembly.events,
         projection=assembly.projection,
         approvals=assembly.approvals_store or SqliteApprovalStore(connection=assembly.connection),
@@ -404,6 +397,19 @@ def build_postgres_apideps(assembly: PostgresAssembly) -> ApiDeps:
     )
     deps.outbox_relay_enabled = True
     return deps
+
+
+def _pg_gateway(assembly: PostgresAssembly) -> Any:
+    """relay 网关（GOAL-20261215-126 EC-07：声明主机 = 本次请求 endpoint 的 base_url）。"""
+    from adapters.relay.gateway import OpenAIChatGateway
+
+    if assembly.gateway_override is not None:
+        return assembly.gateway_override
+    return OpenAIChatGateway(
+        default_timeout_seconds=assembly.effective.endpoint_timeout_seconds,
+        telemetry=assembly.telemetry,
+        egress_policy=_endpoint_url_policy(assembly.effective),
+    )
 
 
 def _pg_apideps_stores(assembly: PostgresAssembly) -> dict[str, Any]:

@@ -69,26 +69,25 @@ def build_telemetry_sink(
         return FailSafeTelemetrySink(NullTelemetrySink())
 
 
-def _build_otel_sink(
-    config: OtelConfig,
-    credentials: CredentialResolver | None,
-) -> OtelTelemetrySink:
-    # GOAL-20261215-126 EC-07：OTLP exporter 的端点必须在**构造之前**过共享 egress
-    # guard（声明主机 = `OtelConfig.endpoint`；本地 collector 是标准形态 ⇒ 放行
-    # localhost，但 host 仍须等于声明值）。违规 ⇒ 构造失败 ⇒ 既有 fail-open（telemetry off）。
+def _validate_otel_egress(config: OtelConfig) -> None:
+    """OTLP 端点必须在**构造之前**过共享 egress guard（声明主机 = `OtelConfig.endpoint`）。"""
     from adapters.network.egress import assert_url_declared, guard_for_urls
     from packages.application.model_relay.endpoint_policy import EndpointUrlPolicy
 
     guard = guard_for_urls(
-        "otel exporter",
-        (config.endpoint,),
-        policy=EndpointUrlPolicy(allow_localhost=True),
+        "otel exporter", (config.endpoint,), policy=EndpointUrlPolicy(allow_localhost=True)
     )
     assert_url_declared(config.traces_endpoint(), guard)
     assert_url_declared(config.metrics_endpoint(), guard)
+
+
+def _build_otel_sink(
+    config: OtelConfig,
+    credentials: CredentialResolver | None,
+) -> OtelTelemetrySink:
+    _validate_otel_egress(config)
     resource = build_resource(config)
     headers = _resolve_headers(config, credentials)
-    timeout_millis = int(config.timeout_seconds * 1000)
     compression = _compression_for(config.compression)
     span_exporter = OTLPSpanExporter(
         endpoint=config.traces_endpoint(),
@@ -107,7 +106,7 @@ def _build_otel_sink(
             max_queue_size=config.queue_size,
             max_export_batch_size=min(config.queue_size, _MAX_EXPORT_BATCH_SIZE),
             schedule_delay_millis=config.export_interval_millis,
-            export_timeout_millis=timeout_millis,
+            export_timeout_millis=int(config.timeout_seconds * 1000),
         )
     )
     metric_exporter = OTLPMetricExporter(

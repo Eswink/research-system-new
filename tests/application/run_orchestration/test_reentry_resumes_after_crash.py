@@ -25,17 +25,19 @@ from typing import Any
 import pytest
 
 from adapters.fakes import FakeArtifactStore
-from packages.application.run_orchestration import back_edges_runtime as ber
 from packages.application.run_orchestration import reentry_resume
 from packages.application.run_orchestration.back_edges_runtime import (
     BackEdgeState,
-    back_edge_state,
-    finish_pending_reentry,
-    pending_reentry,
     rejection_for,
 )
 from packages.application.run_orchestration.phase_failures import PhaseStep
 from packages.application.run_orchestration.phase_runner import execute_phases
+from packages.application.run_orchestration.reentry_persistence import (
+    back_edge_state,
+    finish_pending_reentry,
+    pending_reentry,
+    write_reentry_record,
+)
 from packages.domain.core import ID
 from packages.domain.events import EventType
 from packages.domain.protocols import BackEdgeWhen, PhaseBackEdge
@@ -145,7 +147,7 @@ def _seed_pending_record(store: FakeArtifactStore) -> None:
         gate_rejected=True,
     )
     assert rejection is not None
-    ber.write_reentry_record(
+    write_reentry_record(
         store,
         run_id=_RUN_ID,
         rejection=rejection,

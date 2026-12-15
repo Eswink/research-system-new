@@ -11,8 +11,7 @@ GOAL-20261129-118 EC-02/EC-03：相判负且命中 `on_result` 时把 goto 相�
 
 from __future__ import annotations
 
-from collections.abc import Iterator
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from typing import Any
 
 from packages.application.model_relay.observation import observe_session
@@ -26,10 +25,8 @@ from packages.application.run_orchestration import phase_progress
 from packages.application.run_orchestration.audit_task import register_and_gate_assembly
 from packages.application.run_orchestration.back_edges_runtime import (
     PhaseRejection,
-    finish_pending_reentry,
     run_artifact_snapshot,
     write_iteration_audit,
-    write_reentry_record,
 )
 from packages.application.run_orchestration.outcomes import (
     RunOutcome,
@@ -57,8 +54,17 @@ from packages.application.run_orchestration.phase_pause import (
     pause_if_requested,
 )
 from packages.application.run_orchestration.prior_knowledge import with_prior_knowledge
-from packages.application.run_orchestration.retrieval_context import (
-    WIDE_RETRIEVAL_ITEMS as WIDE_ITEMS,
+from packages.application.run_orchestration.reentry_groups import (
+    group_index,
+    phase_groups,
+    reentry_suffix,
+)
+from packages.application.run_orchestration.reentry_groups import (
+    with_rejection as _with_rejection,  # noqa: F401 - 兼容既有测试的旧模块路径
+)
+from packages.application.run_orchestration.reentry_persistence import (
+    finish_pending_reentry,
+    write_reentry_record,
 )
 from packages.application.run_orchestration.retrieval_context import (
     with_retrieval_context,
@@ -89,7 +95,6 @@ from packages.application.run_orchestration.task_phase_helpers import (
     register_and_gate,
     register_and_gate_experiment,
 )
-from packages.domain.core import ID
 from packages.domain.events import EventType
 from packages.domain.run_state import ResearchRunState
 from packages.domain.tasks import ResearchTask
@@ -124,7 +129,7 @@ def _execute_one_pass(
     """**单遍**执行（循环体拆为 `_run_groups`；收尾语义逐字不变）。"""
     outcomes: list[TaskOutcome] = []
     handoffs: dict[str, object] = {}
-    failure = _run_groups(deps, ctx, list(_phase_groups(specs)), outcomes, handoffs)
+    failure = _run_groups(deps, ctx, list(phase_groups(specs)), outcomes, handoffs)
     # GOAL-20261215-126 EC-06：resume 续回的重入在**本遍结束时**收口审计（恰一次；
     # 已有审计的路径在这里是 no-op）。
     finish_pending_reentry(deps, ctx)
@@ -199,7 +204,7 @@ def _reenter(  # noqa: PLR0913 - 回边重入的完整现场
     edge = state.declaration(rejection.phase_id, rejection.trigger)
     if edge is None or not state.can_reenter(rejection.phase_id, rejection.trigger):
         return deps.fail(ctx.run_id, rejection.verdict_text, False)
-    goto_index = _group_index(groups, edge.goto)
+    goto_index = group_index(groups, edge.goto)
     if goto_index is None:
         return deps.fail(
             ctx.run_id, f"back edge goto {edge.goto!r} is not in this run's phases", True
@@ -218,7 +223,7 @@ def _reenter(  # noqa: PLR0913 - 回边重入的完整现场
         before=before,
     )
     suffix = list(
-        _phase_groups(reentry_suffix(groups, edge.goto, iteration, rejection.verdict_text))
+        phase_groups(reentry_suffix(groups, edge.goto, iteration, rejection.verdict_text))
     )
     failure = _run_groups(deps, ctx, suffix, outcomes, handoffs)
     write_iteration_audit(
@@ -231,91 +236,6 @@ def _reenter(  # noqa: PLR0913 - 回边重入的完整现场
         ledger=deps.ledger,  # GOAL-119 EC-05：审计登记进 ledger（读面按证据投影可见）。
     )
     return failure
-
-
-def _fresh_group(group: tuple[SessionSpec, ...], iteration: int) -> tuple[SessionSpec, ...]:
-    """重入的每个任务都是**新任务**（新 id / 新幂等键；attempt 从 1 起）。
-
-    durable 引擎按 task id 认身份，复用已终态的 id 会被拒；幂等键加 `@{iteration}`
-    后缀（与 `RoundLoop.round_key` 同一手法），phase id **不变**（运行链按它查表）。
-    """
-    fresh: list[SessionSpec] = []
-    for task, contract, context in group:
-        key = task.idempotency_key
-        fresh.append((
-            replace(
-                task,
-                id=ID.generate(),
-                idempotency_key=None if key is None else f"{key}@{iteration}",
-            ),
-            contract,
-            replace(context, reentry_previous_owner=task.id.value, retrieval_max_items=WIDE_ITEMS),
-        ))
-    return tuple(fresh)
-
-
-def _with_rejection(
-    group: tuple[SessionSpec, ...], goto: str, verdict_text: str
-) -> tuple[SessionSpec, ...]:
-    """只给 **goto 相**挂逐字判词 + 加宽检索窗口（下游相不重复读同一段）。"""
-    if group[0][2].phase_id != goto:
-        return group
-    return tuple(
-        (task, contract, _reentry_context(context, verdict_text))
-        for task, contract, context in group
-    )
-
-
-def _reentry_context(context: Any, verdict_text: str) -> Any:
-    return replace(context, phase_rejection_prompt=verdict_text)
-
-
-def _group_index(groups: list[tuple[SessionSpec, ...]], phase_id: str) -> int | None:
-    for index, group in enumerate(groups):
-        if group[0][2].phase_id == phase_id:
-            return index
-    return None
-
-
-def group_specs(specs: tuple[SessionSpec, ...]) -> tuple[tuple[SessionSpec, ...], ...]:
-    """按相分组（`_remaining_specs` 也要用同一分组口径；公开包装，语义不变）。"""
-    return tuple(_phase_groups(specs))
-
-
-def reentry_suffix(
-    groups: list[tuple[SessionSpec, ...]] | tuple[tuple[SessionSpec, ...], ...],
-    goto: str,
-    iteration: int,
-    verdict_text: str,
-) -> tuple[SessionSpec, ...]:
-    """重入后缀：goto 相及其下游的**新任务**（新 id / `key@iteration` 幂等键）。
-
-    正常重入与 `resume_rebuilt` 续回共用这一处 —— 两处各写一份会让「同一后缀」在
-    重启后换一套幂等键（GOAL-20261215-126 EC-06）。
-    """
-    materialized = list(groups)
-    goto_index = _group_index(materialized, goto)
-    if goto_index is None:
-        return ()
-    return tuple(
-        task_spec
-        for group in materialized[goto_index:]
-        for task_spec in _with_rejection(_fresh_group(group, iteration), goto, verdict_text)
-    )
-
-
-def _phase_groups(
-    specs: tuple[SessionSpec, ...],
-) -> "Iterator[tuple[SessionSpec, ...]]":
-    """按连续相同 phase_id 分组(resolve_sessions 按 DAG 序产出,同 phase 连续)。"""
-    index = 0
-    while index < len(specs):
-        phase_id = specs[index][2].phase_id
-        end = index
-        while end < len(specs) and specs[end][2].phase_id == phase_id:
-            end += 1
-        yield specs[index:end]
-        index = end
 
 
 @dataclass(slots=True)

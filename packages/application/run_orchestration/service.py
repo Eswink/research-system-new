@@ -43,8 +43,8 @@ from packages.application.run_orchestration.dependencies import OrchestrationDep
 from packages.application.run_orchestration.eventing import (
     EventSink,
     EventTarget,
-    frozen_payload,
     publish_event,
+    publish_frozen_manifest,
 )
 from packages.application.run_orchestration.manifest_freeze_events import (
     publish_freeze_refusal,
@@ -157,20 +157,16 @@ class RunOrchestrationService:
         except ManifestFreezeError as refusal:
             # GOAL-20261119-115 EC-03 ③：拒冻必须先落可读事件再结束（原先裸抛 ⇒
             # `outbox_events` 为空、读面「秒失败无原因」，24 次 FAILED 里 5 次是这个形态）。
-            # **只走这一条**：它自己发一次 `run.failed` 并返回失败结局；
-            # 再调 `_fail_run` 会发第二条（实测重复）。
+            # **只走这一条**：它自己发一次 `run.failed` 并返回失败结局；再调 `_fail_run` 会重复。
             return publish_freeze_refusal(self._publish, run.id.value, refusal)
         run = self._started_run(run, manifest)
         if manifest.budget_reservation_ref is not None:
             self._reservation_refs[run.id.value] = manifest.budget_reservation_ref
-        self._publish(
-            EventType.MANIFEST_FROZEN,
-            frozen_payload(
-                run,
-                manifest,
-                authored_experiments_accepted=preflight_context.authored_experiment_accepted,
-            ),
-            run_id=run.id.value,
+        publish_frozen_manifest(
+            self._publish,
+            run,
+            manifest,
+            authored_accepted=preflight_context.authored_experiment_accepted,
             trace_id=command.trace_id,
         )
         ctx = run_context(
@@ -239,16 +235,10 @@ class RunOrchestrationService:
     def _remaining_specs(self, context: RunContext) -> tuple[SessionSpec, ...]:
         """重算剩余工作（按 idempotency key 对齐 canonical 任务）。
 
-        两条规则缺一不可：
-
-        - 已 `SUCCEEDED` 的任务**不重跑**（重建出来的 specs 是全量的，不是断点）；
-        - 未成功的任务必须换成 **canonical task id**——`resolve_sessions` 每次解析都
-          生成新 id，而引擎按 idempotency key 去重，拿新 id 去 acquire 只会得到
-          "这个任务不存在"（替身/持久化 adapter 同判据）。
-
-        GOAL-20261215-126 EC-06：进程在**重入后缀**里崩溃时，剩余工作不是「初始规格」——
-        那一版任务带着 `key@iteration` 幂等键。有 pending 重入记录 ⇒ 只续/对齐**同一后缀**
-        （同键、同迭代号），已完成不重跑、未完成重跑一次。
+        已 `SUCCEEDED` 的任务**不重跑**；未成功的任务换成 **canonical task id**（
+        `resolve_sessions` 每次解析都生成新 id，而引擎按 idempotency key 去重）。
+        GOAL-20261215-126 EC-06：有 pending 重入记录 ⇒ 只续/对齐**同一后缀**（同键、
+        同迭代号），已完成不重跑、未完成重跑一次。
         """
         identities = {
             item.idempotency_key: item
