@@ -916,7 +916,7 @@
       },
       {
         "path": "adapters/worker/client.py",
-        "sha256": "ce8e7922cbabcf56d38d782eed13b4aaf7ae80c6"
+        "sha256": "667c0c56fa93ccf7df592e4bec31a919ebdb2d18"
       },
       {
         "path": "adapters/workspace/__init__.py",
@@ -13796,7 +13796,7 @@
       },
       {
         "path": "tests/tooling/test_selfhost_installer_parity.py",
-        "sha256": "3c8d4d05b960ac58adf0fba98bc2160d915897a6"
+        "sha256": "e270e35a330796dfb6f80f0860a1152576ace57e"
       },
       {
         "path": "tests/tooling/test_short_archive_revision_rows_are_registered.py",
@@ -15163,7 +15163,7 @@
         "sha256": "497c0cd949de58d74a4ac8b74bc61de56b785001"
       }
     ],
-    "head": "8fa30c1e2317e29f241d123359a262872ec55bd4"
+    "head": "86e9ef1dd62c42e223b118d913eb4d1de3aff9f6"
   },
   "fingerprint_before": {
     "files": [
@@ -16081,7 +16081,7 @@
       },
       {
         "path": "adapters/worker/client.py",
-        "sha256": "ce8e7922cbabcf56d38d782eed13b4aaf7ae80c6"
+        "sha256": "667c0c56fa93ccf7df592e4bec31a919ebdb2d18"
       },
       {
         "path": "adapters/workspace/__init__.py",
@@ -28961,7 +28961,7 @@
       },
       {
         "path": "tests/tooling/test_selfhost_installer_parity.py",
-        "sha256": "3c8d4d05b960ac58adf0fba98bc2160d915897a6"
+        "sha256": "e270e35a330796dfb6f80f0860a1152576ace57e"
       },
       {
         "path": "tests/tooling/test_short_archive_revision_rows_are_registered.py",
@@ -30328,11 +30328,11 @@
         "sha256": "497c0cd949de58d74a4ac8b74bc61de56b785001"
       }
     ],
-    "head": "8fa30c1e2317e29f241d123359a262872ec55bd4"
+    "head": "86e9ef1dd62c42e223b118d913eb4d1de3aff9f6"
   },
   "green": true,
   "note": "见证绑定的是**跑门那一刻**的树。之后任何受判文件改动都会让 tests/tooling/test_m0_witness_matches_the_tree.py 判红（除非重跑本入口）。",
-  "ran_at_head": "8fa30c1e2317e29f241d123359a262872ec55bd4",
+  "ran_at_head": "86e9ef1dd62c42e223b118d913eb4d1de3aff9f6",
   "terminal_line": "PASS: profile=m0; 23 deterministic checks",
   "tree_changed_during_the_run": false
 }
