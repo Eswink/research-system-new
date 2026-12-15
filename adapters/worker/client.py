@@ -128,11 +128,17 @@ class WorkerClient:
         self._should_stop = should_stop
         self._drain_deadline: float | None = None
         # GOAL-20261215-126 EC-07：worker 网关的出网白名单 = 配置里的 base_url 主机
-        # （声明即该 URL 本身）；未声明宿主在 socket 之前被拒。
+        # （声明即该 URL 本身）；未声明宿主在 socket 之前被拒。显式配置的本地网关
+        # （测试 / 自托管单机）允许 loopback —— 与 OTel / MCP 同一口径。
         from adapters.network.egress import egress_client, guard_for_urls
+        from packages.application.model_relay.endpoint_policy import EndpointUrlPolicy
 
         self._http = egress_client(
-            egress=guard_for_urls("worker gateway", (config.base_url,)),
+            egress=guard_for_urls(
+                "worker gateway",
+                (config.base_url,),
+                policy=EndpointUrlPolicy(allow_localhost=True),
+            ),
             base_url=config.base_url,
             timeout=config.request_timeout_seconds,
             transport=transport,

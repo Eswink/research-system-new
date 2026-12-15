@@ -166,13 +166,16 @@ function Invoke-DependencyChecks {
         Say "ports free ok"
     }
 
-    $drive = Get-PSDrive -Name (Split-Path -Qualifier (Get-Location)) -ErrorAction SilentlyContinue
-    if ($null -ne $drive -and $null -ne $drive.Free) {
-        $availableGb = [math]::Floor($drive.Free / 1GB)
-        if ($availableGb -lt $RequiredDiskGb) {
-            Fail "only $availableGb GB free where Docker keeps volumes (need ~$RequiredDiskGb GB)"
+    $rootPath = [System.IO.Path]::GetPathRoot((Get-Location).Path)
+    if ($rootPath -match "^([A-Za-z]):") {
+        $drive = Get-PSDrive -Name $Matches[1] -ErrorAction SilentlyContinue
+        if ($null -ne $drive -and $null -ne $drive.Free) {
+            $availableGb = [math]::Floor($drive.Free / 1GB)
+            if ($availableGb -lt $RequiredDiskGb) {
+                Fail "only $availableGb GB free where Docker keeps volumes (need ~$RequiredDiskGb GB)"
+            }
+            Say "disk $availableGb GB free ok"
         }
-        Say "disk $availableGb GB free ok"
     }
 }
 

@@ -86,6 +86,16 @@ def _no_install_side_effect(before: bool) -> None:
     assert (_ROOT / ".env.selfhost").exists() is before, "dry-run must not create the env file"
 
 
+def _docker_daemon_available() -> bool:
+    """dry-run 会照常做依赖检查；CI Windows runner 无 Docker daemon ⇒ 行为面按环境跳过。"""
+    if shutil.which("docker") is None:
+        return False
+    probe = subprocess.run(  # noqa: S603 - fixed argv
+        ["docker", "info"], capture_output=True, timeout=60, check=False
+    )
+    return probe.returncode == 0
+
+
 def _bash() -> str | None:
     """优先 Git Bash（MSYS bash 5.x）；系统 `bash.exe` 可能是旧 WSL bash。"""
     candidates = (
@@ -98,6 +108,9 @@ def _bash() -> str | None:
 
 
 @pytest.mark.skipif(_bash() is None, reason="bash unavailable")
+@pytest.mark.skipif(
+    not _docker_daemon_available(), reason="docker daemon unavailable (dry-run checks dependencies)"
+)
 def test_the_shell_installer_dry_run_succeeds() -> None:
     before = (_ROOT / ".env.selfhost").exists()
     shell = _bash()
@@ -116,6 +129,9 @@ def test_the_shell_installer_dry_run_succeeds() -> None:
 
 
 @pytest.mark.skipif(shutil.which("pwsh") is None, reason="pwsh unavailable")
+@pytest.mark.skipif(
+    not _docker_daemon_available(), reason="docker daemon unavailable (dry-run checks dependencies)"
+)
 def test_the_powershell_installer_dry_run_succeeds() -> None:
     before = (_ROOT / ".env.selfhost").exists()
     result = subprocess.run(  # noqa: S603 - fixed argv
