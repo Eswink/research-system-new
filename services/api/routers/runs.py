@@ -15,6 +15,7 @@ from fastapi import APIRouter, Request
 from packages.application.run_orchestration.commands import CancelRunCommand
 from packages.domain.core import ID
 from packages.domain.run import ResearchRun
+from packages.domain.run_state import ResearchRunState
 from packages.domain.state_base import InvalidTransitionError
 from services.api.composition import ApiDeps
 from services.api.deps import get_deps
@@ -107,11 +108,16 @@ def _run_state_dto(deps: ApiDeps, run_id: str) -> RunDetailDto:
 
 
 @projects_router.post("/projects/{project_id}/runs", response_model=RunDetailDto)
-async def start_run(project_id: str, payload: RunStartDto, request: Request) -> RunDetailDto:
+def start_run(project_id: str, payload: RunStartDto, request: Request) -> RunDetailDto:
     """启动一次 Research Run（StartRunCommand → 正式编排链；path 或草稿修订引用）。
 
     运行归属路径 project_id（WP-B）：preflight 夹具覆盖场景下 settings 仍为
     夹具项目（受控测试态），注册项目行的 project_id 与路径一致。
+
+    GOAL-20261215-126 EC-05：**执行期间 canonical 行就在 `RUNNING`**（此前只在
+    端点返回时落行 ⇒ 并发 `POST /runs/{id}/pause` 永远看不到一个 RUNNING 的 run，
+    协作式暂停在 HTTP 面不可达）。路由改为同步 `def`（FastAPI 放进线程池），
+    于是「启动请求阻塞」与「另一条请求发 pause」可并发。
     """
     deps: ApiDeps = get_deps(request)
     run_id = ID.generate()
@@ -126,6 +132,17 @@ async def start_run(project_id: str, payload: RunStartDto, request: Request) -> 
         accept_authored_experiments=payload.accept_authored_experiments,
     )
     inputs = execution_inputs(req)
+    save_run(
+        deps,
+        ResearchRun(
+            id=run_id,
+            project_id=inputs.project.project_id,
+            protocol_id=inputs.protocol.id,
+            state=ResearchRunState.State.RUNNING,
+            protocol_source=inputs.command.protocol_source,
+            protocol_body=inputs.protocol_body,
+        ),
+    )
     run = run_from_execution(deps, run_id, inputs.project.project_id, inputs.protocol.id, inputs)
     save_run(deps, run)
     return _run_state_dto(deps, run_id.value)
