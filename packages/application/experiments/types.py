@@ -41,6 +41,9 @@ class ExperimentExecutionRequest:
     #: 前后快照看得到它们；**不**参与制品命名（`{实验 id}:stdout.log` 逐字不变）。
     #: 缺省 `None` ⇒ 不写该来源（既有路径逐字节不变）。
     research_run_id: str | None = None
+    #: **真数据制品的摘要**（GOAL-20261215-127 EC-06）：进 `ExperimentRunSpec.input_digest`
+    #: 的可复现性锚点。缺省 `None` ⇒ 既有 input_digest 逐字不变。
+    data_digest: Digest | None = None
 
 
 @dataclass(frozen=True, slots=True)

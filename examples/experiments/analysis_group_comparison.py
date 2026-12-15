@@ -19,6 +19,7 @@ scipy / matplotlib / h5py 烘进去了，而「有没有真的用上」需要一
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -35,9 +36,37 @@ SEED = 20261125
 GROUPS = ("control", "treatment", "placebo")
 SAMPLES_PER_GROUP = 64
 OUT = Path("/workspace") if Path("/workspace").is_dir() else Path(".")
+#: GOAL-20261215-127 EC-06：**真数据制品**在容器里的路径（产品执行面注入）。
+DATA_PATH_ENV = "EXPERIMENT_PARAM_DATA_PATH"
+_DATA_COLUMNS = ("group", "value")
+
+
+def _data_observations(path: Path) -> pd.DataFrame | None:
+    """声明了真数据制品 ⇒ 读它（CSV 或 JSON）；形态不符 ⇒ **点名失败**（不静默回落）。
+
+    为什么形态不符要点名失败而不是回落：回落会把「读到了但格式不对」伪装成「没声明
+    数据」—— 两者是两件事，前者要人修数据、后者按设计走确定性生成。
+    """
+    if not path.is_file():
+        raise SystemExit(f"{DATA_PATH_ENV} points at {path}, but the file does not exist")
+    if path.suffix.lower() == ".json":
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        rows = payload.get("rows") if isinstance(payload, dict) else payload
+        frame = pd.DataFrame(rows)
+    else:
+        frame = pd.read_csv(path)
+    missing = [column for column in _DATA_COLUMNS if column not in frame.columns]
+    if missing:
+        raise SystemExit(f"data artifact at {path} lacks column(s): {missing}")
+    return frame
 
 
 def _observations() -> pd.DataFrame:
+    declared = os.environ.get(DATA_PATH_ENV, "").strip()
+    if declared:
+        loaded = _data_observations(Path(declared))
+        if loaded is not None:
+            return loaded
     rng = np.random.default_rng(SEED)
     frames = []
     for index, name in enumerate(GROUPS):
@@ -98,7 +127,9 @@ def main(argv: list[str] | None = None) -> int:
         "mean_placebo": round(float(clean.loc[clean["group"] == "placebo", "value"].mean()), 6),
     }
     _figure(frame)
+    declared = os.environ.get(DATA_PATH_ENV, "").strip()
     result = {
+        "data_path": declared or None,
         "seed": SEED,
         "groups": list(GROUPS),
         "samples_per_group": SAMPLES_PER_GROUP,

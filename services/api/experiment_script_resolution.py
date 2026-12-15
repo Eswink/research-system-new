@@ -9,6 +9,7 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import Any
 
+from packages.application.experiments.design_data import plan_data_artifact
 from packages.application.experiments.design_script import (
     plan_authored_script,
     plan_selected_script,
@@ -46,12 +47,14 @@ def resolved_assembly(assembly: Any, contract: Any, task: Any, *, script_name: s
         script = None
     else:
         script = plan_selected_script(assembly, task, contract=contract, assembled=script)
+    data = plan_data_artifact(assembly, task)
     return replace(
         assembly,
         script=script,
         image=image,
         authored_text=authored[0] if authored is not None else None,
         authored_digest=authored[1] if authored is not None else None,
+        data=data,
     )
 
 

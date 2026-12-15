@@ -14,6 +14,7 @@ from packages.application.experiments import (
     ExperimentProvenance,
 )
 from packages.application.experiments.arms import arm_experiment_id, task_experiment_id
+from packages.application.experiments.design_data import DATA_DIRECTORY, DATA_PATH_ENV
 from packages.application.experiments.plan_parameters import parameter_environment
 from packages.application.m12_reference.clean_run_stages import derived_id
 from packages.application.ports.errors import InvalidInputError
@@ -86,6 +87,7 @@ def _build_request(
             "EXPERIMENT_RUN_ID": experiment_run_id,
             **assembly.environment,
             **parameter_environment(parameters),
+            **_data_environment(assembly),
         },
         timeout_seconds=declaration.timeout_seconds,
         # GOAL-120 EC-04：正文摘要进请求（`ExperimentRunSpec.code_digest` 此前从未被设置）。
@@ -93,7 +95,22 @@ def _build_request(
         # GOAL-121 EC-05：研究 run 归属（只用于给日志制品打 `run:` 来源，
         # 使 `iteration_audit` 的前后快照看得到实验日志；不参与制品命名）。
         research_run_id=run_id_text,
+        # GOAL-20261215-127 EC-06：真数据制品摘要进可复现性锚点（缺省 None ⇒ 既有不变）。
+        data_digest=_data_digest(assembly),
     )
+
+
+def _data_environment(assembly: SandboxExperimentAssembly) -> dict[str, str]:
+    """声明并校验通过的数据制品 → 容器环境里的数据文件路径（缺省空映射）。"""
+    data = getattr(assembly, "data", None)
+    if data is None:
+        return {}
+    return {DATA_PATH_ENV: f"/workspace/{DATA_DIRECTORY}/{data.filename}"}
+
+
+def _data_digest(assembly: SandboxExperimentAssembly) -> Any:
+    data = getattr(assembly, "data", None)
+    return None if data is None else Digest.parse(str(data.digest))
 
 
 def _sandbox_workspace() -> Workspace:

@@ -379,11 +379,15 @@ class ExperimentExecutor:
         )
 
     def _build_run_spec(self, request: ExperimentExecutionRequest) -> ExperimentRunSpec:
-        input_payload = {
+        input_payload: dict[str, object] = {
             "experiment_spec": request.command,
             "hypothesis": request.plan.hypothesis,
             "seed": request.seed,
         }
+        if request.data_digest is not None:
+            # GOAL-20261215-127 EC-06：真数据制品摘要进可复现性锚点（缺省不带键 ⇒ 既有
+            # input_digest 逐字不变）。
+            input_payload["data_digest"] = str(request.data_digest)
         return ExperimentRunSpec(
             input_digest=digest_of(input_payload),
             command=request.command,

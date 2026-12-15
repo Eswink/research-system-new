@@ -119,6 +119,9 @@ class SandboxExperimentAssembly:
     authored_text: str | None = None
     #: 正文的 `sha256:<hex>`（进 `ExperimentExecutionRequest.code_digest`，缺省 `None`）。
     authored_digest: str | None = None
+    #: GOAL-20261215-127 EC-06：本 run 计划声明并已校验通过的真数据制品
+    #: （`ResolvedExperimentData`；缺省 `None` ⇒ 脚本回落既有确定性数据）。
+    data: Any = None
 
 
 #: `design_source` 认得的取值（**两个来源**，互斥）。
@@ -381,6 +384,9 @@ def _governed_executor(assembly: SandboxExperimentAssembly) -> GovernedExperimen
         assembly.script is not None
     ):
         shutil.copyfile(assembly.script, root / SCRIPT_NAME)
+    # GOAL-20261215-127 EC-06：声明并校验通过的数据制品按字节写进沙箱工作区
+    # `<root>/data/<filename>`（容器工作区挂载点是 `/workspace` ⇒ 即 `/workspace/data/`）。
+    _write_data_artifact(assembly, root)
     workspaces = FileWorkspaceBackend(root / "_backend")
     # 工作区必须先在该后端**登记**：`ExperimentExecutor` 会对 `request.workspace`
     # 取租约，而后端对没登记过的 id 直接 `unknown workspace`（GOAL-011 cycle 9 实测：
@@ -394,6 +400,18 @@ def _governed_executor(assembly: SandboxExperimentAssembly) -> GovernedExperimen
         workspace_dir=lambda lease: root,
     )
     return GovernedExperimentExecutor(inner=inner, policy=assembly.policy)
+
+
+def _write_data_artifact(assembly: SandboxExperimentAssembly, root: Path) -> None:
+    """数据制品字节 → `<root>/data/<filename>`（未声明 ⇒ 不写、不建目录）。"""
+    from packages.application.experiments.design_data import DATA_DIRECTORY
+
+    data = getattr(assembly, "data", None)
+    if data is None:
+        return
+    directory = root / DATA_DIRECTORY
+    directory.mkdir(parents=True, exist_ok=True)
+    (directory / data.filename).write_bytes(data.content)
 
 
 def docker_experiment_assembly(**kwargs: Any) -> Any:

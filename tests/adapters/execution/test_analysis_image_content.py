@@ -141,3 +141,59 @@ def test_the_analysis_script_produces_its_four_artifacts() -> None:
     assert payload["n_missing"] == 1, payload
     assert 0.0 <= payload["p_value"] <= 1.0, payload
     assert 0.0 <= payload["effect_size"] <= 1.0, payload
+
+
+def test_the_analysis_script_reads_the_declared_data_artifact(tmp_path: Path) -> None:
+    """GOAL-20261215-127 EC-06：声明了 `EXPERIMENT_PARAM_DATA_PATH` ⇒ 读它（指标来自真数据）。
+
+    对照臂（无数据）由上面的 `test_the_analysis_script_produces_its_four_artifacts` 守着：
+    `n_samples == 191`。本臂换一份 tiny CSV ⇒ 指标变（样本量 6、均值是 CSV 的值）且
+    `analysis_result.json` 的 `data_path` 回声声明的路径。
+    """
+    if not _image_present():
+        pytest.skip(f"{IMAGE} 未构建")
+    data = chr(10).join([
+        "group,value",
+        "control,1.0",
+        "control,1.2",
+        "treatment,5.0",
+        "treatment,5.4",
+        "placebo,3.0",
+        "placebo,3.3",
+    ]) + chr(10)
+    (tmp_path / "data.csv").write_text(data, encoding="utf-8")
+    (tmp_path / "analysis.py").write_text(
+        (ROOT / SCRIPT).read_text(encoding="utf-8"), encoding="utf-8"
+    )
+    mounts = [
+        "-v",
+        f"{str(tmp_path).replace(chr(92), '/')}:/run-input:ro",
+    ]
+    result = subprocess.run(
+        [
+            "docker",
+            "run",
+            "--rm",
+            "--network",
+            "none",
+            *mounts,
+            "-e",
+            "EXPERIMENT_PARAM_DATA_PATH=/workspace/data/data.csv",
+            IMAGE,
+            "sh",
+            "-c",
+            "mkdir -p /workspace/data && cp /run-input/data.csv /workspace/data/data.csv && "
+            "cp /run-input/analysis.py /workspace/analysis.py && cd /workspace && "
+            "python analysis.py && echo '---RESULT---' && cat analysis_result.json",
+        ],
+        capture_output=True,
+        text=True,
+        timeout=300,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
+    assert "---RESULT---" in result.stdout, result.stdout
+    payload = json.loads(result.stdout.split("---RESULT---", 1)[1].strip())
+    assert payload["data_path"] == "/workspace/data/data.csv", payload
+    assert payload["metrics"]["n_samples"] == 6, payload["metrics"]
+    assert payload["metrics"]["mean_treatment"] == 5.2, payload["metrics"]
