@@ -188,6 +188,24 @@ def _run_groups(
     return None
 
 
+def _stop_condition_refusal(
+    deps: PhaseRunnerDeps,
+    state: Any,
+    rejection: PhaseRejection,
+    run_id: str,
+) -> str | None:
+    """本相 `StopConditions` 的拒绝理由（GOAL-20261215-127 EC-03）；无声明/未触顶 ⇒ None。"""
+    from packages.application.run_orchestration.stop_conditions_runtime import (
+        usage_at_hard_limit,
+    )
+
+    at_hard_limit = usage_at_hard_limit(
+        deps.budget, run_id=run_id, policy=getattr(deps, "budget_policy", None)
+    )
+    refusal = state.stop_condition_refusal(rejection.phase_id, at_hard_limit=at_hard_limit)
+    return str(refusal) if refusal is not None else None
+
+
 def _enter_phase(deps: PhaseRunnerDeps, group: tuple[SessionSpec, ...]) -> int:
     """本组进入的 1-based 迭代序号（无回边状态 ⇒ 恒为 1，既有载荷逐字节不变）。"""
     phase_id = group[0][2].phase_id
@@ -209,6 +227,11 @@ def _reenter(  # noqa: PLR0913 - 回边重入的完整现场
     state = deps.back_edges
     if state is None:
         return deps.fail(ctx.run_id, rejection.verdict_text, False)
+    # GOAL-20261215-127 EC-03：回边前读本相 `StopConditions`（max_iterations 上限 /
+    # budget_exhausted 硬限）⇒ 拒重入并把点名理由逐字落进失败消息（读面可判）。
+    stop_refusal = _stop_condition_refusal(deps, state, rejection, ctx.run_id)
+    if stop_refusal is not None:
+        return deps.fail(ctx.run_id, stop_refusal, False)
     edge = state.declaration(rejection.phase_id, rejection.trigger)
     if edge is None or not state.can_reenter(rejection.phase_id, rejection.trigger):
         return deps.fail(ctx.run_id, rejection.verdict_text, False)

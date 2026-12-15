@@ -69,6 +69,9 @@ class BackEdgeState:
     declarations: dict[str, tuple[PhaseBackEdge, ...]]
     entries: dict[str, int] = field(default_factory=dict)
     journal: list[dict[str, object]] = field(default_factory=list)
+    #: GOAL-20261215-127 EC-03：本相 `StopConditions`（`plan.stop_conditions` 的按相索引）。
+    #: 空 = 该相未声明（逐字节保持既有语义）。
+    stop_conditions: dict[str, Any] = field(default_factory=dict)
 
     @classmethod
     def from_plan(cls, plan: Any) -> BackEdgeState | None:
@@ -76,7 +79,29 @@ class BackEdgeState:
         declarations = {
             phase.id: tuple(phase.on_result) for phase in plan.phases if phase.on_result
         }
-        return cls(declarations=declarations) if declarations else None
+        if not declarations:
+            return None
+        stop_conditions = {item.phase_id: item for item in getattr(plan, "stop_conditions", ())}
+        return cls(declarations=declarations, stop_conditions=stop_conditions)
+
+    def stop_condition_refusal(
+        self, phase_id: str, *, at_hard_limit: tuple[str, ...] = ()
+    ) -> str | None:
+        """该相声明的 `StopConditions` 是否拒绝「再重入一次」（点名理由；否则 None）。"""
+        from packages.application.run_orchestration.stop_conditions_runtime import (
+            stop_condition_refusal,
+        )
+
+        condition = self.stop_conditions.get(phase_id)
+        if condition is None:
+            return None
+        return stop_condition_refusal(
+            phase_id=phase_id,
+            max_iterations=getattr(condition, "max_iterations", None),
+            entries=self.entries.get(phase_id, 1),
+            budget_exhausted=bool(getattr(condition, "budget_exhausted", False)),
+            at_hard_limit=at_hard_limit,
+        )
 
     def enter(self, phase_id: str) -> int:
         """记录一次**进入**并返回 1-based 迭代序号（首次 = 1）。"""

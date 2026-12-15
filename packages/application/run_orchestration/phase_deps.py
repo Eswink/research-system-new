@@ -97,6 +97,9 @@ class PhaseRunnerDeps:
     # GOAL-20261129-118 EC-02：L2 回边的运行状态（声明 + 每相迭代计数 + 判词日志）。
     # None（缺省）⇒ 任何判负都走既有 fail 路径，单遍语义逐字节不变。
     back_edges: Any | None = None
+    #: GOAL-20261215-127 EC-03：项目预算策略（`budgets.yaml` 的 `BudgetPolicy`）。`None`
+    #: ⇒ 未注入 ⇒ `budget_exhausted` 的硬限无法判；未声明该停止条件的相逐字不受影响。
+    budget_policy: Any | None = None
     #: GOAL-20261215-126 EC-06：本 run **尚未收口**的重入事实（有先写记录、无审计）。
     #: 非 None ⇒ 本遍是 resume 续回同一后缀；结束时写**恰一份** `iteration_audit`。
     pending_reentry: Any | None = None

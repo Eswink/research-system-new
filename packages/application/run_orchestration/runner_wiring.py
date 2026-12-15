@@ -101,8 +101,23 @@ def runner_deps(  # noqa: PLR0913 - 装配面：Port 聚合 + 现场面（齐了
         on_observation=None if collector is None else collector.observe,
         pause_requested=pause_requested,
         **resume_fields(deps, context, run_id, resuming),
+        budget_policy=_budget_policy_of(context),
         **round_loop_fields(deps.round_loops, faces.resolve_sessions(context)),
     )
+
+
+def _budget_policy_of(context: "RunContext") -> Any:
+    """本 run 的预算策略（`context.catalog.budget_policies[project.budget_policy_id]`）。
+
+    GOAL-20261215-127 EC-03：`StopConditions.budget_exhausted` 的硬限来源。缺目录 /
+    缺项目设置 / 策略未声明 ⇒ `None`（不猜默认值）。
+    """
+    policies = getattr(getattr(context, "catalog", None), "budget_policies", None)
+    project = getattr(context, "project", None)
+    policy_id = getattr(project, "budget_policy_id", None)
+    if not policies or not policy_id:
+        return None
+    return policies.get(policy_id)
 
 
 def resume_fields(
