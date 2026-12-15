@@ -138,6 +138,15 @@ export function routeToHash(route: Route): string {
   return `#/${route.domain}/${route.page}`;
 }
 
+/** 侧栏导航的**稳定 testid**（GOAL-20261215-126 EC-08）：声明在注册表，不在布局里发明。 */
+export function navDomainTestId(id: DomainId): string {
+  return `nav-domain-${id}`;
+}
+
+export function navPageTestId(domain: DomainId, page: PageId): string {
+  return `nav-${domain}-${page}`;
+}
+
 /** 解析 hash：规范路由直达；旧别名映射；未知进入 not-found 标记。 */
 export function hashToRoute(hash: string): Route | null {
   const segments = hash

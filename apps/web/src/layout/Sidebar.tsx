@@ -1,7 +1,14 @@
 import { cx } from "../components/cx";
 import { Icon } from "../components/Icon";
 import { useI18n } from "../i18n/useI18n";
-import { DOMAINS, routeToHash, type DomainId, type PageId } from "../navigation/registry";
+import {
+  DOMAINS,
+  navDomainTestId,
+  navPageTestId,
+  routeToHash,
+  type DomainId,
+  type PageId,
+} from "../navigation/registry";
 import styles from "./Sidebar.module.css";
 import { SidebarIdentity } from "./SidebarIdentity";
 import { WorkspaceIdentity } from "./WorkspaceIdentity";
@@ -37,7 +44,7 @@ function DomainButton({
       aria-current={active ? "page" : undefined}
       aria-label={label}
       title={label}
-      data-testid={`nav-domain-${id}`}
+      data-testid={navDomainTestId(id)}
       onClick={onClick}
       style={collapsed ? { justifyContent: "center", padding: 10 } : undefined}
     >
@@ -154,7 +161,7 @@ function DomainList({
                   hash={routeToHash({ domain: domain.id, page })}
                   label={t(pageLabelKey(domain.id, page) as Parameters<typeof t>[0])}
                   active={active === `${domain.id}/${page}`}
-                  testId={`nav-${domain.id}-${page}`}
+                  testId={navPageTestId(domain.id, page)}
                   onNavigate={onNavigate}
                 />
               ))}
