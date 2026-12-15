@@ -163,7 +163,7 @@ def execute_audit_task(
     del trace_id  # 本任务的执行体不是会话，没有会话级标识可用
     run = spec_context.run
     if run is None:
-        return _failed(
+        return _audit_incomplete(
             task,
             f"contract {contract.id} declares an audit but this run carries no RunContext entity: "
             "the audit anchors on the frozen manifest",
@@ -181,6 +181,13 @@ def execute_audit_task(
         endpoint=spec_context.endpoint,
         model=spec_context.model,
     )
+    missing = _missing_required_facts(payload)
+    if missing:
+        return _audit_incomplete(
+            task,
+            f"reproducibility audit payload is incomplete: missing required fact(s) "
+            f"{', '.join(missing)} (the audit cannot anchor on absent facts)",
+        )
     admission = _admit(deps, task, run_id, payload)
     return TaskExecutionResult(
         task=task,
@@ -336,6 +343,36 @@ def _failed(
 ) -> TaskExecutionResult:
     return TaskExecutionResult(
         task=task, outcome="FAILED", message=message, failure_category=category
+    )
+
+
+#: `reproducibility_audit` 缺一不可的四个必需事实（EC-03）。
+REQUIRED_AUDIT_FACTS: tuple[str, ...] = (
+    "manifest_digest",
+    "evidence_ids",
+    "recheck_command",
+    "runtime_fingerprint",
+)
+
+
+def _missing_required_facts(payload: dict[str, Any]) -> tuple[str, ...]:
+    """审计载荷缺的必需事实（空 = 齐全）。审计缺项 ≠ 内容判负（GOAL-118 §4）。"""
+    missing: list[str] = []
+    for key in REQUIRED_AUDIT_FACTS:
+        value = payload.get(key)
+        if value is None or (isinstance(value, str) and not value.strip()):
+            missing.append(key)
+    return tuple(missing)
+
+
+def _audit_incomplete(task: ResearchTask, message: str) -> TaskExecutionResult:
+    """审计缺必需事实 ⇒ 带 `audit_incomplete` 事实的失败结果（有真生产者）。"""
+    return TaskExecutionResult(
+        task=task,
+        outcome="FAILED",
+        message=message,
+        failure_category=FailureCategory.VALIDATION_FAILURE,
+        audit_incomplete=True,
     )
 
 

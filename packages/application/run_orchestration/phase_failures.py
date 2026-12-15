@@ -69,6 +69,9 @@ def failure_step(  # noqa: PLR0913 - 失败分叉的完整事实（容忍/回边
     failure_category: str | None = None,
     document: str | None = None,
     experiment_failed: bool = False,
+    audit_incomplete: bool = False,
+    review_unavailable: bool = False,
+    review_rejected: bool = False,
 ) -> PhaseStep:
     """一个任务失败该怎么落地——**唯一的失败分叉点**（EC-03 / GOAL-118 EC-02）。
 
@@ -101,6 +104,9 @@ def failure_step(  # noqa: PLR0913 - 失败分叉的完整事实（容忍/回边
         failure_category=failure_category,
         document=document,
         experiment_failed=experiment_failed,
+        audit_incomplete=audit_incomplete,
+        review_unavailable=review_unavailable,
+        review_rejected=review_rejected,
     )
     if rejection is not None:
         return PhaseStep(rejected=rejection, verdict=verdict)
@@ -127,7 +133,29 @@ def failure_or_deferred(deps: Any, tctx: Any, execution: Any) -> PhaseStep:
         failure_category=None if category is None else str(getattr(category, "value", category)),
         document=getattr(execution, "document", None),
         experiment_failed=getattr(tctx.contract, "experiment", None) is not None,
+        # GOAL-20261215-127 EC-02：评审模型不可用（MODEL_* 类别）⇒ review_unavailable
+        # 有真生产者（评审相声明该 when 才回边）。
+        review_unavailable=_review_unavailable(category),
+        # GOAL-20261215-127 EC-02：审计载荷缺必需事实 ⇒ audit_incomplete 有真生产者。
+        audit_incomplete=bool(getattr(execution, "audit_incomplete", False)),
     )
+
+
+def _review_unavailable(category: Any) -> bool:
+    """评审执行失败类别是否属于「评审模型不可用」（GOAL-20261215-127 EC-02 生产者）。
+
+    只认 MODEL_MODEL 传输层瞬时/不可用类别（MODEL_RELAY_UNAVAILABLE / MODEL_TIMEOUT /
+    MODEL_RATE_LIMIT）——它们是「评审模型不可用」的事实。其它失败（配置/校验）不映射，
+    由既有 fail 路径收敛。
+    """
+    if category is None:
+        return False
+    value = str(getattr(category, "value", category))
+    return value in {
+        "MODEL_RELAY_UNAVAILABLE",
+        "MODEL_TIMEOUT",
+        "MODEL_RATE_LIMIT",
+    }
 
 
 def failure_text(execution: Any) -> str:

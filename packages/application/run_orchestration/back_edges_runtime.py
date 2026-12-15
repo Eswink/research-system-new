@@ -110,13 +110,14 @@ class BackEdgeState:
         return iteration
 
 
-def classify_rejection(
+def classify_rejection(  # noqa: PLR0913 - 分类器的输入是闭集事实（加参数不减语义）
     *,
     gate_rejected: bool,
     failure_category: str | None,
     audit_incomplete: bool = False,
     review_unavailable: bool = False,
     experiment_failed: bool = False,
+    review_rejected: bool = False,
 ) -> BackEdgeWhen | None:
     """判负事实 → 闭集里的 `when`；不匹配 ⇒ `None`（走既有 fail 路径）。
 
@@ -130,6 +131,8 @@ def classify_rejection(
         return BackEdgeWhen.AUDIT_INCOMPLETE
     if review_unavailable:
         return BackEdgeWhen.REVIEW_UNAVAILABLE
+    if review_rejected:
+        return BackEdgeWhen.REVIEW_REJECTED
     if experiment_failed and failure_category == FailureCategory.EXECUTION_FAILURE.value:
         return BackEdgeWhen.EXPERIMENT_FAILED
     if gate_rejected or failure_category == FailureCategory.VALIDATION_FAILURE.value:
@@ -148,6 +151,9 @@ def rejection_for(  # noqa: PLR0913 - 判定输入即契约（相/任务/判词/
     failure_category: str | None = None,
     document: str | None = None,
     experiment_failed: bool = False,
+    audit_incomplete: bool = False,
+    review_unavailable: bool = False,
+    review_rejected: bool = False,
 ) -> PhaseRejection | None:
     """可回边 ⇒ `PhaseRejection`；不可（无声明 / 空正文 / 超限）⇒ `None`。"""
     if state is None or not state.declarations.get(phase_id) or not verdict_text.strip():
@@ -156,6 +162,9 @@ def rejection_for(  # noqa: PLR0913 - 判定输入即契约（相/任务/判词/
         gate_rejected=gate_rejected,
         failure_category=failure_category,
         experiment_failed=experiment_failed,
+        audit_incomplete=audit_incomplete,
+        review_unavailable=review_unavailable,
+        review_rejected=review_rejected,
     )
     if when is None or not state.can_reenter(phase_id, when):
         return None

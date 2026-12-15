@@ -76,6 +76,11 @@ class TaskExecutionResult:
     # run 级据此把 run 停在 PAUSED 而不是判失败——FAILED 是终态，会把声明的重排
     # 变成孤儿（PLAN-20260915-081）。
     retry_deferred: bool = False
+    #: GOAL-20261215-127 EC-02：审计执行体判「审计 payload 缺必需事实」时置真 ——
+    #: `failure_or_deferred` 据此把这一失败映射为 `audit_incomplete`（有真生产者）。
+    audit_incomplete: bool = False
+    #: GOAL-20261215-127 EC-02：评审执行失败且类别是「评审模型不可用」时由
+    #: `failure_or_deferred` 判出（不需要这里另置字段说）。
 
     @property
     def succeeded(self) -> bool:

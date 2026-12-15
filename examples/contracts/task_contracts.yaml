@@ -351,6 +351,10 @@ task_contracts:
       - type: EVIDENCE_COVERAGE
         minimum_sources: 1
     timeout_seconds: 120
+    # GOAL-20261215-127 EC-02：旗舰评审格（multi_role_review）声明「先评完再判」⇒ 面板
+    # 组末判负可被 review_rejected 回边接走（先评完、判词逐字进重入提示词）。
+    failure_policy:
+      review_panel: COMPLETE_THEN_JUDGE
     retry_policy:
       # GOAL-20261111-108 R-3：**瞬时上游失败不该是终态**。原先 `max_attempts: 1` +
       # 空类别 ⇒ 一次 `MODEL_RELAY_UNAVAILABLE` 就走 `retry budget exhausted`

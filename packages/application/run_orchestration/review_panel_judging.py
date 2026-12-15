@@ -103,22 +103,78 @@ def record_success(run: Any, task: Any, step: Any) -> None:
     )
 
 
-def panel_rejection(deps: Any, group: tuple[Any, ...], run: Any, run_id: str) -> Any | None:
-    """组末判定：有**未被容忍的**判负 ⇒ 返回一条点名全体票型的失败；否则 `None`。
+def panel_rejection(
+    deps: Any,
+    group: tuple[Any, ...],
+    run: Any,
+    run_id: str,
+    *,
+    phase_id: str = "",
+) -> Any | None:
+    """组末判定：有**未被容忍的**判负 ⇒ `PhaseStep`（rejected 命中回边则回边，否则失败）。
 
-    判负的**后果没变**（run 仍 `FAILED`）：变的只是「等到全体评完才判」，以及失败消息里
-    逐条点名「谁判了什么」—— 只报「一个目标判负」会让「一负一过」与「两负」看起来一样，
-    而这两件事的处置完全不同。
+    GOAL-20261215-127 EC-02：面板组末判负不再直接 `deps.fail`，而是走 `rejection_for`
+    （先评完再判负，判词逐字进重入提示词）——在 `review` 相声明了
+    `on_result(review_rejected → plan)` 的协议上，判负会由 `_reenter` 接走并回边到
+    `plan` 改稿；未声明该 when 的协议逐字回到 `deps.fail`（既有语义不变）。
 
-    **只认本模块记账的那些**（`failure_policy is COMPLETE_THEN_JUDGE`）：`on_task_failure:
-    CONTINUE` 的既有语义是**容忍**（run 收敛 `DEGRADED`），把它一并算成判负会让那条
-    策略悄悄失效 —— 两个声明面必须互不越界。
+    判负的**后果没变**：没有可接的回边时，run 仍 `FAILED`；变了的是「等到全体评完才
+    判」、回边可达性、以及失败消息逐条点名全体票型（`_message` 保留原句）。
     """
     verdicts = _verdicts(group, run)
     rejected = tuple(item for item in verdicts if item[1] != "PASS")
     if not rejected:
         return None
-    return deps.fail(run_id, _message(rejected, verdicts), False)
+    message = _message(rejected, verdicts)
+    from packages.application.run_orchestration.phase_failures import failure_step
+
+    tctx = _PanelTaskContext(phase_id=phase_id, group=group, run_id=run_id)
+    return failure_step(
+        deps,
+        tctx,
+        message,
+        False,
+        review_rejected=True,
+    )
+
+
+class _PanelTaskContext:
+    """`failure_step` 所需的 `tctx` 最小面（组末判负没有单一 task 的 spec_context 时用）。
+
+    面板组末判负的 `tctx` 不是某一个任务：它只要 `task`（用于消息与 fail 记账）、
+    `contract`（`failure_policy_view`）、`spec_context`（`phase_id` 用于回边声明）与 `ctx`。
+    这里构造一个最小对象，让同一个 `failure_step` 分叉点（容忍 → 回边 → fail）只此一条。
+    """
+
+    __slots__ = ("task", "contract", "spec_context", "ctx")
+
+    def __init__(self, *, phase_id: str, group: tuple[Any, ...], run_id: str) -> None:
+        task, contract, spec_context = group[0]
+        self.task = task
+        self.contract = contract
+        if phase_id:
+            spec_context = _with_phase_id(spec_context, phase_id)
+        self.spec_context = spec_context
+        self.ctx = _PanelCtx(run_id)
+
+
+class _PanelCtx:
+    """`failure_step` 读取的 ctx（run_id/trace_id）；组末无独立 ctx。"""
+
+    __slots__ = ("run_id", "trace_id")
+
+    def __init__(self, run_id: str) -> None:
+        self.run_id = str(run_id or "")
+        self.trace_id = ""
+
+
+def _with_phase_id(spec_context: Any, phase_id: str) -> Any:
+    from dataclasses import replace
+
+    try:
+        return replace(spec_context, phase_id=phase_id)
+    except TypeError:
+        return spec_context
 
 
 def _verdicts(group: tuple[Any, ...], run: Any) -> list[tuple[str, str]]:

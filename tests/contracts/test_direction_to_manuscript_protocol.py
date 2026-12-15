@@ -134,9 +134,10 @@ def test_the_protocol_compiles_with_zero_errors() -> None:
     assert errors == [], [f.message for f in errors]
     assert result.plan is not None
     assert [phase.id for phase in result.plan.phases] == list(_PHASES)
-    # GOAL-20261129-118 EC-05：L2 回边进编译产物；GOAL-120 EC-09：默认 2→3 ⇒
-    # 12 相 × (1+3) = 48（依据是 GOAL-119 的同源 A/B：7/15 → 14/15）。
-    assert result.plan.worst_case_phases == 48
+    # GOAL-20261129-118 EC-05：L2 回边进编译产物；GOAL-120 EC-09：默认 2→3；
+    # GOAL-20261215-127 EC-02（公式更正为和式，单回边时与旧式逐字相同）：
+    # 12 相 × (1 + 3 + 1) = 60（report→manuscript k=3 与 review→plan k=1 两处回边）。
+    assert result.plan.worst_case_phases == 60
 
 
 def test_the_report_phase_declares_the_l2_back_edge() -> None:
@@ -248,9 +249,7 @@ def test_the_submission_phase_is_a_session_phase_with_its_inputs() -> None:
     assert phase["strategy"] == "single_agent"
     assert phase["task_contract"] == "submission_package"
     assert str(phase.get("capability_execution", "session")) == "session"
-    assert {"workspace.write.code", "code.execute"} <= set(
-        phase.get("required_capabilities") or []
-    )
+    assert {"workspace.write.code", "code.execute"} <= set(phase.get("required_capabilities") or [])
     plan = _compiled().plan
     submission = next(item for item in plan.phases if item.id == "submission")
     declared = {

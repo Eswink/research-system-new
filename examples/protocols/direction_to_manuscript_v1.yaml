@@ -186,6 +186,12 @@ phases:
     task_contract: multi_role_review
     outputs: [review_decision]
     gate: QUALITY_GATE
+    # GOAL-20261215-127 EC-02：面板组末判负（全部评审跑完、按全体票型判负）⇒ 回边到
+    # `plan` 改稿一次（判词逐字进 plan 重入提示词）。`max_iterations: 1` 是一次回边上界。
+    on_result:
+      - when: review_rejected
+        goto: plan
+        max_iterations: 1
     timeout_seconds: 180
 
   # ── 本轮新增的那一格 ──────────────────────────────────────────────────────

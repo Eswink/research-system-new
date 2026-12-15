@@ -112,17 +112,21 @@ def _loop_conflict_findings(
 
 
 def worst_case_phases(protocol: ProtocolDefinition) -> int:
-    """`基线相数 × Π(1 + max_iterations)`；无回边 ⇒ 相数（既有语义）。
+    """`基线相数 × (1 + Σ max_iterations)`；无回边 ⇒ 相数（既有语义）。
 
-    界非法的回边不参与乘积（它已由 `BACK_EDGE_ITERATION_BOUND` 点名；低估只影响
-    一个不可用的计划）。
+    GOAL-20261215-127 EC-02 更正：原公式把多条**独立**回边按乘积相乘
+    （`基线 × Π(1+max_iterations)`），旗舰协议在 `report`（k=3）之外再声明
+    `review→plan`（k=1）后被算成 96（>64）而拒编译。每相每次进入至多消费一个
+    `max_iterations`（`entries` 按相计），故总回边事件数 ≤ Σ max_iterations、每次
+    重入至多再跑整份协议 ⇒ `基线 × (1 + Σ k)` 是上界；单回边时它与旧式**逐字相同**
+    （2 相 k=2 ⇒ 6；2 相 k=31 ⇒ 64）。非法界（None / <1）不参与求和。
     """
-    worst = len(protocol.phases)
+    total = 0
     for phase in protocol.phases:
         for edge in phase.on_result:
             if edge.max_iterations is not None and edge.max_iterations >= 1:
-                worst *= 1 + edge.max_iterations
-    return worst
+                total += edge.max_iterations
+    return len(protocol.phases) * (1 + total)
 
 
 def validate_back_edges(

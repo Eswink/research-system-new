@@ -136,7 +136,14 @@ def _execute_one_pass(
     finish_pending_reentry(deps, ctx)
     if failure is not None:
         return failure
-    tolerating = tuple(outcome for outcome in outcomes if outcome.failure_policy is not None)
+    # 只认 `on_task_failure: CONTINUE` 的容忍（GOAL-20261215-127 EC-02）：面板组末
+    # 记账的 COMPLETE_THEN_JUDGE 失败不是「容忍」——它已由 panel_rejection 判负/回边，
+    # 不能把收敛结果错写成 DEGRADED。
+    from packages.domain.failure_policy import OnTaskFailure as _OnTaskFailure
+
+    tolerating = tuple(
+        outcome for outcome in outcomes if outcome.failure_policy == _OnTaskFailure.CONTINUE
+    )
     if tolerating:
         return deps.degrade(ctx, tolerating, handoffs)
     # 载荷由**唯一构造点**给出（跳过与标注两条通道只此一份字段清单；缺省不带键）。
@@ -282,10 +289,15 @@ def _execute_phase_group(
             if run.rejection is not None:
                 return None
         # GOAL-20261018-087 EC-01：声明了「先评完再判」的组 ⇒ 全体评完后才判负。
-        rejection = panel_rejection(deps, group, run, ctx.run_id)
-        if rejection is not None:
+        # GOAL-20261215-127 EC-02：面板回边（review_rejected）走同一个 failure_step 分叉。
+        panel = panel_rejection(deps, group, run, ctx.run_id, phase_id=phase_id)
+        if panel is not None:
             phase_op.set_outcome(OperationOutcome.FAILED, "panel_rejected")
-            return rejection  # type: ignore[no-any-return]
+            if panel.rejected is not None:
+                run.rejection = panel.rejected
+                return None
+            if panel.failure is not None:
+                return panel.failure  # type: ignore[no-any-return]
         # GOAL-20261101-103 EC-01：本组**真的跑完**（无失败/停车/重排）⇒ 发相级完成事件。
         # 两个失败分支都在上面的 `return` 里离开了，故这里发「完成」不是伪造。
         phase_progress.emit_phase_completed(deps, ctx, group, run, iteration)
