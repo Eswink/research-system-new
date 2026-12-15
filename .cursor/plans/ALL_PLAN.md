@@ -5,6 +5,7 @@
 ## Active
 
 |  | Plan | Status |
+| [ ] | [PLAN-20261215-131](tasks/PLAN-20261215-131-loop-steady-state-and-egress.md) | IN_PROGRESS |
 | [x] | [PLAN-20261214-130](tasks/PLAN-20261214-130-frontend-coverage-and-selfhost.md) | DONE |
 | [x] | [PLAN-20261214-129](tasks/PLAN-20261214-129-witness-closeout-and-tier-refresh.md) | DONE |
 | [x] | [PLAN-20261202-128](tasks/PLAN-20261202-128-two-phase-commit-and-two-layer-witness.md) | DONE |
