@@ -156,13 +156,17 @@ def _production_like_context(snapshot: CatalogSnapshot) -> PreflightContext:
     from tests.application.protocol_fixtures import context as fixture_context
 
     ctx = fixture_context(snapshot)
-    # 生产组合根手里的实例：canonical 读面（两个别名）+ 出厂检索面。
+    # 生产组合根手里的实例：canonical 读面（两个别名）+ 出厂检索面 + 会话租约分配面
+    # （GOAL-20261215-126 EC-01：旗舰协议的评审格绑定了写/执行两个工具名 ⇒ 生产上下文必须
+    # 带上产品根本来就会传的 `session_workspaces`，否则读到的不是生产实现面）。
     instances = {"ncbi_eutils": object(), "europe_pmc": object()}
     return replace(
         ctx,
         policy_evaluator=None,
         implemented_session_tools=production_implemented_session_tools(
-            provider_specs=snapshot.tool_providers, extra_providers=instances
+            provider_specs=snapshot.tool_providers,
+            extra_providers=instances,
+            session_workspaces=object(),
         ),
     )
 

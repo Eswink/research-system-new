@@ -334,8 +334,14 @@ REVIEW_BINDINGS = {
 }
 
 
+#: GOAL-20261215-126 EC-01：旗舰协议（`direction_to_manuscript_v1`）的评审格
+#: 额外绑定了写/执行工具名；本装配把它们一并注册（对只绑四条的旧协议无影响 ——
+#: 未用到的名字不会被请求）。
+_FLAGSHIP_WRITE_EXEC_TOOLS = ("workspace.write.code", "code.execute")
+
+
 def attach_session_tools(deps: Any) -> None:
-    """把评审格四条绑定的**会话工具实现**接进真实 runtime（arc 离线同款）。"""
+    """把评审格的**会话工具实现**接进真实 runtime（arc 离线同款）。"""
     from dataclasses import replace
 
     from adapters.openhands.session_tools import build_session_tools
@@ -347,7 +353,7 @@ def attach_session_tools(deps: Any) -> None:
 
     invokers = {
         tool_name: (lambda arguments, conversation=None, _n=tool_name: f"{_n} ok")
-        for tool_name in REVIEW_BINDINGS.values()
+        for tool_name in (*REVIEW_BINDINGS.values(), *_FLAGSHIP_WRITE_EXEC_TOOLS)
     }
     settings = ApiSettings(
         agent_runtime="openhands",

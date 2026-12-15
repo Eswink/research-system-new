@@ -22,9 +22,10 @@ phases:
       - workspace.write.code
       - code.execute
       - artifact.write
-    # GOAL-20261201-120 EC-01：会话工具面 = 冻结集 ⇒ 本相的三个 provider 都要绑定。
+    # GOAL-20261201-120 EC-01/EC-02：会话工具面 = 冻结集 ⇒ 本相的 provider 都要绑定。
     # 写面由独立的 `authoring_write` provider 承担（一个 provider 只能绑一个工具名）；
-    # `code.execute` 本轮仍是**声明面**（无会话实现），不绑它。
+    # `code.execute` 由独立的 `code_exec` provider 承担（GOAL-20261201-120 EC-02 已实现），
+    # 两者都绑。
     session_tool_bindings:
       - {provider_id: m12_artifact, tool_name: artifact.read}
       - {provider_id: openhands_workspace, tool_name: workspace.read}

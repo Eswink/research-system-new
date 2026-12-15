@@ -79,6 +79,10 @@ phases:
       # `workspace.read`）⇒ 本相不声明它就会漏进会话工具面（与 research_report_chain_v1
       # 立题格声明 workspace.read 同一条理由）。
       - workspace.read
+      # GOAL-20261215-126 EC-01：写/执行能力逐相声明 ⇒ 两个 provider 进本相
+      # tool_requirements ⇒ 被 run-chain 排除 ⇒ 会话工具面保持空面。
+      - workspace.write.code
+      - code.execute
     capability_execution: run_chain
     task_contract: research_question_proposal
     # 无声明输入：本格要的是项目方向（提示词那一段），不是制品 —— 声明 input-brief
@@ -98,6 +102,8 @@ phases:
       - literature.read
       # 同 question 相：不声明 `workspace.read`，它的 provider 会漏进本相会话工具面。
       - workspace.read
+      - workspace.write.code
+      - code.execute
     capability_execution: run_chain
     inputs: [question:research_question]
     # GOAL-20261026-097 EC-02：**本协议专属**的检索格合约（`research_question_retrieval`
@@ -129,6 +135,8 @@ phases:
       # 而没有注册实现 —— `workspace.read` 是冻结集里的第四件）。
       - workspace.read
       - evidence.read
+      - workspace.write.code
+      - code.execute
     capability_execution: run_chain
     # 会话相 ⇒ 跨相输入可以正常声明（C-1 只禁 `experiment` / `report` 两个执行体）。
     # 声明的产物是**检索报告**：模型要指名的前人工作必须来自本 run 真的取回的那些记录。
@@ -149,6 +157,8 @@ phases:
       - literature.read
       - workspace.read
       - evidence.read
+      - workspace.write.code
+      - code.execute
     capability_execution: run_chain
     # GOAL-20261026-097：立题同时站在**检索**与**创新点声明**上 —— 声明的正文进
     # `plan` 相的材料（两条跨相边，产出方各自唯一、都是上游）。
@@ -165,6 +175,10 @@ phases:
       - {role: experiment_engineer, min_instances: 1, max_instances: 1}
     # C-1：experiment 执行体不消费声明输入 ⇒ 不声明跨相 inputs（写了编译期点名拒绝）。
     # 实验设计经装配面 `design_source="plan"` 从本 run 的计划产物读（GOAL-080 先例）。
+    # GOAL-20261215-126 EC-01：逐相声明（确定性执行体不建会话；声明使冻结集一致）。
+    required_capabilities:
+      - workspace.write.code
+      - code.execute
     task_contract: experiment_execution
     outputs: [experiment_runs]
     timeout_seconds: 300
@@ -190,13 +204,18 @@ phases:
       - artifact.read
       - evidence.read
       - workspace.read
-    # 本相没有 run-chain 排除 ⇒ 会话工具面 = 整个冻结集（四件 provider 全在）⇒
-    # 四件都要绑（与 research_report_chain_v1 的 review 相同一形态）。
+      # GOAL-20261215-126 EC-01：旗舰会话面开放写/执行（策略约束照旧：
+      # workspace.write.code 租约 + /code；code.execute 沙箱 + max_seconds）。
+      - workspace.write.code
+      - code.execute
+    # 本相没有 run-chain 排除 ⇒ 会话工具面 = 整个冻结集（六件）⇒ 六件都要绑。
     session_tool_bindings:
       - {provider_id: m12_artifact, tool_name: artifact.read}
       - {provider_id: openhands_workspace, tool_name: workspace.read}
       - {provider_id: ncbi_eutils, tool_name: literature.search}
       - {provider_id: europe_pmc, tool_name: literature.read}
+      - {provider_id: authoring_write, tool_name: workspace.write.code}
+      - {provider_id: code_exec, tool_name: code.execute}
     # 被评对象 = 本 run 自己的立题产物（跨相输入）：
     # scientific_reviewer / novelty_reviewer 的 review_panel_role 都是 REVIEWER ⇒ 它们
     # 进评审者提示词。GOAL-20261026-097：**创新点声明也是被评对象**（第二个跨相输入）——
@@ -216,6 +235,10 @@ phases:
     # C-1：report 执行体不消费声明输入 ⇒ 不声明跨相 inputs（同 experiment 相）。
     # 报告第 1 节经 report_facts 的新读取面读本 run 的 research_question 制品（EC-03）；
     # 其余各节读 canonical 的来源 / 指标 / 判词。
+    # GOAL-20261215-126 EC-01：逐相声明（确定性执行体不建会话；声明使冻结集一致）。
+    required_capabilities:
+      - workspace.write.code
+      - code.execute
     task_contract: research_report_deliverable
     outputs: [research_report.md]
     timeout_seconds: 300

@@ -58,6 +58,10 @@ phases:
       - literature.search
       - literature.read
       - workspace.read
+      # GOAL-20261215-126 EC-01：写/执行能力逐相声明 ⇒ 两个 provider 进本相
+      # tool_requirements ⇒ 被 run-chain 排除 ⇒ 会话工具面保持空面。
+      - workspace.write.code
+      - code.execute
     capability_execution: run_chain
     task_contract: research_question_proposal
     # 无声明输入：本格要的是项目方向（提示词那一段），不是制品。
@@ -75,6 +79,8 @@ phases:
       - literature.search
       - literature.read
       - workspace.read
+      - workspace.write.code
+      - code.execute
     capability_execution: run_chain
     inputs: [question:research_question]
     # 本协议专属的检索格合约（`research_question_retrieval` 被另两份协议共用，
@@ -97,6 +103,8 @@ phases:
       - literature.read
       - workspace.read
       - evidence.read
+      - workspace.write.code
+      - code.execute
     capability_execution: run_chain
     inputs: [retrieval:retrieval_report]
     task_contract: novelty_claim_proposal
@@ -115,6 +123,8 @@ phases:
       - literature.read
       - workspace.read
       - evidence.read
+      - workspace.write.code
+      - code.execute
     capability_execution: run_chain
     inputs: [retrieval:retrieval_report, novelty:novelty_claim]
     task_contract: research_report_plan
@@ -129,6 +139,10 @@ phases:
       - {role: experiment_engineer, min_instances: 1, max_instances: 1}
     # C-1：experiment 执行体不消费声明输入 ⇒ 不声明跨相 `inputs`（写了编译期点名拒绝）。
     # 实验设计经装配面 `design_source="plan"` 从本 run 的计划产物读。
+    # GOAL-20261215-126 EC-01：逐相声明（确定性执行体不建会话；声明使冻结集一致）。
+    required_capabilities:
+      - workspace.write.code
+      - code.execute
     task_contract: experiment_execution
     outputs: [experiment_runs]
     timeout_seconds: 300
@@ -144,12 +158,18 @@ phases:
       - artifact.read
       - evidence.read
       - workspace.read
-    # 本相没有 run-chain 排除 ⇒ 会话工具面 = 整个冻结集 ⇒ 四件都要绑。
+      # GOAL-20261215-126 EC-01：旗舰会话面开放写/执行（策略约束照旧：
+      # workspace.write.code 租约 + /code；code.execute 沙箱 + max_seconds）。
+      - workspace.write.code
+      - code.execute
+    # 本相没有 run-chain 排除 ⇒ 会话工具面 = 整个冻结集（六件）⇒ 六件都要绑。
     session_tool_bindings:
       - {provider_id: m12_artifact, tool_name: artifact.read}
       - {provider_id: openhands_workspace, tool_name: workspace.read}
       - {provider_id: ncbi_eutils, tool_name: literature.search}
       - {provider_id: europe_pmc, tool_name: literature.read}
+      - {provider_id: authoring_write, tool_name: workspace.write.code}
+      - {provider_id: code_exec, tool_name: code.execute}
     inputs: [plan:research_plan, novelty:novelty_claim]
     task_contract: multi_role_review
     outputs: [review_decision]
@@ -174,6 +194,8 @@ phases:
       - workspace.read
       - evidence.read
       - deliverable.read
+      - workspace.write.code
+      - code.execute
     # `run_chain`：本相的四件 provider 由运行链执行（检索已在 `retrieval` 相做完）
     # ⇒ 会话工具面为空 ⇒ 模型只能写字（与 v2 的 `novelty` / `plan` 同一手法）。
     # 也正因如此，六条能力**全部**要声明（否则它们漏进会话工具面而没有注册实现）。
@@ -217,6 +239,8 @@ phases:
       - literature.search
       - literature.read
       - workspace.read
+      - workspace.write.code
+      - code.execute
     # `run_chain`：本相不调工具（编辑读的是本 run 已落库的材料，由提示词那几段给到）
     # ⇒ 会话工具面为空。
     #
@@ -270,6 +294,8 @@ phases:
       - literature.search
       - literature.read
       - workspace.read
+      - workspace.write.code
+      - code.execute
     # `run_chain` + 六条能力全声明（与 `editorial` 那格同一条理由：少声明一条，它的
     # provider 就排不出会话工具面 ⇒ 建会话时点名 `ToolDefinition … is not registered`）。
     capability_execution: run_chain
@@ -312,6 +338,8 @@ phases:
       - workspace.read
       - evidence.read
       - deliverable.read
+      - workspace.write.code
+      - code.execute
     capability_execution: run_chain
     inputs: [question:research_question, novelty:novelty_claim]
     task_contract: submission_package
@@ -331,6 +359,9 @@ phases:
     # 本 run 有应答产物时才写）与**五件投稿制品**（本 run 有投稿产物时才写：
     # cover_letter.md / author_contributions.md / conflicts_of_interest.md /
     # data_availability.md / supplementary.md）。
+    required_capabilities:
+      - workspace.write.code
+      - code.execute
     task_contract: research_report_deliverable
     outputs:
       - research_report.md
@@ -371,6 +402,10 @@ phases:
     required_roles:
       - {role: reproducibility_auditor, min_instances: 1, max_instances: 1}
     # 确定性相不消费声明输入（与 report / experiment 同一条豁免）。
+    # GOAL-20261215-126 EC-01：逐相声明（同 experiment 相）。
+    required_capabilities:
+      - workspace.write.code
+      - code.execute
     task_contract: reproducibility_audit
     outputs:
       - reproducibility_audit
