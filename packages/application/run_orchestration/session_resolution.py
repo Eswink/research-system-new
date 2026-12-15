@@ -11,6 +11,9 @@ from packages.application.session_tool_face import (
     flatten_tool_providers as flatten_tool_providers,
 )
 from packages.application.session_tool_face import (
+    phase_tool_providers as phase_tool_providers,
+)
+from packages.application.session_tool_face import (
     run_chain_tool_ids as run_chain_tool_ids,
 )
 from packages.application.session_tool_face import (
@@ -139,7 +142,11 @@ def _spec_context(  # noqa: PLR0913 - 装配面：context + phase/agent/role/目
         role=role,
         agent=agent,
         frozen_manifest_digest=context.frozen_manifest_digest,
-        frozen_tool_set=flatten_tool_providers(context.plan),
+        # GOAL-20261215-127 EC-01：会话的**有效 Tool Set** 是本相自己声明的 provider
+        # （按相收紧，W-42）；adapter 侧 `session_tool_ids(frozen, run_chain)` 因此
+        # 逐字等于按相会话工具面。协议的冻结事实仍由 manifest 的 `effective_tools`
+        # 承载，preflight 策略/凭据/健康判定不变。
+        frozen_tool_set=phase_tool_providers(context.plan, phase.id),
         endpoint=endpoint,
         model=model,
         phase_id=phase.id,

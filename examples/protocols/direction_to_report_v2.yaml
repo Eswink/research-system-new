@@ -159,7 +159,15 @@ phases:
       - evidence.read
       - workspace.write.code
       - code.execute
-    capability_execution: run_chain
+    # GOAL-20261215-127 EC-01：按相会话工具面 ⇒ 本相是会话相（立题可用写/执行与读
+    # 工具；策略约束照旧），逐相绑定本相声明的全部 provider。
+    session_tool_bindings:
+      - {provider_id: m12_artifact, tool_name: artifact.read}
+      - {provider_id: openhands_workspace, tool_name: workspace.read}
+      - {provider_id: ncbi_eutils, tool_name: literature.search}
+      - {provider_id: europe_pmc, tool_name: literature.read}
+      - {provider_id: authoring_write, tool_name: workspace.write.code}
+      - {provider_id: code_exec, tool_name: code.execute}
     # GOAL-20261026-097：立题同时站在**检索**与**创新点声明**上 —— 声明的正文进
     # `plan` 相的材料（两条跨相边，产出方各自唯一、都是上游）。
     inputs: [retrieval:retrieval_report, novelty:novelty_claim]
@@ -204,8 +212,12 @@ phases:
       - artifact.read
       - evidence.read
       - workspace.read
+      - literature.search
+      - literature.read
       # GOAL-20261215-126 EC-01：旗舰会话面开放写/执行（策略约束照旧：
       # workspace.write.code 租约 + /code；code.execute 沙箱 + max_seconds）。
+      # GOAL-20261215-127 EC-01：按相面 ⇒ 补声明 literature.search/read 以保留
+      # 评审相原有的六个绑定工具面。
       - workspace.write.code
       - code.execute
     # 本相没有 run-chain 排除 ⇒ 会话工具面 = 整个冻结集（六件）⇒ 六件都要绑。

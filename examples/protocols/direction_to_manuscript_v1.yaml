@@ -125,7 +125,15 @@ phases:
       - evidence.read
       - workspace.write.code
       - code.execute
-    capability_execution: run_chain
+    # GOAL-20261215-127 EC-01：按相会话工具面 ⇒ 立题是会话相（策略约束照旧：
+    # workspace.write.code 租约 + /code；code.execute 沙箱 + max_seconds），逐相绑定。
+    session_tool_bindings:
+      - {provider_id: m12_artifact, tool_name: artifact.read}
+      - {provider_id: openhands_workspace, tool_name: workspace.read}
+      - {provider_id: ncbi_eutils, tool_name: literature.search}
+      - {provider_id: europe_pmc, tool_name: literature.read}
+      - {provider_id: authoring_write, tool_name: workspace.write.code}
+      - {provider_id: code_exec, tool_name: code.execute}
     inputs: [retrieval:retrieval_report, novelty:novelty_claim]
     task_contract: research_report_plan
     outputs: [research_plan]
@@ -158,8 +166,12 @@ phases:
       - artifact.read
       - evidence.read
       - workspace.read
+      - literature.search
+      - literature.read
       # GOAL-20261215-126 EC-01：旗舰会话面开放写/执行（策略约束照旧：
       # workspace.write.code 租约 + /code；code.execute 沙箱 + max_seconds）。
+      # GOAL-20261215-127 EC-01：按相面 = 本相能力所属 provider ⇒ 补声明
+      # literature.search/read 以保留评审相原有的六个绑定工具面。
       - workspace.write.code
       - code.execute
     # 本相没有 run-chain 排除 ⇒ 会话工具面 = 整个冻结集（六件）⇒ 六件都要绑。
@@ -196,10 +208,15 @@ phases:
       - deliverable.read
       - workspace.write.code
       - code.execute
-    # `run_chain`：本相的四件 provider 由运行链执行（检索已在 `retrieval` 相做完）
-    # ⇒ 会话工具面为空 ⇒ 模型只能写字（与 v2 的 `novelty` / `plan` 同一手法）。
-    # 也正因如此，六条能力**全部**要声明（否则它们漏进会话工具面而没有注册实现）。
-    capability_execution: run_chain
+    # GOAL-20261215-127 EC-01：按相会话工具面 ⇒ 手稿相是会话相（模型可用写/执行与
+    # 读工具；策略约束照旧），逐相绑定本相声明的全部 provider。
+    session_tool_bindings:
+      - {provider_id: m12_artifact, tool_name: artifact.read}
+      - {provider_id: openhands_workspace, tool_name: workspace.read}
+      - {provider_id: ncbi_eutils, tool_name: literature.search}
+      - {provider_id: europe_pmc, tool_name: literature.read}
+      - {provider_id: authoring_write, tool_name: workspace.write.code}
+      - {provider_id: code_exec, tool_name: code.execute}
     # **会话相**才能声明跨相 `inputs`（`_executor_consumes_declared_inputs` 对
     # `report:` / `experiment:` 执行体一律返回 False）。本相不声明 `report:` ⇒ 合法。
     # 三份材料各自对应手稿的三节：检索 → Related Work；创新点 → Related Work 的差异面；
@@ -239,19 +256,14 @@ phases:
       - literature.search
       - literature.read
       - workspace.read
-      - workspace.write.code
-      - code.execute
-    # `run_chain`：本相不调工具（编辑读的是本 run 已落库的材料，由提示词那几段给到）
-    # ⇒ 会话工具面为空。
-    #
-    # **六条能力必须全部声明**（这一格是实测踩到的坑，值得写下来）：`run_chain` 只把
-    # 「本相 `tool_requirements` 里的 provider」从会话工具面**排除**，而 provider 是
-    # 按**能力**映射来的。只声明三条时，另三条能力对应的 provider（`europe_pmc` /
-    # `ncbi_eutils` / `openhands_workspace`）**没有**进本相的 tool_requirements ⇒
-    # 排不掉 ⇒ 它们留在会话工具面里、又没有 `session_tool_bindings` ⇒ 真实 run 在
-    # 建会话时点名失败（实测：`ToolDefinition 'europe_pmc' is not registered`，而
-    # 失败点是**手稿相之后**的编辑相）。这与 `manuscript` 相「六条全部声明」的理由同形。
-    capability_execution: run_chain
+    # GOAL-20261215-127 EC-01：按相会话工具面 + 编辑相**只读**（不暴露写/执行）：
+    # 编辑读的是本 run 已落库的材料；本相是会话相（非 run_chain），只声明读能力并
+    # 逐相绑定，把写/执行加进本相能力列表会因未绑定而判红（防泄漏）。
+    session_tool_bindings:
+      - {provider_id: m12_artifact, tool_name: artifact.read}
+      - {provider_id: openhands_workspace, tool_name: workspace.read}
+      - {provider_id: ncbi_eutils, tool_name: literature.search}
+      - {provider_id: europe_pmc, tool_name: literature.read}
     # 会话相才能声明跨相 `inputs`（见上）。
     #
     # **只声明 `manuscript` 一条**（实测踩到的第二个坑）：`review` 相是**评审面板**
@@ -294,11 +306,12 @@ phases:
       - literature.search
       - literature.read
       - workspace.read
-      - workspace.write.code
-      - code.execute
-    # `run_chain` + 六条能力全声明（与 `editorial` 那格同一条理由：少声明一条，它的
-    # provider 就排不出会话工具面 ⇒ 建会话时点名 `ToolDefinition … is not registered`）。
-    capability_execution: run_chain
+    # GOAL-20261215-127 EC-01：按相会话工具面 + 应答相**只读**（不暴露写/执行）。
+    session_tool_bindings:
+      - {provider_id: m12_artifact, tool_name: artifact.read}
+      - {provider_id: openhands_workspace, tool_name: workspace.read}
+      - {provider_id: ncbi_eutils, tool_name: literature.search}
+      - {provider_id: europe_pmc, tool_name: literature.read}
     inputs:
       - manuscript:manuscript_narrative
     task_contract: author_response
@@ -340,7 +353,15 @@ phases:
       - deliverable.read
       - workspace.write.code
       - code.execute
-    capability_execution: run_chain
+    # GOAL-20261215-127 EC-01：按相会话工具面 ⇒ 投稿相是会话相（写/执行 + 读工具均
+    # 可用；策略约束照旧），逐相绑定本相声明的全部 provider。
+    session_tool_bindings:
+      - {provider_id: m12_artifact, tool_name: artifact.read}
+      - {provider_id: openhands_workspace, tool_name: workspace.read}
+      - {provider_id: ncbi_eutils, tool_name: literature.search}
+      - {provider_id: europe_pmc, tool_name: literature.read}
+      - {provider_id: authoring_write, tool_name: workspace.write.code}
+      - {provider_id: code_exec, tool_name: code.execute}
     inputs: [question:research_question, novelty:novelty_claim]
     task_contract: submission_package
     outputs: [submission_package]

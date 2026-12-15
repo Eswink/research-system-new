@@ -234,9 +234,11 @@ def test_the_scan_finds_the_shape_when_it_is_present() -> None:
     assert pristine[_AUTHOR_PHASE]["required_roles"] == [
         {"role": _AUTHOR_ROLE, "min_instances": 1, "max_instances": 1}
     ]
-    text = original.decode("utf-8")
+    crlf = b"\r\n" in original
+    text = original.decode("utf-8").replace("\r\n", "\n")
     start = text.index(author_line)
-    pressed = (text[:start] + reviewer_line + text[start + len(author_line) :]).encode("utf-8")
+    replaced = text[:start] + reviewer_line + text[start + len(author_line) :]
+    pressed = (replaced.replace("\n", "\r\n") if crlf else replaced).encode("utf-8")
     assert hashlib.sha256(pressed).hexdigest() != before
     try:
         path.write_bytes(pressed)

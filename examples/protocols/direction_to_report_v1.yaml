@@ -131,6 +131,10 @@ phases:
       - artifact.read
       - evidence.read
       - workspace.read
+      # GOAL-20261215-127 EC-01：按相会话工具面 = 本相声明的能力所属 provider ⇒
+      # 补声明 literature.search/read 以保留本相既有的四条绑定面（否则绑定越界）。
+      - literature.search
+      - literature.read
     # 本相没有 run-chain 排除 ⇒ 会话工具面 = 整个冻结集（四件 provider 全在）⇒
     # 四件都要绑（与 research_report_chain_v1 的 review 相同一形态）。
     session_tool_bindings:

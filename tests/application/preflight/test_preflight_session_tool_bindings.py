@@ -191,7 +191,14 @@ def test_the_real_manuscript_protocol_passes_with_its_declared_bindings() -> Non
 
 
 def test_deleting_one_real_binding_is_caught_and_named() -> None:
-    """删掉 `review` 相的 `europe_pmc → literature.read` ⇒ 红且点名该能力。"""
+    """删掉 `review` 相的 `europe_pmc → literature.read` ⇒ 红且点名该能力。
+
+    GOAL-20261215-127 EC-01（按相收紧，逐条写理由）：本判据原先只删 `review` 一处绑定、
+    期望恰 1 条 finding；按相收紧后旗舰协议的 `plan` / `manuscript` / `submission`
+    也绑定同一 provider（写/执行扩到会话相），同一删除会命中每个绑定了 `europe_pmc`
+    的会话相 ⇒ 断言从「恰 1 条、落在 review」改为「每条落点都该点名 europe_pmc 与
+    literature.read，且包含 review」——强度不降（仍逐条点名缺哪个 provider 与能力）。
+    """
     from adapters.contracts.protocol_loaders import load_protocol
 
     snapshot = _example_catalog()
@@ -208,10 +215,13 @@ def test_deleting_one_real_binding_is_caught_and_named() -> None:
     result = compile_protocol(replace(base, phases=phases), snapshot, context().project)
     assert result.plan is not None, result.findings
     findings = check_session_tool_coverage(result.plan, _production_like_context(snapshot))
-    assert len(findings) == 1, [(f.code, f.message) for f in findings]
-    assert findings[0].subject_ref == "phase:review"
-    assert "europe_pmc" in findings[0].message
-    assert "literature.read" in findings[0].message, findings[0].message
+    assert findings, "删掉 europe_pmc 绑定后必须判红"
+    review = [item for item in findings if item.subject_ref == "phase:review"]
+    assert len(review) == 1, [(f.subject_ref, f.message) for f in findings]
+    for item in findings:
+        assert "europe_pmc" in item.message, item.message
+        assert "literature.read" in item.message, item.message
+    assert "literature.read" in review[0].message, review[0].message
 
 
 __all__: tuple[str, ...] = ()

@@ -5,12 +5,16 @@
 1. **协议声明**：`examples/protocols/*.yaml` 的 `session_tool_bindings`——产品面的声明；
 2. **加载面**：`load_protocol` 把它读成 `ProtocolPhase.session_tool_bindings`（缺省空）；
 3. **编译面**：`CompiledPhase.session_tool_bindings` 原样透传；
-4. **冻结面**：`flatten_tool_providers(plan)`（= `frozen_tool_set`）**不因绑定而变**——
-   这是「声明化翻译」与「偷偷换工具面」的分界线：provider 仍被冻结、仍会被
+4. **冻结面**：`flatten_tool_providers(plan)`（= 协议冻结集）**不因绑定而变**——
+   这是「声明化翻译」与「偷偷换工具面」的分界线：provider 仍在冻结面、仍会被
    `require_frozen_tool_set` 拦住越权执行；
 5. **会话面**：`session_tool_face` 与 adapter 的 `session_tool_ids` 是**同一次减法**的两处
    实现（application 不能 import adapter，所以只能各写一份）⇒ 本判据逐字对齐两者，
    任何一边改了语义都会在这里红。
+   **GOAL-20261215-127 EC-01（W-42）**：`session_tool_face` 收紧为**按相**——本相自己
+   声明的能力所属 provider − 本相 run-chain 排除；adapter 侧同一减法吃的是同一份
+   `frozen_tool_set`（`session_resolution` 交给 spec 的 `phase_tool_providers`）。第 5 面
+   因此按相输入（`phase_tool_providers(plan, phase.id)`）对齐，而不是整份协议并集。
 
 判据**不**复用被测辅助函数当预言机：协议面直接读 YAML 原文，加载 / 编译 / 派生走产品路径；
 adapter 侧另行调用（它是被对齐的另一面，不是预言机）。
@@ -34,6 +38,7 @@ from adapters.openhands.tool_mapping import bind_session_tools, session_tool_ids
 from packages.application.protocol_compile import compile_protocol
 from packages.application.run_orchestration.session_resolution import (
     flatten_tool_providers,
+    phase_tool_providers,
     run_chain_tool_ids,
     session_tool_bindings,
     session_tool_face,
@@ -152,26 +157,42 @@ def test_the_frozen_set_does_not_shrink_because_of_bindings() -> None:
 
 
 def test_the_session_face_matches_the_adapter_subtraction_exactly() -> None:
-    """第 5 面：application 的会话工具面 == adapter 的 `session_tool_ids`（逐字）。"""
+    """第 5 面：application 的逐相会话工具面 == adapter 的 `session_tool_ids`（逐字）。
+
+    GOAL-20261215-127 EC-01：adapter 侧的输入是本相 `phase_tool_providers`（按相收紧后
+    `frozen_tool_set` 的有效值）与本相 run-chain 排除；两面必须同一次减法。
+    """
     for name in (*_BOUND, *_UNDECLARED):
         plan = _compiled(name)
-        frozen = flatten_tool_providers(plan)
         for phase in plan.phases:
-            adapter_face = session_tool_ids(frozen, run_chain_tool_ids(plan, phase.id))
+            adapter_face = session_tool_ids(
+                phase_tool_providers(plan, phase.id), run_chain_tool_ids(plan, phase.id)
+            )
             assert session_tool_face(plan, phase.id) == adapter_face, (name, phase.id)
 
 
 def test_undeclared_protocols_have_no_bindings_and_an_untouched_face() -> None:
-    """未声明 ⇒ 绑定为空、会话面逐字等于（冻结集 − run-chain 排除）：既有语义不变。"""
+    """未声明 ⇒ 绑定为空、会话面逐字等于（本相 provider − run-chain 排除）。
+
+    GOAL-20261215-127 EC-01：按相收紧后「未声明」的会话相面由**本相**声明决定
+    （仍是同一算式，只换输入集合）；非 run-chain 相不再拿整份协议并集。
+    """
     for name in _UNDECLARED:
         plan = _compiled(name)
         for phase in plan.phases:
             assert not phase.session_tool_bindings, (name, phase.id)
             assert session_tool_bindings(plan, phase.id) == (), (name, phase.id)
             expected = session_tool_ids(
-                flatten_tool_providers(plan), run_chain_tool_ids(plan, phase.id)
+                phase_tool_providers(plan, phase.id), run_chain_tool_ids(plan, phase.id)
             )
             assert session_tool_face(plan, phase.id) == expected, (name, phase.id)
+    # 空面/有面区分：run-chain 相为空；非 run-chain 相的面只含本相声明。
+    plan = _compiled("console_demo_research_v1.yaml")
+    for phase in plan.phases:
+        assert session_tool_face(plan, phase.id) == ("m12_artifact",), phase.id
+    assert "europe_pmc" not in set(flatten_tool_providers(plan)), (
+        "console demo 协议冻结集不含检索 provider：面不是整份协议并集"
+    )
 
 
 class TestTheBindingTranslationKeepsPositionAndScope:

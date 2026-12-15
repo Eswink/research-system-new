@@ -166,7 +166,7 @@ def test_the_manuscript_phase_is_a_session_phase() -> None:
     phase = _phases()["manuscript"]
     assert phase["strategy"] == "single_agent"
     assert phase["task_contract"] == _MANUSCRIPT_CONTRACT
-    assert str(phase.get("capability_execution", "session")) == "run_chain"
+    assert str(phase.get("capability_execution", "session")) == "session"
 
 
 def test_the_manuscript_phase_declares_its_cross_phase_inputs() -> None:
@@ -182,12 +182,12 @@ def test_the_manuscript_phase_declares_its_cross_phase_inputs() -> None:
         ("plan", "research_plan"),
     }, sorted(declared)
     # 性质由**产出方**的声明推导（`producer_trust_label`），不由读取方自报：
-    # 三份材料的产出相都声明了 `capability_execution: run_chain`、且它们的能力面落在
-    # 带 `network_domains` 的 provider 上 ⇒ 三条都是 RETRIEVED。**这是既有规则的读数，
-    # 不是本协议放宽了什么**：判据在这里断言它（而不是断言一个「看起来更严」的值），
-    # 因为性质面是上游那条机制的事 —— 手稿相不重推它。
+    # `retrieval` / `novelty` 产出相声明 `capability_execution: run_chain`、且能力面落在
+    # 带 `network_domains` 的 provider 上 ⇒ RETRIEVED；`plan` 在 GOAL-20261215-127 EC-01
+    # 之后是**会话相**（按相面：写/执行扩到立题相 ⇒ 去掉 run_chain 标记）⇒ GENERATED。
     for (producer, _artifact), label in declared.items():
-        assert label.value == "RETRIEVED", (producer, label)
+        expected = "RETRIEVED" if producer in {"retrieval", "novelty"} else "GENERATED"
+        assert label.value == expected, (producer, label)
 
 
 def test_every_declared_cross_phase_edge_resolves() -> None:
@@ -237,9 +237,9 @@ def test_the_report_phase_declares_its_products() -> None:
 def test_the_submission_phase_is_a_session_phase_with_its_inputs() -> None:
     """GOAL-20261031-102 EC-03：投稿相是**会话相**，两条跨相边都解析成产出方产物。
 
-    判三件：合约不声明 `report:` / `experiment:`（C-1 的前提）；`capability_execution`
-    是 `run_chain`（六条能力全声明的理由与 `manuscript` 相同一格）；编译期两条边各自
-    解析（产出方都是单任务相 ⇒ 不 ambiguous）。
+    判三件：合约不声明 `report:` / `experiment:`（C-1 的前提）；投稿相是会话相
+    （GOAL-20261215-127 EC-01：写/执行扩到投稿相，按相绑定）；编译期两条边各自解析
+    （产出方都是单任务相 ⇒ 不 ambiguous）。
     """
     contract = load_task_contracts("examples/contracts/task_contracts.yaml")["submission_package"]
     assert contract.report is None, "投稿契约声明了 report ⇒ 跨相 inputs 必被拒"
@@ -247,7 +247,10 @@ def test_the_submission_phase_is_a_session_phase_with_its_inputs() -> None:
     phase = _phases()["submission"]
     assert phase["strategy"] == "single_agent"
     assert phase["task_contract"] == "submission_package"
-    assert str(phase.get("capability_execution", "session")) == "run_chain"
+    assert str(phase.get("capability_execution", "session")) == "session"
+    assert {"workspace.write.code", "code.execute"} <= set(
+        phase.get("required_capabilities") or []
+    )
     plan = _compiled().plan
     submission = next(item for item in plan.phases if item.id == "submission")
     declared = {
@@ -297,11 +300,13 @@ def test_a_report_executor_on_the_manuscript_contract_is_refused() -> None:
     original = path.read_bytes()
     before = hashlib.sha256(original).hexdigest()
     anchor = "  research_manuscript:\n    version: 1.0.0\n"
-    text = original.decode("utf-8")
+    crlf = b"\r\n" in original
+    text = original.decode("utf-8").replace("\r\n", "\n")
     assert anchor in text, "contract block anchor not found"
-    pressed = text.replace(
+    replaced = text.replace(
         anchor, "  research_manuscript:\n    version: 1.0.0\n    report: {}\n", 1
-    ).encode("utf-8")
+    )
+    pressed = (replaced.replace("\n", "\r\n") if crlf else replaced).encode("utf-8")
     assert hashlib.sha256(pressed).hexdigest() != before
     try:
         path.write_bytes(pressed)
@@ -335,13 +340,15 @@ def test_dropping_a_manuscript_edge_turns_the_edge_judge_red() -> None:
     original = path.read_bytes()
     before = hashlib.sha256(original).hexdigest()
     line = "    inputs: [retrieval:retrieval_report, novelty:novelty_claim, plan:research_plan]\n"
-    text = original.decode("utf-8")
+    crlf = b"\r\n" in original
+    text = original.decode("utf-8").replace("\r\n", "\n")
     assert line in text, "manuscript inputs line not found"
-    pressed = text.replace(
+    replaced = text.replace(
         line,
         "    inputs: [retrieval:retrieval_report, novelty:novelty_claim]\n",
         1,
-    ).encode("utf-8")
+    )
+    pressed = (replaced.replace("\n", "\r\n") if crlf else replaced).encode("utf-8")
     try:
         path.write_bytes(pressed)
         found = {

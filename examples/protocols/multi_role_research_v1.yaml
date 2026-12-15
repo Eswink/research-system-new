@@ -76,6 +76,10 @@ phases:
       - artifact.read
       - evidence.read
       - workspace.read
+      # GOAL-20261215-127 EC-01：按相会话工具面 = 本相声明的能力所属 provider ⇒
+      # 补声明 literature.search/read 以保留本相既有的四条绑定面（否则绑定越界）。
+      - literature.search
+      - literature.read
     # 会话工具绑定（GOAL-028 EC-01 的声明面）：把本 phase 会话工具面里的 provider 绑到
     # 它们的**能力名**。provider id 与 SDK 工具名是两个名字空间（registry 的名字来自工具
     # 实现自己）⇒ 不绑就会在会话创建时点名 `ToolDefinition '<provider id>' is not registered`。
