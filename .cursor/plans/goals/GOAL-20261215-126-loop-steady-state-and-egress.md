@@ -326,7 +326,7 @@ EC 表见 frontmatter。前情：GOAL-124 把账收实、GOAL-125 把前端调�
 | # | 子 PLAN | commits | 本地验证 | CI run/结论 | 修复 | 剩余差距 | 下一轮输入 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | （建档，无子 PLAN） | 见「CI 台账」 | 治理 `validate_bundle.py` 绿；记录面判据绿 | 见「CI 台账」 | — | EC-01…10 全 PENDING | cycle 1 = WP-A 旗舰写/执行会话面（EC-01） |
-| 1 | PLAN-20261215-131 | `07a0fb2b`、`88cd5ee3`、`b7f663a6`、`c54fc42f`、`3531c193`、`0661e9b0`、`3cf077db`、`37f15fe7`、`be70a02e`、`c50d6cb6`、`c5bf8b90`、`104a1cf7`、`8257826c`、`9af488b5`、`c8437f01`、`0ae21b0c`、`a2b05ddf` | 十条 EC 定向套件全绿（架构/契约/应用/API/前端 e2e + 两门结构判据）；live 取证 `GOAL-20261215-126-live-readings.json`（cost ok / paused ok）；`check_ledger_run_attribution` 0 problem；`verify_goal126` 0 FAIL | —（未推送；批次收口统一推送） | 修掉 5 处真缺陷：usage_id 全局常量致模型用量撞键丢账 / 旗舰 authored 绕过每 run acceptance / run 行执行后才落导致 HTTP pause 不可达 / 重入后缀无持久事实 / failed_phase 把 manuscript 记成 report；另把出网收成共享声明主机白名单与点击可达 e2e、install.ps1、GOAL-099 三行覆盖哈希 | W-1…W-48（W-46…48 为本轮新增：外部检索可达性 / 成本分量化 / 同步 run 入口）；U-1…U-10 | 收口 |
+| 1 | PLAN-20261215-131 | `07a0fb2b`、`88cd5ee3`、`b7f663a6`、`c54fc42f`、`3531c193`、`0661e9b0`、`3cf077db`、`37f15fe7`、`be70a02e`、`c50d6cb6`、`c5bf8b90`、`104a1cf7`、`8257826c`、`9af488b5`、`c8437f01`、`0ae21b0c`、`a2b05ddf` | 十条 EC 定向套件全绿（架构/契约/应用/API/前端 e2e + 两门结构判据）；live 取证 `GOAL-20261215-126-live-readings.json`（cost ok / paused ok）；`check_ledger_run_attribution` 0 problem；`verify_goal126` 0 FAIL | M0 `49525008588`（八 job 全 success）；Push on main `49525005754`（3/3 success） | 修掉 5 处真缺陷：usage_id 全局常量致模型用量撞键丢账 / 旗舰 authored 绕过每 run acceptance / run 行执行后才落导致 HTTP pause 不可达 / 重入后缀无持久事实 / failed_phase 把 manuscript 记成 report；另把出网收成共享声明主机白名单与点击可达 e2e、install.ps1、GOAL-099 三行覆盖哈希 | W-1…W-48（W-46…48 为本轮新增：外部检索可达性 / 成本分量化 / 同步 run 入口）；U-1…U-10 | 收口 |
 
 ## 状态历史
 
@@ -433,29 +433,35 @@ EC 表见 frontmatter。前情：GOAL-124 把账收实、GOAL-125 把前端调�
 
 | 提交 | run | 结论 | 说明 |
 | --- | --- | --- | --- |
-| `07a0fb2b` | —（未推送；批次收口统一推送） | —（未推送） | EC-01：旗舰协议补写/执行能力与 review 相绑定 |
-| `88cd5ee3` | —（未推送；批次收口统一推送） | —（未推送） | EC-04：artifact_read digest 边缘与 id 优先 |
-| `b7f663a6` | —（未推送；批次收口统一推送） | —（未推送） | EC-03：会话用量归 run + LLM 费率来自价表 |
-| `c54fc42f` | —（未推送；批次收口统一推送） | —（未推送） | EC-02：authored 实验持久化 acceptance 双门 |
-| `3531c193` | —（未推送；批次收口统一推送） | —（未推送） | EC-05：补偿落盘失败不留悬空 RUNNING |
-| `0661e9b0` | —（未推送；批次收口统一推送） | —（未推送） | EC-06：重入事实持久化与后缀续回 |
-| `3cf077db` | —（未推送；批次收口统一推送） | —（未推送） | EC-07：共享出网白名单 guard |
-| `37f15fe7` | —（未推送；批次收口统一推送） | —（未推送） | EC-08：点击可达八域 e2e |
-| `be70a02e` | —（未推送；批次收口统一推送） | —（未推送） | EC-09：install.ps1 与 .env.example 双 DSN |
-| `c50d6cb6` | —（未推送；批次收口统一推送） | —（未推送） | EC-05：执行期间 canonical 行可见 |
-| `c5bf8b90` | —（未推送；批次收口统一推送） | —（未推送） | EC-03/EC-05：live 读数采集器 |
-| `104a1cf7` | —（未推送；批次收口统一推送） | —（未推送） | EC-10：见证标记 started_at |
-| `8257826c` | —（未推送；批次收口统一推送） | —（未推送） | 收口验证器与断言集 |
-| `9af488b5` | —（未推送；批次收口统一推送） | —（未推送） | 收口修复：拆分超限模块（重入/调度/事件）并重绿记录面判据 |
-| `c8437f01` | —（未推送；批次收口统一推送） | —（未推送） | 收口修复：清 m0 的 mypy/ESLint/OpenAPI 快照漂移 |
-| `0ae21b0c` | —（未推送；批次收口统一推送） | —（未推送） | 收口修复：worker 声明式回环网关放行 + install.ps1 跨平台磁盘检查 / dry-run 环境判据 |
-| `a2b05ddf` | —（未推送；批次收口统一推送） | —（未推送） | CI 判据环境收窄：普通 runner 缺 Docker preflight 时 dry-run 行为用例点名 skip |
+| `07a0fb2b` | https://github.com/Eswink/research-system-new/actions/runs/49525008588（批次 tip `516edd73`；covered_by: 516edd73） | **success**（八 job 全 success） | EC-01：旗舰协议补写/执行能力与 review 相绑定 |
+| `88cd5ee3` | https://github.com/Eswink/research-system-new/actions/runs/49525008588（批次 tip `516edd73`；covered_by: 516edd73） | **success**（八 job 全 success） | EC-04：artifact_read digest 边缘与 id 优先 |
+| `b7f663a6` | https://github.com/Eswink/research-system-new/actions/runs/49525008588（批次 tip `516edd73`；covered_by: 516edd73） | **success**（八 job 全 success） | EC-03：会话用量归 run + LLM 费率来自价表 |
+| `c54fc42f` | https://github.com/Eswink/research-system-new/actions/runs/49525008588（批次 tip `516edd73`；covered_by: 516edd73） | **success**（八 job 全 success） | EC-02：authored 实验持久化 acceptance 双门 |
+| `3531c193` | https://github.com/Eswink/research-system-new/actions/runs/49525008588（批次 tip `516edd73`；covered_by: 516edd73） | **success**（八 job 全 success） | EC-05：补偿落盘失败不留悬空 RUNNING |
+| `0661e9b0` | https://github.com/Eswink/research-system-new/actions/runs/49525008588（批次 tip `516edd73`；covered_by: 516edd73） | **success**（八 job 全 success） | EC-06：重入事实持久化与后缀续回 |
+| `3cf077db` | https://github.com/Eswink/research-system-new/actions/runs/49525008588（批次 tip `516edd73`；covered_by: 516edd73） | **success**（八 job 全 success） | EC-07：共享出网白名单 guard |
+| `37f15fe7` | https://github.com/Eswink/research-system-new/actions/runs/49525008588（批次 tip `516edd73`；covered_by: 516edd73） | **success**（八 job 全 success） | EC-08：点击可达八域 e2e |
+| `be70a02e` | https://github.com/Eswink/research-system-new/actions/runs/49525008588（批次 tip `516edd73`；covered_by: 516edd73） | **success**（八 job 全 success） | EC-09：install.ps1 与 .env.example 双 DSN |
+| `c50d6cb6` | https://github.com/Eswink/research-system-new/actions/runs/49525008588（批次 tip `516edd73`；covered_by: 516edd73） | **success**（八 job 全 success） | EC-05：执行期间 canonical 行可见 |
+| `c5bf8b90` | https://github.com/Eswink/research-system-new/actions/runs/49525008588（批次 tip `516edd73`；covered_by: 516edd73） | **success**（八 job 全 success） | EC-03/EC-05：live 读数采集器 |
+| `104a1cf7` | https://github.com/Eswink/research-system-new/actions/runs/49525008588（批次 tip `516edd73`；covered_by: 516edd73） | **success**（八 job 全 success） | EC-10：见证标记 started_at |
+| `8257826c` | https://github.com/Eswink/research-system-new/actions/runs/49525008588（批次 tip `516edd73`；covered_by: 516edd73） | **success**（八 job 全 success） | 收口验证器与断言集 |
+| `9af488b5` | https://github.com/Eswink/research-system-new/actions/runs/49525008588（批次 tip `516edd73`；covered_by: 516edd73） | **success**（八 job 全 success） | 收口修复：拆分超限模块（重入/调度/事件）并重绿记录面判据 |
+| `c8437f01` | https://github.com/Eswink/research-system-new/actions/runs/49525008588（批次 tip `516edd73`；covered_by: 516edd73） | **success**（八 job 全 success） | 收口修复：清 m0 的 mypy/ESLint/OpenAPI 快照漂移 |
+| `0ae21b0c` | https://github.com/Eswink/research-system-new/actions/runs/49525008588（批次 tip `516edd73`；covered_by: 516edd73） | **success**（八 job 全 success） | 收口修复：worker 声明式回环网关放行 + install.ps1 跨平台磁盘检查 / dry-run 环境判据 |
+| `a2b05ddf` | https://github.com/Eswink/research-system-new/actions/runs/49525008588（批次 tip `516edd73`；covered_by: 516edd73） | **success**（八 job 全 success） | CI 判据环境收窄：普通 runner 缺 Docker preflight 时 dry-run 行为用例点名 skip |
 
-**批次推送与 CI 读数（首轮，如实登记）**：`75f1f626`（含 `07a0fb2b`…`c8437f01`）的 M0
-`actions/runs/49508248899` **5/8 success、3 job failure**：`collector-quality`（7 个 distributed
-场景全部因 worker 网关 `127.0.0.1` 被默认 egress 策略拒绝而超时）、`quality-ubuntu-latest`
-（`install.ps1` 的 `Split-Path -Qualifier` 在 Linux 上不可解析 + 两个 worker drain 用例同因）、
-`quality-windows-latest`（无 Docker daemon 时两个自托管 dry-run 行为用例判红）。Push on main
-`49508245999` 3/3 success。修复 `0ae21b0c`：worker 显式配置的回环网关按声明主机放行；
-`install.ps1` 用 `[System.IO.Path]::GetPathRoot` 做可移植磁盘检查；dry-run 行为用例在
-Docker daemon 不可达时点名 skip（结构判据仍常驻）。
+**批次推送与 CI 读数（逐轮如实登记）**：
+- 首轮 `75f1f626`（含 `07a0fb2b`…`c8437f01`）：M0 `actions/runs/49508248899` **5/8 success**；
+  `collector-quality`（7 个 distributed 场景因 worker 网关 `127.0.0.1` 被默认 egress 策略拒绝而超时）、
+  `quality-ubuntu-latest`（`install.ps1` 的 `Split-Path -Qualifier` 不可解析 + 两个 worker drain 用例同因）、
+  `quality-windows-latest`（无 Docker 时两个自托管 dry-run 行为用例判红）⇒ 修复 `0ae21b0c`；
+  Push on main `49508245999` 3/3 success。
+- 第二轮 `9350e2a4`：M0 `actions/runs/49512730786` **6/8 success**（`collector-quality` 已绿；
+  `quality-ubuntu-latest` / `quality-windows-latest` 报见证在修复提交后过期 + Windows 缺 buildx）；
+  Push on main `49512730827` 3/3 success ⇒ 修复 `a2b05ddf`（dry-run 行为用例在 Docker preflight
+  不全时点名 skip）并重封两枚见证。中间 record-only tip `86e9ef1d` 的 M0 `49518680497` 判红
+  （仍带旧见证；Push on main `49518679284` success），由重封后的 tip 取代。
+- 收口批次 tip `516edd73`（`07a0fb2b`…`a2b05ddf` + 两枚见证重封）：M0 `actions/runs/49525008588`
+  **八 job 全 success**；Push on main `49525005754` 3/3 success。`516edd73` 之后只追加回填台账的
+  record-only 提交（不列自己、不产生新内容面）。
