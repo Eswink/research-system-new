@@ -236,7 +236,11 @@ def round_loop_fields(
         "round_driver": driver,
         # 闭包读 `driver` 的当前值 ⇒ 每轮拿到的都是**上一轮**记下的前缀（懒展开）。
         "resolve_round": lambda index: round_specs(
-            loop, index, specs, previous_prefixes=driver.previous_prefixes
+            loop,
+            index,
+            specs,
+            previous_prefixes=driver.previous_prefixes,
+            previous_ids=driver.previous_ids,
         ),
     }
 
@@ -247,6 +251,7 @@ def round_specs(
     specs: Sequence[Any],
     *,
     previous_prefixes: tuple[str, ...] = (),
+    previous_ids: tuple[str, ...] = (),
 ) -> tuple[Any, ...]:
     """第 `round_index` 轮的 specs（**懒展开**的展开点）。
 
@@ -277,6 +282,8 @@ def round_specs(
             spec_context = replace(spec_context, round_calls=calls)
         if previous_prefixes:
             spec_context = replace(spec_context, previous_round_task_prefixes=previous_prefixes)
+        if previous_ids:
+            spec_context = replace(spec_context, previous_round_ids=previous_ids)
         out.append((keyed, contract, spec_context))
     return tuple(out)
 
@@ -315,6 +322,8 @@ class RoundDriver:
     #: 上一轮各任务的制品前缀（`tool-result:{task_id}:`）—— 下一轮的
     #: `artifact_from_previous_round` 用它收窄到**上一轮**的产出（执行期才知道）。
     previous_prefixes: tuple[str, ...] = ()
+    #: 上一轮读到的标识（GOAL-20261215-127 EC-05：`ids_from_previous_round` 的来源）。
+    previous_ids: tuple[str, ...] = ()
 
     @classmethod
     def start(cls, loop: RoundLoop) -> "RoundDriver":
@@ -329,6 +338,7 @@ class RoundDriver:
         self.state.record_round(pass_.round_index, _mappings(pass_.outputs))
         self.rounds.append(pass_.round_index)
         self.previous_prefixes = tuple(f"tool-result:{task_id}:" for task_id in pass_.task_ids)
+        self.previous_ids = self.state.facts[-1].ids
         return self.state.decide()
 
     def next_round(self) -> int:

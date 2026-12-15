@@ -179,6 +179,25 @@ def select_artifact_id_for_prefixes(
     return matched[0]
 
 
+def should_skip_round(call: RunChainCall, previous_round_ids: tuple[str, ...]) -> bool:
+    """`ids_from_previous_round` 的声明式触发（GOAL-20261215-127 EC-05）。
+
+    上一轮没有 id 且本步声明 `requires_previous_ids=False` ⇒ 跳过（不执行工具）。
+    未声明 `ids_from_previous_round` ⇒ 恒 False（既有行为逐字节不变）。
+    """
+    if call.ids_from_previous_round is None or call.requires_previous_ids:
+        return False
+    return not previous_round_ids
+
+
+def round_skip_reason(call: RunChainCall) -> str:
+    """按轮跳过理由（逐字点名工具与声明的来源）。"""
+    return (
+        f"run-chain tool {call.tool_id} skipped: previous round carried no ids for "
+        f"{call.ids_from_previous_round!r} and this call declares requires_previous_ids=False"
+    )
+
+
 def skip_reason(call: RunChainCall) -> str:
     """跳过理由（**逐字点名**工具与字段 —— 跳过不是静默）。"""
     return (
@@ -358,6 +377,8 @@ __all__ = [
     "memory_step_gate",
     "planned_in_this_phase",
     "previous_ids",
+    "round_skip_reason",
+    "should_skip_round",
     "select_artifact_id",
     "select_artifact_id_for_prefixes",
     "should_skip",

@@ -111,11 +111,16 @@ def full_text_enabled(environ: Any | None = None) -> bool:
 def retrieval_providers(*, artifacts: Any, credentials: Any) -> dict[str, Any]:
     """出厂检索 provider 实例（**构造期零出网**；健康探测才触网）。
 
-    只造 `europe_pmc`：`ncbi_eutils` 的 E-utilities 端点在国内网络下常不可达，而
-    两个都造会让预检对同一个不可达 host 反复探测。**取舍写明**：`ncbi_eutils` 的声明
-    仍在目录里、仍可被别的装配方接（`tests/` 就是这么用的），本出厂面只接一条真能打的。
+    GOAL-20261215-127 EC-05：**同时造两实例** —— `europe_pmc`（主源）与 `ncbi_eutils`
+    （第二源）。主源超时 / 不可用 ⇒ 运行链按 `failover_provider_ids` 顺序回退到第二源；
+    两源都不可用 ⇒ 点名 `RETRIEVAL_UNAVAILABLE`（不是无消息超时）。
+
+    为什么不再只造 `europe_pmc`（GOAL-097 的旧取舍）：当时 `ncbi_eutils` 在国内网络常
+    不可达、两个都造会让预检反复探测。EC-05 的产品要求就是「有第二源可回退」；两者都是
+    目录里声明了 `network_domains` 的 REST provider，构造期零请求。
     """
     from adapters.research_tools.europe_pmc import EuropePmcConfig, EuropePmcProvider
+    from adapters.research_tools.ncbi import NcbiEutilsProvider
 
     return {
         EUROPE_PMC_ID: EuropePmcProvider(
@@ -127,7 +132,12 @@ def retrieval_providers(*, artifacts: Any, credentials: Any) -> dict[str, Any]:
             ),
             # 运行链证据的准入会重算 digest ⇒ 任何大小的结果都必须落盘。
             spill_threshold_bytes=1,
-        )
+        ),
+        NCBI_ID: NcbiEutilsProvider(
+            artifacts,
+            credentials=credentials,
+            spill_threshold_bytes=1,
+        ),
     }
 
 
@@ -164,6 +174,8 @@ def retrieval_calls(
             # （`planned_in_this_phase` 对 `phase_id is None` 一律返回 True）⇒ 问题相在
             # 上游产物还不存在时就去取 `research_question.query`，run 在检索前就失败。
             phase_id=RETRIEVAL_PHASE,
+            # GOAL-20261215-127 EC-05：主源超时 / 不可用 ⇒ 回退第二检索源（按 provider 顺序）。
+            failover_provider_ids=(NCBI_ID,),
         ),
         RunChainCall(
             provider_id=EUROPE_PMC_ID,
@@ -171,6 +183,7 @@ def retrieval_calls(
             capability="literature.read",
             ids_from_previous="ids",
             phase_id=RETRIEVAL_PHASE,
+            failover_provider_ids=(NCBI_ID,),
         ),
     )
 

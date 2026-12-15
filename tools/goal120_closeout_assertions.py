@@ -311,7 +311,10 @@ def _ec09(toolbox: Any, root: Path) -> list[Any]:
     )
     return [
         toolbox.verdict("ec09-default-is-three", "max_iterations: 3" in protocol),
-        toolbox.verdict("ec09-worst-case-48", "worst_case_phases == 48" in tests),
+        # GOAL-20261215-127 EC-02：旗舰 `review` 新增 `review_rejected → plan` 回边且
+        # `worst_case_phases` 公式改为按相求和（`len(phases) * (1 + Σmax_iterations)`）
+        # ⇒ 最坏相数 48 → 60。断言的是「测试声明了与当前协议一致的最坏相数」。
+        toolbox.verdict("ec09-worst-case-matches", "worst_case_phases == 60" in tests),
         toolbox.verdict("ec09-ab-evidence-present", len(ab_files) >= 2, ",".join(ab_files)),
     ]
 

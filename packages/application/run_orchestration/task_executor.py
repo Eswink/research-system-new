@@ -157,6 +157,9 @@ class SessionSpecContext:
     round_calls: tuple[Any, ...] = field(default_factory=tuple)
     #: **上一轮**任务的制品前缀（`artifact_from_previous_round` 的收窄条件；执行期才知道）。
     previous_round_task_prefixes: tuple[str, ...] = field(default_factory=tuple)
+    #: **上一轮**结果的可观察标识（`ids_from_previous_round` 的取值来源；GOAL-20261215-127
+    #: EC-05 链式一跳）。缺省空 ⇒ 不注入（既有行为逐字节不变）。
+    previous_round_ids: tuple[str, ...] = field(default_factory=tuple)
     #: GOAL-20261014-077 EC-02：**本次 run 的领域实体**（本 phase 所属的那一个）。
     #:
     #: 为什么需要它（而不是去 `RunStore` 读）：run 行由**控制面**在编排返回**之后**才落库

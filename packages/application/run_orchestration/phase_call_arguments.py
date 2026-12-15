@@ -41,6 +41,21 @@ def lookup_path(material: Mapping[str, object], path: str) -> object:
     return current
 
 
+def _apply_round_ids(call: RunChainCall, inputs: _StepInputs, args: dict[str, object]) -> None:
+    """把**上一轮**结果 ids 填进本步 `ids`（GOAL-20261215-127 EC-05 链式一跳）。"""
+    if call.ids_from_previous_round is None:
+        return
+    round_ids = [str(item) for item in inputs.previous_round_ids]
+    if round_ids:
+        args["ids"] = round_ids
+        return
+    if call.requires_previous_ids:
+        raise InvalidInputError(
+            f"previous round carries no {call.ids_from_previous_round!r} ids "
+            f"for run-chain tool {call.tool_id}"
+        )
+
+
 def arguments_for(
     call: RunChainCall,
     inputs: _StepInputs,
@@ -64,6 +79,7 @@ def arguments_for(
                 f"for run-chain tool {call.tool_id}"
             )
         args["ids"] = [str(item) for item in ids]
+    _apply_round_ids(call, inputs, args)
     if call.artifact_from_previous is not None:
         # 派生面：本步读哪个制品由**上一步的读面结果**决定（见 `artifact_from_previous`）。
         # 声明了 `artifact_from_previous_round`（多轮循环）⇒ 收窄到**上一轮**那一份；

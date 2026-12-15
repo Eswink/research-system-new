@@ -30,15 +30,10 @@
 
 from __future__ import annotations
 
-import json
 from collections.abc import Mapping
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
-from packages.application.evidence.tool_evidence import (
-    ToolEvidenceInput,
-    register_tool_evidence,
-)
 from packages.application.ports.artifact_store import ArtifactStore
 from packages.application.ports.errors import (
     InvalidInputError,
@@ -46,27 +41,30 @@ from packages.application.ports.errors import (
     TransientPortError,
 )
 from packages.application.ports.evidence_ledger import EvidenceLedger
-from packages.application.ports.policy_evaluator import (
-    PolicyEvaluation,
-    PolicyEvaluator,
-    PolicyRequest,
-)
+from packages.application.ports.policy_evaluator import PolicyEvaluator
 from packages.application.ports.telemetry_sink import TelemetrySink
 from packages.application.ports.tool_provider import ToolProvider
-from packages.application.preflight.policy_check import policy_scope_for
 from packages.application.run_orchestration.phase_call_arguments import (
     apply_retmax,
-    arguments_for,
-    operation_key,
+    lookup_path,
     retmax_for_phase,
 )
-from packages.application.run_orchestration.phase_call_arguments import (
-    lookup_path as _lookup,
+from packages.application.run_orchestration.phase_call_execution import (
+    ARGS_ARTIFACT_PREFIX as ARGS_ARTIFACT_PREFIX,
 )
+from packages.application.run_orchestration.phase_call_execution import (
+    ScopedPolicy as ScopedPolicy,
+)
+from packages.application.run_orchestration.phase_call_execution import (
+    _StepInputs as _StepInputs,
+)
+from packages.application.run_orchestration.phase_call_execution import execute_one
 from packages.application.run_orchestration.phase_capability_triggers import (
     memory_step_gate,
     planned_in_this_phase,
+    round_skip_reason,
     should_skip,
+    should_skip_round,
     skip_reason,
 )
 from packages.application.run_orchestration.phase_input_material import (
@@ -74,19 +72,17 @@ from packages.application.run_orchestration.phase_input_material import (
     input_material,
     resolve_cross_phase_material,
 )
-from packages.application.tool_plane.execution import execute_tool_call, require_frozen_tool_set
-from packages.application.tool_plane.results import fetch_spilled_result
-from packages.domain.artifacts import Artifact
-from packages.domain.core import Digest, Timestamp
-from packages.domain.enums import ToolCallStatus, TrustLabel
 from packages.domain.evidence import Evidence
 from packages.domain.tasks import ResearchTask
-from packages.domain.tools import ToolCallRecord, ToolProviderSpec, ToolResultRecord
+from packages.domain.tools import ToolProviderSpec
 
 if TYPE_CHECKING:  # 只为类型：避免与 task_executor 形成导入环
     from packages.application.run_orchestration.task_executor import SessionSpecContext
 
-ARGS_ARTIFACT_PREFIX = "tool-args:"
+
+def _lookup(material: Mapping[str, object], path: str) -> object:
+    """点分路径取值（复用 `phase_call_arguments.lookup_path`，同源唯一取法）。"""
+    return lookup_path(material, path)
 
 
 @dataclass(frozen=True, slots=True)
@@ -156,6 +152,16 @@ class RunChainCall:
     #: 执行（细节见 `memory_step_gate`）；判定输入执行期才知道，同 `requires_previous_ids` 层。
     #: 缺省 `False` ⇒ 既有行为**逐字节不变**。
     memory_validity_gate: bool = False
+    #: **检索降级**（GOAL-20261215-127 EC-05）：主源瞬时失败时的备用 provider 顺序。
+    #: 缺省 `()` ⇒ 不降级（主源失败直接抛，行为**逐字节不变**）；非空 ⇒ 仅对
+    #: `TransientPortError`（含超时）按声明顺序尝试，成功即落 `RETRIEVAL_FALLBACK` 标注；
+    #: 全部失败 ⇒ 点名 `RETRIEVAL_UNAVAILABLE`。
+    failover_provider_ids: tuple[str, ...] = ()
+    #: **从上一轮结果的 ids 派生本步参数**（GOAL-20261215-127 EC-05 的链式一跳）：
+    #: 非空 ⇒ 运行时把上一轮检索 outcome 的 `ids`（`RoundLoop` 的 `ids_path` 读出）
+    #: 作为本步 `ids` 参数（`requires_previous_ids` 语义照旧：空则按声明跳过/失败）。
+    #: 缺省 `None` ⇒ 不注入（既有行为**逐字节不变**）。
+    ids_from_previous_round: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -195,26 +201,6 @@ class CapabilityStepOutcome:
     outputs: tuple[Mapping[str, object], ...] = ()
     # GOAL-20261009-042 EC-03：**记忆时效门的标注**（待复核则带标注；与 `skipped`
     annotations: tuple[str, ...] = ()
-
-
-@dataclass(frozen=True, slots=True)
-class ScopedPolicy:
-    """把「capability → scope」补进执行期策略请求（与 preflight **同一张表**）。
-
-    `execute_tool_call` 构造的 `PolicyRequest` 不带 scope，而 policy.yaml 里带 scope 的
-    allow 规则（`literature.search@approved_tool_providers`）要求 scope 相等 ⇒ 不补这一
-    字段就会出现「preflight 放行、执行期落到 `default_effect: DENY`」的分裂。本包装只
-    补齐这一个字段：裁决仍由既有 evaluator 做，执行仍由既有 `execute_tool_call` 做。
-    """
-
-    inner: PolicyEvaluator
-
-    def evaluate(self, request: PolicyRequest) -> PolicyEvaluation:
-        if request.scope is None:
-            scope = policy_scope_for(request.capability)
-            if scope is not None:
-                request = replace(request, scope=scope)
-        return self.inner.evaluate(request)
 
 
 def execute_run_chain_capabilities(
@@ -264,6 +250,9 @@ def _run_planned_calls(
     )
     material = input_material(deps, spec, cross_phase=cross_phase)
     for call in planned:
+        if should_skip_round(call, spec.previous_round_ids):
+            skipped.append(round_skip_reason(call))
+            continue
         if _should_skip(call, previous):
             skipped.append(skip_reason(call))
             continue
@@ -272,7 +261,7 @@ def _run_planned_calls(
             skipped.extend(gate.notes)
             continue
         annotations.extend(gate.notes)
-        previous, evidence = _execute_one(
+        previous, evidence, failover_notes = execute_one(
             deps,
             task,
             spec,
@@ -282,8 +271,10 @@ def _run_planned_calls(
                 previous=previous,
                 run_id=task.run_id.value,
                 previous_round_task_prefixes=spec.previous_round_task_prefixes,
+                previous_round_ids=spec.previous_round_ids,
             ),
         )
+        annotations.extend(failover_notes)
         evidences.append(evidence)
         outputs.append(previous)
     return CapabilityStepOutcome(
@@ -304,139 +295,11 @@ def _should_skip(call: RunChainCall, previous: Mapping[str, object] | None) -> b
     return should_skip(call, previous, lookup=_lookup)
 
 
-@dataclass(frozen=True, slots=True)
-class _StepInputs:
-    """一步的输入材料：声明输入制品的字段 + 上一步的结果 + 本次 run 的标识。
-
-    `run_id` 是 `run_id_argument` 的取值来源（**只在执行期存在**的标识；见
-    `RunChainCall.run_id_argument`）。缺省 `None` ⇒ 该参数不注入。
-    """
-
-    material: Mapping[str, object]
-    previous: Mapping[str, object] | None = None
-    run_id: str | None = None
-    #: **上一轮**任务的制品前缀（`artifact_from_previous_round` 的收窄条件；执行期才知道）。
-    previous_round_task_prefixes: tuple[str, ...] = ()
-
-
-def _execute_one(
-    deps: CapabilityDeps,
-    task: ResearchTask,
-    spec: SessionSpecContext,
-    call: RunChainCall,
-    inputs: _StepInputs,
-) -> tuple[Mapping[str, object], Evidence]:
-    """一步：参数 → 冻结集 → 策略+执行 → 内容寻址证据 → 返回（可链式传递的）结果。"""
-    provider = deps.providers.get(call.provider_id)
-    provider_spec = deps.provider_specs.get(call.provider_id)
-    if provider is None or provider_spec is None:
-        # 点名到**能力**与**工具**，不只是 provider：缺实现的可观测后果必须能指回
-        # 「哪条声明没人承接」（GOAL-20261005-030 EC-01 的反证要求点名缺哪条）。
-        raise InvalidInputError(
-            f"run-chain provider {call.provider_id!r} has no registered instance in this "
-            f"assembly (capability {call.capability!r}, tool {call.tool_id!r})"
-        )
-    require_frozen_tool_set(spec.frozen_tool_set, call.provider_id)
-    record = _tool_call(deps, task, call, arguments_for(call, inputs))
-
-    outcome = execute_tool_call(
-        provider,
-        provider_spec,
-        record,
-        ScopedPolicy(deps.policy),
-        deps.actor,
-        telemetry=deps.telemetry,
-    )
-    result = outcome.result
-    if result is None:
-        raise InvalidInputError(f"run-chain tool {call.tool_id} returned no result record")
-    _source, evidence = register_tool_evidence(
-        deps.ledger,
-        deps.artifacts,
-        input=ToolEvidenceInput(
-            result=result,
-            run_id=task.run_id.value,
-            manifest_digest=spec.frozen_manifest_digest,
-            tool_refs=(call.provider_id, call.tool_id),
-            trust_label=_trust_label_for(provider_spec),
-        ),
-    )
-    return _payload(deps, result, call), evidence
-
-
-def _trust_label_for(provider_spec: ToolProviderSpec) -> TrustLabel:
-    """来源性质由 **provider 的声明**决定（GOAL-011 EC-02），不由本步自称。
-
-    声明了外部网络域（`network_domains`）⇒ 内容取自系统之外 ⇒ `RETRIEVED`
-    （`execute_tool_call` 的 URL 策略正是按这份声明在触网前判的）；
-    否则 `GENERATED`：本地计算/读取**不得**冒充「系统取得」。
-    """
-    if provider_spec.network_domains:
-        return TrustLabel.RETRIEVED
-    return TrustLabel.GENERATED
-
-
-def _tool_call(
-    deps: CapabilityDeps,
-    task: ResearchTask,
-    call: RunChainCall,
-    args: Mapping[str, object],
-) -> ToolCallRecord:
-    """参数经 ArtifactStore 传递（provider 按 `argument_digest` 重算校验，防篡改）。"""
-    key = operation_key(call, args)
-    content = json.dumps(dict(args), ensure_ascii=False, sort_keys=True).encode("utf-8")
-    artifact_id = f"{ARGS_ARTIFACT_PREFIX}{task.id.value}:{key}"
-    deps.artifacts.put(
-        Artifact(
-            id=artifact_id,
-            digest=Digest.of_bytes(content),
-            size_bytes=len(content),
-            media_type="application/json",
-            created_by=deps.actor,
-            source_refs=[f"task:{task.id.value}"],
-            classification="tool-args",
-        ),
-        content,
-    )
-    return ToolCallRecord(
-        task_id=task.id.value,
-        attempt=1,
-        operation_key=key,
-        tool_id=call.tool_id,
-        capability=call.capability,
-        argument_digest=Digest.of_bytes(content),
-        status=ToolCallStatus.REQUESTED,
-        recorded_at=Timestamp.now(),
-        # GOAL-20261201-121 EC-01：运行链调用由**运行链**执行，run 归属当场可见
-        # （会话路径由 `ToolExecutionContext.run_id` 带下来）。
-        run_id=task.run_id.value,
-    )
-
-
-def _payload(
-    deps: CapabilityDeps,
-    result: ToolResultRecord,
-    call: RunChainCall,
-) -> Mapping[str, object]:
-    """工具内容（内容寻址，digest 重算）→ 供下一步取标识的 JSON 对象。"""
-    if result.output_digest is None:
-        raise InvalidInputError(
-            f"run-chain tool {call.tool_id} returned no spilled content; nothing to chain"
-        )
-    content = fetch_spilled_result(deps.artifacts, result)
-    if content is None:  # pragma: no cover - fetch 只在无 digest 时给 None（上面已挡）
-        raise InvalidInputError(f"run-chain tool {call.tool_id} result is not retrievable")
-    parsed = json.loads(content.decode("utf-8"))
-    if not isinstance(parsed, dict):
-        raise InvalidInputError(f"run-chain tool {call.tool_id} content is not a JSON object")
-    return parsed
-
-
 __all__ = [
     "ARGS_ARTIFACT_PREFIX",
     "CapabilityDeps",
-    "CrossPhaseMaterial",
     "CapabilityStepOutcome",
+    "CrossPhaseMaterial",
     "RunChainCall",
     "ScopedPolicy",
     "execute_run_chain_capabilities",

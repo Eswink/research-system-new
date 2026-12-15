@@ -55,7 +55,9 @@ LEGACY_FAIL_RUN = 'FAIL_RUN = "FAIL_RUN"'
 LEGACY_CONTINUE = 'CONTINUE = "CONTINUE"'
 #: 两条失败路径的接线（与 `phase_runner` 的实际形态同源）。
 RUNNER_RECORDS = "record_rejection(run, task, step)"
-RUNNER_JUDGES = "rejection = panel_rejection(deps, group, run, ctx.run_id)"
+# GOAL-20261215-127 EC-02：面板组末判定改走 failure_step 分叉并带 phase_id 参数
+# （`panel_rejection(deps, group, run, ctx.run_id, phase_id=phase_id)`）。
+RUNNER_JUDGES = "panel = panel_rejection(deps, group, run, ctx.run_id, phase_id=phase_id)"
 RUNNER_GATE = "if panel_plan(group):"
 
 #: EC-03 的形态（分歧可见）。
