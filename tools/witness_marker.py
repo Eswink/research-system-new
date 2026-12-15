@@ -23,8 +23,9 @@
 `os.kill(pid, 0)`（`ProcessLookupError` ⇒ 不活，`PermissionError` ⇒ 活着但不可发信号）。
 两平台都必须能跑：本地 Windows、CI Linux。
 
-**边界**：标记 schema 只有 `pid` 与 `head`，**没有时间戳**（`W-34`）。所以本判定
-只按 pid 存活，不按时间；将来要按时间判，需要写标记的一方补 `started_at`。
+**时间戳**（GOAL-20261215-126 EC-10，收 `W-34`）：写标记的一方现在补 `started_at`
+（UTC ISO，见 `marker_payload`）。它**只是元数据**：存活判定仍按 pid（旧标记没有这个
+字段也照样按 pid 判 —— 向后兼容），不按时间判；把时间当成「过期」会误杀一次仍在跑的门。
 """
 
 from __future__ import annotations
@@ -43,6 +44,23 @@ from typing import Any
 ABSENT = "absent"
 STALE = "stale"
 LIVE = "live"
+
+
+def marker_payload(
+    *,
+    pid: int,
+    head: str,
+    now: "object | None" = None,
+) -> dict[str, object]:
+    """写标记的统一载荷：`pid` / `head` / `started_at`（UTC ISO）。
+
+    `now` 只给判据注入固定时刻（产品调用不传）。**不参与存活判定**（见模块 docstring）。
+    """
+    from datetime import datetime, timezone
+
+    moment = now if now is not None else datetime.now(timezone.utc)
+    started_at = moment.isoformat() if hasattr(moment, "isoformat") else str(moment)
+    return {"pid": pid, "head": head, "started_at": started_at}
 
 
 def read_marker(path: Path) -> dict[str, Any] | None:

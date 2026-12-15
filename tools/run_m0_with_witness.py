@@ -39,6 +39,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from witness_marker import marker_payload
+
 ROOT = Path(__file__).resolve().parents[1]
 WITNESS = ROOT / ".cursor" / "plans" / "goals" / "evidence" / "M0-WITNESS.json"
 #: **进行中标记**（见 `main` 的注释）：存在 ⇒ 本次 m0 正由本入口运行，见证尚未写。
@@ -202,7 +204,7 @@ def _run_gate(head: str) -> tuple[str, int]:
     见证在门**跑完之后**才写，而见证判据**本身就在门里**跑 ⇒ 结构上不可能在同一次
     运行里判绿。标记让判据区分「没跑过」（判红）与「正由见证入口跑着」（跳过并点名）。
     """
-    MARKER.write_bytes(json.dumps({"pid": os.getpid(), "head": head}).encode("utf-8"))
+    MARKER.write_bytes(json.dumps(marker_payload(pid=os.getpid(), head=head)).encode("utf-8"))
     command = [sys.executable, "-B", str(RUNNER), "--profile", "m0", "--keep-going"]
     print(f"$ {' '.join(command)}", flush=True)
     try:

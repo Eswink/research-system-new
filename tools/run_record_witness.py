@@ -41,6 +41,8 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
+from witness_marker import marker_payload
+
 ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE = ROOT / ".cursor" / "plans" / "goals" / "evidence"
 WITNESS = EVIDENCE / "RECORD-WITNESS.json"
@@ -278,7 +280,9 @@ def main(argv: list[str] | None = None) -> int:
         checks: list[dict[str, object]] = []
         terminal = ""
     else:
-        MARKER.write_bytes(json.dumps({"pid": os.getpid(), "head": before["head"]}).encode("utf-8"))
+        MARKER.write_bytes(
+            json.dumps(marker_payload(pid=os.getpid(), head=str(before["head"]))).encode("utf-8")
+        )
         try:
             checks, terminal = _run_checks()
         finally:

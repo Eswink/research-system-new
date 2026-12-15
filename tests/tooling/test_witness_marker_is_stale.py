@@ -151,3 +151,34 @@ def test_both_criteria_really_call_the_shared_judge(target: Path) -> None:
     source = target.read_text(encoding="utf-8")
     assert 'state == "stale"' in source, f"{target.name} 没有陈旧分支（必须点名并走正常路径）"
     assert 'state == "live"' in source, f"{target.name} 没有存活分支（活 pid 必须仍可 skip）"
+
+
+def test_a_new_marker_carries_started_at_and_judges_by_pid(tmp_path: Path) -> None:
+    """GOAL-20261215-126 EC-10：新标记补 `started_at`；存活判定仍只看 pid。"""
+    marker = tmp_path / "M0-WITNESS.in-progress"
+    payload = _tool().marker_payload(pid=os.getpid(), head="0" * 40)
+    assert payload["pid"] == os.getpid()
+    assert isinstance(payload.get("started_at"), str) and payload["started_at"]
+    _write(marker, payload)
+    assert _tool().marker_state(marker) == ("live", "")
+
+    # 旧标记没有时间戳 ⇒ 仍按 pid 判（向后兼容）。
+    legacy = tmp_path / "legacy.in-progress"
+    _write(legacy, {"pid": os.getpid(), "head": "0" * 40})
+    assert _tool().marker_state(legacy) == ("live", "")
+
+    # 死 pid + 有 started_at ⇒ 仍 stale（时间戳不掩盖死进程）。
+    dead = _dead_pid()
+    stale_marker = tmp_path / "stale.in-progress"
+    _write(stale_marker, _tool().marker_payload(pid=dead, head="0" * 40))
+    state, reason = _tool().marker_state(stale_marker)
+    assert state == "stale" and str(dead) in reason
+
+
+def test_both_witness_entrypoints_write_the_started_at_payload() -> None:
+    """两枚见证入口都经 `marker_payload` 写标记（不是手写 `{pid, head}`）。"""
+    for relative in ("tools/run_m0_with_witness.py", "tools/run_record_witness.py"):
+        source = (ROOT / relative).read_text(encoding="utf-8")
+        assert "from witness_marker import marker_payload" in source, relative
+        assert "marker_payload(pid=os.getpid()" in source, relative
+        assert '{"pid": os.getpid(), "head"' not in source, relative
