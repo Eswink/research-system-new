@@ -73,6 +73,19 @@ def _build_otel_sink(
     config: OtelConfig,
     credentials: CredentialResolver | None,
 ) -> OtelTelemetrySink:
+    # GOAL-20261215-126 EC-07：OTLP exporter 的端点必须在**构造之前**过共享 egress
+    # guard（声明主机 = `OtelConfig.endpoint`；本地 collector 是标准形态 ⇒ 放行
+    # localhost，但 host 仍须等于声明值）。违规 ⇒ 构造失败 ⇒ 既有 fail-open（telemetry off）。
+    from adapters.network.egress import assert_url_declared, guard_for_urls
+    from packages.application.model_relay.endpoint_policy import EndpointUrlPolicy
+
+    guard = guard_for_urls(
+        "otel exporter",
+        (config.endpoint,),
+        policy=EndpointUrlPolicy(allow_localhost=True),
+    )
+    assert_url_declared(config.traces_endpoint(), guard)
+    assert_url_declared(config.metrics_endpoint(), guard)
     resource = build_resource(config)
     headers = _resolve_headers(config, credentials)
     timeout_millis = int(config.timeout_seconds * 1000)

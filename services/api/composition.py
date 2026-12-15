@@ -379,7 +379,10 @@ def _sqlite_apideps(  # noqa: PLR0913 - composition root 装配参数
         pricing_snapshot_store=parts.pricing_store,
         pricing=parts.pricing,
         gateway=OpenAIChatGateway(
-            default_timeout_seconds=effective.endpoint_timeout_seconds, telemetry=telemetry
+            default_timeout_seconds=effective.endpoint_timeout_seconds,
+            telemetry=telemetry,
+            # GOAL-20261215-126 EC-07：relay 的声明主机 = 本次请求 endpoint 的 base_url。
+            egress_policy=_endpoint_url_policy(effective),
         ),
         idempotency=SqliteIdempotencyStore(connection=connection),
         events=parts.events,

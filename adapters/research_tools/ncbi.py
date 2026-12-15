@@ -25,6 +25,7 @@ import json
 import time
 from dataclasses import dataclass
 from typing import Any, Mapping
+from urllib.parse import urlparse
 
 import httpx
 
@@ -86,9 +87,20 @@ class NcbiEutilsProvider:
         self._store = artifact_store
         self._credentials = credentials
         self._config = config or NcbiEutilsConfig()
-        self._client = http_client or httpx.Client(timeout=self._config.timeout_seconds)
+        if http_client is not None:
+            self._client = http_client
+        else:
+            # GOAL-20261215-126 EC-07：出厂 client 走共享 egress guard（config 主机）。
+            from adapters.network.egress import egress_client, guard_for_urls
+
+            self._client = egress_client(
+                egress=guard_for_urls("ncbi eutils", (self._config.base_url,)),
+                timeout=self._config.timeout_seconds,
+            )
         self._last_request_at = 0.0
         self._spill_threshold = spill_threshold_bytes
+        #: 本工具的**声明域名**（`ToolProviderSpec.network_domains`；execute 时更新）。
+        self._declared_domains: tuple[str, ...] = ()
 
     def execute(
         self,
@@ -99,6 +111,9 @@ class NcbiEutilsProvider:
     ) -> ToolResultRecord:
         # 检索面不读执行期上下文（写/执行面才读约束与会话语境）。
         del context
+        # GOAL-20261215-126 EC-07：声明域名来自 provider spec（不是第二份副本）——
+        # 每个请求在触网前都过共享 guard（NCBI 此前**声明了域名却不执行**）。
+        self._declared_domains = tuple(provider.network_domains)
         try:
             args = self._read_args(call)
             handler = self._handlers().get(call.tool_id)
@@ -179,7 +194,18 @@ class NcbiEutilsProvider:
         query = {key: str(value) for key, value in params.items()}
         if api_key is not None:
             query["api_key"] = api_key
-        response = self._client.get(f"{self._config.base_url}/{endpoint}", params=query)
+        url = f"{self._config.base_url}/{endpoint}"
+        from adapters.network.egress import EgressGuard, assert_url_declared
+
+        declared = frozenset(self._declared_domains) or frozenset({
+            urlparse(self._config.base_url).hostname or ""
+        })
+        assert_url_declared(
+            url,
+            EgressGuard("ncbi eutils", declared),
+            declaration_label="declared network_domains",
+        )
+        response = self._client.get(url, params=query)
         self._last_request_at = time.monotonic()
         if response.status_code == 429:
             raise TransientPortError(

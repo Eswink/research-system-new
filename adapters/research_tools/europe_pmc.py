@@ -126,7 +126,17 @@ class EuropePmcProvider:
     ) -> None:
         self._store = artifact_store
         self._config = config or EuropePmcConfig()
-        self._client = http_client or httpx.Client(timeout=self._config.timeout_seconds)
+        if http_client is not None:
+            self._client = http_client
+        else:
+            # GOAL-20261215-126 EC-07：出厂 client 走共享 egress guard（声明 host =
+            # 配置的 base_url 主机）；注入 client（判据的 MockTransport）保持既有语义。
+            from adapters.network.egress import egress_client, guard_for_urls
+
+            self._client = egress_client(
+                egress=guard_for_urls("europe pmc", (self._config.base_url,)),
+                timeout=self._config.timeout_seconds,
+            )
         self._url_policy = url_policy or EndpointUrlPolicy()
         self._last_request_at = 0.0
         self._spill_threshold = spill_threshold_bytes

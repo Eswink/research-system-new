@@ -109,10 +109,23 @@ def _derived_from_timeout(error: BaseException) -> bool:
 
 
 def _http_client(spec: McpConnectionSpec) -> httpx.AsyncClient:
-    """自建 httpx client：connect/read 超时均为 spec.timeout_seconds。"""
-    return httpx.AsyncClient(
+    """自建 httpx client：connect/read 超时均为 spec.timeout_seconds。
+
+    GOAL-20261215-126 EC-07：出网白名单 = **本 spec 声明的 URL 主机**（MCP 服务器是
+    配置声明的目标；本地 MCP 服务器是合法形态，因此策略放行 localhost，但**主机仍须
+    等于声明值** —— 空白名单仍是全拒）。
+    """
+    from adapters.network.egress import egress_async_client, guard_for_urls
+    from packages.application.model_relay.endpoint_policy import EndpointUrlPolicy
+
+    return egress_async_client(
         headers=dict(spec.headers) or None,
         timeout=httpx.Timeout(spec.timeout_seconds, read=spec.timeout_seconds),
+        egress=guard_for_urls(
+            "mcp transport",
+            (spec.url or "",),
+            policy=EndpointUrlPolicy(allow_localhost=True),
+        ),
     )
 
 

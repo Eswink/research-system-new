@@ -13,10 +13,7 @@ from collections.abc import Mapping
 
 import httpx
 
-from packages.application.model_relay.endpoint_policy import (
-    EndpointUrlPolicy,
-    endpoint_url_refusal,
-)
+from packages.application.model_relay.endpoint_policy import EndpointUrlPolicy
 from packages.application.ports.errors import (
     InvalidInputError,
     PermanentPortError,
@@ -77,21 +74,21 @@ def assert_url_allowed(
 ) -> None:
     """URL 策略：仅 http(s) + 保留类拒绝 + **声明域名白名单**（全部在触网前）。
 
-    保留类判据**只有** `endpoint_url_refusal` 一处（全仓唯一 host 谓词）；
-    额外只加一条**声明式**检查：host ∈ `network_domains`。两者都不改既有语义。
+    GOAL-20261215-126 EC-07：判定收进**共享 egress guard**（`adapters.network.egress`），
+    与 NCBI / relay / worker / MCP / OTel 同一处实现；保留类判据仍只有
+    `endpoint_url_refusal` 一处。判词保留 `network_domains` 这个声明面名字。
     """
-    parsed = httpx.URL(url)
-    if parsed.scheme not in ("http", "https"):
-        raise InvalidInputError(f"europe pmc url scheme must be http(s): {url!r}")
-    host = parsed.host or ""
-    refusal = endpoint_url_refusal(url, policy)
-    if refusal is not None:
-        raise InvalidInputError(f"europe pmc url refused before any request: {refusal}")
-    declared = {domain.strip().lower() for domain in declared_domains if domain.strip()}
-    if host.lower() not in declared:
-        raise InvalidInputError(
-            f"europe pmc host {host!r} is outside the declared network_domains {sorted(declared)}"
-        )
+    from adapters.network.egress import EgressGuard, assert_url_declared
+
+    assert_url_declared(
+        url,
+        EgressGuard(
+            "europe pmc",
+            frozenset(domain for domain in declared_domains if domain.strip()),
+            policy,
+        ),
+        declaration_label="declared network_domains",
+    )
 
 
 def full_text_endpoint(base_url: str, pmcid: str) -> str:

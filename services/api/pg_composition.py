@@ -369,6 +369,8 @@ def build_postgres_apideps(assembly: PostgresAssembly) -> ApiDeps:
         or OpenAIChatGateway(
             default_timeout_seconds=assembly.effective.endpoint_timeout_seconds,
             telemetry=assembly.telemetry,
+            # GOAL-20261215-126 EC-07：relay 的声明主机 = 本次请求 endpoint 的 base_url。
+            egress_policy=_endpoint_url_policy(assembly.effective),
         ),
         events=assembly.events,
         projection=assembly.projection,

@@ -26,6 +26,7 @@ from adapters.relay.transport import (
     join_url,
     request_with_retries,
 )
+from packages.application.model_relay.endpoint_policy import EndpointUrlPolicy
 from packages.application.observability.scope import operation
 from packages.application.observability.signals import OperationOutcome, OperationScope
 from packages.application.ports import (
@@ -77,14 +78,31 @@ class OpenAIChatGateway:
         default_timeout_seconds: float = 60.0,
         telemetry: TelemetrySink | None = None,
         now: Callable[[], datetime] | None = None,
+        egress_policy: EndpointUrlPolicy | None = None,
     ) -> None:
-        self._client = httpx.Client(transport=transport, timeout=default_timeout_seconds)
+        from adapters.network.egress import egress_client
+
+        # 传输层白名单按**每次请求的 endpoint** 判（见 `_assert_egress`），因此这里只
+        # 统一走 guard 模块的 client 工厂（构造形态只有一处）。
+        self._client = egress_client(transport=transport, timeout=default_timeout_seconds)
         self._telemetry = telemetry
         self._now = now
+        # GOAL-20261215-126 EC-07：给了策略 ⇒ 每次请求前按**该请求的 endpoint 声明**
+        # 判出网白名单（host 必须等于 `endpoint.base_url` 的主机）；未给 ⇒ 既有语义不变。
+        self._egress_policy = egress_policy
         # M15 债务清偿:per-endpoint 内存态断路器(仅 endpoint.circuit_breaker
         # 配置存在时启用);无持久化,进程重启重置(如实声明)。
         self._breakers: dict[str, CircuitBreakerState] = {}
         self._breaker_lock = threading.Lock()
+
+    def _assert_egress(self, endpoint: LLMEndpoint, url: str | None = None) -> None:
+        """relay 请求前的出网判定（声明主机 = 本次请求的 endpoint）。"""
+        if self._egress_policy is None:
+            return
+        from adapters.network.egress import assert_url_declared, guard_for_urls
+
+        guard = guard_for_urls("llm relay", (endpoint.base_url,), policy=self._egress_policy)
+        assert_url_declared(url or endpoint.base_url, guard)
 
     def _breaker_state(self, endpoint_id: str) -> CircuitBreakerState:
         with self._breaker_lock:
@@ -145,6 +163,7 @@ class OpenAIChatGateway:
         ) as op:
             try:
                 circuit_state = self._consult_circuit(endpoint)
+                self._assert_egress(endpoint, url)
                 response, _attempts = request_with_retries(
                     self._client,
                     "GET",
@@ -199,6 +218,7 @@ class OpenAIChatGateway:
                 circuit_state = self._consult_circuit(endpoint)
                 if circuit_state:
                     base_attributes = {**base_attributes, "circuit_state": circuit_state}
+                self._assert_egress(endpoint)
                 result = complete_any(self._client, endpoint, credential, request, self._telemetry)
             except CircuitOpenRelayError as exc:
                 op.set_outcome(
