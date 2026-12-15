@@ -217,6 +217,10 @@ uv run --frozen --no-sync python -B tools/two_tree_recheck.py \
 
 - 2026-12-15：建档。单轮合并 10 EC；三项拍板（单轮 / 写执行进旗舰会话面 / 旗舰接 authored）。
 
+## 无可复用事实
+
+本轮的机制性事实与 live 读数已写进 GOAL 残余、RECHECK-20261215-126 与树内判据；无独立可复用工程记忆新增。
+
 ## 影响报告
 
 - **Domain/API/schema**：无新增域实体与 migration；cost 视图与 pause/resume 读面只修实现。
