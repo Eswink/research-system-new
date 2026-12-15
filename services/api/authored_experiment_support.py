@@ -18,6 +18,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -27,6 +28,36 @@ from packages.application.experiments.script_authority import (
     check_constraints,
 )
 from packages.application.ports.errors import InvalidInputError
+from packages.domain.events import EventType
+
+
+def acceptance_reader(events: Any | None) -> Callable[[str], bool]:
+    """从**持久冻结记录**读取某 run 的 authored acceptance（缺 ⇒ `False`，fail-closed）。
+
+    GOAL-20261215-126 EC-02：`accept_authored_experiments` 此前只活在冻结期的
+    `PreflightContext` 里，运行期读不到 ⇒ 旗舰实验相可以绕过它跑模型脚本。冻结事实现在
+    随 `MANIFEST_FROZEN` payload 落库（`authored_experiments_accepted: true`，见
+    `eventing.frozen_payload`），本 reader 从事件面把它读回来（SQLite 根的
+    `published` 直接读 outbox 表，重启后仍可读）。缺事件 / 缺键 ⇒ 未接受。
+    """
+    target = EventType.MANIFEST_FROZEN.value
+
+    def accepted(run_id: str) -> bool:
+        if events is None:
+            return False
+        published = getattr(events, "published", ())
+        if callable(published):
+            published = published()
+        for envelope in published:
+            if str(getattr(envelope, "run_id", "") or "") != run_id:
+                continue
+            if str(getattr(envelope, "event_type", "")) != target:
+                continue
+            payload = getattr(envelope, "payload", None) or {}
+            return payload.get("authored_experiments_accepted") is True
+        return False
+
+    return accepted
 
 
 def authorize_authored(
@@ -35,13 +66,25 @@ def authorize_authored(
     authored: tuple[str, str],
     *,
     script_name: str,
+    run_accepted: bool,
 ) -> None:
-    """本 run 的 authored 正文是否允许执行；不允许 ⇒ **点名拒绝**（不回落 shipped）。"""
+    """本 run 的 authored 正文是否允许执行；不允许 ⇒ **点名拒绝**（不回落 shipped）。
+
+    GOAL-20261215-126 EC-02：**双门** —— 具名 profile（`authored-experiments-v1`，由
+    `check_constraints` 判）**且**该 run 的**持久化** per-run acceptance。缺任一 ⇒ 点名拒。
+    """
     declaration = contract.experiment
     if declaration is not None and declaration.script:
         raise InvalidInputError(
             f"contract {contract.id} pins the experiment script {declaration.script!r}; "
             "the plan's authored script would be ignored (drop one of the two)"
+        )
+    if not run_accepted:
+        raise InvalidInputError(
+            f"contract {contract.id}: the plan declares a model-authored experiment script "
+            f"(code digest {authored[1]}), but this run has no persisted per-run acceptance "
+            "(create the run with accept_authored_experiments=true); refusing to execute it "
+            "(no fallback to a shipped script)"
         )
     constraints = execution_constraints(assembly.policy)
     try:
@@ -90,4 +133,9 @@ def write_authored_script(assembly: Any, root: Path, *, script_name: str) -> boo
     return True
 
 
-__all__ = ["authorize_authored", "execution_constraints", "write_authored_script"]
+__all__ = [
+    "acceptance_reader",
+    "authorize_authored",
+    "execution_constraints",
+    "write_authored_script",
+]

@@ -62,6 +62,10 @@ def _assembly_with_profile(payload: object, *, profile: str | None) -> SandboxEx
         _plan_assembly(payload),
         policy=FakePolicyEvaluator(),
         authored_profile=profile,
+        # GOAL-20261215-126 EC-02：per-run acceptance 是**另一道**门（从持久冻结记录读）。
+        # 本文件受判的是 profile 门与派发字节；acceptance 门由
+        # `tests/application/test_authored_experiment_needs_persisted_acceptance.py` 判。
+        authored_acceptance=lambda _run_id: True,
     )
 
 

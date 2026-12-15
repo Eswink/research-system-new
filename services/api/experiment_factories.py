@@ -36,6 +36,7 @@ def docker_experiment_assembly(  # noqa: PLR0913 -- 装配面的量就这么多�
     arms: object | None = None,
     design_source: str | None = None,
     authored_profile: str | None = None,
+    authored_acceptance: Any | None = None,
 ) -> SandboxExperimentAssembly:
     """本地装配：执行体 = **既有** `DockerExecutionBackend`（不新增后端/依赖）。
 
@@ -57,6 +58,7 @@ def docker_experiment_assembly(  # noqa: PLR0913 -- 装配面的量就这么多�
         arms=arms,
         design_source=design_source,
         authored_profile=authored_profile,
+        authored_acceptance=authored_acceptance,
     )
 
 
@@ -72,6 +74,7 @@ def lazy_docker_experiment_assembly(  # noqa: PLR0913 -- 与上一个工厂同�
     arms: object | None = None,
     design_source: str | None = None,
     authored_profile: str | None = None,
+    authored_acceptance: Any | None = None,
 ) -> SandboxExperimentAssembly:
     """组合根用的本地装配：**装配期零 Docker 连接**，首次派发才构造后端。
 
@@ -92,6 +95,7 @@ def lazy_docker_experiment_assembly(  # noqa: PLR0913 -- 与上一个工厂同�
         arms=arms,
         design_source=design_source,
         authored_profile=authored_profile,
+        authored_acceptance=authored_acceptance,
     )
 
 

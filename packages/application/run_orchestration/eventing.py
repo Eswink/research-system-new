@@ -68,7 +68,12 @@ def publish_event(
     sink._events.publish(envelope)
 
 
-def frozen_payload(run: ResearchRun, manifest: RunManifest) -> dict[str, object]:
+def frozen_payload(
+    run: ResearchRun,
+    manifest: RunManifest,
+    *,
+    authored_experiments_accepted: bool = False,
+) -> dict[str, object]:
     """MANIFEST_FROZEN 事件 payload（含 pricing 冻结引用与语义 digest）。
 
     `digest` 覆盖 `frozen_at`（这份快照的字节级标识），`semantic_digest` 排除冻结时刻
@@ -104,6 +109,10 @@ def frozen_payload(run: ResearchRun, manifest: RunManifest) -> dict[str, object]
         # `accepted_policy_exceptions` **同源同值**（读面回读的仍是本 payload）。
         # 空列表 = 未走该通道；有值时逐条给出「哪条策略 / 哪个能力 / 何时」。
         "accepted_policy_exceptions": [dict(item) for item in manifest.accepted_policy_exceptions],
+        # GOAL-20261215-126 EC-02：**per-run authored acceptance 事实**随冻结记录落盘。
+        # 只在接受时出现（缺键 = 未接受，fail-closed）；这样未接受 run 的 payload 字节与
+        # 既有读面逐字不变。
+        **({"authored_experiments_accepted": True} if authored_experiments_accepted else {}),
     }
 
 

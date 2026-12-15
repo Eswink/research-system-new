@@ -32,7 +32,17 @@ def resolved_assembly(assembly: Any, contract: Any, task: Any, *, script_name: s
     script, image = declared_or_assembled(assembly, contract)
     authored = plan_authored_script(assembly, task)
     if authored is not None:
-        authorize_authored(assembly, contract, authored, script_name=script_name)
+        # GOAL-20261215-126 EC-02：**每 run acceptance** 从持久冻结记录读回；装配面未接
+        # reader（测试/遗留装配）⇒ 视为未接受（fail-closed，点名拒绝）。
+        reader = getattr(assembly, "authored_acceptance", None)
+        run_accepted = bool(reader(task.run_id.value)) if callable(reader) else False
+        authorize_authored(
+            assembly,
+            contract,
+            authored,
+            script_name=script_name,
+            run_accepted=run_accepted,
+        )
         script = None
     else:
         script = plan_selected_script(assembly, task, contract=contract, assembled=script)

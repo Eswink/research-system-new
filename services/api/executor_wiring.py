@@ -46,6 +46,7 @@ def experiment_task_for(  # noqa: PLR0913 - 装配面：Port 就这几件（齐�
     image: str = DEFAULT_EXPERIMENT_IMAGE,
     design_source: str | None = None,
     authored_profile: str | None = None,
+    authored_acceptance: Any | None = None,
 ) -> Any:
     """实验缝：契约声明了 `experiment` 的任务由**既有**沙箱执行链跑（惰性后端）。
 
@@ -65,6 +66,8 @@ def experiment_task_for(  # noqa: PLR0913 - 装配面：Port 就这几件（齐�
             image=image,
             design_source=design_source,
             authored_profile=authored_profile,
+            # GOAL-20261215-126 EC-02：per-run acceptance 从持久冻结记录读回。
+            authored_acceptance=authored_acceptance,
         )
     )
 
@@ -111,6 +114,8 @@ def sqlite_executor_seams(faces: Any, ports: Any, providers: dict[str, Any]) -> 
     返回的三个关键字直接展开进 `OrchestrationDependencies(...)`：两道执行缝 +
     运行链检索面（`capabilities`）。
     """
+    from services.api.authored_experiment_support import acceptance_reader
+
     return {
         "capabilities": product_retrieval(
             artifacts=ports.artifacts,
@@ -125,6 +130,7 @@ def sqlite_executor_seams(faces: Any, ports: Any, providers: dict[str, Any]) -> 
             experiment_store=ports.experiment_store,
             design_source=faces.settings.experiment_design_source,
             authored_profile=faces.settings.authored_safety_profile,
+            authored_acceptance=acceptance_reader(ports.events),
         ),
         "report_task": report_task_for(
             artifacts=ports.artifacts,
@@ -145,6 +151,8 @@ def pg_executor_seams(  # noqa: PLR0913 - 装配面：三个输入对象
     （`collector-quality` 三条 PG e2e 全红：`'_PgRuntimeInputs' object has no attribute
     'effective'`）。
     """
+    from services.api.authored_experiment_support import acceptance_reader
+
     return {
         "capabilities": product_retrieval(
             artifacts=components["artifacts"],
@@ -159,6 +167,7 @@ def pg_executor_seams(  # noqa: PLR0913 - 装配面：三个输入对象
             experiment_store=components["experiment_store"],
             design_source=config.effective.experiment_design_source,
             authored_profile=config.effective.authored_safety_profile,
+            authored_acceptance=acceptance_reader(components["events"]),
         ),
         "report_task": report_task_for(
             artifacts=components["artifacts"],

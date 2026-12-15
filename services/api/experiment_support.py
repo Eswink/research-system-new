@@ -110,6 +110,10 @@ class SandboxExperimentAssembly:
     #: GOAL-20261201-120 EC-04：**具名安全 profile**（应用层不读环境；由组合根从设置传入）。
     #: `None` / 任意其它值 ⇒ `authored` 的具名门不过（点名拒绝）。
     authored_profile: str | None = None
+    #: GOAL-20261215-126 EC-02：`(run_id) -> bool` 的**持久化** per-run acceptance 读取器
+    #: （冻结记录里的 `authored_experiments_accepted`）。缺省 `None` ⇒ 视为未接受
+    #: （fail-closed）；组合根用 `authored_experiment_support.acceptance_reader(events)`。
+    authored_acceptance: Any | None = None
     #: 本次执行要写入沙箱的**模型撰写正文**（`script_source: authored`；缺省 `None` ⇒
     #: 沿用 `script` 的复制语义，逐字不变）。
     authored_text: str | None = None

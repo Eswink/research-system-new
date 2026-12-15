@@ -166,7 +166,11 @@ class RunOrchestrationService:
             self._reservation_refs[run.id.value] = manifest.budget_reservation_ref
         self._publish(
             EventType.MANIFEST_FROZEN,
-            frozen_payload(run, manifest),
+            frozen_payload(
+                run,
+                manifest,
+                authored_experiments_accepted=preflight_context.authored_experiment_accepted,
+            ),
             run_id=run.id.value,
             trace_id=command.trace_id,
         )
