@@ -38,9 +38,14 @@ test("从入口点击侧栏到达八域主页面", async ({ page }) => {
   for (const [domain, pageTestId, hash] of DOMAIN_LANDING) {
     await test.step(`click ${domain}`, async () => {
       const domainButton = page.getByTestId(`nav-domain-${domain}`);
-      await expect(domainButton, `navigation entry for domain ${domain} must exist`).toBeVisible();
+      await expect(
+        domainButton,
+        `navigation entry for domain ${domain} must exist`,
+      ).toBeVisible();
       await domainButton.click();
-      await expect(page, `clicking ${domain} must land on ${hash}`).toHaveURL(new RegExp(`${hash}$`));
+      await expect(page, `clicking ${domain} must land on ${hash}`).toHaveURL(
+        new RegExp(`${hash}$`),
+      );
       await expect(
         page.getByTestId(pageTestId),
         `domain ${domain} must render its page identity ${pageTestId}`,

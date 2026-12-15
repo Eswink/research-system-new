@@ -58,9 +58,7 @@ from packages.application.run_orchestration.reentry_groups import (
     group_index,
     phase_groups,
     reentry_suffix,
-)
-from packages.application.run_orchestration.reentry_groups import (
-    with_rejection as _with_rejection,  # noqa: F401 - 兼容既有测试的旧模块路径
+    with_rejection,
 )
 from packages.application.run_orchestration.reentry_persistence import (
     finish_pending_reentry,
@@ -98,6 +96,9 @@ from packages.application.run_orchestration.task_phase_helpers import (
 from packages.domain.events import EventType
 from packages.domain.run_state import ResearchRunState
 from packages.domain.tasks import ResearchTask
+
+# 兼容既有测试从旧模块路径取该私有名（GOAL-126 拆分）。
+_with_rejection = with_rejection
 
 __all__ = [
     "PhaseContext",
