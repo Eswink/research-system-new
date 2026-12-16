@@ -5,6 +5,8 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 
+from packages.application.run_orchestration.session_fallback import fallback_binding
+
 #: 三个纯函数已移到 application 顶层（GOAL-120 EC-03：preflight 也要用，而 preflight
 #: 不能 import 本包）。这里 re-export，既有导入点逐字不变。
 from packages.application.session_tool_face import (
@@ -138,42 +140,37 @@ def _spec_context(  # noqa: PLR0913 - 装配面：context + phase/agent/role/目
     """本 phase 的 `SessionSpecContext`（`resolve_sessions` 的装配细节，单列以守住函数长度门）。"""
     from packages.application.run_orchestration.task_executor import SessionSpecContext
 
+    candidates, capabilities = fallback_binding(context.catalog, agent, role, model)
     return SessionSpecContext(
         role=role,
         agent=agent,
         frozen_manifest_digest=context.frozen_manifest_digest,
-        # GOAL-20261215-127 EC-01：会话的**有效 Tool Set** 是本相自己声明的 provider
-        # （按相收紧，W-42）；adapter 侧 `session_tool_ids(frozen, run_chain)` 因此逐字
-        # 等于按相会话工具面；协议冻结事实仍由 manifest 的 `effective_tools` 承载。
+        # GOAL-20261215-127 EC-01：有效 Tool Set = 本相声明的 provider（按相收紧，W-42）。
         frozen_tool_set=phase_tool_providers(context.plan, phase.id),
         endpoint=endpoint,
         model=model,
         phase_id=phase.id,
         # GOAL-20261101-103 EC-01：本相策略随 spec 走（`phase.started` 的 payload 读它）。
         phase_strategy=str(phase.strategy),
-        # GOAL-011 EC-01：本 phase 由运行链执行的能力所属 provider——
-        # 它们**不在**会话工具列表里（冻结集与 preflight 判定不受影响）。
+        # GOAL-011 EC-01：本相 run-chain 能力所属 provider 不进会话工具列表。
         run_chain_tool_ids=run_chain_tool_ids(context.plan, phase.id),
-        # GOAL-028 EC-01：本 phase 的会话工具绑定（唯一解释点在这里；adapter 侧消费）。
-        # 越界 / 一 provider 两名字 ⇒ 点名的 ValueError。
+        # GOAL-028 EC-01：会话工具绑定（越界 / 一 provider 两名字 ⇒ 点名 ValueError）。
         session_tool_bindings=session_tool_bindings(context.plan, phase.id),
-        # GOAL-20261103-105 EC-03：本相运行链参数随 spec 走（本层只搬运；取值决策在
-        # `execute_run_chain_capabilities`，那里有 deps 可回落）。
+        # GOAL-20261103-105 EC-03：本相运行链参数（取值决策在 phase_call_arguments）。
         run_chain_arguments=phase.run_chain_arguments,
-        # GOAL-010 EC-02：phase **声明**的输入制品随 spec 走到结果注册处，在那里成为
-        # 「非模型自述」的来源（声明在协议里，校验在注册处：对象在库且内容可重算）。
+        # GOAL-010 EC-02：phase 声明的输入制品随 spec 走（来源由库内对象复核）。
         declared_input_artifacts=tuple(phase.inputs),
-        # GOAL-20261016-081 EC-04：本 phase 从**上游产物**读的输入（编译期已校验结构面）；
-        # 本层只搬运 `(产出方, 产物名)`，解析成真实 task id + 定性质在执行期。
+        # GOAL-20261016-081 EC-04：跨相输入（产出方, 产物名）；性质由产出方决定。
         cross_phase_inputs=tuple(phase.cross_phase_inputs),
-        # GOAL-20261014-077 EC-02：**本次 run 的领域实体**随 spec 交下去（执行当时存储里
-        # 还没有这一行）⇒ 需要它的执行体只能从这里取在场事实；缺省 `None` 语义不变。
+        # GOAL-20261014-077 EC-02：本次 run 的领域实体（在场事实；缺省 None 不变）。
         run=context.run,
         # GOAL-20261019-089 EC-02：本项目的研究方向（组合根在执行前解析；缺省 None）。
         direction=context.direction,
         # GOAL-120 EC-01：租约事实（写/执行工具按它判「无租约不得写入」；缺 ⇒ 拒）。
         workspace_lease=workspace_lease,
         workspace_lease_required=_lease_required(context, phase.id),
+        fallback_candidates=candidates,
+        fallback_hard_capabilities=capabilities,
     )
 
 

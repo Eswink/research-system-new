@@ -15,6 +15,9 @@ from packages.application.model_relay.eligibility import decide_eligibility
 from packages.domain.enums import ModelCapability
 from packages.domain.models import FallbackAuditRecord, ModelDefinition
 
+#: 「没有可用候选」的稳定标记：拒绝消息与执行层保留可归因文本都认这一处。
+FALLBACK_UNAVAILABLE_MARKER = "no eligible fallback candidate"
+
 
 @dataclass(frozen=True, slots=True)
 class FallbackContext:
@@ -89,5 +92,5 @@ def plan_fallback(
             audits=tuple(audits),
         )
     return FallbackPlan(
-        should_fallback=False, reason="no eligible fallback candidate", audits=tuple(audits)
+        should_fallback=False, reason=FALLBACK_UNAVAILABLE_MARKER, audits=tuple(audits)
     )

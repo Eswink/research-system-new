@@ -82,7 +82,13 @@ class _SpyBuilder:
         raise AssertionError("LLM construction must not happen when the gate refuses")
 
 
-def _spec(endpoint: LLMEndpoint | None, model: ModelDefinition | None) -> Any:
+def _spec(
+    endpoint: LLMEndpoint | None,
+    model: ModelDefinition | None,
+    *,
+    fallback_candidates: tuple[tuple[LLMEndpoint, ModelDefinition], ...] = (),
+    hard_capabilities: tuple[Any, ...] = (),
+) -> Any:
     from packages.application.ports.agent_runtime import AgentSessionSpec
     from packages.domain.core import ID
 
@@ -93,6 +99,8 @@ def _spec(endpoint: LLMEndpoint | None, model: ModelDefinition | None) -> Any:
         agent=cast(Any, None),
         endpoint=endpoint,
         model=model,
+        fallback_candidates=fallback_candidates,
+        fallback_hard_capabilities=hard_capabilities,
     )
 
 
@@ -233,6 +241,89 @@ def test_fake_path_ignores_the_new_fields() -> None:
     handle = runtime.create_session(_spec(_endpoint(), _model()))
     result = runtime.run(handle.session_id)
     assert result.structured_output == {"analysis_report": {"status": "ok"}}
+
+
+# ------------------------------- WP-C 声明候选回退（GOAL-20261215-127 EC-11）
+
+
+def _candidate_endpoint(base_url: str = _PUBLIC_URL, ref: str = _CREDENTIAL_REF) -> LLMEndpoint:
+    return LLMEndpoint(
+        id="backup",
+        name="Backup Relay",
+        protocol="OPENAI_COMPATIBLE",
+        base_url=base_url,
+        credential_ref=ref,
+        max_retries=0,
+        discovery=EndpointDiscoveryConfig(),
+    )
+
+
+def _candidate_model() -> ModelDefinition:
+    return ModelDefinition(id="coding_beta", endpoint_id="backup", model_name="backup-model")
+
+
+def test_factory_attaches_the_declared_candidate_strategy() -> None:
+    """候选过多条门 ⇒ 策略上带着它（无候选也挂策略：失败时点名）。"""
+    credentials = FakeCredentialResolver()
+    credentials.register(_CREDENTIAL_REF, _FIXTURE_KEY)
+    build = session_llm_factory(credentials, EndpointUrlPolicy(allow_localhost=True))
+    llm = build(
+        _spec(
+            _endpoint("http://127.0.0.1:9/v1"),
+            _model(),
+            fallback_candidates=((_candidate_endpoint(), _candidate_model()),),
+        )
+    )
+    strategy = llm.fallback_strategy
+    assert strategy is not None, "有声明面时必须挂策略（否则 plan_fallback 仍是死缝）"
+    assert strategy.candidate_ids == ("coding_beta",)
+
+
+def test_a_denied_candidate_url_is_not_usable() -> None:
+    """候选的 URL 被策略拒 ⇒ 不进可用候选（与主目标同一条门链）。"""
+    credentials = FakeCredentialResolver()
+    credentials.register(_CREDENTIAL_REF, _FIXTURE_KEY)
+    build = session_llm_factory(credentials, EndpointUrlPolicy())
+    llm = build(
+        _spec(
+            _endpoint(),
+            _model(),
+            fallback_candidates=(
+                (_candidate_endpoint("http://127.0.0.1:9/v1"), _candidate_model()),
+            ),
+        )
+    )
+    assert llm.fallback_strategy.candidate_ids == ()
+
+
+def test_an_unresolvable_candidate_credential_is_not_usable() -> None:
+    """候选的凭据不可解析 ⇒ 不进可用候选（点名 ref 由主目标那条判据承担）。"""
+    credentials = FakeCredentialResolver()
+    credentials.register(_CREDENTIAL_REF, _FIXTURE_KEY)
+    build = session_llm_factory(credentials, EndpointUrlPolicy())
+    llm = build(
+        _spec(
+            _endpoint(),
+            _model(),
+            fallback_candidates=((_candidate_endpoint(ref="OTHER_KEY"), _candidate_model()),),
+        )
+    )
+    assert llm.fallback_strategy.candidate_ids == ()
+
+
+def test_without_candidates_the_strategy_still_names_the_primary_on_failure() -> None:
+    """无候选也挂策略：瞬时失败时消息点名主模型（不是沉默换一个模型）。"""
+    credentials = FakeCredentialResolver()
+    credentials.register(_CREDENTIAL_REF, _FIXTURE_KEY)
+    build = session_llm_factory(credentials, EndpointUrlPolicy())
+    llm = build(_spec(_endpoint(), _model()))
+    strategy = llm.fallback_strategy
+    assert strategy is not None
+    assert strategy.candidate_ids == ()
+    with pytest.raises(Exception) as excinfo:
+        strategy.try_fallback("runtime-model", RuntimeError("boom"), llm.metrics, lambda fb: None)
+    assert "research_alpha" in str(excinfo.value)
+    assert "no eligible fallback candidate" in str(excinfo.value)
 
 
 def test_resolution_is_pure_theory_free() -> None:

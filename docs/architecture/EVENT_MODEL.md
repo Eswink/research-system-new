@@ -81,6 +81,14 @@ run.resume_compensation_failed
 （`model_tokens` / `usage_entries` / `artifact_ids` / `evidence_ids`）**不**随这条事件发布：
 它们的真值面是 cost/usage 读面，记录里的默认 0 不是实测值。
 
+`model.resolved`（GOAL-20261215-127 EC-11 起**真的会发出**；此前只是声明过的枚举成员）：
+一次会话在主目标**瞬时失败**后按声明候选回退**一次**时，payload 带 `fallback_audits`
+（`FallbackAuditRecord` 列表：`from_model` / `to_model` / `reason` / `occurred_at` /
+`task_ref` / `manifest_policy` / `session_switched`，与
+`schemas/fallback-audit-record.schema.json` 同源）。**没有回退 ⇒ 不发事件**；
+`session_switched` 恒 false（会话中途不切模型，每次调用仍以主目标开始）。词表**零扩张**：
+它复用既有枚举成员。
+
 **旧事件形态**（GOAL-005 cycle 6 = EC-06）：早于语义 digest 那一轮的 `manifest.frozen`
 payload **只有 `digest`**（可能另有 `run_id`）。回填路径对缺失键的处理是"当作没有这一项"
 （`FrozenManifestRefs.from_payload` 只认非空字符串）⇒ 这类 run 的

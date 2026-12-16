@@ -64,7 +64,10 @@ Fallback：
 - 受 budget/policy；
 - 记录原因和实际模型；
 - Session 中途默认不切换；
-- 优先 Fork/New Session。
+- 优先 Fork/New Session；
+- 运行期形态（GOAL-20261215-127 EC-11）：SDK 的 per-call 策略（`adapters/openhands/llm_fallback.py`）
+  在主目标瞬时失败时按声明候选回退**一次**，审计随 `model.resolved` 落事件链；
+  不原地切换会话绑定的模型（`session_switched` 恒 false）。
 
 ## 6. Cost
 

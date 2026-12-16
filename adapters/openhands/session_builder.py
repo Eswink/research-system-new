@@ -212,6 +212,9 @@ class SessionBuilder:
             # GOAL-20261201-121 EC-01：run 归属是**本次 run 的事实**，fork 不改它
             # （逐字段重建 spec 时漏掉它 ⇒ 分叉会话的制品又没了归属）。
             run_id=spec.run_id,
+            # GOAL-20261215-127 EC-11：声明候选随 fork 继承（与 run_id 同一条纪律）。
+            fallback_candidates=spec.fallback_candidates,
+            fallback_hard_capabilities=spec.fallback_hard_capabilities,
         )
 
     def record_usage(self, entry: _SessionEntry, on_failure: Any) -> None:
@@ -285,6 +288,12 @@ class SessionBuilder:
             return observed_model_names(entry.conversation.state.stats)
         except Exception:  # noqa: BLE001  观测失败 ⇒ 如实空手而归
             return ()
+
+    def fallback_audits(self, entry: _SessionEntry) -> tuple[Any, ...]:
+        """本次会话的回退审计（GOAL-20261215-127 EC-11）；无策略 / 无审计 ⇒ 空元组。"""
+        llm = getattr(getattr(entry.conversation, "agent", None), "llm", None)
+        strategy = getattr(llm, "fallback_strategy", None)
+        return tuple(getattr(strategy, "audits", ()) or ())
 
     @staticmethod
     def find_error_event(entry: _SessionEntry) -> Any:

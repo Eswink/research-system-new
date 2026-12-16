@@ -28,6 +28,9 @@ from packages.application.run_orchestration.back_edges_runtime import (
     run_artifact_snapshot,
     write_iteration_audit,
 )
+from packages.application.run_orchestration.fallback_audit_events import (
+    publish_fallback_audits,
+)
 from packages.application.run_orchestration.outcomes import (
     RunOutcome,
     TaskOutcome,
@@ -406,6 +409,7 @@ def _execute_one_task(deps: PhaseRunnerDeps, tctx: TaskContext) -> PhaseStep:
     if capability.failure_message is not None:
         return failure_step(deps, tctx, capability.failure_message, capability.system_failure)
     execution = dispatch_task_execution(deps, tctx)
+    publish_fallback_audits(deps, tctx, execution)
     observe_session(deps.on_observation, tctx.spec_context.endpoint, execution.session_result)
     if not execution.succeeded:
         return failure_or_deferred(deps, tctx, execution)

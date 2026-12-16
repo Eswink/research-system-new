@@ -18,8 +18,13 @@ from typing import Protocol, runtime_checkable
 
 from packages.domain.budget import BudgetReservation
 from packages.domain.core import ID
+from packages.domain.enums import ModelCapability
 from packages.domain.memory import ContextSnapshot
-from packages.domain.models import LLMEndpoint, ModelDefinition
+from packages.domain.models import (
+    FallbackAuditRecord,
+    LLMEndpoint,
+    ModelDefinition,
+)
 from packages.domain.roles import AgentSpec, RoleDefinition
 from packages.domain.session_state import AgentSessionState
 from packages.domain.tasks import TaskContract
@@ -89,6 +94,13 @@ class AgentSessionSpec:
     manifest_ref: str | None = None
     endpoint: LLMEndpoint | None = None
     model: ModelDefinition | None = None
+    #: GOAL-20261215-127 EC-11：**声明候选**（profile `fallback` 解析出的 `(endpoint, model)`，
+    #: 已过 URL 策略与凭据存在性门）。主目标瞬时失败时按 `plan_fallback` 回退一次；
+    #: 缺省空 ⇒ 无候选 ⇒ 主目标失败时点名（既有行为逐字节不变）。
+    fallback_candidates: tuple[tuple[LLMEndpoint, ModelDefinition], ...] = ()
+    #: 本 agent 的**硬能力**（Role 的 `hard_model_capabilities.all_of` ∪ profile 的
+    #: `hard_capabilities`）：候选必须满足它们才可回退（`plan_fallback` 的判定输入）。
+    fallback_hard_capabilities: tuple[ModelCapability, ...] = ()
     #: 本会话**属于哪个 run**（GOAL-20261201-121 EC-01）。任务投影带 `run_id`，会话
     #: 此前只带 `task_id` ⇒ 会话工具写下的制品没有 run 归属，读面列不出来。
     #: 缺省 `None` ⇒ 不声明归属（既有路径逐字节不变，制品来源只写 `task:`）。
@@ -116,6 +128,10 @@ class AgentSessionResult:
     # 正是靠「请求的」与「返回的」两个事实的差才可见。runtime 读不到就留空——
     # **不得**拿请求值回填，空值在读面就是「缺项」，不是「无漂移」。
     observed_model_identifiers: tuple[str, ...] = ()
+    #: GOAL-20261215-127 EC-11：**回退审计**（主目标瞬时失败、按声明候选回退一次时产生）。
+    #: 缺省空 ⇒ 没有发生回退（既有语义逐字节不变）；`session_switched` 恒 False
+    #: （会话中途默认不切模型）。由编排层落进 canonical 事实（`model.resolved` 事件）。
+    fallback_audits: tuple[FallbackAuditRecord, ...] = ()
 
     def __post_init__(self) -> None:
         if not self.session_id:

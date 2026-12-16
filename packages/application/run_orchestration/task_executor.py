@@ -81,6 +81,8 @@ class TaskExecutionResult:
     audit_incomplete: bool = False
     #: GOAL-20261215-127 EC-02：评审执行失败且类别是「评审模型不可用」时由
     #: `failure_or_deferred` 判出（不需要这里另置字段说）。
+    #: GOAL-20261215-127 EC-11：本次尝试的回退审计（会话终态带回；无回退 ⇒ 空）。
+    fallback_audits: tuple[Any, ...] = ()
 
     @property
     def succeeded(self) -> bool:
@@ -135,22 +137,11 @@ class SessionSpecContext:
     #: 的默认上限，§10 逐字不变）。L2 重入时由执行循环设为
     #: `retrieval_context.WIDE_RETRIEVAL_ITEMS` —— 判词点名了首跑窗口中看不到的条目。
     retrieval_max_items: int | None = None
-    # GOAL-20261016-081 EC-04：本 phase 从**上游 phase 的产物**读输入（编译期已校验：
-    # 产出方是自己的上游、该产物在它的 `outputs` 里、产出方唯一）。每项
-    # `(产出方, 产物名, 性质)`；运行期由编排把产出方的**真实任务**解析出来，再拼成
-    # `{task_id}:{artifact_name}`。第三项（`TrustLabel`）**由产出方决定**，不在这里推导。
-    # 与 `declared_input_artifacts` 的**性质差别**：那一类是组合根供给（`USER_PROVIDED`），
-    # 这一类是**上游 phase 自己取回/产出**的东西 —— 它的 trust label 由产出方的声明性质决定。
+    # GOAL-20261016-081 EC-04：跨相输入 `(产出方, 产物名, 性质)`；性质由产出方决定。
     cross_phase_inputs: tuple[tuple[str, str, TrustLabel], ...] = field(default_factory=tuple)
-    # GOAL-011 EC-01：本 phase **由运行链执行**的能力所属 provider id（源头是协议 phase 的
-    # `capability_execution: run_chain`）。它们是冻结集的**子集**，被拿掉的只有「会话工具」
-    # 这一个面：冻结集 / preflight / 策略判定都不变 ⇒ **声明化排除**，不是静默丢弃。
-    # 缺省空 = 未声明 ⇒ 会话工具列表逐字节等于冻结集（既有语义）。
+    # GOAL-011 EC-01：run-chain 能力所属 provider id（不进会话工具列表；缺省空 = 不变）。
     run_chain_tool_ids: tuple[str, ...] = field(default_factory=tuple)
-    # GOAL-028 EC-01：本 phase 的**会话工具绑定** `(provider_id, tool_name)`（源头是协议
-    # phase 的 `session_tool_bindings`，唯一解释点在 `session_resolution`）。它只描述
-    # 「哪个 provider 用哪个 SDK 工具名装配」——「那个名字对应哪个实现」是装配方的事。
-    # 缺省空 = 未声明 ⇒ provider id 直接交给 SDK（既有语义，未注册即点名失败）。
+    # GOAL-028 EC-01：会话工具绑定 `(provider_id, tool_name)`；缺省空 = 未声明。
     session_tool_bindings: tuple[tuple[str, str], ...] = field(default_factory=tuple)
     # GOAL-20261008-034 EC-01：**本轮**的运行链调用声明（多轮循环按轮替换；空 = 沿用
     # 装配面那一批，既有语义逐字节不变）。
@@ -160,22 +151,12 @@ class SessionSpecContext:
     #: **上一轮**结果的可观察标识（`ids_from_previous_round` 的取值来源；GOAL-20261215-127
     #: EC-05 链式一跳）。缺省空 ⇒ 不注入（既有行为逐字节不变）。
     previous_round_ids: tuple[str, ...] = field(default_factory=tuple)
-    #: GOAL-20261014-077 EC-02：**本次 run 的领域实体**（本 phase 所属的那一个）。
-    #:
-    #: 为什么需要它（而不是去 `RunStore` 读）：run 行由**控制面**在编排返回**之后**才落库
-    #: （`services/api/run_execution.run_from_execution`），所以执行**期间**存储里还没有这一行
-    #: —— 一个在 run 内运行的任务若去存储读，只会读到「未知 run」。这里把**在场的那份事实**
-    #: （`RunContext.run`）随 spec 交下去：与 `run_id_argument` 同层 —— 取值的来源是执行期
-    #: 才有的对象，不是装配方能写死的量。缺省 `None` ⇒ 该装配不提供（既有语义逐字节不变）。
+    #: GOAL-20261014-077 EC-02：本次 run 的领域实体（在场事实；缺省 None 不变）。
     run: "ResearchRun | None" = None
     #: GOAL-20261019-089 EC-02：本 run 所属项目的**研究方向**（canonical 声明事实）。
     #: 缺省 `None` = 未声明 ⇒ 提示词里没有那一段（既有形态逐字节不变）。
     direction: str | None = None
-    #: GOAL-20261014-078 EC-01：**检索内容进会话上下文**的装配结果
-    #: （`retrieval_context.build_retrieval_context` 的产物）。它随 spec 走到会话创建点，
-    #: 在那里落进 `AgentSessionSpec.context_snapshot` —— 这是阶梯「检索」域 L1 → L2 的
-    #: 机械含义：上游取回的文献**内容**进入模型上下文，而不只是落证据链与报告。
-    #: 缺省 `None` ⇒ 本 phase 不带检索上下文（既有语义逐字节不变）。
+    #: GOAL-20261014-078 EC-01：检索内容进会话上下文（缺省 None ⇒ 不变）。
     retrieval_context: Any | None = None
     #: GOAL-20261018-082 EC-01：前序知识的装配结果（与 `retrieval_context` 并列；None ⇒ 无该段）。
     prior_knowledge: Any | None = None
@@ -183,15 +164,9 @@ class SessionSpecContext:
     #: 与前三段**并列**：前几段说「被要求做什么 / 已经知道什么 / 取回了什么」，这一段说
     #: 「你要判的是这一件东西」。缺省 `None` ⇒ 提示词逐字节等于既有形态。
     review_material: Any | None = None
-    #: GOAL-20261022-093：**上一轮评审结论**的装配结果（`review_outcome.ReviewOutcomeView`）。
-    #: 与另四段**并列**：那几段说「做什么 / 知道什么 / 取回什么 / 要判什么」，这一段说
-    #: 「**上一轮被判成什么**」。缺省 `None` ⇒ 提示词逐字节等于既有形态。
+    #: GOAL-20261022-093：上一轮评审结论（缺省 None ⇒ 提示词逐字节不变）。
     review_outcome: Any | None = None
-    #: GOAL-20261029-100 EC-03：**本 run 本次评审的逐条点表**
-    #: （`author_response.ReviewPoint` 元组）。
-    #: 与 `review_outcome` 是两件事（刻意分开）：那一段是「**上一轮**被判成什么」（跨 run
-    #: 搬运），这一段是「**这一轮**的评审提出了哪几条、编号是什么」（本 run 内）。
-    #: 缺省 `None` ⇒ 提示词逐字节等于既有形态（只有应答相需要它）。
+    #: GOAL-20261029-100 EC-03：本次评审的逐条点表（缺省 None ⇒ 逐字不变）。
     review_points: Any | None = None
     #: GOAL-105 EC-03：本相的**运行链调用参数**（源头是协议 phase 的 `run_chain_arguments`，
     #: 编译期原样透传）。`None` = 未声明 ⇒ 施加点回落到项目声明 / env / 默认。
@@ -203,6 +178,10 @@ class SessionSpecContext:
     workspace_lease: WorkspaceLease | None = None
     #: 本相是否声明了**需要租约**的能力（由策略 `requires_workspace_lease` 推出）。
     workspace_lease_required: bool = False
+    #: GOAL-20261215-127 EC-11：**声明候选**（profile `fallback` 解析出的 `(endpoint, model)`）
+    #: 与硬能力。缺省空 ⇒ 无候选 ⇒ 主目标瞬时失败时点名（既有行为逐字节不变）。
+    fallback_candidates: tuple[tuple[Any, Any], ...] = field(default_factory=tuple)
+    fallback_hard_capabilities: tuple[Any, ...] = field(default_factory=tuple)
 
 
 @dataclass(frozen=True, slots=True)
@@ -268,7 +247,9 @@ def execute_task(
             # 干净的 task FAILED 变成未处理异常(M15 复审 BLOCKER-5,实测
             # transient/timeout 两条路径必现)。耗尽这一事实由返回值的
             # message 表达,不需要第二条 ledger entry。
-            return _task_failed(current, attempt, outcome.category, "retry budget exhausted")
+            return _task_failed(
+                current, attempt, outcome.category, outcome.message or "retry budget exhausted"
+            )
         if contract.retry_delay(attempt=attempt) > timedelta(0):
             # 声明了退避 ⇒ **不**在这个进程里等，把下一次尝试交回派发方
             # （PLAN-20260915-080）：deadline 是 durable 的事实，进程内自旋会绕过它。
@@ -283,9 +264,15 @@ def execute_task(
 
 @dataclass(frozen=True, slots=True)
 class _Retryable:
-    """这次尝试以可重试的失败结束（已经落账）；调用方决定还要不要再试一次。"""
+    """这次尝试以可重试的失败结束（已经落账）；调用方决定还要不要再试一次。
+
+    `message` 非空 = 这次失败带**必须保留的可归因文本**（回退拒绝 / 回退审计）：
+    预算耗尽时用它而不是历史的 `retry budget exhausted`，否则「无候选 ⇒ 点名」
+    会在执行层被抹掉。普通瞬时失败保持 `None`（既有消息逐字不变）。
+    """
 
     category: FailureCategory | None
+    message: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -327,24 +314,65 @@ def _attempt_once(
             session_result=result,
             attempts=task.attempt,
             message=result.message or "",  # EC-02（117）：消息必须往上传，否则失败不可归因
+            fallback_audits=tuple(getattr(result, "fallback_audits", ()) or ()),
         )
     except TransientPortError as error:
-        record_attempt_usage(
-            inputs.deps.budget, task, task.attempt, _failure_reason(error.failure_category)
-        )
-        if not _retryable(error, _retry_policy(inputs.contract)):
-            _complete_attempt(inputs, live, error.failure_category)
-            return _task_failed(task, task.attempt, error.failure_category, str(error))
-        # 可重试：把这次失败**落账**（带类别），让 durable 判据决定重排/死信——
-        # 是否在同一次调用里继续下一轮由 execute_task 按处置结果决定。
-        _complete_attempt(inputs, live, error.failure_category)
-        return _Retryable(category=error.failure_category)
+        return _transient_outcome(inputs, task, live, error)
     except PermanentPortError as error:
-        record_attempt_usage(
-            inputs.deps.budget, task, task.attempt, _failure_reason(error.failure_category)
-        )
+        return _permanent_outcome(inputs, task, live, error)
+
+
+def _audits_of(error: PortError) -> tuple[Any, ...]:
+    """失败错误上挂的回退审计（GOAL-20261215-127 EC-11；无审计 ⇒ 空元组）。"""
+    return tuple(getattr(error, "fallback_audits", ()) or ())
+
+
+def _transient_outcome(
+    inputs: _AttemptInputs, task: ResearchTask, live: TaskLease, error: TransientPortError
+) -> TaskExecutionResult | _Retryable:
+    """瞬时失败的落账与处置（可重试 ⇒ `_Retryable`，否则点名失败）。"""
+    record_attempt_usage(
+        inputs.deps.budget, task, task.attempt, _failure_reason(error.failure_category)
+    )
+    if not _retryable(error, _retry_policy(inputs.contract)):
         _complete_attempt(inputs, live, error.failure_category)
-        return _task_failed(task, task.attempt, error.failure_category, str(error))
+        return _task_failed(
+            task,
+            task.attempt,
+            error.failure_category,
+            str(error),
+            fallback_audits=_audits_of(error),
+        )
+    # 可重试：把这次失败**落账**（带类别），让 durable 判据决定重排/死信——
+    # 是否在同一次调用里继续下一轮由 execute_task 按处置结果决定。
+    _complete_attempt(inputs, live, error.failure_category)
+    return _Retryable(category=error.failure_category, message=_kept_failure_text(error))
+
+
+def _kept_failure_text(error: PortError) -> str | None:
+    """回退相关失败的原文（其它瞬时失败 ⇒ `None`，消息逐字不变）。"""
+    from packages.application.model_relay.fallback import FALLBACK_UNAVAILABLE_MARKER
+
+    if _audits_of(error) or FALLBACK_UNAVAILABLE_MARKER in str(error):
+        return str(error)
+    return None
+
+
+def _permanent_outcome(
+    inputs: _AttemptInputs, task: ResearchTask, live: TaskLease, error: PermanentPortError
+) -> TaskExecutionResult:
+    """永久失败的落账与点名失败（带回退审计，若有）。"""
+    record_attempt_usage(
+        inputs.deps.budget, task, task.attempt, _failure_reason(error.failure_category)
+    )
+    _complete_attempt(inputs, live, error.failure_category)
+    return _task_failed(
+        task,
+        task.attempt,
+        error.failure_category,
+        str(error),
+        fallback_audits=_audits_of(error),
+    )
 
 
 def _complete_attempt(
@@ -406,13 +434,14 @@ def _acquire_or_fail(engine: WorkflowEngine, task: ResearchTask) -> TaskLease | 
         return _AcquireFailure(str(error))
 
 
-def _task_failed(
+def _task_failed(  # noqa: PLR0913 - 失败事实逐项来自调用方（+ 回退审计）
     task: ResearchTask,
     attempts: int,
     failure_category: FailureCategory | None,
     message: str,
     *,
     deferred: bool = False,
+    fallback_audits: tuple[Any, ...] = (),
 ) -> TaskExecutionResult:
     return TaskExecutionResult(
         task=task,
@@ -421,6 +450,7 @@ def _task_failed(
         failure_category=failure_category,
         message=message,
         retry_deferred=deferred,
+        fallback_audits=fallback_audits,
     )
 
 

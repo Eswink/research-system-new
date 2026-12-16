@@ -139,28 +139,122 @@ class TestEndpointRefusalIsAlreadyJudgedElsewhere:
             )
 
 
-class TestTheRunLegDoesNotFallBackToAnotherModel:
-    """「模型不存在 ⇒ 不回退」：run 的 LLM 装配路径只消费**一个**模型。"""
+class TestTheRunLegOnlyFallsBackOnTransientFailureToDeclaredCandidatesOnce:
+    """「模型不存在 ⇒ 不回退；瞬时失败 ⇒ 按**声明**候选回退**一次**」的装配面判据。
+
+    **改签理由（GOAL-20261215-127 EC-11，逐条申报）**：本类原先断言
+    `"fallback" not in` 两个装配面的文本。EC-11 的 GOAL 明文要求把 `plan_fallback`
+    接进 `session_llm_factory`（「死缝」必须被消费），所以「装配路径永不提及 fallback」
+    这条口径被 GOAL 本身取代。**断言强度不减反增**：从「文本里没有这个词」改为下面五条
+    可判行为（每条都带反证臂）——只对**瞬时**异常触发、只尝试**一个**候选一次、
+    候选**只能来自 spec 声明**、无候选**点名**、中途切换**判红**。
+
+    「模型不存在」那一格的语义**没有变**：SDK 的可回退异常集不含配置 / 鉴权类异常
+    （`LLMBadRequestError` / `LLMAuthenticationError`），所以它照旧不回退、点名失败。
+    """
 
     def test_the_llm_builder_takes_exactly_one_model(self) -> None:
         text = LLM_FACTORY.read_text(encoding="utf-8")
         assert "def build_llm(\n    endpoint: LLMEndpoint,\n    model: ModelDefinition," in text, (
-            "build_llm no longer takes exactly one ModelDefinition — if a candidate list was "
-            "added, the run leg can now fall back and §7's third row is wrong"
+            "build_llm must keep taking exactly one ModelDefinition; a candidate list here "
+            "would let the builder itself choose a different model"
         )
-        assert "fallback" not in text, "the run leg's LLM builder must not consult a fallback list"
 
-    def test_the_session_factory_builds_from_the_bound_model_only(self) -> None:
+    def test_the_session_factory_keeps_the_target_and_attaches_the_strategy(self) -> None:
         text = SESSION_FACTORY.read_text(encoding="utf-8")
         body = text[text.index("def session_llm_factory(") :]
         scoped = body[: body.find("\ndef ", 1)]
         assert "_gated_session_target(spec" in scoped, (
             "the session LLM must be built from the spec's resolved target"
         )
-        assert "fallback" not in scoped, (
-            "the session LLM factory consulted a fallback list — the run leg would retry on "
-            "another model instead of failing"
+        assert "attach_session_fallback(llm, spec" in scoped, (
+            "the declared-candidate strategy must be attached in the session factory"
         )
+        assert "spec.fallback_candidates" not in scoped, (
+            "candidate selection lives in runtime_fallback (gated by URL policy + credential "
+            "presence); the factory must not pick models itself"
+        )
+
+    def test_the_strategy_attempts_one_candidate_at_most(self) -> None:
+        """结构判据：`try_fallback` 里 `call_fn` 恰一次、没有遍历候选的循环。"""
+        import ast
+
+        tree = ast.parse((REPO_ROOT / "adapters/openhands/llm_fallback.py").read_text("utf-8"))
+        method = next(
+            node
+            for node in ast.walk(tree)
+            if isinstance(node, ast.FunctionDef) and node.name == "try_fallback"
+        )
+        calls = [
+            node
+            for node in ast.walk(method)
+            if isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Name)
+            and node.func.id == "call_fn"
+        ]
+        assert len(calls) == 1, "回退只允许尝试一个候选一次（不得链式再退）"
+        assert not any(isinstance(node, (ast.For, ast.While)) for node in ast.walk(method)), (
+            "try_fallback 不得遍历候选：一次失败只回退一次"
+        )
+
+    def test_only_transient_sdk_errors_are_eligible(self) -> None:
+        """行为判据：配置 / 鉴权类异常不回退；SDK 可回退异常集里的才回退。"""
+        from openhands.sdk.llm.exceptions import (
+            LLMAuthenticationError,
+            LLMBadRequestError,
+            LLMContextWindowExceedError,
+            LLMNoResponseError,
+        )
+
+        from adapters.openhands.llm_fallback import DeclaredFallback, declared_strategy
+        from packages.domain.models import ModelDefinition
+
+        strategy = declared_strategy(
+            DeclaredFallback(
+                primary=ModelDefinition(
+                    id="research_alpha", endpoint_id="main", model_name="relay-model"
+                ),
+                task_ref="research-task:fixture",
+            )
+        )
+        assert strategy.should_fallback(LLMNoResponseError("retry me")) is True
+        for permanent in (
+            LLMBadRequestError("bad request"),
+            LLMAuthenticationError("bad key"),
+            LLMContextWindowExceedError("too long"),
+        ):
+            assert strategy.should_fallback(permanent) is False, type(permanent).__name__
+
+    def test_no_candidate_is_named_and_a_mid_session_switch_is_red(self) -> None:
+        """无候选 ⇒ 点名主模型；`session_switched=True` 的审计 ⇒ 判据抛错。"""
+        from datetime import datetime, timezone
+
+        from openhands.sdk.llm.exceptions import LLMServiceUnavailableError
+
+        from adapters.openhands.llm_fallback import (
+            DeclaredFallback,
+            assert_no_mid_session_switch,
+            declared_strategy,
+        )
+        from packages.domain.models import FallbackAuditRecord, ModelDefinition
+
+        primary = ModelDefinition(id="research_alpha", endpoint_id="main", model_name="relay-model")
+        strategy = declared_strategy(
+            DeclaredFallback(primary=primary, task_ref="research-task:fixture")
+        )
+        with pytest.raises(LLMServiceUnavailableError) as excinfo:
+            strategy.try_fallback("runtime-model", RuntimeError("boom"), object(), lambda fb: None)
+        assert primary.id in str(excinfo.value)
+        assert "no eligible fallback candidate" in str(excinfo.value)
+        switched = FallbackAuditRecord(
+            from_model=primary.id,
+            to_model="other",
+            reason="r",
+            occurred_at=datetime.now(timezone.utc),
+            session_switched=True,
+        )
+        with pytest.raises(AssertionError):
+            assert_no_mid_session_switch([switched])
 
     def test_retries_are_bounded_by_endpoint_config(self) -> None:
         """「不重试到超时」是**配置保证**：`num_retries` 来自 endpoint 的 `max_retries`。"""

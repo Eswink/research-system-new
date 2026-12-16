@@ -165,11 +165,14 @@ def session_llm_factory(
 
     def build(spec: AgentSessionSpec) -> Any:
         from adapters.openhands.llm_factory import build_llm
+        from services.api.runtime_fallback import attach_session_fallback
 
         endpoint, model, credential = _gated_session_target(spec, credentials, policy)
         # GOAL-20261215-126 EC-03：价表随工厂进来 ⇒ SDK telemetry 用配置价目算成本
         # （`Cost calculation failed` 警告消失）；缺表 ⇒ 不喂 rates（未定价不报 0）。
-        return build_llm(endpoint, model, credential, pricing=pricing)
+        llm = build_llm(endpoint, model, credential, pricing=pricing)
+        # GOAL-20261215-127 EC-11：声明候选回退（无候选也挂 ⇒ 瞬时失败点名）。
+        return attach_session_fallback(llm, spec, credentials, policy, pricing)
 
     return build
 

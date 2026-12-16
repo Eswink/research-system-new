@@ -185,7 +185,9 @@ class OpenHandsRuntimeAdapter:
             # SDK 双通道失败：先投影 ConversationErrorEvent → SESSION_FAILED，
             # 再按事件分类/原始异常类型归一化为 PortError（复审 F-9）
             self._sync_events(entry)
-            raise map_conversation_run_error(exc, self._builder.find_error_event(entry)) from exc
+            error = map_conversation_run_error(exc, self._builder.find_error_event(entry))
+            self._attach_fallback_audits(entry, error)
+            raise error from exc
         if entry.cancel_requested:
             terminal = AgentSessionState.State.CANCELLED
         self._sync_events(entry)
@@ -320,9 +322,17 @@ class OpenHandsRuntimeAdapter:
             # GOAL-010 EC-04：会话终态时把 provider 侧报告的 model 名一并带回
             # （来源与 usage 记账同一个 ConversationStats；读不到 ⇒ 空元组，缺项）
             observed_model_identifiers=self._builder.observed_model_identifiers(entry),
+            # GOAL-20261215-127 EC-11：主目标瞬时失败按声明候选回退一次时带回审计。
+            fallback_audits=self._builder.fallback_audits(entry),
         )
         entry.terminal_result = result
         return result
+
+    def _attach_fallback_audits(self, entry: _SessionEntry, error: PortError) -> None:
+        """GOAL-20261215-127 EC-11：失败路径也带回退审计（无审计 ⇒ 不挂属性）。"""
+        audits = self._builder.fallback_audits(entry)
+        if audits:
+            setattr(error, "fallback_audits", audits)
 
     def execute_tool_gated(self, session_id: str, tool_name: str, action: Any) -> Any:
         """经 Policy Wrapper 的 direct tool execution 面（R-03 独占通道）。"""

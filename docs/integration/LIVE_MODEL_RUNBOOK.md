@@ -391,7 +391,7 @@ acceptance gate 判拒**，**不是** SUCCEEDED，也**不是**端点/协议/装
 | --- | --- | --- |
 | 无效凭据 | 门**开**（`has()` 只问存在性，**不**问有效性）⇒ **发起**调用 ⇒ **明确失败**并落终态，点名鉴权；**不**静默成功、**不**无限重试 | `tests/e2e/test_live_failure_paths.py` 的 `test_live_invalid_credential_fails_loudly_without_leaking`（live，需显式预置条件：live 开关 `RESEARCHOS_LIVE_E2E=1` + 该样本自己的预置条件）；门的语义由 `tests/architecture/python/test_live_failure_paths_same_source.py` 钉住 |
 | 端点拒绝 | URL 策略是**门链第一环且先于触网**：拒 localhost / 环回 / 私有 / 保留时 **零出站**，且**点名策略**；链**短路**（同 endpoint 上不再派生 health / credential 的拒绝） | `tests/api/test_runtime_egress_gate.py`（既有套件，**不重复实现**） |
-| 模型不存在 | **明确失败**并落记录（**点名模型标识**），**不**回退到别的模型 | 实测样本：`tests/e2e/test_live_model_absence.py`（live，需显式预置条件：live 开关 `RESEARCHOS_LIVE_E2E=1` + 样本自己的预置条件）。**2026-09-21 实测**（`agnes-anthropic` + 一个不存在的标识）：连通性 `GET /models` **通过** ⇒ 那次 chat 被中转站以 **5xx** 拒（⇒ `MODEL_RELAY_UNAVAILABLE`）且**错误正文点名**了请求的标识，返回 model 名为 `null`——**没有**静默映射。装配侧：`adapters/openhands/llm_factory.py` 只接收**一个** `ModelDefinition`；run 的 LLM 装配路径**不消费** fallback（判据：`tests/architecture/python/test_live_failure_paths_same_source.py`） |
+| 模型不存在 | **明确失败**并落记录（**点名模型标识**），**不**回退到别的模型（配置类错误不在可回退异常集 ⇒ **不消费**声明候选） | 实测样本：`tests/e2e/test_live_model_absence.py`（live，需显式预置条件：live 开关 `RESEARCHOS_LIVE_E2E=1` + 样本自己的预置条件）。**2026-09-21 实测**（`agnes-anthropic` + 一个不存在的标识）：连通性 `GET /models` **通过** ⇒ 那次 chat 被中转站以 **5xx** 拒（⇒ `MODEL_RELAY_UNAVAILABLE`）且**错误正文点名**了请求的标识，返回 model 名为 `null`——**没有**静默映射。装配侧：`adapters/openhands/llm_factory.py` 只接收**一个** `ModelDefinition`；run 的 LLM 装配路径**不消费** fallback（判据：`tests/architecture/python/test_live_failure_paths_same_source.py`） |
 
 **五条必须一起读的边界**：
 
@@ -404,8 +404,12 @@ acceptance gate 判拒**，**不是** SUCCEEDED，也**不是**端点/协议/装
    （示例配置 = `2`），不是 SDK 默认、也不是无上限——所以「不重试到超时」是**配置保证**，
    不是「恰好没重试」。
 3. **本仓**有** fallback 概念**（`ModelProfile.fallback` / `plan_fallback`），
-   但**会话中途不切换模型**：run 的 LLM 装配路径只消费被绑定的那**一个**模型。
-   「不回退」指的是**这条路径**的行为，不是「仓库里没有 fallback」。
+   且 GOAL-20261215-127 EC-11 起它在 run 腿**被消费**：只在主目标**瞬时失败**
+   （relay 5xx / timeout / rate limit / 连接错误）时，按 spec 携带的**声明候选**回退
+   **一次**并落 `FallbackAuditRecord`（canonical `model.resolved` 事件可读）。**会话中途
+   不切换模型**：策略不调用 `switch_llm`，每次调用仍以主目标开始，审计
+   `session_switched` 恒 false（判据：`tests/architecture/python/test_live_failure_paths_same_source.py`）。
+   配置 / 鉴权类错误（如模型不存在）**不消费** fallback 候选，照旧点名失败。
 4. **「模型不存在」的失败类别不唯一**（**实测**）：中转站用它自己的 5xx 表达这次拒绝，
    于是这一类失败与「中转站故障」共用 `MODEL_RELAY_UNAVAILABLE`，而该类别**在可重试集合里**
    （`adapters/relay/transport.py`）。所以判定细则里的「**点名模型标识**」不是修饰语，

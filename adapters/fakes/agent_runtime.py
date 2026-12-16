@@ -190,6 +190,9 @@ class FakeAgentRuntime(FakeBase):
                 manifest_ref=spec.manifest_revision_ref or source.manifest_ref,
                 # GOAL-20261201-121 EC-01：run 归属随 fork 继承（与真实 adapter 同一条）。
                 run_id=source.run_id,
+                # GOAL-20261215-127 EC-11：声明候选随 fork 继承（与真实 adapter 同一条）。
+                fallback_candidates=source.fallback_candidates,
+                fallback_hard_capabilities=source.fallback_hard_capabilities,
             )
         else:
             self._specs[forked.session_id] = source
