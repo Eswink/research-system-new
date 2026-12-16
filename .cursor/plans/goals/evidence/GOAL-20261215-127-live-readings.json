@@ -1,0 +1,106 @@
+{
+  "schema": "goal127-live-readings-v1",
+  "captured_at": "2026-12-16",
+  "source": "real executions on this tree: one offline run through the product API for the cost read face, plus the named targeted suites. No live provider call is claimed.",
+  "cost": {
+    "protocol": "console_demo_research_v1.yaml",
+    "run_id": "0bc5406d-c72c-4170-8d9b-3ad7a089627c",
+    "run_state": "SUCCEEDED",
+    "http": 200,
+    "pricing_version": "unpriced_v1",
+    "pricing_frozen": true,
+    "total": {
+      "status": "MONETARY_UNAVAILABLE",
+      "minor_units": null,
+      "currency": "USD",
+      "effective_from": "1970-01-01",
+      "calculation_method": "unit_price_minor_per_unit"
+    },
+    "dimensions": [
+      {
+        "dimension": "experiment",
+        "resource_key": "6ac95b5f-6271-4e5b-b8a1-4d343dc4173f",
+        "status": "MONETARY_UNAVAILABLE",
+        "minor_units": null,
+        "entry_count": 1
+      },
+      {
+        "dimension": "experiment",
+        "resource_key": "833efd65-7104-4c03-b559-2be4ee24e294",
+        "status": "MONETARY_UNAVAILABLE",
+        "minor_units": null,
+        "entry_count": 1
+      },
+      {
+        "dimension": "model",
+        "resource_key": "research_alpha",
+        "status": "MONETARY_UNAVAILABLE",
+        "minor_units": null,
+        "entry_count": 3
+      },
+      {
+        "dimension": "model",
+        "resource_key": "reviewer_independent",
+        "status": "MONETARY_UNAVAILABLE",
+        "minor_units": null,
+        "entry_count": 3
+      }
+    ],
+    "cost_warnings": null,
+    "ok": true
+  },
+  "back_edge": {
+    "command": "uv run --frozen --no-sync python -B -m pytest tests/application/run_orchestration/test_review_rejected_and_producers.py -q",
+    "exit_code": 0,
+    "passed": 14,
+    "skipped": 0,
+    "failed": 0,
+    "summary_line": "14 passed in 0.98s",
+    "ok": true
+  },
+  "retrieval_failover": {
+    "command": "uv run --frozen --no-sync python -B -m pytest tests/application/run_orchestration/test_retrieval_failover_and_hop.py -q",
+    "exit_code": 0,
+    "passed": 7,
+    "skipped": 0,
+    "failed": 0,
+    "summary_line": "7 passed, 4 warnings in 8.03s",
+    "ok": true
+  },
+  "data_face": {
+    "command": "uv run --frozen --no-sync python -B -m pytest tests/application/test_experiment_data_artifact.py -q",
+    "exit_code": 0,
+    "passed": 15,
+    "skipped": 0,
+    "failed": 0,
+    "summary_line": "15 passed in 0.37s",
+    "ok": true
+  },
+  "llm_fallback": {
+    "command": "uv run --frozen --no-sync python -B -m pytest tests/e2e/test_declared_fallback_on_the_run_path.py -q",
+    "exit_code": 0,
+    "passed": 2,
+    "skipped": 0,
+    "failed": 0,
+    "summary_line": "2 passed, 2 warnings in 11.28s",
+    "ok": true
+  },
+  "pause": {
+    "command": "uv run --frozen --no-sync python -B -m pytest tests/e2e/test_session_exec_tool_docker.py -q",
+    "exit_code": 0,
+    "passed": 5,
+    "skipped": 0,
+    "failed": 0,
+    "summary_line": "5 passed in 12.43s",
+    "ok": true
+  },
+  "summary": {
+    "schema": "goal127-live-readings-v1",
+    "cost_ok": true,
+    "back_edge_ok": true,
+    "retrieval_failover_ok": true,
+    "data_face_ok": true,
+    "llm_fallback_ok": true,
+    "pause_ok": true
+  }
+}

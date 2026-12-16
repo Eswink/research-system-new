@@ -2,15 +2,16 @@
 id: PLAN-20261215-132
 slug: research-code-orchestration-leap
 title: GOAL-127 子计划 —— 按相工具面、评审回边与生产者、停条件、检索降级、真数据、异步入口
-status: IN_PROGRESS
+status: DONE
 created_at: 2026-12-15
-updated_at: 2026-12-15
+updated_at: 2026-12-16
 parent_goal: GOAL-20261215-127
 owners:
   - root-agent
 subagent_parallel_limit: 3
-latest_recheck: null
-memory_entries: []
+latest_recheck: .cursor/plans/rechecks/RECHECK-20261216-127-research-code-orchestration-leap.md
+memory_entries:
+  - .cursor/memory/entries/MEM-20261216-247-sdk-fallback-strategy-wiring-and-metrics-merge.md
 ---
 
 # PLAN-20261215-132
@@ -41,18 +42,18 @@ memory_entries: []
 
 ## 交付面（checkbox）
 
-- [ ] EC-01 按相会话工具面 + 写/执行扩到旗舰会话相
-- [ ] EC-02 评审回边 + 闭集生产者
-- [ ] EC-03 StopConditions 运行期消费 + 预算硬停
-- [ ] EC-04 RoundLoop 产品接线
-- [ ] EC-05 检索降级 + 第二源 + 多跳
-- [ ] EC-06 实验真数据面
-- [ ] EC-07 旗舰 authored + 多臂
-- [ ] EC-08 代码工具面补齐
-- [ ] EC-09 异步 run 队列入口
-- [ ] EC-10 暂停 / 取消打断在途容器 + 租约撤销
-- [ ] EC-11 LLM 主目标失败回退
-- [ ] EC-12 阶梯前进 + 证据 + 残余
+- [x] EC-01 按相会话工具面 + 写/执行扩到旗舰会话相
+- [x] EC-02 评审回边 + 闭集生产者
+- [x] EC-03 StopConditions 运行期消费 + 预算硬停
+- [x] EC-04 RoundLoop 产品接线
+- [x] EC-05 检索降级 + 第二源 + 多跳
+- [x] EC-06 实验真数据面
+- [x] EC-07 旗舰 authored + 多臂
+- [x] EC-08 代码工具面补齐
+- [x] EC-09 异步 run 队列入口
+- [x] EC-10 暂停 / 取消打断在途容器 + 租约撤销
+- [x] EC-11 LLM 主目标失败回退
+- [x] EC-12 阶梯前进 + 证据 + 残余
 
 ## 实施清单
 
@@ -180,18 +181,18 @@ cd apps/web && pnpm exec tsc --noEmit && pnpm test --run
 | ID | 对应项 | 类型 | 引用或命令 | 结果 |
 | --- | --- | --- | --- | --- |
 | EV-00 | 建档 | trace | 三国只读探查（科研 / 代码 / 编排） | 已定界 |
-| EV-01 | EC-01 | test | 逐相会话工具面判据 + 三条反证臂 | PENDING |
-| EV-02 | EC-02 | test | 双评审回边 / 生产者 / schema 拒 | PENDING |
-| EV-03 | EC-03 | test | max_iterations 1 拒重入 + 预算触顶 | PENDING |
-| EV-04 | EC-04 | test | 注入前后 rounds 键 | PENDING |
-| EV-05 | EC-05 | test | failover / 双失败 / 链式一跳 | PENDING |
-| EV-06 | EC-06 | test | data_artifact 校验 / 指标变化 | PENDING |
-| EV-07 | EC-07 | test | accepted / refused / 两臂 | PENDING |
-| EV-08 | EC-08 | test | read.code / append / 摘要 / 反证 | PENDING |
-| EV-09 | EC-09 | test | async 响应 / 取消 / 不双跑 | PENDING |
-| EV-10 | EC-10 | run | pause 打断 60s 容器 | PENDING |
-| EV-11 | EC-11 | test | fallback 审计 / 无候选 | PENDING |
-| EV-12 | EC-12 | test | 阶梯前进 + 读数 JSON | PENDING |
+| EV-01 | EC-01 | test | 逐相会话工具面判据 + 三条反证臂 | PASS（逐相绑定 + 三反证臂） |
+| EV-02 | EC-02 | test | 双评审回边 / 生产者 / schema 拒 | PASS（14 passed） |
+| EV-03 | EC-03 | test | max_iterations 1 拒重入 + 预算触顶 | PASS（10 passed） |
+| EV-04 | EC-04 | test | 注入前后 rounds 键 | PASS（rounds 键两臂） |
+| EV-05 | EC-05 | test | failover / 双失败 / 链式一跳 | PASS（7 passed） |
+| EV-06 | EC-06 | test | data_artifact 校验 / 指标变化 | PASS（15 passed） |
+| EV-07 | EC-07 | test | accepted / refused / 两臂 | PASS（单臂读面 + authored 双门） |
+| EV-08 | EC-08 | test | read.code / append / 摘要 / 反证 | PASS（read.code / append / 摘要 / 反证） |
+| EV-09 | EC-09 | test | async 响应 / 取消 / 不双跑 | PASS（9 passed） |
+| EV-10 | EC-10 | run | pause 打断 60s 容器 | PASS（5 passed，含真容器暂停打断） |
+| EV-11 | EC-11 | test | fallback 审计 / 无候选 | PASS（2 e2e passed + 8 单测） |
+| EV-12 | EC-12 | test | 阶梯前进 + 读数 JSON | PASS（阶梯 + 证据 JSON + 收口验证器） |
 
 ## 验收条件
 

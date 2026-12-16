@@ -281,6 +281,8 @@ IN_SCOPE: tuple[str, ...] = (
     "tools/verify_goal126_closeout.py",
     "tools/goal126_live_support.py",
     "tools/goal126_live_readings.py",
+    "tools/goal127_closeout_assertions.py",
+    "tools/verify_goal127_closeout.py",
 )
 
 

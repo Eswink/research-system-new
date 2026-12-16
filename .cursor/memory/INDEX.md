@@ -13,6 +13,7 @@
 
 | ID | Status | Scope | Confidence | Review After | Source Plan |
 | --- | --- | --- | --- | --- | --- |
+| [MEM-20261216-247](entries/MEM-20261216-247-sdk-fallback-strategy-wiring-and-metrics-merge.md) | ACTIVE | repository | 0.9 | 2027-06-16 | PLAN-20261215-132 |
 | [MEM-20261104-240](entries/MEM-20261104-240-different-clients-have-disjoint-config-planes.md) | ACTIVE | repository | 0.95 | 2027-05-01 | PLAN-20261104-106 |
 | [MEM-20261112-241](entries/MEM-20261112-241-verify-paths-and-credential-validity.md) | ACTIVE | repository | 0.95 | 2027-05-12 | PLAN-20261111-108 |
 | [MEM-20261112-242](entries/MEM-20261112-242-m0-witness-covers-tracked-files-only.md) | ACTIVE | repository | 0.97 | 2027-05-12 | PLAN-20261112-112 |
