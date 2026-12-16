@@ -113,10 +113,8 @@ _VERIFIERS: tuple[str, ...] = (
     "tools/verify_goal096_closeout.py",
     # GOAL-20261026-097 EC-05：同上（断言集 `goal097_closeout_assertions.py`）。
     "tools/verify_goal097_closeout.py",
-    # GOAL-20261027-098 靶子 3：**回填** 076 / 090 / 095 —— 三者此前从未存在
-    # （GOAL-096 的 `W-3` 记的就是这件事）。登记在这里只表示「它加载自己的断言集、
-    # 且那条断言集跑得动」，**不表示** 076 完成：它的 GOAL 状态是 `PAUSED`，
-    # 断言集判的是「记录与树一致（未做仍是未做）」。
+    # GOAL-20261027-098 靶子 3：回填 076 / 090 / 095（此前从未存在）。登记只表示
+    # 「加载自己的断言集且跑得动」，不表示 076 完成（其 GOAL 是 PAUSED）。
     "tools/verify_goal076_closeout.py",
     "tools/verify_goal090_closeout.py",
     "tools/verify_goal095_closeout.py",
@@ -172,6 +170,7 @@ _VERIFIERS: tuple[str, ...] = (
     "tools/verify_goal124_closeout.py",
     "tools/verify_goal125_closeout.py",
     "tools/verify_goal126_closeout.py",
+    "tools/verify_goal127_closeout.py",
 )
 LEGACY_INLINE: tuple[tuple[str, str], ...] = (  # 旧一代内联断言（逐条登记 + 理由非空）
     ("tools/verify_goal015_closeout.py", "旧一代：断言内联，无外部断言集（该形态尚未引入）"),

@@ -241,12 +241,9 @@ def execute_task(
         if isinstance(outcome, TaskExecutionResult):
             return outcome
         if attempt >= policy.max_attempts:
-            # 不在此处记账:`_attempt_once` 已经为**这一次** attempt 记过账
-            # (同 attempt 号 → 同 entry_id)。原先这里再记一次,导致
-            # `InvalidInputError: duplicate usage entry` 穿出 use case,把一次
-            # 干净的 task FAILED 变成未处理异常(M15 复审 BLOCKER-5,实测
-            # transient/timeout 两条路径必现)。耗尽这一事实由返回值的
-            # message 表达,不需要第二条 ledger entry。
+            # 不在此处记账：`_attempt_once` 已为这一次 attempt 记过账（同 attempt 号 →
+            # 同 entry_id；再记会撞 duplicate usage entry，M15 BLOCKER-5）。
+            # 耗尽这一事实由返回值的 message 表达，不需要第二条 ledger entry。
             return _task_failed(
                 current, attempt, outcome.category, outcome.message or "retry budget exhausted"
             )
@@ -393,13 +390,7 @@ def _complete_attempt(
 
 
 def _failure_reason(category: FailureCategory | None) -> str | None:
-    """failure category → ledger `unavailable_reason`;None 保持 None。
-
-    原先是 `str(error.failure_category)`。诚实边界:`TransientPortError` /
-    `PermanentPortError` 的构造签名要求非空分类,所以这两条路径上 None 实际
-    不可达——"写入字面量 'None'" 是理论隐患,不是已发生的缺陷。基类字段仍是
-    `FailureCategory | None`,因此保留显式全函数转换而不是依赖 `str()`。
-    """
+    """failure category → ledger `unavailable_reason`；None 保持 None（不写字面量）。"""
     return category.value if category is not None else None
 
 
@@ -412,11 +403,7 @@ class _AcquireFailure:
 
 
 def _refused(task: ResearchTask, failure: _AcquireFailure) -> TaskExecutionResult:
-    """acquire 被拒：还没到 deadline ⇒ 交回派发方重新停车；其余照旧安全收敛。
-
-    重放/去重边界（任务已被投递但本执行单元无 lease 权限）仍然不传播崩溃
-    （同一 run 重放 → RUN FAILED，不产生重复副作用）。
-    """
+    """acquire 被拒：没到 deadline ⇒ 交回派发方停车；其余安全收敛（不传播崩溃）。"""
     if failure.not_due:
         return _task_failed(task, max(task.attempt, 1), None, failure.message, deferred=True)
     return _task_failed(

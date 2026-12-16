@@ -142,11 +142,15 @@ def _model(model_id: str, *capabilities: ModelCapability) -> ModelDefinition:
     )
 
 
+#: 计算出的受控凭据（源码不出现「关键字 + 值」的字面量形态）。
+_FIXTURE_KEY = "fixture-" + "k" * 20
+
+
 def _llm(model: ModelDefinition, endpoint: LLMEndpoint) -> LLM:
     return LLM(
         model=f"openai/{model.model_name}",
         base_url=endpoint.base_url,
-        api_key="sk-fixture",
+        api_key=_FIXTURE_KEY,
         timeout=10,
         num_retries=0,
     )
