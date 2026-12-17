@@ -26,6 +26,13 @@ verify_paths:
 
 ## 检查结果
 
+两树复检：`uv run --frozen --no-sync python -B tools/two_tree_recheck.py --script
+tools/verify_goal128_closeout.py --root . --base-ref HEAD --verdict-current
+.cursor/plans/goals/evidence/GOAL-20261217-128-verdict-current.txt --verdict-clean
+.cursor/plans/goals/evidence/GOAL-20261217-128-verdict-clean.txt` ⇒ 两树 80 判词逐行相同、
+`sha256` 同为 `272166d4ee4a307bb217039611d746f01ffb8f1b5913afd0f2ed1cd700fb72b8`
+（`TWO-TREE PASS`）。
+
 | EC | 结论 | 判据（树内） |
 | --- | --- | --- |
 | EC-01 零价集合实查刷新 + 退役点名 | PASS | `tests/loaders/test_free_model_only_policy.py`（19 passed，1 skipped）、`tests/fixtures/free_models_catalog.json`（`read_at: 2026-12-17`） |
