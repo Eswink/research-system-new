@@ -309,19 +309,19 @@ EC 表见 frontmatter。前情：GOAL-126 把稳态、五条复核闭环与出�
 
 | # | 子 PLAN | commits | 本地验证 | CI run/结论 | 修复 | 剩余差距 | 下一轮输入 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | （建档，无子 PLAN） | `02bc2291`（建档；CI 台账同记） | 治理 `validate_bundle.py` 绿；记录面判据绿 | 见「CI 台账」 | — | EC-01…12 全 PENDING | cycle 1 = WP-A 按相会话工具面（EC-01） |
-| 1 | WP-A（EC-01） | `67d49ce6` | 按相会话工具面 + 旗舰逐相绑定：`test_goal126_flagship_session_tool_face` / `test_session_tool_bindings_exposure` / `test_preflight_session_tool_bindings` 全绿 | 见 CI 台账（批次推送） | 既有协议面判据逐条改签（按相收紧，理由写在各判据 docstring）；未放松任何策略约束 | EC-02…12 PENDING | cycle 2 |
-| 2 | WP-B（EC-02） | `974aa8bc` | `test_review_rejected_and_producers.py` **14 passed**；协议 schema / 旗舰 `on_result` 同步 | 见 CI 台账（批次推送） | 面板组末判负改走 `rejection_for`；`audit_incomplete` / `review_unavailable` 真生产者 | EC-03…12 PENDING | cycle 3 |
-| 3 | WP-C（EC-03） | `f4d8e0da` | `test_stop_conditions_runtime.py` **10 passed**（max_iterations 拒重入 / 预算触顶 / 三反证） | 见 CI 台账（批次推送） | 预算策略随 runner 注入；未新增 ResourceType 或预算端口 | EC-04…12 PENDING | cycle 4 |
-| 4 | WP-D（EC-04） | `6dae56c1` | `test_round_loop_product_wiring.py` 全绿（配置声明 / 两组合根 / 反证） | 见 CI 台账（批次推送） | 配置面声明循环，不硬编码；同相 `on_result` 冲突仍编译期拒 | EC-05…12 PENDING | cycle 5 |
-| 5 | WP-E（EC-05） | `93c9a6e1` | `test_retrieval_failover_and_hop.py` **7 passed**；历史断言集两处按搬移改签 | 见 CI 台账（批次推送） | `RETRIEVAL_FALLBACK` 标注进 `annotated` 读面；双失败点名；链式一跳 | EC-06…12 PENDING | cycle 6 |
-| 6 | WP-F（EC-06） | `e3964a15` | `test_experiment_data_artifact.py` **15 passed** + 镜像内容判据 | 见 CI 台账（批次推送） | data_artifact 按 digest 校验、写沙箱数据目录、设参数；无声明零回归 | EC-07…12 PENDING | cycle 7 |
-| 7 | WP-G（EC-07） | `d3f253b8` | `test_arm_read_face_and_authored_plan_option.py` 全绿；OpenAPI 快照同轮重生成 | 见 CI 台账（批次推送） | 多臂身份进读面；authored 双门照旧 | EC-08…12 PENDING | cycle 8 |
-| 8 | WP-H（EC-08） | `83190843` | `test_session_read_code_and_append.py` / `test_session_exec_tool.py` / `test_session_exec_tool_docker.py` 全绿 | 见 CI 台账（批次推送） | `_arm_text` 随评审回边改定位；工具面三面同步（工具 / 策略 / 协议） | EC-09…12 PENDING | cycle 9 |
-| 9 | WP-I（EC-09） | `60aff74f` | `test_async_run_queue_api.py` **9 passed**；架构 + 契约 989 passed / 72 skipped | 见 CI 台账（批次推送） | 条件 UPDATE 仲裁认领；异步行保留 trace / authored 字段 | EC-10…12 PENDING | cycle 10 |
-| 10 | WP-J（EC-10） | `131bcc12` | `test_session_exec_interrupt.py` **8 passed**；Docker e2e 5 passed（暂停打断 60s 容器） | 见 CI 台账（批次推送） | 探针读 canonical 状态；打断撤销租约并标注读面 | EC-11…12 PENDING | cycle 11 |
-| 11 | WP-K（EC-11） | `28791449`（规模修复）、`74d426ee` | 策略单测 8 passed、工厂 14 passed、绑定 8 passed、e2e 2 passed（有成对臂）；规模门 1595 passed | 见 CI 台账（批次推送） | `plan_fallback` 在会话 LLM 被消费；无候选拒绝文本不被 `retry budget exhausted` 覆盖；同源判据改签（理由 + 更强反证臂） | EC-12 收口 | cycle 12 |
-| 12 | WP-L / WP-M（EC-12） | `8818189d`（收口前规模/凭据修复）、`bc3192be`（收口记录与复检资产）、`18593161`（收口后产品与见证修正） | MAINLINE 阶梯四域 + 进展行判据 14 passed；证据 JSON 六组读数全绿；`verify_goal127` 判词见收口 | 见 CI 台账（批次推送） | 新提供商与 free 模型下架登记为残余；不修改任何既有判据的强度 | 无（十二 EC 全 PASS） | 收口 |
+| 0 | （建档，无子 PLAN） | `02bc2291`（建档；CI 台账同记） | 治理 `validate_bundle.py` 绿；记录面判据绿 | M0 [49955779826](https://github.com/Eswink/research-system-new/actions/runs/49955779826)（八 job 全 success）；Push on main [49955776677](https://github.com/Eswink/research-system-new/actions/runs/49955776677)（3/3 success） | — | EC-01…12 全 PENDING | cycle 1 = WP-A 按相会话工具面（EC-01） |
+| 1 | WP-A（EC-01） | `67d49ce6` | 按相会话工具面 + 旗舰逐相绑定：`test_goal126_flagship_session_tool_face` / `test_session_tool_bindings_exposure` / `test_preflight_session_tool_bindings` 全绿 | M0 [49955779826](https://github.com/Eswink/research-system-new/actions/runs/49955779826)（八 job 全 success）；Push on main [49955776677](https://github.com/Eswink/research-system-new/actions/runs/49955776677)（3/3 success） | 既有协议面判据逐条改签（按相收紧，理由写在各判据 docstring）；未放松任何策略约束 | EC-02…12 PENDING | cycle 2 |
+| 2 | WP-B（EC-02） | `974aa8bc` | `test_review_rejected_and_producers.py` **14 passed**；协议 schema / 旗舰 `on_result` 同步 | M0 [49955779826](https://github.com/Eswink/research-system-new/actions/runs/49955779826)（八 job 全 success）；Push on main [49955776677](https://github.com/Eswink/research-system-new/actions/runs/49955776677)（3/3 success） | 面板组末判负改走 `rejection_for`；`audit_incomplete` / `review_unavailable` 真生产者 | EC-03…12 PENDING | cycle 3 |
+| 3 | WP-C（EC-03） | `f4d8e0da` | `test_stop_conditions_runtime.py` **10 passed**（max_iterations 拒重入 / 预算触顶 / 三反证） | M0 [49955779826](https://github.com/Eswink/research-system-new/actions/runs/49955779826)（八 job 全 success）；Push on main [49955776677](https://github.com/Eswink/research-system-new/actions/runs/49955776677)（3/3 success） | 预算策略随 runner 注入；未新增 ResourceType 或预算端口 | EC-04…12 PENDING | cycle 4 |
+| 4 | WP-D（EC-04） | `6dae56c1` | `test_round_loop_product_wiring.py` 全绿（配置声明 / 两组合根 / 反证） | M0 [49955779826](https://github.com/Eswink/research-system-new/actions/runs/49955779826)（八 job 全 success）；Push on main [49955776677](https://github.com/Eswink/research-system-new/actions/runs/49955776677)（3/3 success） | 配置面声明循环，不硬编码；同相 `on_result` 冲突仍编译期拒 | EC-05…12 PENDING | cycle 5 |
+| 5 | WP-E（EC-05） | `93c9a6e1` | `test_retrieval_failover_and_hop.py` **7 passed**；历史断言集两处按搬移改签 | M0 [49955779826](https://github.com/Eswink/research-system-new/actions/runs/49955779826)（八 job 全 success）；Push on main [49955776677](https://github.com/Eswink/research-system-new/actions/runs/49955776677)（3/3 success） | `RETRIEVAL_FALLBACK` 标注进 `annotated` 读面；双失败点名；链式一跳 | EC-06…12 PENDING | cycle 6 |
+| 6 | WP-F（EC-06） | `e3964a15` | `test_experiment_data_artifact.py` **15 passed** + 镜像内容判据 | M0 [49955779826](https://github.com/Eswink/research-system-new/actions/runs/49955779826)（八 job 全 success）；Push on main [49955776677](https://github.com/Eswink/research-system-new/actions/runs/49955776677)（3/3 success） | data_artifact 按 digest 校验、写沙箱数据目录、设参数；无声明零回归 | EC-07…12 PENDING | cycle 7 |
+| 7 | WP-G（EC-07） | `d3f253b8` | `test_arm_read_face_and_authored_plan_option.py` 全绿；OpenAPI 快照同轮重生成 | M0 [49955779826](https://github.com/Eswink/research-system-new/actions/runs/49955779826)（八 job 全 success）；Push on main [49955776677](https://github.com/Eswink/research-system-new/actions/runs/49955776677)（3/3 success） | 多臂身份进读面；authored 双门照旧 | EC-08…12 PENDING | cycle 8 |
+| 8 | WP-H（EC-08） | `83190843` | `test_session_read_code_and_append.py` / `test_session_exec_tool.py` / `test_session_exec_tool_docker.py` 全绿 | M0 [49955779826](https://github.com/Eswink/research-system-new/actions/runs/49955779826)（八 job 全 success）；Push on main [49955776677](https://github.com/Eswink/research-system-new/actions/runs/49955776677)（3/3 success） | `_arm_text` 随评审回边改定位；工具面三面同步（工具 / 策略 / 协议） | EC-09…12 PENDING | cycle 9 |
+| 9 | WP-I（EC-09） | `60aff74f` | `test_async_run_queue_api.py` **9 passed**；架构 + 契约 989 passed / 72 skipped | M0 [49955779826](https://github.com/Eswink/research-system-new/actions/runs/49955779826)（八 job 全 success）；Push on main [49955776677](https://github.com/Eswink/research-system-new/actions/runs/49955776677)（3/3 success） | 条件 UPDATE 仲裁认领；异步行保留 trace / authored 字段 | EC-10…12 PENDING | cycle 10 |
+| 10 | WP-J（EC-10） | `131bcc12` | `test_session_exec_interrupt.py` **8 passed**；Docker e2e 5 passed（暂停打断 60s 容器） | M0 [49955779826](https://github.com/Eswink/research-system-new/actions/runs/49955779826)（八 job 全 success）；Push on main [49955776677](https://github.com/Eswink/research-system-new/actions/runs/49955776677)（3/3 success） | 探针读 canonical 状态；打断撤销租约并标注读面 | EC-11…12 PENDING | cycle 11 |
+| 11 | WP-K（EC-11） | `28791449`（规模修复）、`74d426ee` | 策略单测 8 passed、工厂 14 passed、绑定 8 passed、e2e 2 passed（有成对臂）；规模门 1595 passed | M0 [49955779826](https://github.com/Eswink/research-system-new/actions/runs/49955779826)（八 job 全 success）；Push on main [49955776677](https://github.com/Eswink/research-system-new/actions/runs/49955776677)（3/3 success） | `plan_fallback` 在会话 LLM 被消费；无候选拒绝文本不被 `retry budget exhausted` 覆盖；同源判据改签（理由 + 更强反证臂） | EC-12 收口 | cycle 12 |
+| 12 | WP-L / WP-M（EC-12） | `8818189d`（收口前规模/凭据修复）、`bc3192be`（收口记录与复检资产）、`18593161`（收口后产品与见证修正） | MAINLINE 阶梯四域 + 进展行判据 14 passed；证据 JSON 六组读数全绿；`verify_goal127` 判词见收口 | M0 [49955779826](https://github.com/Eswink/research-system-new/actions/runs/49955779826)（八 job 全 success）；Push on main [49955776677](https://github.com/Eswink/research-system-new/actions/runs/49955776677)（3/3 success） | 新提供商与 free 模型下架登记为残余；不修改任何既有判据的强度 | 无（十二 EC 全 PASS） | 收口 |
 
 ## 状态历史
 
@@ -380,5 +380,32 @@ EC 表见 frontmatter。前情：GOAL-126 把稳态、五条复核闭环与出�
 
 | 提交 | run | 结论 | 说明 |
 | --- | --- | --- | --- |
-| `02bc2291`（建档） | 无（record-only；批次前） | 无 CI 义务（只改 `.cursor/`） | GOAL-127 建档 + 子 PLAN + MAINLINE 序 95 |
-| `67d49ce6` `974aa8bc` `f4d8e0da` `6dae56c1` `93c9a6e1` `e3964a15` `d3f253b8` `83190843` `60aff74f` `131bcc12` `28791449` `74d426ee` `8818189d` `bc3192be` `18593161` | —（未推送；批次收口统一推送） | —（未推送） | 序 95 的全部产品与收口提交（EC-01…EC-12）；批次推送后回填真实 run 与逐 job 结论 |
+| `02bc2291` | 无 run（record-only；`covered_by: 9e322946`） | — | GOAL-127 建档 + 子 PLAN + MAINLINE 序 95；record-only，批次 tip 的 run 覆盖整批推送 |
+| `67d49ce6` | https://github.com/Eswink/research-system-new/actions/runs/49955779826（批次 tip `9e322946`；covered_by: 9e322946） | **success**（八 job 全 success） | EC-01：按相会话工具面收紧 + 旗舰 plan/manuscript/submission 暴露写/执行 |
+| `974aa8bc` | https://github.com/Eswink/research-system-new/actions/runs/49955779826（批次 tip `9e322946`；covered_by: 9e322946） | **success**（八 job 全 success） | EC-02：评审回边 + 面板组末判负走 rejection_for + 审计/评审失败生产者 |
+| `f4d8e0da` | https://github.com/Eswink/research-system-new/actions/runs/49955779826（批次 tip `9e322946`；covered_by: 9e322946） | **success**（八 job 全 success） | EC-03：StopConditions 运行期消费（max_iterations / 预算硬停） |
+| `6dae56c1` | https://github.com/Eswink/research-system-new/actions/runs/49955779826（批次 tip `9e322946`；covered_by: 9e322946） | **success**（八 job 全 success） | EC-04：RoundLoop 配置声明并注入两个产品组合根 |
+| `93c9a6e1` | https://github.com/Eswink/research-system-new/actions/runs/49955779826（批次 tip `9e322946`；covered_by: 9e322946） | **success**（八 job 全 success） | EC-05：检索 failover、不可用点名与跨轮 ids |
+| `e3964a15` | https://github.com/Eswink/research-system-new/actions/runs/49955779826（批次 tip `9e322946`；covered_by: 9e322946） | **success**（八 job 全 success） | EC-06：experiment_design.data_artifact 校验并解析进沙箱 |
+| `d3f253b8` | https://github.com/Eswink/research-system-new/actions/runs/49955779826（批次 tip `9e322946`；covered_by: 9e322946） | **success**（八 job 全 success） | EC-07：多臂身份进读面 + authored 计划选项文档 |
+| `83190843` | https://github.com/Eswink/research-system-new/actions/runs/49955779826（批次 tip `9e322946`；covered_by: 9e322946） | **success**（八 job 全 success） | EC-08：workspace.read.code、append 模式与有界代码输出预览 |
+| `60aff74f` | https://github.com/Eswink/research-system-new/actions/runs/49955779826（批次 tip `9e322946`；covered_by: 9e322946） | **success**（八 job 全 success） | EC-09：异步 run 队列入口 + READY 原子认领 |
+| `131bcc12` | https://github.com/Eswink/research-system-new/actions/runs/49955779826（批次 tip `9e322946`；covered_by: 9e322946） | **success**（八 job 全 success） | EC-10：暂停/取消打断在途 code.execute 容器并撤销租约 |
+| `28791449` | https://github.com/Eswink/research-system-new/actions/runs/49955779826（批次 tip `9e322946`；covered_by: 9e322946） | **success**（八 job 全 success） | 规模修复：触碰模块守 450 行 / 50 行函数门 |
+| `74d426ee` | https://github.com/Eswink/research-system-new/actions/runs/49955779826（批次 tip `9e322946`；covered_by: 9e322946） | **success**（八 job 全 success） | EC-11：会话 LLM 消费 plan_fallback，瞬态失败有审计回退 |
+| `8818189d` | https://github.com/Eswink/research-system-new/actions/runs/49955779826（批次 tip `9e322946`；covered_by: 9e322946） | **success**（八 job 全 success） | 收口前修复：回退失败路径守规模与凭据审计门 |
+| `bc3192be` | https://github.com/Eswink/research-system-new/actions/runs/49955779826（批次 tip `9e322946`；covered_by: 9e322946） | **success**（八 job 全 success） | 收口记录与复检资产（RECHECK / 阶读 / 读数 / 验收器） |
+| `18593161` | https://github.com/Eswink/research-system-new/actions/runs/49955779826（批次 tip `9e322946`；covered_by: 9e322946） | **success**（八 job 全 success） | 收口后修正：冻结后启动持久化与 RoundLoop 接线 |
+
+**批次推送与 CI 读数（如实登记）**：
+- 收口批次 tip `9e322946`（`02bc2291`…`18593161` + 两枚记录见证重封 `41410436` / `9e322946`）：
+  M0 Quality Gates `actions/runs/49955779826` **success**（八 job 全 success：`collector-quality` /
+  `console-frontend` / `container-quality` / `eval-gate` / `observability-overhead-ubuntu-latest` /
+  `observability-overhead-windows-latest` / `quality-ubuntu-latest` / `quality-windows-latest`）；
+  Push on main `actions/runs/49955776677` **success**（`Analyze (actions)` /
+  `Analyze (javascript-typescript)` / `Analyze (python)` 3/3 success）。两 run 的
+  `head_sha` = `9e3229468158343572bcbf8c6af6c56dfeba3801`、`run_attempt=1`、`status=completed`。
+- `41410436`（记录收口修正 + M0 见证）与 `9e322946`（记录见证重封）是 record-only，按 README
+  的自我指涉边界不单列台账行；`9e322946` 作为批次 tip 覆盖整批推送。回填本台账的后续
+  record-only 提交不列自己、不产生新内容面。
+- 逐 job 由 GitHub REST `/actions/runs/<id>/jobs` 实查；判红/取消登记口径与 README 一致。
