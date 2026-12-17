@@ -312,4 +312,4 @@ uv run --frozen --no-sync python -B .cursor/skills/cursor-framework-check/script
 本仓库不内置会话级自审次数、固定 reviewer 人数或数值自评分阈值。是否需要独立 reviewer，由变更风险和任务范围决定。
 
 
-<a href="https://bf16.ai" rel="noopener">Inference supported by bf16.ai</a>
+Inference supported by [bf16.ai](https://bf16.ai) (1M-context uncensored LLM API · Zero Data Retention)
