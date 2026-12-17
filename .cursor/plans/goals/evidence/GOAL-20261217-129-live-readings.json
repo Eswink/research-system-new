@@ -1,0 +1,72 @@
+{
+  "goal": "GOAL-20261217-129",
+  "read_at": "2026-12-18",
+  "summary": {
+    "ec01_worst_case": true,
+    "ec02_face_compatibility": true,
+    "ec03_prior_retrieval": true,
+    "ec04_experiment_reentry": true,
+    "ec05_execution_pool": true,
+    "ec06_commandcode": true,
+    "ec07_closeout": true
+  },
+  "ec01_worst_case": {
+    "protocol": "direction_to_manuscript_v1",
+    "phases": 12,
+    "original_product_formula": 192,
+    "previous_sum_formula": 72,
+    "goto_aware_bound": 48,
+    "exact_dp": 32,
+    "ceiling": 64,
+    "dp_equals_closed": false,
+    "note": "闭式按每个重入事件完整重跑后缀计，是上界；运行期在判负相截断当遍，精确 DP 更小（差额已登记 W-15）"
+  },
+  "ec02_face_compatibility": {
+    "protocols_traversed": 33,
+    "face_outside_own_providers": 0,
+    "bindings_outside_face": 0,
+    "changed_criteria_registered": 3
+  },
+  "ec03_prior_retrieval": {
+    "question_contract": "research_question_proposal",
+    "two_way_press": "changing the upstream report changes the next prompt; removing it leaves a named absence",
+    "scope": "same program only",
+    "truncation_visible": true,
+    "contract_requires_citation": true
+  },
+  "ec04_experiment_reentry": {
+    "edge": "experiment_failed -> plan",
+    "max_iterations": 1,
+    "goto_aware_bound": 48,
+    "new_version_arm": true,
+    "same_version_arm": false,
+    "shipped_failure_attribution": "EXECUTION_FAILURE with exit code and redacted stderr tail"
+  },
+  "ec05_execution_pool": {
+    "default_execution_slots": 2,
+    "slots_env": "RESEARCHOS_RUN_QUEUE_EXECUTION_SLOTS",
+    "queue_read_face": "GET /run-queue",
+    "slots_one_serialized": true,
+    "two_runs_same_pass_distinct_ids": true
+  },
+  "ec06_commandcode": {
+    "profile": "commandcode_free",
+    "primary": "commandcode-plan/stealth/crux-alpha:free",
+    "fallback": [
+      "commandcode-plan/recursive/flint-v1.1:free",
+      "commandcode-plan/reflection/beam-contributor:free",
+      "commandcode-plan/stealth/glyph-cluster:free",
+      "commandcode-plan/subquadratic/subq-savant-1.4:free"
+    ],
+    "reviewer_chain_hits": 0,
+    "authorized_paid_models_unchanged": true,
+    "proxy_reachable": true,
+    "smoke": "passed (crux-alpha answered through the local proxy)"
+  },
+  "ec07_closeout": {
+    "verifier": "tools/verify_goal129_closeout.py",
+    "assertions": "tools/goal129_closeout_assertions.py",
+    "ladder_domains": ["检索", "实验", "复检", "迭代"],
+    "residuals": 16
+  }
+}

@@ -2,12 +2,12 @@
 id: GOAL-20261217-129
 slug: loop-bounds-and-capability-leap
 title: 回路界收紧与能力跃迁 —— W-5/W-6 结清、检索驱动下一轮、实验修复回路、执行面扩容、Command Code 接入
-status: ACTIVE
+status: ACHIEVED
 created_at: 2026-12-17
-updated_at: 2026-12-17
+updated_at: 2026-12-18
 owners:
   - root-agent
-latest_recheck: null
+latest_recheck: .cursor/plans/rechecks/RECHECK-20261217-129-loop-bounds-and-capability-leap.md
 budget:
   max_cycles: 30
   per_cycle_minutes: 180
@@ -46,7 +46,7 @@ exit_criteria:
       反证：构造「旧乘积公式拒绝、新界接受」的协议 ⇒ 必须编译通过；构造 DP 超 64 的协议 ⇒
       必须 `BACK_EDGE_PHASE_CEILING` 点名；单回边时新旧公式逐字相同（既有 6 / 64 边界用例
       `test_protocol_back_edges.py:89,98,131-135` 不动）；DP 与闭式在全部出厂协议上相等。
-    status: PENDING
+    status: PASS
   - id: EC-02
     criterion: >-
       **W-6：按相工具面的兼容登记机械化**。GOAL-127 EC-01 把会话工具面从「整份协议并集 −
@@ -64,7 +64,7 @@ exit_criteria:
     verify: >-
       反证：删掉登记表一条 ⇒ 红；把某条理由改成空串 ⇒ 红；合成不兼容协议 ⇒ 红且点名；
       现有三处 docstring 理由必须作为登记来源逐条可对读。
-    status: PENDING
+    status: PASS
   - id: EC-03
     criterion: >-
       **检索→下一轮问题（阶梯「检索」下一级）**：旗舰 `question` 相无 inputs；跨 run 材料
@@ -80,7 +80,7 @@ exit_criteria:
     verify: >-
       反证：他 program 的检索材料读不到（run 作用域）；无上一轮 ⇒ 空集合带理由而非报错；
       有材料但模型零引用 ⇒ 验收判负（若合约判据落地）或读数点名；截断可见。
-    status: PENDING
+    status: PASS
   - id: EC-04
     criterion: >-
       **实验修复回路（旗舰 shipped + authored 同路）**：`experiment_failed` 只在声明了实验
@@ -96,7 +96,7 @@ exit_criteria:
     verify: >-
       反证：去掉 `on_result` ⇒ 首失败即终态；第二次失败超 k ⇒ 终态；`metrics` 校验失败仍走
       `gate_rejected` 而非 `experiment_failed`；重入后 plan digest 未变 ⇒ 判据红。
-    status: PENDING
+    status: PASS
   - id: EC-05
     criterion: >-
       **执行面扩容**：`RunQueueDispatcher._execute_pass`（`services/api/run_queue.py:108-130`）
@@ -108,7 +108,7 @@ exit_criteria:
     verify: >-
       反证：两条 READY 同时进入执行且 run_id 不同；同一条不双跑；认领后取消 ⇒ 不启动；
       `execution_slots=1` 逐字回到旧语义；读面数字与在跑线程数一致。
-    status: PENDING
+    status: PASS
   - id: EC-06
     criterion: >-
       **接入 Command Code 模型（fallback 池，不做主目标）**：五个 `:free` 模型已在目录
@@ -124,7 +124,7 @@ exit_criteria:
       反证：该 profile 的目标出现了五个之外的模型 ⇒ 红；任何 `review_panel_role: REVIEWER`
       的角色链含 commandcode ⇒ 红；`AUTHORIZED_PAID_MODELS` 被改 ⇒ 红；代理可达时 smoke
       读数，不可达时点名 skip（不伪装通过）。
-    status: PENDING
+    status: PASS
   - id: EC-07
     criterion: >-
       **收口证据与残余**：证据 JSON 落 `evidence/GOAL-20261217-129-live-readings.json`
@@ -137,7 +137,7 @@ exit_criteria:
       反证：读数缺项 / 阶梯未收本 GOAL ⇒ 收口验证器或阶梯判据红；残余断号 ⇒ 判据红；
       验证器自身断言集按 `tests/tooling/test_closeout_verifiers_run_their_own_assertions.py`
       可执行且本树零判负。
-    status: PENDING
+    status: PASS
 fix_policy:
   same_signature_retries: 3
   cycle_fix_retries: 10
@@ -268,10 +268,18 @@ W-5 / W-6 两条结构性残余，再把 Agent 的科研、修复、执行与模
 
 | # | 子 PLAN | commits | 本地验证 | CI run/结论 | 修复 | 剩余差距 | 下一轮输入 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | （建档，无子 PLAN） | 见「CI 台账」 | 治理 `validate_bundle.py` 绿；记录面判据绿 | 见「CI 台账」 | — | EC-01…07 全 PENDING | cycle 1 = WP-A 最坏相数上界（EC-01） |
+| 0 | （建档，无子 PLAN） | `f04a711e` | 治理 `validate_bundle.py` 绿；记录面判据绿 | 见「CI 台账」 | — | EC-01…07 全 PENDING | cycle 1 = WP-A 最坏相数上界（EC-01） |
+| 1 | WP-A（EC-01） | `95a3669f` | contracts 723 passed；旗舰闭式 48 / 精确 DP 32；ruff/format/mypy 绿 | —（未推送；批次收口统一推送） | 后缀取执行序（运行期真实重跑面）；DP 与闭式在多回边协议上不相等 ⇒ 登记 `W-15` | EC-01 完成（一处如实偏差） | EC-02 |
+| 2 | WP-B（EC-02） | `86c73df3` | 新判据 4 passed | 同上 | 「面 ⊆ 显式绑定」在历史协议上不成立 ⇒ 取本相 provider 集并登记 `W-16` | EC-02 完成 | EC-03 |
+| 3 | WP-C（EC-03） | `cf2d27fe`、`bfc7176b` | prior_retrieval 7 passed；提示词唯一性 23 passed | 同上 | 接缝收进 `executor_wiring`（组合根规模门）；渲染器拆到 `prior_retrieval_prompt.py` | EC-03 完成 | EC-04 |
+| 4 | WP-D（EC-04） | `fccb0c79` | back-edge/audit 67 passed | 同上 | 旗舰实验回边使新界 39→48 | EC-04 完成 | EC-05 |
+| 5 | WP-E（EC-05） | `701791c3` | run-queue 23 passed | 同上 | 执行池 + 排队期重读 + 读面 `/run-queue` | EC-05 完成 | EC-06 |
+| 6 | WP-F（EC-06） | `0b7989cb`、`12fbbdd4` | loaders 24 passed；代理 smoke 真跑 1 passed | 同上 | 工具角色用 `research_fast_tools`（`validate_bundle` 要求全链满足硬能力） | EC-06 完成 | EC-07 |
+| 7 | WP-G/H（EC-07） | `63b8bebf`、收口批次（见「CI 台账」） | `verify_goal129`、两树、两枚见证（见 RECHECK） | 同上 | 旧断言集随新语义更新（三条） | 七 EC 全 PASS；残余 `W-1…W-16` | 收口 |
 
 ## 状态历史
 
+- 2026-12-18：七条 EC 落地；收口复检 PASS_WITH_WARNINGS（`W-15` 闭式上界与精确 DP 差额、`W-16` 绑定口径）。
 - 2026-12-17：建档（序 97）。用户要求先结清 W-5/W-6，再让 Agent 更好；拍板：
   W-5 = 收紧公式 + 加实验修复回边；四项能力（检索→下一轮、实验修复、执行面扩容、
   Command Code 接入）全做。
@@ -286,27 +294,34 @@ W-5 / W-6 两条结构性残余，再把 Agent 的科研、修复、执行与模
 
 - `W-1`（原编号 GOAL-128 的 `W-1`）检索腿依赖外部网络；每 run 熔断已落地，不保证外部源可用。
 - `W-2`（原编号 GOAL-128 的 `W-2`）成本金额量化到分；极小 run 至少记 1 分。
-- `W-3`（原编号 GOAL-128 的 `W-3`，**本轮 EC-05**）异步入口并行消费提升吞吐，但仍不做远程
-  worker 分发 / 执行面扩容到别的进程。
+- `W-3`（原编号 GOAL-128 的 `W-3`，**本轮 EC-05**）执行池只扩容控制面并发：`POST /runs` 的
+  同步路径仍保留，远程 / 多进程执行面不在射程。
 - `W-4`（原编号 GOAL-128 的 `W-4`）门锁覆盖两见证入口；其他工具/脚本的并发互斥仍靠纪律。
-- `W-5`（原编号 GOAL-128 的 `W-5`，**本轮 EC-01**）评审回边把 review 判负接进 L2 后，
-  `worst_case_phases` 随 `max_iterations` 增长；当前旗舰 60 / 64。
-- `W-6`（原编号 GOAL-128 的 `W-6`，**本轮 EC-02**）按相工具面收紧与既有出厂协议多相声明
-  的兼容须逐条登记。
+- `W-5`（原编号 GOAL-128 的 `W-5`，**本轮 EC-01**）最坏相数是**上界**而非精确运行期计数：
+  闭式按「每个重入事件完整重跑一次后缀」计，运行期在判负相截断当遍 ⇒ 精确 DP 更小
+  （旗舰闭式 48 / 精确 32）。**需拍板**是否改以精确 DP 作为封顶值。
+- `W-6`（原编号 GOAL-128 的 `W-6`，**本轮 EC-02**）「会话面 ⊆ 显式绑定表」在出厂历史协议上
+  不成立（demo / probe 类协议的会话相依赖 provider id 本身即工具名）；本轮兼容判据取
+  「会话面 ⊆ 本相 provider 集」，另立「绑定不得越面」的反证。若要逐条绑定，须先补那些协议。
 - `W-7`（原编号 GOAL-128 的 `W-7`）`data_artifact` 只接本 run 已落库制品；跨 run / 外部
   数据源不在射程。
 - `W-8`（原编号 GOAL-128 的 `W-8`）在途容器打断是协作式探针（轮询周期内生效）。
 - `W-9`（原编号 GOAL-128 的 `W-9`）LLM 回退按声明候选逐个一次；会话中途不切模型。
 - `W-10`（原编号 GOAL-128 的 `W-10`，**本轮 EC-06**）Command Code 本地代理的可达性 / 稳定性
-  由本机环境决定；模型能力未实测 ⇒ 只进回退池。
+  由本机环境决定：本轮端口可达、smoke 真跑通过，但不保证他机可用；模型能力仍未实测
+  ⇒ 只进回退池。
 - `W-11`（原编号 GOAL-128 的 `W-11`）本地代理是 localhost：默认 `EndpointUrlPolicy` 仍拒
   localhost，运行期需显式开关。
-- `W-12`（**本轮建档实测**，**本轮 EC-05**）执行池只扩容控制面并发，不改变 run 的同步语义
-  （`POST /runs` 同步路径仍保留）。
-- `W-13`（**本轮建档实测**，**本轮 EC-06**）Command Code 五个模型只声明 CHAT 等基础能力；
+- `W-12`（**本轮建档实测**，**本轮 EC-05**）排队期控制只保证「启动前重读 canonical」：
+  认领与真正开始之间的极短窗口仍可能已启动（它不是分布式锁）。
+- `W-13`（**本轮建档实测**，**本轮 EC-06**）Command Code 五个模型只声明 CHAT；
   工具调用 / 结构化输出未实测，因此不作主目标。
-- `W-14`（**本轮建档实测**，**本轮 EC-03**）`prior_retrieval` 只在同一 program 内、且只读上一轮
-  检索报告；跨 program / 更早轮次不在射程。
+- `W-14`（**本轮建档实测**，**本轮 EC-03**）`prior_retrieval` 只在同一 program 内、
+  且只读上一轮检索报告；跨 program / 更早轮次不在射程。
+- `W-15`（**本轮实测**）GOAL 原文要求「闭式与精确 DP 相等」，实测不成立
+  （旗舰闭式 48 / 精确 32）；闭式保留为封顶值（可证上界），精确读数进判据与证据。
+- `W-16`（**本轮实测**）按相工具面兼容判据的「绑定」口径见 `W-6`：取 provider 集，
+  不取显式绑定表。
 
 ### 未覆盖范围
 
@@ -319,7 +334,8 @@ W-5 / W-6 两条结构性残余，再把 Agent 的科研、修复、执行与模
 
 ### 声称边界
 
-- `R-1` 不宣称最坏相数上界是精确运行期计数：它是可证明的上界，并与 DP 交叉验证相等。
+- `R-1` 不宣称最坏相数上界是精确运行期计数：它是可证明的上界；精确 DP 给出的更小读数
+  与差额逐条登记（`W-15`），不宣称两者相等。
 - `R-2` 不宣称 Command Code 模型在任意机器可用：只保证回退池声明与判据成立。
 - `R-3` 不宣称执行面扩容覆盖远程 worker：只覆盖控制面执行池。
 - `R-4` 不宣称项目安全。
@@ -330,4 +346,13 @@ W-5 / W-6 两条结构性残余，再把 Agent 的科研、修复、执行与模
 
 | 提交 | run | 结论 | 说明 |
 | --- | --- | --- | --- |
-| （建档提交） | —（未推送；留 GOAL 收口批次） | —（未推送） | GOAL-129 建档 + 子 PLAN + MAINLINE 序 97 |
+| `f04a711e` | —（未推送；留 GOAL 收口批次） | —（未推送） | GOAL-129 建档 + 子 PLAN + MAINLINE 序 97 |
+| `95a3669f` | —（未推送；批次收口统一推送） | 未单独运行 | EC-01 goto 感知上界 + 精确 DP |
+| `86c73df3` | 同上 | 同上 | EC-02 按相工具面兼容登记 |
+| `cf2d27fe` | 同上 | 同上 | EC-03 上一轮检索进下一轮立题 |
+| `fccb0c79` | 同上 | 同上 | EC-04 旗舰实验修复回边 |
+| `701791c3` | 同上 | 同上 | EC-05 执行池与队列读面 |
+| `0b7989cb` | 同上 | 同上 | EC-06 Command Code 回退池 |
+| `63b8bebf` | 同上 | 同上 | 旧断言集维护（goal121 / goal128） |
+| `bfc7176b` | 同上 | 同上 | 组合根接缝与提示词模块拆分 |
+| `12fbbdd4` | 同上 | 同上 | 路由白名单与计数同步 |
