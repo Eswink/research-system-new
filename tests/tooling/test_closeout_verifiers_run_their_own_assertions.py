@@ -34,8 +34,7 @@ _ROOT = Path(__file__).resolve().parents[2]
 _TOOLS = _ROOT / "tools"
 _TOOLBOX = _TOOLS / "closeout_recheck_tools.py"
 
-#: 收口验证器的**全量清单**（逐条写死；新增必须显式登记 —— 与 `IN_SCOPE` 同一纪律）。
-#: **世代边界**：GOAL-031 起用外部断言集形态；GOAL-015/023…030 断言内联 ⇒ 由 `LEGACY_INLINE` 登记。
+#: 收口验证器全量清单：GOAL-031 起为外部断言集，更早的内联形态见 LEGACY_INLINE。
 _VERIFIERS: tuple[str, ...] = (
     "tools/verify_goal031_closeout.py",
     "tools/verify_goal032_closeout.py",
@@ -185,9 +184,10 @@ LEGACY_INLINE: tuple[tuple[str, str], ...] = (  # 旧一代内联断言（逐条
     ("tools/verify_goal029_closeout.py", "旧一代：断言内联，无外部断言集"),
     ("tools/verify_goal030_closeout.py", "旧一代：断言内联，无外部断言集"),
 )
-#: 清单下界（射程非空 ⇒ 断言不空转；GOAL-129 加入验证器后为 23）。
 _MIN_VERIFIERS = 23
+
 pytestmark = pytest.mark.filterwarnings("ignore::UserWarning")
+
 
 def _declared_assertions(source: str) -> str | None:
     """验证器里 `ASSERTIONS = "..."` 的取值（AST 读模块级赋值）。"""

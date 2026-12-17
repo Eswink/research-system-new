@@ -251,6 +251,12 @@ ZERO_HIT_ROUTES: tuple[ReadRouteRule, ...] = (
         "**一等边界**:`ineligible` / `independence_notes` 是域函数写的模板句"
         "(点名 reviewer 目标与「为何无法投票」)，新增模板时须重走本登记。",
     ),
+    # GOAL-20261217-129 EC-05：异步 run 队列的读面（运维读数：深度 / 在跑数 / 槽位）。
+    ReadRouteRule(
+        "/run-queue",
+        ZERO_HIT,
+        "`RunQueueViewDto` 只给 depth/in_flight/execution_slots 三个计数（不含内容）",
+    ),
     ReadRouteRule(
         "/runs/{run_id}/tasks",
         ZERO_HIT,
