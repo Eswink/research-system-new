@@ -39,9 +39,13 @@ import subprocess
 import sys
 from pathlib import Path
 
-from gate_lock import GateLockBusy
-from gate_lock import acquire as acquire_gate_lock
-from witness_marker import marker_payload
+_TOOLS_DIR = Path(__file__).resolve().parent
+if str(_TOOLS_DIR) not in sys.path:
+    sys.path.insert(0, str(_TOOLS_DIR))
+
+from gate_lock import GateLockBusy  # noqa: E402
+from gate_lock import acquire as acquire_gate_lock  # noqa: E402
+from witness_marker import marker_payload  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 WITNESS = ROOT / ".cursor" / "plans" / "goals" / "evidence" / "M0-WITNESS.json"
