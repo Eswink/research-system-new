@@ -287,7 +287,7 @@ EC 表见 frontmatter。前情：GOAL-127 把科研 / 代码 / 编排能力抬�
 | 5 | WP-E（EC-05） | `ca61c5cf` | `tests/adapters/openhands/test_llm_fallback.py` + `tests/e2e/test_declared_fallback_on_the_run_path.py` 全绿；同源 AST 判据：`call_fn(` 恰一次、单 for、无 while / break | 见「CI 台账」（批次推送） | 按声明候选顺序逐个尝试（每候选至多一次），每候选一条 `FallbackAuditRecord`，全败点名主模型与全部候选；`allow_session_switch` 仍恒 False | EC-06…08 PENDING | cycle 6 = WP-F 检索熔断 |
 | 6 | WP-F（EC-06） | `c60d8e59` | `tests/application/run_orchestration/test_retrieval_circuit.py` **6 passed**（阈值后零请求 + `RETRIEVAL_OPEN_CIRCUIT` / 阈值前不变 / 成功重置 / 未声明不变 / 每 run 隔离 / 无 failover 点名） | 见「CI 台账」（批次推送） | 复用 `packages/domain/circuit_breaker.py`，按 `(run_id, provider_id)` 分键；出厂阈值 `RETRIEVAL_CIRCUIT_FAILURE_THRESHOLD = 2` | EC-07…08 PENDING | cycle 7 = WP-G 异步队列并行消费 |
 | 7 | WP-G（EC-07） | `8a5c7f46` | `tests/api/test_async_run_queue_parallel_workers.py` **6 passed** + `tests/api/test_async_run_queue_api.py` 全绿（两套件 18 passed，五次重复） | 见「CI 台账」（批次推送） | `RunQueueDispatcher(workers>=2)`（缺省 2）并发认领派发；认领原子性仍在 store；`workers=1` 旧语义逐字不变；`workers<1` 构造期点名拒 | EC-08 收口 | cycle 8 = WP-H 收口证据与残余 |
-| 8 | WP-H / WP-I（EC-08） | 本记录提交（不写自己的 sha） | 证据 JSON 七组读数全绿；`verify_goal128_closeout.py` 判词见收口；两树 `sha256` 相同 | 见「CI 台账」（批次推送） | 残余 `W-1…W-11` 连续；MAINLINE 阶梯「检索」「迭代」两行收录本 GOAL + 进展行指向本复检；验证器与断言集登记 `_VERIFIERS` / `IN_SCOPE` | 无（八 EC 全 PASS） | 收口 |
+| 8 | WP-H / WP-I（EC-08） | `57e4f894`（收口记录与复检资产）、`f1d773ec`（收口后 lint/format 修复） | 证据 JSON 七组读数全绿；`verify_goal128_closeout.py` 判词见收口；两树 `sha256` 相同 | 见「CI 台账」（批次推送） | 残余 `W-1…W-11` 连续；MAINLINE 阶梯「检索」「迭代」两行收录本 GOAL + 进展行指向本复检；验证器与断言集登记 `_VERIFIERS` / `IN_SCOPE` | 无（八 EC 全 PASS） | 收口 |
 
 ## 状态历史
 
@@ -360,5 +360,7 @@ EC 表见 frontmatter。前情：GOAL-127 把科研 / 代码 / 编排能力抬�
 | `ca61c5cf` | —（未推送；批次收口统一推送） | —（未推送） | EC-05：LLM 多级回退链（按声明顺序逐候选一次 + 每候选一条审计 + 全败点名） |
 | `c60d8e59` | —（未推送；批次收口统一推送） | —（未推送） | EC-06：每 run 每 provider 检索熔断（复用 domain 状态机 + `RETRIEVAL_OPEN_CIRCUIT`） |
 | `8a5c7f46` | —（未推送；批次收口统一推送） | —（未推送） | EC-07：异步队列 `RunQueueDispatcher(workers>=2)` 并行认领派发 |
+| `57e4f894` | —（未推送；批次收口统一推送） | —（未推送） | EC-08：收口记录与复检资产（RECHECK / 阶梯 / 读数 / 验证器 / 断言集 / 工程记忆） |
+| `f1d773ec` | —（未推送；批次收口统一推送） | —（未推送） | 收口后修复：API 夹具与成本用例过产品 lint/format 门（`_build_orchestration` 五参 + 导入序） |
 
 **批次推送与 CI 读数（如实登记）**：批次推送后由 record-only 回填本表（不列自己）。
