@@ -13,6 +13,8 @@ models:
   # **2026-12-14 实查刷新**（GOAL-124 EC-05，`GET /models` 37 条）：`beam-free` 也已下架，
   # 零价集合变为 `beam-contributor` / `iceman-contributor-free` / `muse-ember-1.1-free` /
   # `subq-savant-1.4-free`（另新增 `step-5` / `glm-5.4` / `minimax-m4`，均计价）。
+  # **2026-12-17 实查刷新**（GOAL-128 EC-01）：`muse-ember-1.1-free` 也下架 ⇒ 零价集合现为
+  # `beam-contributor` / `iceman-contributor-free` / `subq-savant-1.4-free`（判据退役表点名）。
   # 评审 A 与其同目标的创新点评审改落 `beam-contributor`（同为零价第三方；`beam-free` 下架）。
   #
   # **能力按实测声明，不按 provider 的声称**（既有纪律）：

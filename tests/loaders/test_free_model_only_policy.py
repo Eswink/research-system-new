@@ -108,41 +108,42 @@ class TestOnlyFreeModelsAreConfigured:
     """受判面：`models.yaml` 的九个 `model_name` 落在零价集合 ∪ 授权集合里。"""
 
     def test_the_catalog_reading_is_non_vacuous(self) -> None:
-        """零价集合**非空**，且是 2026-12-14 实查的四个（空集合会让下面那条断言空转成永久绿）。
+        """零价集合**非空**，且是 2026-12-17 实查的三个（空集合会让下面那条断言空转成永久绿）。
 
-        **2026-12-14 实查刷新**（GOAL-124 EC-05，`GET /models` 37 条，由
-        `tools/refresh_free_model_catalog.py` 落盘）：`beam-free` 已下架 ⇒ 零价集合 =
-        `beam-contributor` / `iceman-contributor-free` / `muse-ember-1.1-free` /
-        `subq-savant-1.4-free`。**下架的免费模型逐个点名**（govern 420/410 的先例）：
+        **2026-12-17 实查刷新**（GOAL-128 EC-01，`GET /models` 37 条，由
+        `tools/refresh_free_model_catalog.py` 落盘）：`muse-ember-1.1-free` 已下架 ⇒ 零价集合 =
+        `beam-contributor` / `iceman-contributor-free` / `subq-savant-1.4-free`。
+        **下架的免费模型逐个点名**（govern 420/410 的先例）：
         `hy4-flash-free`（2026-12-01 410）、`hungerg-free`（2026-12-01 410）、
-        `beam-free`（2026-12-14 目录中消失）。
+        `beam-free`（2026-12-14 目录中消失）、`muse-ember-1.1-free`（2026-12-17 目录中消失）。
         """
         free = zero_price_models(catalog())
         assert free == {
             "beam-contributor",
             "iceman-contributor-free",
-            "muse-ember-1.1-free",
             "subq-savant-1.4-free",
         }, sorted(free)
 
     def test_retired_free_models_are_not_in_the_zero_set(self) -> None:
         """**反证臂**：把已下架的免费名留在集合里 ⇒ 红（保留即假装它还免费可用）。"""
         free = zero_price_models(catalog())
-        retired = sorted({"hy4-flash-free", "hungerg-free", "beam-free"} & free)
+        retired = sorted(
+            {"hy4-flash-free", "hungerg-free", "beam-free", "muse-ember-1.1-free"} & free
+        )
         assert not retired, f"这些下架的免费模型仍在零价集合里：{retired}"
 
     def test_the_new_free_models_are_really_zero_price_in_the_fixture(self) -> None:
-        """**反证臂**：新 free 的名字必须在夹具里**带零价事实**，不是只出现在 allow_models。"""
+        """**反证臂**：仍零价的 free 名字必须在夹具里**带零价事实**，不是只出现在 allow_models。"""
         free = zero_price_models(catalog())
-        for name in ("muse-ember-1.1-free", "subq-savant-1.4-free"):
+        for name in ("subq-savant-1.4-free",):
             assert name in free, f"{name} 不在夹具推出的零价集合里：{sorted(free)}"
-        # 反向：它们在夹具里有 `cost.text` 的 price 事实（缺字段 ≠ 免费）。
+        # 反向：它在夹具里有 `cost.text` 的 price 事实（缺字段 ≠ 免费）。
         rows = {
             str(item.get("id")): item
             for item in catalog().get("data", [])
             if isinstance(item, dict)
         }
-        for name in ("muse-ember-1.1-free", "subq-savant-1.4-free"):
+        for name in ("subq-savant-1.4-free",):
             assert name in rows, f"夹具没有 {name} 这一行"
             assert _prices((rows[name].get("cost") or {}).get("text") or {}), (
                 f"{name} 在夹具里没有 price 事实 ⇒ 零价判定空转"

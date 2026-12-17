@@ -32,15 +32,17 @@ llm_endpoints:
       # `ModelDeprecated`）⇒ 零价集合只剩 beam / iceman；用户拍板**解禁两个计价模型**
       # `deepseek-v4.1-flash` 与 `muse-spark-1.3-contributor`，以恢复四个独立角色。
       # 判据同步为「零价集合 ∪ 显式授权的计价集合」，其它收费名仍判红。
-      # 2026-12-14 实查（GOAL-124 EC-05）：`beam-free` 也已下架；零价集合现在 =
+      # 2026-12-14 实查（GOAL-124 EC-05）：`beam-free` 也已下架；零价集合变为
       # `beam-contributor` / `iceman-contributor-free` / `muse-ember-1.1-free` /
       # `subq-savant-1.4-free`（夹具由 `tools/refresh_free_model_catalog.py` 按实查重写）。
+      # **2026-12-17 实查（GOAL-128 EC-01）**：`muse-ember-1.1-free` 也已下架（目录中消失）
+      # ⇒ 零价集合现为 `beam-contributor` / `iceman-contributor-free` / `subq-savant-1.4-free`
+      # 三个（夹具同轮按实查重写；判据退役表逐个点名下架名）。
       allow_models:
         - deepseek-v4.1-flash
         - muse-spark-1.3-contributor
         - beam-contributor
         - iceman-contributor-free
-        - muse-ember-1.1-free
         - subq-savant-1.4-free
     circuit_breaker:
       failure_threshold: 5

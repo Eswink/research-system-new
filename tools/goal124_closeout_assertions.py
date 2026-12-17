@@ -41,10 +41,12 @@ CATALOG = "tests/fixtures/free_models_catalog.json"
 
 #: EC-03 的「不得再加豁免」：基准条目数（GOAL-123 收口时的 6 条）。
 EXEMPT_BASELINE = 6
-#: EC-05 实查得到的两个新 free（必须落进零价集合）。
-NEW_FREE = ("muse-ember-1.1-free", "subq-savant-1.4-free")
-#: 逐个点名的下架 free（不能留在零价集合里）。
-RETIRED = ("hy4-flash-free", "hungerg-free", "beam-free")
+#: EC-05 实查得到的 free（必须落进零价集合）。2026-12-17 实查（GOAL-128 EC-01）：
+#: `muse-ember-1.1-free` 已下架 ⇒ 仍零价的新 free 只剩 `subq-savant-1.4-free`；
+#: 零价集合整体按实查读数对齐（判法不变）。
+NEW_FREE = ("subq-savant-1.4-free",)
+#: 逐个点名的下架 free（不能留在零价集合里）。2026-12-17：`muse-ember-1.1-free` 加入退役集。
+RETIRED = ("hy4-flash-free", "hungerg-free", "beam-free", "muse-ember-1.1-free")
 
 #: 两处判据都必须真实调用的判定函数。
 SHARED_CALL = "marker_state"
