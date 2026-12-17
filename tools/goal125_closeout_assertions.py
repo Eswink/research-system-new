@@ -40,8 +40,13 @@ WORKSPACE_WIRING = "services/api/workspace_wiring.py"
 PY_DOCKERFILE = "infra/docker/research/Dockerfile.python"
 SELF = "tools/verify_goal125_closeout.py"
 
-#: EC-02 收敛后的白名单（只有真不做的两条）。
-WHITELIST = ("GET /health", "POST /memory/{memory_id}/conflicts/{other_id}/resolve")
+#: EC-02 收敛后的白名单（只有真不做的几条）。
+#: GOAL-20261217-129 EC-05：新增运维读面 `GET /run-queue`（与 `/health` 同类，控制台不消费）。
+WHITELIST = (
+    "GET /health",
+    "POST /memory/{memory_id}/conflicts/{other_id}/resolve",
+    "GET /run-queue",
+)
 #: EC-03：设计基线里不得再有以通用容器当页面身份的路由。
 SHELL_TESTID = 'testid: "console-main"'
 #: README 安全边界必须逐个点名的六项。
@@ -135,7 +140,7 @@ def _ec01_verdicts(root: Path, toolbox: Any) -> list[Any]:
             "api.<key> 转发必须算调用点（否则 100+ 条已接线路由被判死）",
         ),
         toolbox.verdict(
-            "whitelist-is-down-to-two",
+            "whitelist-is-down-to-three",
             rows == list(WHITELIST),
             f"白名单实际 {rows}（应为 {list(WHITELIST)}）",
         ),

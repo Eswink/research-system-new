@@ -196,7 +196,7 @@ Kosmos 做长时程分析。本仓选择「**做全链路**」，并把**投稿�
 | 双评审分歧 | 三次的 `dissent` **均为空**（同一合约组内两位判词一致）——如实登记：免费模型集上**未观测到分歧** | 2026-11-19 |
 | 单次评审耗时 | 120s / 107s / 88s | 同上 |
 | console 覆盖 | 33 路由 = **14 full / 18 partial / 1 gap** | 2026-11-20 |
-| 后端面 | 109 paths / 134 operations（69 GET · 45 POST · 9 PATCH · 3 PUT · 8 DELETE） | 同上 |
+| 后端面 | 110 paths / 135 operations（70 GET · 45 POST · 9 PATCH · 3 PUT · 8 DELETE） | 同上 |
 | 能力承接 | 48 条声明 · 23 条有 provider · **15 条被协议实际使用**（`examples/protocols/*.yaml` 的 `required_capabilities` 并集） | 同上 |
 
 ### 7.2 外部读数（本轮要建立）

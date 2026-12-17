@@ -99,7 +99,11 @@ test("whitelisted routes carry no call site (else the whitelist is laundering co
   assert.deepEqual(laundered, [], "白名单里有已经有调用点的路由：能接线的就接线");
 });
 
-test("the whitelist is down to the two routes that are deliberately not wired", () => {
+test("the whitelist is down to the three routes that are deliberately not wired", () => {
   const keys = [...listed].sort();
-  assert.deepEqual(keys, ["GET /health", "POST /memory/{p}/conflicts/{p}/resolve"]);
+  assert.deepEqual(keys, [
+    "GET /health",
+    "GET /run-queue",
+    "POST /memory/{p}/conflicts/{p}/resolve",
+  ]);
 });
