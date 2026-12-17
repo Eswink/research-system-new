@@ -84,7 +84,6 @@ from services.api.executor_wiring import sqlite_executor_seams
 from services.api.idempotency import IdempotencyStore
 from services.api.memory_gate_support import sqlite_memory_gate
 from services.api.prior_knowledge_support import prior_knowledge_builder
-from services.api.prior_retrieval_support import prior_retrieval_builder
 from services.api.project_direction_support import project_direction_builder
 from services.api.retrieval_context_support import retrieval_context_builder
 from services.api.retrieval_wiring import retrieval_providers
@@ -314,10 +313,6 @@ def _sqlite_orchestration(
                 artifacts=ports.artifacts, ledger=ports.ledger
             ),
             prior_knowledge=prior_knowledge_builder(memory_store=ports.memory_store),
-            # GOAL-20261217-129 EC-03：上一轮检索报告 → 下一轮立题提示词（同一求值点）。
-            prior_retrieval=prior_retrieval_builder(
-                runs_store=ports.runs_store, artifacts=ports.artifacts
-            ),
             review_material=review_material_builder(ports),  # 被评对象（只挂 REVIEWER）
             review_outcome=review_outcome_builder(ports),  # GOAL-093：判词 → 下一轮
             project_direction=project_direction_builder(project_store=ports.project_store),

@@ -24,7 +24,6 @@ from services.api.composition import ApiDeps
 from services.api.demo import seed_declared_inputs
 from services.api.memory_gate_support import pg_memory_gate
 from services.api.prior_knowledge_support import prior_knowledge_builder
-from services.api.prior_retrieval_support import prior_retrieval_builder
 from services.api.retrieval_context_support import retrieval_context_builder
 from services.api.review_material_support import review_material_builder
 from services.api.review_outcome_support import review_outcome_builder
@@ -300,10 +299,6 @@ def _build_pg_orchestration(
             ),
             # GOAL-20261018-082 EC-01：前序知识 → 会话提示词（与检索同一求值点）。
             prior_knowledge=prior_knowledge_builder(memory_store=c["memory"]),
-            # GOAL-20261217-129 EC-03：上一轮检索报告 → 下一轮立题提示词（同侧同实例）。
-            prior_retrieval=prior_retrieval_builder(
-                runs_store=c["runs_store"], artifacts=c["artifacts"]
-            ),
             # GOAL-20261020-091 EC-02：**被评对象** → 评审者提示词（与 SQLite 根同侧）。
             review_material=review_material_builder(c),
             # GOAL-20261022-093：上一轮评审结论 → 下一轮提示词（与 SQLite 根同侧）。

@@ -172,6 +172,7 @@ _VERIFIERS: tuple[str, ...] = (
     "tools/verify_goal126_closeout.py",
     "tools/verify_goal127_closeout.py",
     "tools/verify_goal128_closeout.py",
+    "tools/verify_goal129_closeout.py",
 )
 LEGACY_INLINE: tuple[tuple[str, str], ...] = (  # 旧一代内联断言（逐条登记 + 理由非空）
     ("tools/verify_goal015_closeout.py", "旧一代：断言内联，无外部断言集（该形态尚未引入）"),
@@ -184,10 +185,9 @@ LEGACY_INLINE: tuple[tuple[str, str], ...] = (  # 旧一代内联断言（逐条
     ("tools/verify_goal029_closeout.py", "旧一代：断言内联，无外部断言集"),
     ("tools/verify_goal030_closeout.py", "旧一代：断言内联，无外部断言集"),
 )
-#: 清单下界（射程非空 ⇒ 断言不空转；与全仓「受判面非空」同一条纪律）。
-_MIN_VERIFIERS = 22
+#: 清单下界（射程非空 ⇒ 断言不空转；GOAL-129 加入验证器后为 23）。
+_MIN_VERIFIERS = 23
 pytestmark = pytest.mark.filterwarnings("ignore::UserWarning")
-
 
 def _declared_assertions(source: str) -> str | None:
     """验证器里 `ASSERTIONS = "..."` 的取值（AST 读模块级赋值）。"""

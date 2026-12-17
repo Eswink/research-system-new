@@ -150,6 +150,9 @@ LIVE_MODULES: tuple[str, ...] = (
     # 它带 marker 只因**要出网**（不是"要跑 run"）；开门逻辑与其它 live 模块同一条：
     # 调 `live_e2e_switch_enabled()`，关着就 skip 并点名缺的开关。
     "tests/loaders/test_free_model_only_policy.py",
+    # GOAL-20261217-129 EC-06：Command Code 代理 smoke（可达则真调一次，不可达/无凭据则点名 skip）。
+    # 开门逻辑同上：`live_e2e_switch_enabled()`，关着就 skip 并点名缺的开关。
+    "tests/loaders/test_commandcode_fallback_pool.py",
 )
 
 #: 模块级或函数级 mark 都算（`pytestmark = ...` 或标注装饰器形态）。

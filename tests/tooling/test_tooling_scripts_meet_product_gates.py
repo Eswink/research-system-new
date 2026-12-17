@@ -288,6 +288,9 @@ IN_SCOPE: tuple[str, ...] = (
     # GOAL-128 收口资产（八 EC 断言集 + 收口验证器）。
     "tools/goal128_closeout_assertions.py",
     "tools/verify_goal128_closeout.py",
+    # GOAL-129 收口资产（七 EC 断言集 + 收口验证器）。
+    "tools/goal129_closeout_assertions.py",
+    "tools/verify_goal129_closeout.py",
 )
 
 
