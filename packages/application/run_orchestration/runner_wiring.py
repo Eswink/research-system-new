@@ -105,8 +105,29 @@ def runner_deps(  # noqa: PLR0913 - 装配面：Port 聚合 + 现场面（齐了
 
 
 def _capabilities_for(deps: "OrchestrationDependencies", context: "RunContext") -> Any:
-    """本 run 的能力步装配面（项目级 retmax 覆写 + workflow 身份；单列守函数长度门）。"""
-    return _with_project_retmax(_with_workflow(deps.capabilities, deps.workflow), context)
+    """本 run 的能力步装配面（项目级 retmax 覆写 + workflow 身份 + 本 run 熔断状态）。"""
+    wired = _with_project_retmax(_with_workflow(deps.capabilities, deps.workflow), context)
+    return _with_run_circuit(wired)
+
+
+def _with_run_circuit(capabilities: Any) -> Any:
+    """没有熔断状态容器 ⇒ 补一个空容器（GOAL-20261217-128 EC-06）。
+
+    容器的键是 `(run_id, provider_id)` ⇒ **同一个**容器被多次 run 复用也是「每 run」隔离
+    （run 的键不同）；因此不需要按 run 派生新对象（原样返回最省事、且不改其它字段）。
+    `capabilities is None`（该步不启用）⇒ 原样返回。
+    """
+    if capabilities is None:
+        return None
+    if getattr(capabilities, "retrieval_circuit", None) is not None:
+        return capabilities
+    from dataclasses import replace
+
+    from packages.application.run_orchestration.retrieval_circuit import (
+        RetrievalCircuitState,
+    )
+
+    return replace(capabilities, retrieval_circuit=RetrievalCircuitState())
 
 
 def _loops_for(deps: "OrchestrationDependencies", context: "RunContext") -> tuple[Any, ...]:

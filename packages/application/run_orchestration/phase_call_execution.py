@@ -20,7 +20,7 @@ from __future__ import annotations
 import json
 from collections.abc import Mapping
 from dataclasses import dataclass, replace
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from packages.application.evidence.tool_evidence import (
     ToolEvidenceInput,
@@ -121,15 +121,48 @@ def execute_one(
     """一步：参数 → 冻结集 → 策略+执行 → 内容寻址证据 → 返回结果与降级标注。
 
     无 `failover_provider_ids` 声明 ⇒ 与拆分前的 `_execute_one` 行为**逐字节相同**。
+    `circuit_failure_threshold` 非空（GOAL-20261217-128 EC-06）⇒ 每 run 每 provider 熔断：
+    OPEN 的 provider 零请求直接跳过并记 `RETRIEVAL_OPEN_CIRCUIT`。
     """
     frame = _CallFrame(deps=deps, task=task, spec=spec, call=call, inputs=inputs)
+    if call.circuit_failure_threshold is not None and _circuit_open(frame, call.provider_id):
+        return _open_circuit_skip(frame)
     try:
         payload, evidence = _attempt_provider(frame, call.provider_id)
+        _record_success(frame, call.provider_id)
         return payload, evidence, ()
     except TransientPortError as error:
+        _record_failure(frame, call.provider_id)
         if not call.failover_provider_ids:
             raise
         return _failover(frame, error)
+
+
+def _circuit(frame: _CallFrame) -> Any | None:
+    """本步的熔断状态容器（`deps.retrieval_circuit`；None ⇒ 熔断未装配 ⇒ 不判）。"""
+    return frame.deps.retrieval_circuit
+
+
+def _circuit_open(frame: _CallFrame, provider_id: str) -> bool:
+    state = _circuit(frame)
+    if state is None:
+        return False
+    return bool(state.is_open(frame.task.run_id.value, provider_id))
+
+
+def _record_success(frame: _CallFrame, provider_id: str) -> None:
+    state = _circuit(frame)
+    if state is not None and frame.call.circuit_failure_threshold is not None:
+        state.record_success(frame.task.run_id.value, provider_id)
+
+
+def _record_failure(frame: _CallFrame, provider_id: str) -> bool:
+    """记一次瞬时失败；返回本次是否转入（或已在）OPEN。"""
+    state = _circuit(frame)
+    threshold = frame.call.circuit_failure_threshold
+    if state is None or threshold is None:
+        return False
+    return bool(state.record_failure(frame.task.run_id.value, provider_id, threshold))
 
 
 def _failover(
@@ -142,14 +175,72 @@ def _failover(
         try:
             payload, evidence = _attempt_provider(frame, provider_id)
         except TransientPortError as error:
+            _record_failure(frame, provider_id)
             attempts.append(f"{provider_id}: {error}")
             continue
+        _record_success(frame, provider_id)
         fact = (
             f"RETRIEVAL_FALLBACK: run-chain tool {call.tool_id} failed over from "
             f"{call.provider_id} to {provider_id} "
             f"(attempts: {'; '.join(attempts)})"
         )
         return payload, evidence, (fact,)
+    raise TransientPortError(
+        f"RETRIEVAL_UNAVAILABLE: run-chain tool {call.tool_id} is unavailable on every "
+        f"declared provider ({'; '.join(attempts)})",
+        failure_category=FailureCategory.TOOL_UNAVAILABLE,
+    )
+
+
+def _open_circuit_skip(
+    frame: _CallFrame,
+) -> tuple[Mapping[str, object], Evidence, tuple[str, ...]]:
+    """OPEN 的 provider：零请求跳过并记 `RETRIEVAL_OPEN_CIRCUIT` 标注。
+
+    有 failover 声明 ⇒ 只尝试 failover 候选（同样过 OPEN 检查与失败记账），成功时标注
+    里同时带 OPEN_CIRCUIT 与 FALLBACK；无 failover 或全失败 ⇒ `RETRIEVAL_UNAVAILABLE`。
+    """
+    call = frame.call
+    fact = (
+        f"RETRIEVAL_OPEN_CIRCUIT: run-chain tool {call.tool_id} skipped provider "
+        f"{call.provider_id} (circuit OPEN for run {frame.task.run_id.value})"
+    )
+    if not call.failover_provider_ids:
+        raise TransientPortError(
+            f"RETRIEVAL_OPEN_CIRCUIT: run-chain tool {call.tool_id} provider "
+            f"{call.provider_id} has an open circuit for this run (zero requests sent)",
+            failure_category=FailureCategory.TOOL_UNAVAILABLE,
+        )
+    return _failover_after_open(frame, fact)
+
+
+def _failover_after_open(
+    frame: _CallFrame, fact: str
+) -> tuple[Mapping[str, object], Evidence, tuple[str, ...]]:
+    """主源 OPEN ⇒ 只尝试 failover 候选（每个候选也过自己的 OPEN 检查与失败记账）。"""
+    call = frame.call
+    attempts = [f"{call.provider_id}: skipped (open circuit)"]
+    for provider_id in call.failover_provider_ids:
+        if _circuit_open(frame, provider_id):
+            attempts.append(f"{provider_id}: open circuit")
+            continue
+        try:
+            payload, evidence = _attempt_provider(frame, provider_id)
+        except TransientPortError as error:
+            _record_failure(frame, provider_id)
+            attempts.append(f"{provider_id}: {error}")
+            continue
+        _record_success(frame, provider_id)
+        return (
+            payload,
+            evidence,
+            (
+                fact,
+                f"RETRIEVAL_FALLBACK: run-chain tool {call.tool_id} failed over from "
+                f"{call.provider_id} to {provider_id} "
+                f"(attempts: {'; '.join(attempts)})",
+            ),
+        )
     raise TransientPortError(
         f"RETRIEVAL_UNAVAILABLE: run-chain tool {call.tool_id} is unavailable on every "
         f"declared provider ({'; '.join(attempts)})",

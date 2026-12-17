@@ -72,6 +72,7 @@ from packages.application.run_orchestration.phase_input_material import (
     input_material,
     resolve_cross_phase_material,
 )
+from packages.application.run_orchestration.retrieval_circuit import RetrievalCircuitState
 from packages.domain.evidence import Evidence
 from packages.domain.tasks import ResearchTask
 from packages.domain.tools import ToolProviderSpec
@@ -162,6 +163,10 @@ class RunChainCall:
     #: 作为本步 `ids` 参数（`requires_previous_ids` 语义照旧：空则按声明跳过/失败）。
     #: 缺省 `None` ⇒ 不注入（既有行为**逐字节不变**）。
     ids_from_previous_round: str | None = None
+    #: **检索熔断阈值**（GOAL-20261217-128 EC-06）：连续瞬时失败达 N 次后，该 provider 在
+    #: **本 run 内**进 `OPEN`：后续调用零请求、直接跳过并记 `RETRIEVAL_OPEN_CIRCUIT` 标注。
+    #: 缺省 `None` ⇒ 不启用熔断（行为**逐字节不变**）；成功一次即重置。
+    circuit_failure_threshold: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -180,6 +185,10 @@ class CapabilityDeps:
     #: GOAL-103 EC-05：项目级 `retmax`（None ⇒ 逐字回到 `deps.calls`）。
     #: 施加点 = `phase_call_arguments.apply_retmax`（进程级取值会串项目）。
     retmax: int | None = None
+    #: GOAL-20261217-128 EC-06：每 run 每 provider 的检索熔断状态容器（按 `(run_id, provider_id)`
+    #: 分键 ⇒ 一个容器被多次 run 复用也互不影响）。只在调用声明了 `circuit_failure_threshold`
+    #: 时才会被写入/读取。
+    retrieval_circuit: "RetrievalCircuitState" = field(default_factory=RetrievalCircuitState)
 
 
 @dataclass(frozen=True, slots=True)

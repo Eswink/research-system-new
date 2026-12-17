@@ -141,6 +141,11 @@ def retrieval_providers(*, artifacts: Any, credentials: Any) -> dict[str, Any]:
     }
 
 
+#: 检索熔断阈值（GOAL-20261217-128 EC-06）：同一 run 内同一 provider 连续瞬时失败达
+#: 这个数 ⇒ 该 provider 进 OPEN，本 run 内后续调用零请求跳过并记 `RETRIEVAL_OPEN_CIRCUIT`。
+RETRIEVAL_CIRCUIT_FAILURE_THRESHOLD = 2
+
+
 def retrieval_calls(
     retmax: int | None = None, *, project_retmax: int | None = None
 ) -> tuple[Any, ...]:
@@ -176,6 +181,8 @@ def retrieval_calls(
             phase_id=RETRIEVAL_PHASE,
             # GOAL-20261215-127 EC-05：主源超时 / 不可用 ⇒ 回退第二检索源（按 provider 顺序）。
             failover_provider_ids=(NCBI_ID,),
+            # GOAL-20261217-128 EC-06：同一 run 内连续失败达阈值 ⇒ 主源熔断（零请求跳过）。
+            circuit_failure_threshold=RETRIEVAL_CIRCUIT_FAILURE_THRESHOLD,
         ),
         RunChainCall(
             provider_id=EUROPE_PMC_ID,
@@ -184,6 +191,7 @@ def retrieval_calls(
             ids_from_previous="ids",
             phase_id=RETRIEVAL_PHASE,
             failover_provider_ids=(NCBI_ID,),
+            circuit_failure_threshold=RETRIEVAL_CIRCUIT_FAILURE_THRESHOLD,
         ),
     )
 
@@ -207,6 +215,7 @@ def round_loop_calls(
         "arguments_from_input": ("retrieval.query",),
         "fixed_arguments": {"retmax": hits},
         "failover_provider_ids": (NCBI_ID,),
+        "circuit_failure_threshold": RETRIEVAL_CIRCUIT_FAILURE_THRESHOLD,
     }
     artifact = {"capability": "artifact.read", "artifact_from_previous": "literature_search"}
     read = {
@@ -214,6 +223,7 @@ def round_loop_calls(
         "ids_from_previous": "content.ids",
         "requires_previous_ids": False,
         "failover_provider_ids": (NCBI_ID,),
+        "circuit_failure_threshold": RETRIEVAL_CIRCUIT_FAILURE_THRESHOLD,
     }
     return (
         call("round1", "m12_artifact", "evidence_read", **ev),
@@ -232,6 +242,7 @@ __all__ = [
     "QUERY_PATH",
     "RETMAX_ENV",
     "FULLTEXT_ENV",
+    "RETRIEVAL_CIRCUIT_FAILURE_THRESHOLD",
     "configured_retmax",
     "full_text_enabled",
     "retrieval_calls",
