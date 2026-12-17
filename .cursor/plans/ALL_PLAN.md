@@ -5,6 +5,7 @@
 ## Active
 
 |  | Plan | Status |
+| [ ] | [PLAN-20261217-134](tasks/PLAN-20261217-134-loop-bounds-and-capability-leap.md) | IN_PROGRESS |
 | [x] | [PLAN-20261217-133](tasks/PLAN-20261217-133-model-pool-and-concurrency-hardening.md) | DONE |
 | [x] | [PLAN-20261215-132](tasks/PLAN-20261215-132-research-code-orchestration-leap.md) | DONE |
 | [x] | [PLAN-20261215-131](tasks/PLAN-20261215-131-loop-steady-state-and-egress.md) | DONE |
