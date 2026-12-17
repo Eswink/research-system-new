@@ -1998,7 +1998,7 @@
       },
       {
         "path": ".cursor/plans/goals/GOAL-20261217-128-model-pool-and-concurrency-hardening.md",
-        "sha256": "aee0bddf65f6b9a006869963fc448c3467d57c68"
+        "sha256": "c269264a421cdcdae0d4d2182120669f93001142"
       },
       {
         "path": ".cursor/plans/goals/MAINLINE.md",
@@ -6709,7 +6709,7 @@
         "sha256": "48b212666b37e584a8a84b2f4970c552c3d745b2"
       }
     ],
-    "head": "8070cf3c4f323ab031c50e757c1d9d7ad37fc62c"
+    "head": "472d5633dfeff1618c2b08ff3dbea5ca04eca015"
   },
   "fingerprint_before": {
     "files": [
@@ -8671,7 +8671,7 @@
       },
       {
         "path": ".cursor/plans/goals/GOAL-20261217-128-model-pool-and-concurrency-hardening.md",
-        "sha256": "aee0bddf65f6b9a006869963fc448c3467d57c68"
+        "sha256": "c269264a421cdcdae0d4d2182120669f93001142"
       },
       {
         "path": ".cursor/plans/goals/MAINLINE.md",
@@ -13382,11 +13382,11 @@
         "sha256": "48b212666b37e584a8a84b2f4970c552c3d745b2"
       }
     ],
-    "head": "8070cf3c4f323ab031c50e757c1d9d7ad37fc62c"
+    "head": "472d5633dfeff1618c2b08ff3dbea5ca04eca015"
   },
   "green": true,
   "note": "记录面见证：受判面 = .cursor/（两枚见证自身在自我指涉边界外）。它与 M0-WITNESS.json 互不顶替：产品面改动不该让本见证失效，记录面改动不该让 m0 见证失效。",
-  "ran_at_head": "8070cf3c4f323ab031c50e757c1d9d7ad37fc62c",
+  "ran_at_head": "472d5633dfeff1618c2b08ff3dbea5ca04eca015",
   "terminal_line": "PASS: record-witness; 5 checks",
   "tree_changed_during_the_run": false
 }
