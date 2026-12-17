@@ -201,8 +201,8 @@ def test_yaml_parses_on_result_and_refuses_illegal_shapes() -> None:
         load_protocol_from_text(duplicated)
 
 
-#: GOAL-20261201-121 EC-04：**只** authored 协议声明实验回边（旗舰协议不加：
-#: 12×4=48，再加 1 会变 96 > 64）。
+#: GOAL-20261201-121 EC-04：authored 协议声明实验回边；GOAL-129 EC-04 起旗舰也声明
+#: （新界下 48 ≤ 64，旧的乘积式会算成 96）。
 _AUTHORED = "examples/protocols/authored_experiment_v1.yaml"
 
 
@@ -221,14 +221,23 @@ def test_the_authored_protocol_declares_the_experiment_back_edge_within_the_phas
     assert worst_case_phases(protocol) <= MAX_PROTOCOL_PHASES
 
 
-def test_the_flagship_protocol_does_not_gain_the_experiment_back_edge() -> None:
-    """旗舰协议的 experiment 相**不**声明它（加了会越 64 相上界）。"""
+def test_the_flagship_protocol_declares_the_experiment_back_edge_within_the_phase_bound() -> None:
+    """GOAL-129 EC-04：旗舰 `experiment` 相声明 `experiment_failed → plan, k=1`；新界 = 48。
+
+    旗舰四条回边：review→plan 1×9、report→manuscript 3×6、experiment→plan 1×9
+    ⇒ 12 + 9 + 18 + 9 = 48 ≤ 64。
+    """
     from adapters.contracts.protocol_loaders import load_protocol
+    from packages.application.protocol_compile.back_edges import worst_case_phases
+    from packages.domain.protocols import MAX_PROTOCOL_PHASES
 
     protocol = load_protocol("examples/protocols/direction_to_manuscript_v1.yaml")
-    for phase in protocol.phases:
-        triggers = [edge.when for edge in phase.on_result]
-        assert BackEdgeWhen.EXPERIMENT_FAILED not in triggers, phase.id
+    experiment = next(phase for phase in protocol.phases if phase.id == "experiment")
+    assert experiment.on_result == [
+        PhaseBackEdge(BackEdgeWhen.EXPERIMENT_FAILED, "plan", max_iterations=1)
+    ]
+    assert worst_case_phases(protocol) == 48
+    assert worst_case_phases(protocol) <= MAX_PROTOCOL_PHASES
 
 
 def _chain(count: int) -> list[ProtocolPhase]:
@@ -301,9 +310,9 @@ def test_a_single_back_edge_keeps_the_old_product_formula(bound: int) -> None:
 def test_the_exact_dp_never_exceeds_the_closed_form_on_shipped_protocols() -> None:
     """GOAL-129 EC-01：闭式是上界；两者只在多回边且当遍被截断时分离（如实登记）。
 
-    旗舰：闭式 12 + 1×9 + 3×6 = 39；精确 DP = 30。差额来自运行期在判负相
-    `return _reenter(...)`：当遍在判负相之后的剩余相不再单独执行（它们在重入后缀里
-    补跑一次），闭式却按「每个事件都完整重跑后缀」计数。
+    旗舰（含 EC-04 的实验回边）：闭式 12 + 1×9 + 3×6 + 1×9 = 48；精确 DP = 32。
+    差额来自运行期在判负相 `return _reenter(...)`：当遍在判负相之后的剩余相不再
+    单独执行（它们在重入后缀里补跑一次），闭式却按「每个事件都完整重跑后缀」计数。
     """
     from adapters.contracts.protocol_loaders import load_protocol
     from packages.application.protocol_compile.back_edges import (
@@ -317,7 +326,7 @@ def test_the_exact_dp_never_exceeds_the_closed_form_on_shipped_protocols() -> No
         exact = exact_worst_case_phases(protocol)
         assert exact <= closed, path.name
         if path.name == "direction_to_manuscript_v1.yaml":
-            assert (closed, exact) == (39, 30), path.name
+            assert (closed, exact) == (48, 32), path.name
         else:
             assert exact == closed, path.name
 

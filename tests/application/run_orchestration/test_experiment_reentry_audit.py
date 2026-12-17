@@ -29,6 +29,20 @@ from tests.application.run_orchestration.test_back_edge_execution import _ctx, _
 AUDIT = "5b6c7d8e-9f0a-4b1c-8d2e-3f4a5b6c7d8e:iteration_audit:experiment:2"
 
 
+def _reentry_wrote_a_new_plan(store: FakeArtifactStore, audit: dict[str, Any]) -> bool:
+    """重入是否真的换了一版（GOAL-129 EC-04）：脚本变了，或配对的两份计划内容不同。
+
+    **不按制品 id 判**：重入总是写新任务的新制品 id，即便正文一字未改。
+    """
+    script = audit["script_change"]
+    if script["changed"]:
+        return True
+    before, after = script["plan_before"], script["plan_after"]
+    if before is None or after is None:
+        return False
+    return store.get(before) != store.get(after)
+
+
 def test_the_audit_carries_the_script_change_and_the_experiment_document(
     monkeypatch: Any,
 ) -> None:
@@ -59,6 +73,30 @@ def test_the_audit_carries_the_script_change_and_the_experiment_document(
     assert script["lines_after"] == 2
     assert script["changed"] is True
     assert script["plan_before"] != script["plan_after"]
+    # GOAL-129 EC-04：重入必须真的换一版（本臂是正控制）。
+    assert _reentry_wrote_a_new_plan(store, audit) is True
+
+
+def test_a_reentry_that_writes_the_same_plan_is_not_a_new_version(monkeypatch: Any) -> None:
+    """反证臂（GOAL-129 EC-04）：同一版脚本再写一遍 ⇒ 判据必须是「没换一版」。
+
+    重入仍会发生（审计在场、id 是新的），但内容逐字节相同 ⇒
+    `script_change.changed` 为 False 且两份计划正文相等。
+    """
+    store = FakeArtifactStore()
+    published: list[tuple[Any, dict[str, object]]] = []
+    monkeypatch.setattr(
+        pr,
+        "_execute_one_task",
+        experiment_runner(store, ["print('v1')", "print('v1')"], with_run_ref=True),
+    )
+    execute_phases(
+        _deps(published, store, experiment_state()),
+        _ctx((_spec("plan"), _spec("experiment"))),
+    )
+    audit = json.loads(store.get(AUDIT))
+    assert audit["script_change"]["changed"] is False
+    assert _reentry_wrote_a_new_plan(store, audit) is False
 
 
 def test_without_the_run_source_the_audit_has_no_changes(monkeypatch: Any) -> None:

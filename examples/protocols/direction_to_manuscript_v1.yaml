@@ -155,6 +155,15 @@ phases:
       - code.execute
     task_contract: experiment_execution
     outputs: [experiment_runs]
+    # GOAL-20261217-129 EC-04：实验执行失败（EXECUTION_FAILURE）⇒ 回 `plan` 改一版
+    # 脚本（判词逐字进 plan 重入提示词；k=1 = 一次回边上界）。metrics 校验失败是
+    # VALIDATION_FAILURE ⇒ 仍走 `gate_rejected`，不回这里。
+    # 最坏相数：12 + 1×9（review→plan）+ 3×6（report→manuscript）+ 1×9（experiment→plan）
+    # = 48 ≤ 64。
+    on_result:
+      - when: experiment_failed
+        goto: plan
+        max_iterations: 1
     timeout_seconds: 300
 
   - id: review
