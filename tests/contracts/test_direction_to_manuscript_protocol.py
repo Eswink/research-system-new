@@ -135,9 +135,10 @@ def test_the_protocol_compiles_with_zero_errors() -> None:
     assert result.plan is not None
     assert [phase.id for phase in result.plan.phases] == list(_PHASES)
     # GOAL-20261129-118 EC-05：L2 回边进编译产物；GOAL-120 EC-09：默认 2→3；
-    # GOAL-20261215-127 EC-02（公式更正为和式，单回边时与旧式逐字相同）：
-    # 12 相 × (1 + 3 + 1) = 60（report→manuscript k=3 与 review→plan k=1 两处回边）。
-    assert result.plan.worst_case_phases == 60
+    # GOAL-20261215-127 EC-02（公式更正为和式，单回边时与旧式逐字相同）；
+    # GOAL-20261217-129 EC-01（goto 感知上界）：
+    # 12 相 + 1×9（review→plan）+ 3×6（report→manuscript）= 39。
+    assert result.plan.worst_case_phases == 39
 
 
 def test_the_report_phase_declares_the_l2_back_edge() -> None:

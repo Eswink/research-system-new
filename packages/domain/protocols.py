@@ -407,7 +407,7 @@ class CompiledRunPlan:
     role_activations: list[RoleActivationRecord] = field(default_factory=list)
     phase_assignments: list[PhaseAssignment] = field(default_factory=list)
     agent_workspace_policies: dict[str, str] = field(default_factory=dict)
-    # GOAL-20261129-118 EC-01：基线相数 × Π(1 + max_iterations)；无回边时 == 相数。
+    # GOAL-20261129-118 EC-01：最坏相数上界（GOAL-129 起为 goto 感知和式）；无回边时 == 相数。
     # 进 `digest()`（语义摘要）⇒ 改上限 ⇒ 摘要变。
     worst_case_phases: int = 0
 

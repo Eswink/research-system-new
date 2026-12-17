@@ -57,7 +57,7 @@ class PlanParts:
     gates: list[GateRequirement]
     #: GOAL-20261016-081 EC-04：跨相输入（编译期解析结果；非法引用已进 findings）。
     cross_phase: CrossPhaseResolution
-    #: GOAL-20261129-118 EC-01：最坏相数（基线 × Π(1 + max_iterations)）。
+    #: GOAL-20261129-118 EC-01：最坏相数（GOAL-129 起为 goto 感知上界，见 `back_edges`）。
     worst_case_phases: int
 
 
@@ -199,7 +199,9 @@ def compile_protocol(
     findings.extend(_validate_stop_conditions(protocol))
     # GOAL-20261129-118 EC-01：相级回边五类拒绝 + 最坏相数（进语义摘要）。
     # `round_loops` 缺省空 ⇒ 既有调用点逐字不变；装配面把声明传进来才判共存。
-    back_edge_findings, worst_case = validate_back_edges(protocol, dag.phase_dag, round_loops)
+    back_edge_findings, worst_case = validate_back_edges(
+        protocol, dag.phase_dag, round_loops, dag.ordered_phase_ids
+    )
     findings.extend(back_edge_findings)
     roles = resolve_roles(protocol, catalog, project)
     findings.extend(roles.findings)

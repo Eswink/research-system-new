@@ -2,7 +2,8 @@
 
 判什么：
 
-- 合法回边编译零 ERROR，`worst_case_phases` 与手算一致（基线 × Π(1 + max_iterations)）；
+- 合法回边编译零 ERROR，`worst_case_phases` 与手算一致（GOAL-129 起为 goto 感知上界
+  `基线 + Σ k × 后缀(goto)`，精确值由记忆化 DP 交叉验证）；
 - 五类非法各一条反证臂，逐条点名 finding code：
   未知目标 / 非上游目标 / 缺或非法 `max_iterations` / 最坏相数超 `MAX_PHASES` /
   与装配面 `RoundLoop` 共存；
@@ -14,6 +15,7 @@
 from __future__ import annotations
 
 from dataclasses import replace
+from pathlib import Path
 
 import pytest
 
@@ -227,3 +229,113 @@ def test_the_flagship_protocol_does_not_gain_the_experiment_back_edge() -> None:
     for phase in protocol.phases:
         triggers = [edge.when for edge in phase.on_result]
         assert BackEdgeWhen.EXPERIMENT_FAILED not in triggers, phase.id
+
+
+def _chain(count: int) -> list[ProtocolPhase]:
+    """`phase_0 → … → phase_{count-1}` 的线性链（无边）。"""
+    phases = [ProtocolPhase(id="phase_0", strategy=PhaseStrategy.SINGLE_AGENT)]
+    for index in range(1, count):
+        phases.append(
+            ProtocolPhase(
+                id=f"phase_{index}",
+                strategy=PhaseStrategy.SINGLE_AGENT,
+                depends_on=[f"phase_{index - 1}"],
+            )
+        )
+    return phases
+
+
+def _chain_with_edge(count: int, failing: int, goto: int, bound: int) -> ProtocolDefinition:
+    phases = _chain(count)
+    phases[failing] = replace(
+        phases[failing],
+        on_result=[PhaseBackEdge(BackEdgeWhen.GATE_REJECTED, f"phase_{goto}", bound)],
+    )
+    return ProtocolDefinition(id="suffix_protocol", version=Version("0.1.0"), phases=phases)
+
+
+def test_the_goto_aware_bound_accepts_what_the_old_product_formula_refused() -> None:
+    """GOAL-129 EC-01 反证：旧乘积式拒绝、新界接受的协议必须可编译。
+
+    12 相链，末相回 `phase_3`（后缀 9）k=5：旧式 12 × (1 + 5) = 72 > 64，
+    新界 12 + 5 × 9 = 57 ≤ 64。
+    """
+    from packages.application.protocol_compile.back_edges import worst_case_phases
+    from packages.domain.protocols import MAX_PROTOCOL_PHASES
+
+    protocol = _chain_with_edge(12, failing=11, goto=3, bound=5)
+    assert 12 * (1 + 5) > MAX_PROTOCOL_PHASES
+    assert worst_case_phases(protocol) == 12 + 5 * 9
+    result = _compile(protocol)
+    assert _errors(result, CompileFindingCode.BACK_EDGE_PHASE_CEILING) == []
+    assert result.plan is not None and result.plan.worst_case_phases == 57
+
+
+def test_a_protocol_whose_exact_dp_exceeds_the_ceiling_is_named() -> None:
+    """GOAL-129 EC-01 反证：DP 超 64 ⇒ `BACK_EDGE_PHASE_CEILING` 点名（单回边时新旧同值）。"""
+    from packages.application.protocol_compile.back_edges import exact_worst_case_phases
+    from packages.domain.protocols import MAX_PROTOCOL_PHASES
+
+    protocol = _chain_with_edge(12, failing=11, goto=0, bound=5)
+    # 末相回首相：每个事件都重跑整份协议 ⇒ DP = 12 + 5 × 12 = 72，紧且超限。
+    assert exact_worst_case_phases(protocol) == 72 > MAX_PROTOCOL_PHASES
+    result = _compile(protocol)
+    (finding,) = _errors(result, CompileFindingCode.BACK_EDGE_PHASE_CEILING)
+    assert "MAX_PHASES" in finding.message
+
+
+@pytest.mark.parametrize("bound", [2, 31])
+def test_a_single_back_edge_keeps_the_old_product_formula(bound: int) -> None:
+    """单回边：旧乘积式与 goto 感知上界**逐字相同**（6 / 64 两个边界值照旧）。"""
+    from packages.application.protocol_compile.back_edges import (
+        exact_worst_case_phases,
+        worst_case_phases,
+    )
+
+    edge = PhaseBackEdge(BackEdgeWhen.GATE_REJECTED, "collect", bound)
+    protocol = _protocol((edge,))
+    assert worst_case_phases(protocol) == 2 * (1 + bound)
+    assert exact_worst_case_phases(protocol) == 2 * (1 + bound)
+
+
+def test_the_exact_dp_never_exceeds_the_closed_form_on_shipped_protocols() -> None:
+    """GOAL-129 EC-01：闭式是上界；两者只在多回边且当遍被截断时分离（如实登记）。
+
+    旗舰：闭式 12 + 1×9 + 3×6 = 39；精确 DP = 30。差额来自运行期在判负相
+    `return _reenter(...)`：当遍在判负相之后的剩余相不再单独执行（它们在重入后缀里
+    补跑一次），闭式却按「每个事件都完整重跑后缀」计数。
+    """
+    from adapters.contracts.protocol_loaders import load_protocol
+    from packages.application.protocol_compile.back_edges import (
+        exact_worst_case_phases,
+        worst_case_phases,
+    )
+
+    for path in sorted(Path("examples/protocols").glob("*.yaml")):
+        protocol = load_protocol(f"examples/protocols/{path.name}")
+        closed = worst_case_phases(protocol)
+        exact = exact_worst_case_phases(protocol)
+        assert exact <= closed, path.name
+        if path.name == "direction_to_manuscript_v1.yaml":
+            assert (closed, exact) == (39, 30), path.name
+        else:
+            assert exact == closed, path.name
+
+
+def test_the_exact_dp_sees_the_truncated_pass() -> None:
+    """3 相链、`phase_1→0` 与 `phase_2→0` 各 k=1：闭式 9，精确 8（首遍在 phase_1 截断）。"""
+    from packages.application.protocol_compile.back_edges import (
+        exact_worst_case_phases,
+        worst_case_phases,
+    )
+
+    phases = _chain(3)
+    phases[1] = replace(
+        phases[1], on_result=[PhaseBackEdge(BackEdgeWhen.GATE_REJECTED, "phase_0", 1)]
+    )
+    phases[2] = replace(
+        phases[2], on_result=[PhaseBackEdge(BackEdgeWhen.REVIEW_UNAVAILABLE, "phase_0", 1)]
+    )
+    protocol = ProtocolDefinition(id="truncation_protocol", version=Version("0.1.0"), phases=phases)
+    assert worst_case_phases(protocol) == 3 + 3 + 3
+    assert exact_worst_case_phases(protocol) == 8
