@@ -263,6 +263,7 @@ EC 表见 frontmatter `exit_criteria`。前情：GOAL-120 交付了写/执行工
 | 4 | WP-D（EC-05） | `317487aa` | back-edge/audit 34 passed（重复三次稳定） | —（未推送） | 重入写**新**计划制品 ⇒ 脚本「前/后」拆在不同条目 ⇒ 增 `script_change` 配对读数 | EC-05 同上 | EC-03/EC-07（k=15 采集器） |
 | 5 | WP-E（EC-03/EC-07） | `b7eec64f`、`02d5ff62`、`56767806` | 定向套件全绿（含 readings 19 条）；真 k=15 跑完 | —（批次待推） | 三个实现/方法缺陷：F-1 读面收窄、F-3 resume 重摇被拒行、F-4 计划缺设计块 422（未修） | 读数：首跑 12/15、修复后 14/15（两次真修复）；成本 14 行、小计 16、`PARTIALLY_METERED` 如实 | EC-06 记录与收口 |
 | 6 | WP-F/G（EC-06） | `cbc866e2`、`d17a2d63`、`91ac4333` + 收口批次 | `verify_goal121` 71 PASS / 0 FAIL + 两树判词 `e0feb391…` 相同 + 全量 m0 `23/23` | 重封批次 M0 `46749300881` **八 job 全 success**（Push `46749298832` 3/3） | — | 七条 EC 全 PASS；残余 W-1…W-34（W-19/W-20 关闭） | —（收口） |
+| 7 | 后续维护（GOAL-129 收口） | `63b8bebf` | GOAL-129 的断言集注册判据 9 passed | —（未单独推送；随 GOAL-129 批次） | 本 GOAL 的旧断言集按后续语义更新（不回改本 GOAL 的任何判据结论） | 无 | 无 |
 
 ## 状态历史
 
@@ -411,6 +412,7 @@ EC 表见 frontmatter `exit_criteria`。前情：GOAL-120 交付了写/执行工
 | `cbc866e2` | 同上 | 同上 | 收口：W-19/W-20 关闭 + `W-33`/`W-34` |
 | `d17a2d63` | 同上 | 同上 | 规模门：五个文件/三个函数拆到既有归属（行为不变） |
 | `91ac4333` | 同上 | 同上 | 首封三项红：词面/重导出/工程记忆声明；批次末个产品提交 |
+| `63b8bebf` | —（随 GOAL-129 批次） | 未单独运行 | 维护本 GOAL 的旧断言集以匹配后续语义（无产品改动） |
 
 批次 1（覆盖上面全部产品提交）：M0 [46737246185](https://github.com/Eswink/research-system-new/actions/runs/46737246185) = **6 success + 2 failure**；Push [46737242080](https://github.com/Eswink/research-system-new/actions/runs/46737242080) 3/3 success。唯一的两个红是 `quality-ubuntu-latest` / `quality-windows-latest` 的 `test_m0_witness_matches_the_tree`（见证覆盖的是 GOAL-120 的树，本轮尚未重封）⇒ 收口重封批次复跑；重封批次的 tip 是 record-only 提交（不进链，故不单列哈希行）。
 
