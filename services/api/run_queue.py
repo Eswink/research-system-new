@@ -18,11 +18,17 @@
   `READY` 行 ⇒ `None`。
 
 **边界**：不引入新域实体 / migration / 新状态；异步入口不做执行面扩容或 worker
-分发（W-51）；`READY` 队列的吞吐由单守护线程串行消费决定。
+分发（W-51）。
+
+**并行消费（GOAL-20261217-128 EC-07）**：`RunQueueDispatcher` 支持 `workers`（缺省 2）
+个线程并发认领/派发 `READY` run：每轮 `workers` 个工作线程各自调用原子
+`claim_ready_run()`（认领不双跑由 store 的原子认领保证，不依赖本模块加锁），并把各自
+的 `QueueOutcome` 合起来返回；`workers=1` 的旧语义（每轮认领一条）逐字不变。
 """
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, replace
 from typing import Any
 
@@ -87,6 +93,10 @@ def enqueue_async_run(
     return run
 
 
+#: 队列派发器的缺省并发工作线程数（GOAL-20261217-128 EC-07：>= 2）。
+DEFAULT_RUN_QUEUE_WORKERS = 2
+
+
 class RunQueueDispatcher(PeriodicDaemon):
     """认领 `READY` run 并用同一条装配链启动的控制面守护线程。"""
 
@@ -100,13 +110,23 @@ class RunQueueDispatcher(PeriodicDaemon):
         interval_seconds: float = 15.0,
         telemetry: TelemetrySink | None = None,
         control: Any = None,
+        workers: int = DEFAULT_RUN_QUEUE_WORKERS,
     ) -> None:
+        if workers < 1:
+            raise ValueError("workers must be >= 1")
         super().__init__(interval_seconds=interval_seconds, control=control)
         self._deps = deps
         self._telemetry = telemetry
+        self._workers = int(workers)
 
     def _execute_pass(self) -> list[QueueOutcome]:
-        """一轮：原子认领一条 READY run 并启动（没有可认领行 ⇒ 空列表）。"""
+        """一轮：`workers` 个线程各原子认领一条 READY run 并启动。
+
+        - `workers=1` ⇒ 与 GOAL-127 的既有单线程语义逐字一致（每轮最多认领一条）；
+        - `workers>=2` ⇒ 多个线程并发 `claim_ready_run()`；认领原子性由 store 保证
+          （SQLite 条件更新 / Postgres `FOR UPDATE SKIP LOCKED`），同一行只有一个赢家；
+        - 返回**实际产生的结果**（没认到行的线程贡献空）。
+        """
         with operation(
             self._telemetry,
             scope=OperationScope.WORKFLOW_QUEUE,
@@ -115,19 +135,36 @@ class RunQueueDispatcher(PeriodicDaemon):
             store = self._deps.runs_store
             if store is None or self._deps.runs is None:
                 return []
-            try:
-                claim = store.claim_ready_run()
-            except Exception:  # noqa: BLE001 - 认领失败不能拖垮守护线程
-                op.set_outcome(OperationOutcome.FAILED, "claim_failed")
-                return []
-            if claim is None:
-                return []
-            claimed = claim.run
-            self._deps.run_registry[claimed.id.value] = claimed
-            outcome = self._dispatch(claimed, claim_token=claim.token)
-            if not outcome.started:
+            if self._workers == 1:
+                outcome = self._claim_and_dispatch()
+                if outcome is not None and not outcome.started:
+                    op.set_outcome(OperationOutcome.FAILED, "dispatch_failed")
+                return [] if outcome is None else [outcome]
+            outcomes = self._parallel_claims()
+            if any(not item.started for item in outcomes):
                 op.set_outcome(OperationOutcome.FAILED, "dispatch_failed")
-            return [outcome]
+            return outcomes
+
+    def _parallel_claims(self) -> list[QueueOutcome]:
+        """并发认领/派发：每个线程独立走一次 `_claim_and_dispatch`。"""
+        with ThreadPoolExecutor(max_workers=self._workers) as pool:
+            results = list(pool.map(lambda _: self._claim_and_dispatch(), range(self._workers)))
+        return [item for item in results if item is not None]
+
+    def _claim_and_dispatch(self) -> QueueOutcome | None:
+        """原子认领一条 READY run 并启动（没有可认领行 ⇒ None）。"""
+        store = self._deps.runs_store
+        if store is None or self._deps.runs is None:
+            return None
+        try:
+            claim = store.claim_ready_run()
+        except Exception:  # noqa: BLE001 - 认领失败不能拖垮守护线程
+            return None
+        if claim is None:
+            return None
+        claimed = claim.run
+        self._deps.run_registry[claimed.id.value] = claimed
+        return self._dispatch(claimed, claim_token=claim.token)
 
     def _dispatch(self, claimed: ResearchRun, *, claim_token: str) -> QueueOutcome:
         """用同一条 `execution_inputs` / `run_from_execution` 链启动已认领的 run。"""
@@ -195,6 +232,7 @@ class RunQueueDispatcher(PeriodicDaemon):
 
 
 __all__ = [
+    "DEFAULT_RUN_QUEUE_WORKERS",
     "QueueOutcome",
     "RunQueueDispatcher",
     "enqueue_async_run",
