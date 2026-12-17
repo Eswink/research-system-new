@@ -41,6 +41,8 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
+from gate_lock import GateLockBusy
+from gate_lock import acquire as acquire_gate_lock
 from witness_marker import marker_payload
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -262,6 +264,49 @@ def _rows(fingerprint: object) -> set[tuple[str, str]]:
     return {(str(item.get("path")), str(item.get("sha256"))) for item in files}
 
 
+def _run_and_write(args: argparse.Namespace) -> int:
+    """非只读路径：取门锁 → 跑 checks → 写见证 → 释放（守 50 行函数上限）。"""
+    # GOAL-20261217-128 EC-04：非只读入口取跨进程门锁（与 m0 见证共享 `gate` 锁）；
+    # 第二窗口抢不到 ⇒ 明确拒绝（退出非 0、点名持有者），不静默并发。
+    lock = None
+    if not args.skip_run:
+        try:
+            lock = acquire_gate_lock("gate")
+        except GateLockBusy as busy:
+            print(f"refused: {busy}", flush=True)
+            return 3
+    try:
+        before = tree_fingerprint()
+        if args.skip_run:
+            checks: list[dict[str, object]] = []
+            terminal = ""
+        else:
+            MARKER.write_bytes(
+                json.dumps(marker_payload(pid=os.getpid(), head=str(before["head"]))).encode(
+                    "utf-8"
+                )
+            )
+            try:
+                checks, terminal = _run_checks()
+            finally:
+                MARKER.unlink(missing_ok=True)
+        after = tree_fingerprint()
+        record = _record(before, after, checks, terminal)
+        WITNESS.parent.mkdir(parents=True, exist_ok=True)
+        WITNESS.write_bytes(
+            (json.dumps(record, indent=2, ensure_ascii=False, sort_keys=True) + "\n").encode(
+                "utf-8"
+            )
+        )
+        print(f"\nwitness: {WITNESS.relative_to(ROOT)}", flush=True)
+        print(f"fingerprint: {fingerprint_digest(after)}", flush=True)
+        print(f"tree changed during the run: {record['tree_changed_during_the_run']}", flush=True)
+        return 0 if record["green"] or args.skip_run else 1
+    finally:
+        if lock is not None:
+            lock.release()
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Run the record-face checks and write a witness.")
     parser.add_argument("--skip-run", action="store_true", help="只重算并写指纹（调试用）")
@@ -271,33 +316,9 @@ def main(argv: list[str] | None = None) -> int:
         help="只比对已有见证与当前树（不跑门、不写见证；退出码表达三态）",
     )
     args = parser.parse_args(argv)
-
     if args.verify_only:
         return verify_only()
-
-    before = tree_fingerprint()
-    if args.skip_run:
-        checks: list[dict[str, object]] = []
-        terminal = ""
-    else:
-        MARKER.write_bytes(
-            json.dumps(marker_payload(pid=os.getpid(), head=str(before["head"]))).encode("utf-8")
-        )
-        try:
-            checks, terminal = _run_checks()
-        finally:
-            MARKER.unlink(missing_ok=True)
-    after = tree_fingerprint()
-
-    record = _record(before, after, checks, terminal)
-    WITNESS.parent.mkdir(parents=True, exist_ok=True)
-    WITNESS.write_bytes(
-        (json.dumps(record, indent=2, ensure_ascii=False, sort_keys=True) + "\n").encode("utf-8")
-    )
-    print(f"\nwitness: {WITNESS.relative_to(ROOT)}", flush=True)
-    print(f"fingerprint: {fingerprint_digest(after)}", flush=True)
-    print(f"tree changed during the run: {record['tree_changed_during_the_run']}", flush=True)
-    return 0 if record["green"] or args.skip_run else 1
+    return _run_and_write(args)
 
 
 if __name__ == "__main__":

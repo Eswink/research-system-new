@@ -351,7 +351,7 @@ def test_the_loader_points_at_the_file_this_judge_reads() -> None:
     loaded = load_models(_MODELS)
     allowed = zero_price_models(catalog()) | AUTHORIZED_PAID_MODELS
     assert loaded, "load_models 读出空目录 ⇒ 受判面不成立"
-    by_endpoint = {}
+    by_endpoint: dict[str, list[str]] = {}
     for item in loaded.values():
         by_endpoint.setdefault(item.endpoint_id, []).append(item.model_name)
     for name in by_endpoint.get("main", []):

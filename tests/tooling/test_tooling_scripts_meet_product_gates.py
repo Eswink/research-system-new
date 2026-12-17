@@ -283,6 +283,8 @@ IN_SCOPE: tuple[str, ...] = (
     "tools/goal126_live_readings.py",
     "tools/goal127_closeout_assertions.py",
     "tools/verify_goal127_closeout.py",
+    # GOAL-128 EC-04：跨进程工作树门锁（两个见证入口共享它取锁）。
+    "tools/gate_lock.py",
 )
 
 

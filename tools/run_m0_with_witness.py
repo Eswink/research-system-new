@@ -39,6 +39,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from gate_lock import GateLockBusy
+from gate_lock import acquire as acquire_gate_lock
 from witness_marker import marker_payload
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -313,19 +315,33 @@ def main(argv: list[str] | None = None) -> int:
     if args.verify_only:
         return verify_only()
 
-    before = tree_fingerprint()
-    log, code = ("", 0) if args.skip_run else _run_gate(str(before["head"]))
-    after = tree_fingerprint()
-
-    record = _record(before, after, log, code)
-    WITNESS.parent.mkdir(parents=True, exist_ok=True)
-    WITNESS.write_bytes(
-        (json.dumps(record, indent=2, ensure_ascii=False, sort_keys=True) + "\n").encode("utf-8")
-    )
-    print(f"\nwitness: {WITNESS.relative_to(ROOT)}", flush=True)
-    print(f"fingerprint: {fingerprint_digest(after)}", flush=True)
-    print(f"tree changed during the run: {record['tree_changed_during_the_run']}", flush=True)
-    return code
+    # GOAL-20261217-128 EC-04：非只读入口取跨进程门锁（与记录见证共享 `gate` 锁）；
+    # 第二窗口抢不到 ⇒ 明确拒绝（退出非 0、点名持有者），不静默并发。
+    lock = None
+    if not args.skip_run:
+        try:
+            lock = acquire_gate_lock("gate")
+        except GateLockBusy as busy:
+            print(f"refused: {busy}", flush=True)
+            return 3
+    try:
+        before = tree_fingerprint()
+        log, code = ("", 0) if args.skip_run else _run_gate(str(before["head"]))
+        after = tree_fingerprint()
+        record = _record(before, after, log, code)
+        WITNESS.parent.mkdir(parents=True, exist_ok=True)
+        WITNESS.write_bytes(
+            (json.dumps(record, indent=2, ensure_ascii=False, sort_keys=True) + "\n").encode(
+                "utf-8"
+            )
+        )
+        print(f"\nwitness: {WITNESS.relative_to(ROOT)}", flush=True)
+        print(f"fingerprint: {fingerprint_digest(after)}", flush=True)
+        print(f"tree changed during the run: {record['tree_changed_during_the_run']}", flush=True)
+        return code
+    finally:
+        if lock is not None:
+            lock.release()
 
 
 if __name__ == "__main__":
