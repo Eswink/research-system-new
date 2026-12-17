@@ -253,6 +253,12 @@ def _closed_lines(goal: str, marker: str) -> bool:
     return bool(lines) and all("关闭" in line for line in lines)
 
 
+def _experiment_block(flagship: str) -> str:
+    """旗舰协议里 `experiment` 相的那一段（到下一个相声明 `review` 为止）。"""
+    tail = flagship.split("- id: experiment", 1)[-1]
+    return tail.split("- id: review", 1)[0]
+
+
 def _protocol_verdicts(root: Path, toolbox: Any) -> list[Any]:
     authored = toolbox.text(root, AUTHORED)
     flagship = toolbox.text(root, FLAGSHIP)
@@ -264,8 +270,11 @@ def _protocol_verdicts(root: Path, toolbox: Any) -> list[Any]:
             "",
         ),
         (
-            "ec04-flagship-protocol-declares-no-experiment-edge",
-            "experiment_failed" not in flagship,
+            # GOAL-20261217-129 EC-04：旗舰现在**声明**实验修复回边（新界 48 ≤ 64）。
+            # 原断言是「旗舰不加」，本轮按新的回路设计改为「实验相里有这一条」。
+            "ec04-flagship-protocol-declares-the-experiment-edge",
+            "when: experiment_failed" in _experiment_block(flagship)
+            and "goto: plan" in _experiment_block(flagship),
             "",
         ),
         ("ec06-w19-closed", _closed_lines(goal, "`W-19`"), ""),

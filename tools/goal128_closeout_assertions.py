@@ -14,6 +14,8 @@ import json
 from pathlib import Path
 from typing import Any
 
+import yaml
+
 GOAL = ".cursor/plans/goals/GOAL-20261217-128-model-pool-and-concurrency-hardening.md"
 PLAN = ".cursor/plans/tasks/PLAN-20261217-133-model-pool-and-concurrency-hardening.md"
 RECHECK = ".cursor/plans/rechecks/RECHECK-20261217-128-model-pool-and-concurrency-hardening.md"
@@ -100,6 +102,23 @@ def _dict(value: object) -> dict[str, Any]:
     return value if isinstance(value, dict) else {}
 
 
+def _commandcode_profiles_are_the_fallback_pool_only(root: Path) -> bool:
+    """`commandcode` 只出现在非评审回退池（GOAL-129 EC-06 收紧后的边界）。"""
+    raw = _text(root, "examples/config/model_profiles.yaml")
+    try:
+        profiles = yaml.safe_load(raw) or {} if raw else {}
+    except yaml.YAMLError:
+        return False
+    block = profiles.get("model_profiles") or {}
+    if "commandcode_free" not in block:
+        return False
+    return all(
+        "commandcode" not in json.dumps(profile, ensure_ascii=False)
+        for profile_id, profile in block.items()
+        if profile_id not in ("commandcode_free", "research_fast")
+    )
+
+
 def _ec02_verdicts(root: Path, toolbox: Any) -> list[Any]:
     """EC-02：commandcode 端点 + 五元 :free 闭集 + 凭据只走 credential_ref + 默认拒 localhost。"""
     models = _text(root, "examples/config/models.yaml")
@@ -127,9 +146,12 @@ def _ec02_verdicts(root: Path, toolbox: Any) -> list[Any]:
         ),
         toolbox.verdict(
             "ec02-no-agent-binds-commandcode",
+            # GOAL-20261217-129 EC-06：commandcode 只允许进**非评审回退池**
+            # （`model_profiles.yaml` 的 `commandcode_free` 与 `research_fast.fallback`）；
+            # agents.yaml 仍不得引用，其余 profile 也不得引用（评审 profile 尤其）。
             "commandcode" not in _text(root, "examples/config/agents.yaml")
-            and "commandcode" not in _text(root, "examples/config/model_profiles.yaml"),
-            "commandcode 不得绑 agent / model_profile",
+            and _commandcode_profiles_are_the_fallback_pool_only(root),
+            "commandcode 不得绑 agent / 评审 model_profile",
         ),
         toolbox.verdict(
             "ec02-criterion-is-in-tree",
@@ -283,14 +305,20 @@ def _ec07_verdicts(root: Path, toolbox: Any) -> list[Any]:
             "RunQueueDispatcher 必须支持 workers（缺省 2）",
         ),
         toolbox.verdict(
+            # GOAL-20261217-129 EC-05：认领仍在守护线程，执行改到**有界执行池**；
+            # 「并行」不再是临时线程池跑认领，而是执行池槽位（缺省 >= 2、可配）。
             "ec07-parallel-claims-via-thread-pool",
-            "ThreadPoolExecutor(max_workers=self._workers)" in queue,
-            "并行认领必须用线程池跑 workers 个认领",
+            "DEFAULT_EXECUTION_SLOTS = 2" in queue
+            and "ThreadPoolExecutor(" in queue
+            and "execution_slots: int = DEFAULT_EXECUTION_SLOTS" in queue,
+            "执行并发必须有界且可配（执行池）",
         ),
         toolbox.verdict(
+            # GOAL-129 EC-05：workers=1 的旧语义由「一轮至多认领一条」保证：
+            # 认领上限是 min(workers, 空闲槽位)，不再有同步单线程分支。
             "ec07-workers-one-keeps-single-claim-path",
-            "if self._workers == 1:" in queue,
-            "workers=1 必须保留旧单线程语义",
+            "range(min(self._workers, free))" in queue,
+            "workers=1 必须仍是一轮至多认领一条",
         ),
         toolbox.verdict(
             "ec07-criterion-is-in-tree",
