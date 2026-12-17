@@ -373,23 +373,28 @@ class TestTheCommandCodeLocalProxyEndpoint:
         names = {name.lower() for name, _value in endpoint.extra_headers}
         assert not (names & {"authorization", "x-api-key"}), names
 
-    def test_the_commandcode_models_are_not_bound_to_any_agent_or_profile(self) -> None:
-        """目录面：五个 `:free` 模型不绑 agent / model_profile / fallback 候选。"""
-        import re
+    def test_the_commandcode_models_stay_out_of_agents_and_review_profiles(self) -> None:
+        """GOAL-129 EC-06 收紧后的绑定面：只在非评审回退池里，不进 agent / 评审 profile。
 
+        GOAL-128 时这条是「完全不绑定」；GOAL-129 把五个模型接进 `commandcode_free`
+        与 `research_fast.fallback`（非评审）⇒ 本条保留两条边界事实：agents.yaml 不引用；
+        除 `commandcode_free` / `research_fast` 之外的 profile 不引用。评审角色链的
+        逐条判据在 `tests/loaders/test_commandcode_fallback_pool.py`。
+        """
         agents_text = (_ROOT / "examples" / "config" / "agents.yaml").read_text(encoding="utf-8")
+        assert "commandcode" not in agents_text, agents_text
         profiles_text = (_ROOT / "examples" / "config" / "model_profiles.yaml").read_text(
             encoding="utf-8"
         )
-        bound_to_commandcode = re.findall(r"commandcode|commandcode_[A-Za-z0-9_]+", agents_text)
-        assert not bound_to_commandcode, bound_to_commandcode
-        for name in COMMANDCODE_MODELS:
-            assert name not in agents_text, name
-            assert name not in profiles_text, name
-        # 模型 id 也不得出现在 profile 的 primary/fallback 里。
-        profiles = yaml.safe_load(profiles_text) or {}
-        profile_blocks = json.dumps(profiles.get("model_profiles") or {}, ensure_ascii=False)
-        assert "commandcode" not in profile_blocks, profile_blocks
+        profiles = (yaml.safe_load(profiles_text) or {}).get("model_profiles") or {}
+        assert "commandcode_free" in profiles, sorted(profiles)
+        leaking = sorted(
+            profile_id
+            for profile_id, profile in profiles.items()
+            if profile_id not in ("commandcode_free", "research_fast")
+            and "commandcode" in json.dumps(profile, ensure_ascii=False)
+        )
+        assert not leaking, f"这些 profile 仍引用 commandcode（只允许非评审回退池）：{leaking}"
 
     def test_the_default_url_policy_still_denies_localhost(self) -> None:
         """本地代理不改默认姿态：默认 `EndpointUrlPolicy` 仍拒 `http://127.0.0.1:3425/v1`。"""

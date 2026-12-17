@@ -15,6 +15,26 @@ model_profiles:
     primary: coding_beta
     fallback:
       - research_alpha
+      # GOAL-20261217-129 EC-06：Command Code 本地代理只作为**回退候选**（追加在末尾，
+      # 主目标与既有候选不动）。理由见 `commandcode_free`。
+      - commandcode_crux_alpha
+      - commandcode_flint_v1_1
+      - commandcode_beam_contributor
+      - commandcode_glyph_cluster
+      - commandcode_subq_savant_1_4
+
+  # Command Code 本地代理（GOAL-20261217-129 EC-06）：只做**回退池**，不承担研究关键
+  # 角色。理由：本地代理的工具调用 / 结构化输出**未实测**（五个模型只声明了 CHAT），
+  # 因此不作主目标；评审 profile 一律不引用它（保持评审独立性）。
+  # 凭据只走 `commandcode` 端点的 `credential_ref`（`COMMANDCODE_API_KEY`，值只在
+  # gitignored `.env`），本文件不出现任何凭据值。
+  commandcode_free:
+    primary: commandcode_crux_alpha
+    fallback:
+      - commandcode_flint_v1_1
+      - commandcode_beam_contributor
+      - commandcode_glyph_cluster
+      - commandcode_subq_savant_1_4
 
   coding_strong:
     primary: coding_beta
