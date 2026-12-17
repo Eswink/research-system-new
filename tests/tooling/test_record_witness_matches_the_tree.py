@@ -68,6 +68,7 @@ def _load(name: str, path: Path) -> Any:
 
 
 def _record_tool() -> Any:
+    _marker_module()
     return _load("run_record_witness", TOOL)
 
 

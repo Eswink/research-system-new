@@ -13,7 +13,7 @@ from packages.application.experiments import (
     ExperimentExecutionRequest,
     ExperimentProvenance,
 )
-from packages.application.experiments.arms import arm_experiment_id, task_experiment_id
+from packages.application.experiments.arms import task_arm_experiment_id, task_experiment_id
 from packages.application.experiments.design_data import DATA_DIRECTORY, DATA_PATH_ENV
 from packages.application.experiments.plan_parameters import parameter_environment
 from packages.application.m12_reference.clean_run_stages import derived_id
@@ -46,8 +46,9 @@ def _request_builder(
     `arm is None` ⇒ **单臂**：实验 id 由 `task_experiment_id(task.id, task.attempt)` 派生
     （GOAL-121 EC-04 —— 不再由 run id 派生：L2 重入会重跑同一相，run 派生会撞同 id 制品
     与同 id 实验行），参数取 `assembly.parameters`；
-    `arm` 非空 ⇒ 该臂的实验 id 由 `arm_experiment_id(run_id, arm.name)` 派生、参数取该臂声明的
-    （`params = {**assembly.parameters, **arm.parameters}` —— 臂可覆盖装配缺省，也可只给差异）。
+    `arm` 非空 ⇒ 该臂的实验 id 由 `task_arm_experiment_id(task.id, task.attempt, arm.name)` 派生、
+    参数取该臂声明的（`params = {**assembly.parameters, **arm.parameters}` —— 臂可覆盖装配
+    缺省，也可只给差异）。同 task/attempt resume 稳定，新 task 或 attempt 则隔离证据。
     """
 
     def build(
@@ -67,7 +68,7 @@ def _build_request(
         raise InvalidInputError(f"contract {contract.id} declares no sandboxed experiment")
     run_id_text = str(task.run_id.value)
     experiment_run_id = (
-        arm_experiment_id(run_id_text, arm.name)
+        task_arm_experiment_id(task.id.value, task.attempt, arm.name)
         if arm is not None
         else task_experiment_id(task.id.value, task.attempt)
     )

@@ -28,6 +28,12 @@ class StartRunCommand:
     # GOAL-004 cycle 1：被解析的协议正文随 run 落 canonical（自足续跑的输入：
     # 外部文件消失后仍能重建）。缺省 None = 调用方不持有正文，run 行显式留空。
     protocol_body: ProtocolBody | None = None
+    #: 异步队列认领的不透明 token（仅用于 READY -> RUNNING 的 CAS；不进 domain）。
+    claim_token: str | None = None
+    #: 程序归属与每 run acceptance 也是 run 行的冻结事实；缺省保持既有行为。
+    program_id: str | None = None
+    program_index: int | None = None
+    accept_authored_experiments: bool = False
 
     def __post_init__(self) -> None:
         if not self.project_id:

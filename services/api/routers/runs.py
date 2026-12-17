@@ -138,17 +138,8 @@ def start_run(project_id: str, payload: RunStartDto, request: Request) -> RunDet
         accept_authored_experiments=payload.accept_authored_experiments,
     )
     inputs = execution_inputs(req)
-    save_run(
-        deps,
-        ResearchRun(
-            id=run_id,
-            project_id=inputs.project.project_id,
-            protocol_id=inputs.protocol.id,
-            state=ResearchRunState.State.RUNNING,
-            protocol_source=inputs.command.protocol_source,
-            protocol_body=inputs.protocol_body,
-        ),
-    )
+    # Preflight/freeze happens inside start_run; persist the canonical row afterwards
+    # (the service writes RUNNING with both manifest digests only after freeze succeeds).
     run = run_from_execution(deps, run_id, inputs.project.project_id, inputs.protocol.id, inputs)
     save_run(deps, run)
     return _run_state_dto(deps, run_id.value)
@@ -192,6 +183,18 @@ async def get_run(run_id: str, request: Request) -> RunDetailDto:
     return _run_state_dto(deps, run_id)
 
 
+def _persist_cancel(deps: ApiDeps, run: ResearchRun, expected_state: str) -> bool:
+    stored = deps.runs_store
+    if stored is None:
+        save_run(deps, run)
+        return True
+    cas = getattr(stored, "compare_and_set_run", None)
+    if not callable(cas):
+        save_run(deps, run)
+        return True
+    return bool(cas(run, expected_state, clear_claim=True))
+
+
 @router.post("/{run_id}/cancel", response_model=RunDetailDto)
 async def cancel_run(run_id: str, request: Request) -> RunDetailDto:
     """协作式取消（幂等）；非法状态机迁移 → 409。"""
@@ -200,9 +203,14 @@ async def cancel_run(run_id: str, request: Request) -> RunDetailDto:
         raise ApiError(503, "Run Orchestration Unavailable", "run service not configured")
     run = get_run_or_error(deps, run_id)
     try:
-        deps.runs.cancel_run(CancelRunCommand(run_id=ID(run_id)))
         cancelled = run.transition("CANCEL")
-        save_run(deps, cancelled)
+        if not _persist_cancel(deps, cancelled, run.state):
+            current = get_run_or_error(deps, run_id)
+            if current.state == ResearchRunState.State.CANCELLED:
+                return _run_state_dto(deps, run_id)
+            raise ApiError(409, "Invalid Transition", "run changed during cancel")
+        deps.run_registry[run.id.value] = cancelled
+        deps.runs.cancel_run(CancelRunCommand(run_id=ID(run_id)))
     except InvalidTransitionError as exc:
         raise ApiError(409, "Invalid Transition", str(exc)) from exc
     except ValueError as exc:

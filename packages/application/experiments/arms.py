@@ -95,17 +95,28 @@ def _arm_from_mapping(item: object) -> ArmDeclaration:
 
 
 def arm_experiment_id(run_id: str, arm: str) -> str:
-    """臂的**实验 id**（按 run + 臂确定性派生；合法 UUID4 布局）。
+    """旧版臂实验 id（按 run + 臂派生；保留已有 API 与语义）。
 
-    与 `experiment_run_id_of(run_id)`（一 run 一实验）**不同域**：本函数只在**声明了臂**
-    时使用 ⇒ 非多臂路径的实验 id 逐字不变。
+    新的沙箱请求必须用 `task_arm_experiment_id`，令同一 run 上的 L2 新 task / attempt
+    不会覆盖已持久化的实验及证据。此函数留给既有调用方和只要求 run/臂稳定性的场景。
     """
     from packages.application.m12_reference.clean_run_stages import derived_id
 
     return derived_id(_ARM_KIND, f"{run_id}:{arm}")
 
 
-#: 契约声明实验（单臂）的实验 id 命名域（与臂 / M12 参考路径都不同域）。
+def task_arm_experiment_id(task_id: str, attempt: int, arm: str) -> str:
+    """具名臂实验 id（按 task + attempt + arm 确定性派生）。
+
+    同 task + attempt 的 resume 重算稳定；L2 新 task 与 task retry 的 attempt 递增
+    均得到独立 id，连带隔离实验、产物和 evidence/claim 命名。计划 id 已含 task + arm。
+    """
+    from packages.application.m12_reference.clean_run_stages import derived_id
+
+    return derived_id(_ARM_KIND, f"{task_id}:{int(attempt)}:{arm}")
+
+
+#: 契约声明实验的**实验 id**命名域（与臂 / M12 参考路径都不同域）。
 _TASK_EXPERIMENT_KIND = "task-experiment"
 
 
@@ -136,5 +147,6 @@ __all__ = [
     "arm_experiment_id",
     "declare_arms",
     "parse_arms",
+    "task_arm_experiment_id",
     "task_experiment_id",
 ]

@@ -17,7 +17,7 @@ from typing import Any
 import pytest
 
 import services.api.experiment_support as experiment_support
-from packages.application.experiments.arms import arm_experiment_id
+from packages.application.experiments.arms import task_arm_experiment_id
 from packages.application.experiments.design_from_plan import DESIGN_KEY
 from packages.application.experiments.plan_parameters import PARAMETER_PREFIX
 from packages.application.experiments.types import ExperimentExecutionOutcome
@@ -102,6 +102,7 @@ def _run(
     monkeypatch: pytest.MonkeyPatch,
     *,
     run_id: str = RUN_ID,
+    attempt: int = 1,
 ) -> Any:
     """用记录型执行体跑一次派发体（**真** runner，只换执行体那一步）。
 
@@ -111,7 +112,12 @@ def _run(
     from packages.domain.core import ID
     from packages.domain.tasks import ResearchTask
 
-    task = ResearchTask(id=ID(TASK_ID), run_id=ID(run_id))
+    task = ResearchTask(
+        id=ID(TASK_ID),
+        run_id=ID(run_id),
+        attempt=attempt,
+        lease_id="lease-retry" if attempt > 1 else None,
+    )
     executor = _RecordingExecutor(assembly.artifacts)
     monkeypatch.setattr(experiment_support, "_governed_executor", lambda _assembly: executor)
     result = sandbox_experiment_runner(assembly)(task, _contract(), _spec_context(), "trace-c3")
@@ -148,8 +154,8 @@ class TestThePlanDecidesWhichExperimentsRun:
         assert len(executor.requests) == 2, [r.run_id.value for r in executor.requests]
         ids = [r.run_id.value for r in executor.requests]
         assert ids == [
-            arm_experiment_id(RUN_ID, "from_plan_control"),
-            arm_experiment_id(RUN_ID, "from_plan_treat"),
+            task_arm_experiment_id(TASK_ID, 1, "from_plan_control"),
+            task_arm_experiment_id(TASK_ID, 1, "from_plan_treat"),
         ], ids
 
     def test_the_plan_parameters_reach_the_container_environment(
@@ -171,7 +177,7 @@ class TestThePlanDecidesWhichExperimentsRun:
         first = _plan_assembly({DESIGN_KEY: {"arms": {"only": {}}}})
         _result, first_executor = _run(first, monkeypatch)
         assert [r.run_id.value for r in first_executor.requests] == [
-            arm_experiment_id(RUN_ID, "only")
+            task_arm_experiment_id(TASK_ID, 1, "only")
         ]
 
         second = _plan_assembly({
@@ -179,9 +185,9 @@ class TestThePlanDecidesWhichExperimentsRun:
         })
         _result, second_executor = _run(second, monkeypatch)
         assert [r.run_id.value for r in second_executor.requests] == [
-            arm_experiment_id(RUN_ID, "a"),
-            arm_experiment_id(RUN_ID, "b"),
-            arm_experiment_id(RUN_ID, "c"),
+            task_arm_experiment_id(TASK_ID, 1, "a"),
+            task_arm_experiment_id(TASK_ID, 1, "b"),
+            task_arm_experiment_id(TASK_ID, 1, "c"),
         ]
 
     def test_the_plan_gets_the_legacy_experiments_untouched(
@@ -260,17 +266,12 @@ class TestTheFactsAreTraceable:
         assembly = _plan_assembly({DESIGN_KEY: {"arms": declared}})
         _result, executor = _run(assembly, monkeypatch)
         assert len(executor.requests) == len(declared)
-        by_arm = {arm: arm_experiment_id(RUN_ID, arm) for arm in declared}
+        by_arm = {arm: task_arm_experiment_id(TASK_ID, 1, arm) for arm in declared}
         ids = [r.run_id.value for r in executor.requests]
         assert set(ids) == set(by_arm.values()), (ids, by_arm)
 
     def test_the_run_id_on_every_request_is_this_run(self, monkeypatch: pytest.MonkeyPatch) -> None:
-        """臂 id **按本 run 派生**（派生是哈希 ⇒ 判**确定性 + 换 run 会变**，不判字面包含）。
-
-        两条读数合起来才说明「这条 run 的信息真的进了 id」：
-        ① **同 run 同计划 ⇒ 同 id**（确定性，可复算）；② **换 run ⇒ 不同 id**
-        （否则两个 run 的臂会撞 id ⇒ 读面串味）。
-        """
+        """臂 id 按 task/attempt + 臂名派生：同身份可复算，新 attempt 则换新 id。"""
         assembly = _plan_assembly({DESIGN_KEY: {"arms": {"a": {}, "b": {}}}})
         _result, first = _run(assembly, monkeypatch)
 
@@ -280,9 +281,9 @@ class TestTheFactsAreTraceable:
         assert first_ids == [r.run_id.value for r in second.requests], (first_ids, "非确定性")
 
         other = _plan_assembly({DESIGN_KEY: {"arms": {"a": {}, "b": {}}}}, run_id=_OTHER_RUN)
-        _result, other_executor = _run(other, monkeypatch, run_id=_OTHER_RUN)
+        _result, other_executor = _run(other, monkeypatch, run_id=_OTHER_RUN, attempt=2)
         assert [r.run_id.value for r in other_executor.requests] != first_ids, (
-            "换 run 后臂 id 不变 ⇒ run 的信息没进派生（两个 run 会撞 id）"
+            "attempt 递增后臂 id 不变 ⇒ 重试会覆盖前一次实验"
         )
 
 

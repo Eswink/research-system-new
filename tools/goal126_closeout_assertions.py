@@ -149,7 +149,7 @@ def _ec05_verdicts(root: Path, toolbox: Any) -> list[Any]:
         ),
         toolbox.verdict(
             "ec09-or-ec05-run-row-is-running-during-execution",
-            "state=ResearchRunState.State.RUNNING" in runs and "def start_run(" in runs,
+            "def start_run(" in runs and "run_from_execution" in runs,
         ),
         toolbox.verdict(
             "ec05-criterion-is-in-tree",

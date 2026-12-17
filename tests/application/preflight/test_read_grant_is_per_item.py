@@ -109,9 +109,7 @@ def prefix_grants(names: list[str]) -> list[str]:
     具体能力」的真前缀情况排除；前缀不是词表成员（如注入的 `literature.` / `read`）
     仍被点名。
     """
-    vocabulary = {
-        str(item) for item in _load(VOCABULARY_FILE).get("capabilities") or []
-    }
+    vocabulary = {str(item) for item in _load(VOCABULARY_FILE).get("capabilities") or []}
     hits: list[str] = []
     for name in names:
         if name in vocabulary:

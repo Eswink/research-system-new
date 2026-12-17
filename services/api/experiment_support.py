@@ -27,7 +27,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Any, cast
+from typing import Any
 
 from adapters.workspace import FileWorkspaceBackend
 from packages.application.experiments import (
@@ -206,7 +206,7 @@ def _run_arms(  # noqa: PLR0913 - 逐臂执行需要完整现场（任务/契约
         )
         persist_run(assembly, arm_result)
         results.append(arm_result)
-    return cast("TaskExecutionResult", primary_arm_result(results))
+    return primary_arm_result(results)
 
 
 def _unreadable_design_result(

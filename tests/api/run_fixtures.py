@@ -157,6 +157,15 @@ def _run_ready_context() -> _RunReadyContext:
     )
 
 
+def _run_ready_tool_providers(deps: Any) -> dict[str, Any]:
+    """run-ready 装配的可见 provider 实例（预检已实现面与 ApiDeps 同源）。"""
+    capabilities = getattr(deps, "capabilities", None)
+    if capabilities is None:
+        return {}
+    providers: Any = getattr(capabilities, "providers", None)
+    return dict(providers) if providers else {}
+
+
 def make_run_ready_deps(*, gateway: FakeModelGateway | None = None) -> ApiDeps:
     """可冻结 Manifest 的 run 测试装配（受控 pin + 完整 preflight context）。
 
@@ -192,6 +201,7 @@ def make_run_ready_deps(*, gateway: FakeModelGateway | None = None) -> ApiDeps:
         artifacts=ctx.shared.artifacts,
         ledger=ctx.shared.ledger,
         **policy_bindings(),  # PLAN-049：策略面与生产同源（缺文件 → None）
+        tool_providers=_run_ready_tool_providers(ctx.runs._deps),
         **_run_ready_sqlite_stores(ctx.connection),
         _connection=ctx.connection,
     )
@@ -304,6 +314,7 @@ def _build_orchestration(
             events=events,
             budget=budget,
             ledger=shared.ledger,
+            run_store=SqliteRunStore(connection=connection),
             pricing=pricing,
             pricing_store=pricing_store,
             approvals=shared.registry,

@@ -29,6 +29,7 @@ from packages.application.experiments.arms import (
     arm_experiment_id,
     declare_arms,
     parse_arms,
+    task_arm_experiment_id,
 )
 from packages.application.experiments.plan_parameters import PARAMETER_PREFIX
 from packages.application.ports.errors import InvalidInputError
@@ -108,6 +109,15 @@ class TestTheArmsGetDistinctIdentities:
         second = arm_experiment_id(str(uuid4()), "control")
         assert first != second, (first, second)
 
+    def test_task_arm_ids_isolate_task_attempt_and_resume(self) -> None:
+        task_id = str(uuid4())
+        first = task_arm_experiment_id(task_id, 1, "control")
+        assert first == task_arm_experiment_id(task_id, 1, "control")
+        assert first != task_arm_experiment_id(task_id, 2, "control")
+        assert first != task_arm_experiment_id(str(uuid4()), 1, "control")
+        assert first != task_arm_experiment_id(task_id, 1, "treatment")
+        ID(first)
+
 
 class TestTheArmsDifferInParametersAndPlans:
     """③④ 臂间参数与计划**逐臂可判**。"""
@@ -136,9 +146,21 @@ class TestTheArmsDifferInParametersAndPlans:
         assert f"{PARAMETER_PREFIX}N_ITEMS" not in control_env, control_env
 
     def test_each_arm_carries_its_own_experiment_and_plan_id(self) -> None:
-        control, treatment = self._requests()
-        assert control.run_id != treatment.run_id, (control, treatment)  # type: ignore[attr-defined]
-        assert control.plan.id != treatment.plan.id, (control.plan, treatment.plan)  # type: ignore[attr-defined]
+        task = _task()
+        assembly = _assembly(arms={"control": {}, "treatment": {"n_items": 120}})
+        arms = declare_arms(assembly)
+        requests = [
+            _request_builder(assembly, arm=arm)(task, _contract(), _spec_context()) for arm in arms
+        ]
+        control, treatment = requests
+        assert str(control.run_id.value) == task_arm_experiment_id(
+            task.id.value, task.attempt, "control"
+        )
+        assert str(treatment.run_id.value) == task_arm_experiment_id(
+            task.id.value, task.attempt, "treatment"
+        )
+        assert control.run_id != treatment.run_id, (control, treatment)
+        assert control.plan.id != treatment.plan.id, (control.plan, treatment.plan)
 
     def test_assembly_defaults_merge_under_the_arm_parameters(self) -> None:
         """装配缺省 + 臂参数**合并**（臂可只给差异）；臂的键优先。"""

@@ -55,7 +55,6 @@ from packages.application.run_orchestration.phase_runner import (
     execute_phases,
 )
 from packages.application.run_orchestration.reentry_resume import align_specs, resume_specs
-from packages.application.run_orchestration.run_compile import compile_for_run
 from packages.application.run_orchestration.run_terminals import (
     compensate_failed_resume,
     preflight_failure_message,
@@ -72,6 +71,11 @@ from packages.application.run_orchestration.runtime_fingerprint import (
     RuntimeFingerprintCollector,
 )
 from packages.application.run_orchestration.session_resolution import resolve_sessions
+from packages.application.run_orchestration.start_persistence import (
+    build_compilable_run,
+    persist_running_start,
+    release_unregistered_reservation,
+)
 from packages.application.run_orchestration.task_executor import SessionSpecContext
 from packages.application.run_orchestration.usage_recording import record_cancelled_usage
 from packages.domain.events import EventType
@@ -131,35 +135,33 @@ class RunOrchestrationService:
         preflight_context: PreflightContext,
         command: StartRunCommand,
     ) -> RunOutcome:
-        # 懒触发 lease 恢复：上次进程崩溃遗留的过期 lease 先收敛再调度新 run。
-        self._deps.workflow.recover_expired_leases()
-        run = ResearchRun(
-            id=command.run_id,
-            project_id=command.project_id,
-            protocol_id=command.protocol_id,
-            protocol_source=command.protocol_source,
-            protocol_body=command.protocol_body,
+        # 懒触发 lease 恢复 + Compile/Preflight：未通过前不写 RUNNING。
+        run, plan, report = build_compilable_run(
+            deps=self._deps,
+            protocol=protocol,
+            catalog=catalog,
+            project=project,
+            preflight_context=preflight_context,
+            command=command,
         )
-        run = run.transition(ResearchRunState.Transition.START_COMPILE)
-        plan, report = compile_for_run(self._deps, protocol, catalog, project, preflight_context)
         if plan is None or report.status.value == "FAIL":
             return self._fail_run(run.id.value, preflight_failure_message(report), False)
-        run = run.transition(ResearchRunState.Transition.COMPILE_OK)
-        run = run.transition(ResearchRunState.Transition.PREFLIGHT_OK)
         try:
+            pricing = PricingFreeze(self._deps.pricing, self._deps.pricing_store)
             manifest = freeze_manifest(
-                run.id.value,
-                plan,
-                report,
-                preflight_context,
-                pricing_freeze=PricingFreeze(self._deps.pricing, self._deps.pricing_store),
+                run.id.value, plan, report, preflight_context, pricing_freeze=pricing
             )
         except ManifestFreezeError as refusal:
             # GOAL-20261119-115 EC-03 ③：拒冻必须先落可读事件再结束（原先裸抛 ⇒
             # `outbox_events` 为空、读面「秒失败无原因」，24 次 FAILED 里 5 次是这个形态）。
             # **只走这一条**：它自己发一次 `run.failed` 并返回失败结局；再调 `_fail_run` 会重复。
+            release_unregistered_reservation(self._deps.budget, report.reserved_budget_ref)
             return publish_freeze_refusal(self._publish, run.id.value, refusal)
         run = self._started_run(run, manifest)
+        persisted = persist_running_start(self._deps, run, manifest, command)
+        if persisted.outcome is not None:
+            return persisted.outcome
+        run = persisted.run
         if manifest.budget_reservation_ref is not None:
             self._reservation_refs[run.id.value] = manifest.budget_reservation_ref
         publish_frozen_manifest(

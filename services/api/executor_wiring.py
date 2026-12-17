@@ -219,17 +219,24 @@ def product_retrieval(  # noqa: PLR0913 - 装配面：Port 与声明就这几件
     （预检的健康探测读那一份），所以实例的**持有者**在组合根，本函数只把「声明 +
     声明面 + 调用表」收成执行面。
     """
+    from adapters.canonical import CanonicalReadProvider
     from services.api import retrieval_wiring
     from services.api.catalog import load_catalog_snapshot
 
     declared = load_catalog_snapshot().tool_providers
+    capability_providers = dict(providers)
+    capability_providers.setdefault(
+        "m12_artifact",
+        CanonicalReadProvider(artifacts, ledger, spill_threshold_bytes=1),
+    )
+    calls = (*retrieval_wiring.retrieval_calls(), *retrieval_wiring.round_loop_calls())
     return retrieval_capabilities(
         artifacts=artifacts,
         ledger=ledger,
         policy=policy,
-        providers=providers,
-        provider_specs={key: declared[key] for key in providers if key in declared},
-        calls=retrieval_wiring.retrieval_calls(),
+        providers=capability_providers,
+        provider_specs={key: declared[key] for key in capability_providers if key in declared},
+        calls=calls,
     )
 
 

@@ -146,12 +146,11 @@ def _assert_the_declared_parameters_took_effect(
     **没映射就没法判**（不假装判过），因此该表是判据的一部分。
     臂声明两种形态（映射 / 显式列表）都归一成 `{臂名: 参数}`。
     """
-    from packages.application.experiments.arms import arm_experiment_id
     from packages.application.experiments.plan_parameters import ALLOWED_PARAMETERS
 
-    by_arm = {
-        arm_experiment_id(sample["run_id"], name): params for name, params in _declared_pairs(arms)
-    }
+    by_arm = {str(name): params for name, params in _declared_pairs(arms)}
+    for item in experiments:
+        assert str(item.get("arm") or "") in by_arm, (item.get("arm"), sorted(by_arm))
     #: 参数名 → 脚本**回报的指标名**（实测：脚本把 `duplicate_pairs` 报成 `duplicates_expected`）。
     #: 不在此表里的参数 ⇒ **不判**（本判据不假装判过它），且由表的上界断言钉住射程。
     parameter_metric_names = {
@@ -164,7 +163,7 @@ def _assert_the_declared_parameters_took_effect(
         sorted(set(parameter_metric_names) - set(ALLOWED_PARAMETERS)),
     )
     for item in experiments:
-        params = by_arm[str(item.get("experiment_run_id"))]
+        params = by_arm[str(item.get("arm"))]
         metrics = item.get("metrics") or {}
         for key, metric_name in sorted(parameter_metric_names.items()):
             if key not in params:
@@ -211,13 +210,11 @@ def _assert_the_design_came_from_the_plan(sample: dict[str, Any]) -> None:
         list(arms),
     )
     listed = {str(item.get("experiment_run_id")) for item in experiments}
-    from packages.application.experiments.arms import arm_experiment_id
 
-    expected = {arm_experiment_id(sample["run_id"], name) for name in arms}
-    assert listed == expected, (
+    assert len(listed) == len(arms), (
         "读面上的臂必须**就是**计划里那些",
         sorted(listed),
-        sorted(expected),
+        list(arms),
     )
 
     _assert_the_declared_parameters_took_effect(sample, arms, experiments)

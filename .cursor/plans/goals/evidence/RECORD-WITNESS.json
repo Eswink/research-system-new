@@ -458,7 +458,7 @@
       },
       {
         "path": ".cursor/memory/INDEX.md",
-        "sha256": "a3319b8642d022ae02e889c9143876a68e22b1f6"
+        "sha256": "feb86095a8766abdf5ddba8a65394acfdaf558e9"
       },
       {
         "path": ".cursor/memory/entries/.gitkeep",
@@ -1445,8 +1445,12 @@
         "sha256": "1626f9087ffb8f5b94edc9616ab768b59660f012"
       },
       {
+        "path": ".cursor/memory/entries/MEM-20261216-247-sdk-fallback-strategy-wiring-and-metrics-merge.md",
+        "sha256": "7ee5651672b79be54fa8658d2dbe3aead3334059"
+      },
+      {
         "path": ".cursor/plans/ALL_PLAN.md",
-        "sha256": "f506b913aac60981bfa7d8042083d734e397167f"
+        "sha256": "86b2f6bb63935aef432bae537210773009682229"
       },
       {
         "path": ".cursor/plans/archive/PLAN-20260810-001-cursor-governance-bootstrap.md",
@@ -1985,8 +1989,12 @@
         "sha256": "b349ae69859de0a8b84608ce8247c10d661f0048"
       },
       {
+        "path": ".cursor/plans/goals/GOAL-20261215-127-research-code-orchestration-leap.md",
+        "sha256": "dcb4327ae6d6771768263ceedcfeef8ef58033ac"
+      },
+      {
         "path": ".cursor/plans/goals/MAINLINE.md",
-        "sha256": "02ab99ce9dfb3381379d1080169dbf471d2f089b"
+        "sha256": "fd2c2bdf3f071a71dab46786303ec35c318486ff"
       },
       {
         "path": ".cursor/plans/goals/README.md",
@@ -3283,6 +3291,10 @@
       {
         "path": ".cursor/plans/goals/evidence/GOAL-20261215-126-pause.json",
         "sha256": "b01764fbff4cb60343f7ec33acbc8d8fbb592a63"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261215-127-live-readings.json",
+        "sha256": "b0d5647fd93c20127cd0aa6e46bda206ea811c6d"
       },
       {
         "path": ".cursor/plans/m12-r1_remediation_plan_aaca9616.plan.md",
@@ -4877,6 +4889,10 @@
         "sha256": "0e8b6ed6f8ddd28e03aaf440c8a5c24366665c57"
       },
       {
+        "path": ".cursor/plans/rechecks/RECHECK-20261216-127-research-code-orchestration-leap.md",
+        "sha256": "56806f4ecb7f391c574c55d43f34a71d2ffff150"
+      },
+      {
         "path": ".cursor/plans/research_console_全站重建_9c821507.plan.md",
         "sha256": "19ad4a08c9b0062e24bf71781b2edd7591062bd7"
       },
@@ -6401,6 +6417,10 @@
         "sha256": "5b42d0535b893f6d5e8d0c1292da2e94c568354e"
       },
       {
+        "path": ".cursor/plans/tasks/PLAN-20261215-132-research-code-orchestration-leap.md",
+        "sha256": "a79460857d8f26e864c6f9cbf58595c91044b720"
+      },
+      {
         "path": ".cursor/plans/控制台高保真重建_9be64bbc.plan.md",
         "sha256": "6e8c5c37a700f6a659d5844060ab0ccb10138101"
       },
@@ -6661,7 +6681,7 @@
         "sha256": "48b212666b37e584a8a84b2f4970c552c3d745b2"
       }
     ],
-    "head": "77649c4c10d8918d38d27d396cfb0f082db7b36a"
+    "head": "bc3192beed0c73f879cee41fae884d0ba2811a11"
   },
   "fingerprint_before": {
     "files": [
@@ -7083,7 +7103,7 @@
       },
       {
         "path": ".cursor/memory/INDEX.md",
-        "sha256": "a3319b8642d022ae02e889c9143876a68e22b1f6"
+        "sha256": "feb86095a8766abdf5ddba8a65394acfdaf558e9"
       },
       {
         "path": ".cursor/memory/entries/.gitkeep",
@@ -8070,8 +8090,12 @@
         "sha256": "1626f9087ffb8f5b94edc9616ab768b59660f012"
       },
       {
+        "path": ".cursor/memory/entries/MEM-20261216-247-sdk-fallback-strategy-wiring-and-metrics-merge.md",
+        "sha256": "7ee5651672b79be54fa8658d2dbe3aead3334059"
+      },
+      {
         "path": ".cursor/plans/ALL_PLAN.md",
-        "sha256": "f506b913aac60981bfa7d8042083d734e397167f"
+        "sha256": "86b2f6bb63935aef432bae537210773009682229"
       },
       {
         "path": ".cursor/plans/archive/PLAN-20260810-001-cursor-governance-bootstrap.md",
@@ -8610,8 +8634,12 @@
         "sha256": "b349ae69859de0a8b84608ce8247c10d661f0048"
       },
       {
+        "path": ".cursor/plans/goals/GOAL-20261215-127-research-code-orchestration-leap.md",
+        "sha256": "dcb4327ae6d6771768263ceedcfeef8ef58033ac"
+      },
+      {
         "path": ".cursor/plans/goals/MAINLINE.md",
-        "sha256": "02ab99ce9dfb3381379d1080169dbf471d2f089b"
+        "sha256": "fd2c2bdf3f071a71dab46786303ec35c318486ff"
       },
       {
         "path": ".cursor/plans/goals/README.md",
@@ -9908,6 +9936,10 @@
       {
         "path": ".cursor/plans/goals/evidence/GOAL-20261215-126-pause.json",
         "sha256": "b01764fbff4cb60343f7ec33acbc8d8fbb592a63"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261215-127-live-readings.json",
+        "sha256": "b0d5647fd93c20127cd0aa6e46bda206ea811c6d"
       },
       {
         "path": ".cursor/plans/m12-r1_remediation_plan_aaca9616.plan.md",
@@ -11502,6 +11534,10 @@
         "sha256": "0e8b6ed6f8ddd28e03aaf440c8a5c24366665c57"
       },
       {
+        "path": ".cursor/plans/rechecks/RECHECK-20261216-127-research-code-orchestration-leap.md",
+        "sha256": "56806f4ecb7f391c574c55d43f34a71d2ffff150"
+      },
+      {
         "path": ".cursor/plans/research_console_全站重建_9c821507.plan.md",
         "sha256": "19ad4a08c9b0062e24bf71781b2edd7591062bd7"
       },
@@ -13026,6 +13062,10 @@
         "sha256": "5b42d0535b893f6d5e8d0c1292da2e94c568354e"
       },
       {
+        "path": ".cursor/plans/tasks/PLAN-20261215-132-research-code-orchestration-leap.md",
+        "sha256": "a79460857d8f26e864c6f9cbf58595c91044b720"
+      },
+      {
         "path": ".cursor/plans/控制台高保真重建_9be64bbc.plan.md",
         "sha256": "6e8c5c37a700f6a659d5844060ab0ccb10138101"
       },
@@ -13286,11 +13326,11 @@
         "sha256": "48b212666b37e584a8a84b2f4970c552c3d745b2"
       }
     ],
-    "head": "77649c4c10d8918d38d27d396cfb0f082db7b36a"
+    "head": "bc3192beed0c73f879cee41fae884d0ba2811a11"
   },
   "green": true,
   "note": "记录面见证：受判面 = .cursor/（两枚见证自身在自我指涉边界外）。它与 M0-WITNESS.json 互不顶替：产品面改动不该让本见证失效，记录面改动不该让 m0 见证失效。",
-  "ran_at_head": "77649c4c10d8918d38d27d396cfb0f082db7b36a",
+  "ran_at_head": "bc3192beed0c73f879cee41fae884d0ba2811a11",
   "terminal_line": "PASS: record-witness; 5 checks",
   "tree_changed_during_the_run": false
 }

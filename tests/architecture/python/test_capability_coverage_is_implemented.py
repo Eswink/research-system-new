@@ -108,9 +108,7 @@ _OUT_OF_SCOPE_REASONS: dict[str, str] = {
     "memory.write": "C 组：写面（门链 curator 面）",
     "workspace.write.notes": "已承接（openhands_workspace）—— 见 _ALREADY_承接",
     "workspace.write.code": "已承接（authoring_write，GOAL-120 EC-01 会话写面）",
-    "workspace.read.code": (
-        "已承接（workspace_code_read，GOAL-20261215-127 EC-08 会话读代码面）"
-    ),
+    "workspace.read.code": ("已承接（workspace_code_read，GOAL-20261215-127 EC-08 会话读代码面）"),
     "gpu.use": "B 组：远程 GPU 执行面（M17 有 worker gateway，但无 canonical 读实体）",
     # --- D 组：默认 deny / 需审批（触达需拍板）---
     "external.publish": "D 组：policy.yaml 现为 require_approval ⇒ 接通审批通道需用户拍板",

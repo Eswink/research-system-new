@@ -126,14 +126,20 @@ def mock_relay() -> Iterator[str]:
         thread.join(timeout=5)
 
 
-def test_unmapped_tool_set_is_named_not_silently_dropped(mock_relay: str) -> None:
-    """实测边界（EC-05 的活）：provider id 未映射成 SDK 工具时，失败**点名**它。
+def test_unmapped_tool_set_is_named_not_silently_dropped(
+    mock_relay: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """未映射 provider 必须在任何 LLM 请求前点名拒绝。
 
-    这条不是"期望行为"的断言，而是对**今天真实行为**的固定：控制面不会偷偷把未知
-    工具丢掉或换成别的工具，而是让会话创建失败并把名字报出来。
+    SDK registry 是进程级的；先跑的回退判据会注册同名惰性工具。因此显式隔离
+    缺映射状态并由 monkeypatch 复原，保持原终态、点名与零请求三条断言不变。
     """
+    from openhands.sdk.tool import registry
+
     from services.api.app import create_app
 
+    monkeypatch.delitem(registry._REG, "m12_artifact", raising=False)  # noqa: SLF001
+    monkeypatch.delitem(registry._USABILITY_REG, "m12_artifact", raising=False)  # noqa: SLF001
     with TestClient(create_app(_openhands_deps(mock_relay, map_tools=False))) as client:
         run = _start(client)
         failures = _failures(client, run["id"])

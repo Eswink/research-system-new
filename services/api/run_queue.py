@@ -8,9 +8,10 @@
   坏来源照旧 404/422，不让坏引用排队），把 run 落 `READY`（含冻结正文 / 来源 /
   每 run acceptance / trace id），**不**跑 preflight、**不**执行业务链；
 - **消费者**（`RunQueueDispatcher`）：`PeriodicDaemon` 线程每轮调用
-  `RunStore.claim_ready_run()` 原子认领一条 `READY`（条件更新 `READY → RUNNING`，
-  谁的 rowcount 命中谁赢），再用**同一条** `execution_inputs` / `run_from_execution`
-  装配链启动并落终态；启动失败 ⇒ 该行 `RUNNING → FAILED` 如实落库（不留悬空行）；
+  `RunStore.claim_ready_run()` 原子保留一条 `READY`（写不透明 claim token；state 仍为
+  `READY`，重复认领拿不到），再用**同一条** `execution_inputs` / `run_from_execution`
+  装配链启动；编排服务在 Compile / Preflight / Freeze 通过后才用 token 做 CAS 写入
+  `RUNNING`（带两个 manifest digest）并落终态；启动失败 ⇒ 该行 `FAILED` 如实落库；
 - **取消**：`READY` 行走既有 `POST /runs/{id}/cancel`（状态机已有 `READY → CANCELLED`）；
   被取消的行不再是 `READY` ⇒ 不会被认领、不会被启动；
 - **不双跑**：重复认领同一行只有第一个赢家；第二次 `claim_ready_run()` 拿不到
@@ -115,19 +116,20 @@ class RunQueueDispatcher(PeriodicDaemon):
             if store is None or self._deps.runs is None:
                 return []
             try:
-                claimed = store.claim_ready_run()
+                claim = store.claim_ready_run()
             except Exception:  # noqa: BLE001 - 认领失败不能拖垮守护线程
                 op.set_outcome(OperationOutcome.FAILED, "claim_failed")
                 return []
-            if claimed is None:
+            if claim is None:
                 return []
+            claimed = claim.run
             self._deps.run_registry[claimed.id.value] = claimed
-            outcome = self._dispatch(claimed)
+            outcome = self._dispatch(claimed, claim_token=claim.token)
             if not outcome.started:
                 op.set_outcome(OperationOutcome.FAILED, "dispatch_failed")
             return [outcome]
 
-    def _dispatch(self, claimed: ResearchRun) -> QueueOutcome:
+    def _dispatch(self, claimed: ResearchRun, *, claim_token: str) -> QueueOutcome:
         """用同一条 `execution_inputs` / `run_from_execution` 链启动已认领的 run。"""
         source = claimed.protocol_source
         try:
@@ -141,13 +143,14 @@ class RunQueueDispatcher(PeriodicDaemon):
                     claimed.project_id,
                     protocol_body=claimed.protocol_body,
                     accept_authored_experiments=claimed.accept_authored_experiments,
+                    claim_token=claim_token,
                 )
             )
             run = run_from_execution(
                 self._deps, claimed.id, claimed.project_id, inputs.protocol.id, inputs
             )
-        except Exception as exc:  # noqa: BLE001 - 启动失败要落成终态，不留 RUNNING 悬空行
-            return self._fail(claimed, exc)
+        except Exception as exc:  # noqa: BLE001 - 启动失败要落成终态，不留 READY 悬空行
+            return self._fail(claimed, exc, claim_token=claim_token)
         # 启动参数是行的冻结事实：终态行继续带着（accept / trace id 不因完成而丢）。
         run = replace(
             run,
@@ -157,14 +160,33 @@ class RunQueueDispatcher(PeriodicDaemon):
         save_run(self._deps, run)
         return QueueOutcome(run_id=run.id.value, started=True, state=run.state)
 
-    def _fail(self, claimed: ResearchRun, exc: Exception) -> QueueOutcome:
+    def _fail(self, claimed: ResearchRun, exc: Exception, *, claim_token: str) -> QueueOutcome:
         reason = str(exc).strip() or exc.__class__.__name__
         if isinstance(exc, ApiError):
             reason = f"{exc.title}: {exc.detail}"
         failed = claimed
         try:
             failed = claimed.transition(ResearchRunState.Transition.FAIL)
-            save_run(self._deps, failed)
+            store = self._deps.runs_store
+            cas = getattr(store, "compare_and_set_run", None)
+            if callable(cas) and store is not None:
+                ok = cas(
+                    failed,
+                    ResearchRunState.State.READY,
+                    claim_token=claim_token,
+                    clear_claim=True,
+                )
+                if not ok:
+                    current = store.get_run(claimed.id.value)
+                    return QueueOutcome(
+                        run_id=claimed.id.value,
+                        started=False,
+                        state=current.state,
+                        reason=reason,
+                    )
+                self._deps.run_registry[claimed.id.value] = failed
+            else:
+                save_run(self._deps, failed)
         except InvalidTransitionError:
             pass
         return QueueOutcome(

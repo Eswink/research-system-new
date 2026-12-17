@@ -3,17 +3,18 @@
 from __future__ import annotations
 
 import json
+import uuid
 from datetime import datetime
 from typing import Any, cast
 
 from adapters.postgres.base import PostgresAdapterBase
 from adapters.postgres.db import connect as pg_connect
 from adapters.postgres.db import dsn_from_env, now_iso
+from packages.application.ports.run_store import RunClaim
 from packages.domain.core import ID, Digest, Timestamp
 from packages.domain.protocol_source import ProtocolBody, ProtocolSource
 from packages.domain.run import ResearchRun
 from packages.domain.run_state import ResearchRunState
-from packages.domain.state_base import InvalidTransitionError
 
 
 class PostgresRunStore(PostgresAdapterBase):
@@ -103,39 +104,79 @@ class PostgresRunStore(PostgresAdapterBase):
         self._record("for_program", program_id, result=str(len(runs)))
         return runs
 
-    def claim_ready_run(self) -> ResearchRun | None:
-        """原子认领一条 READY 的 run（FOR UPDATE SKIP LOCKED + 条件更新；EC-09）。"""
+    def claim_ready_run(self) -> RunClaim | None:
+        """原子保留一条 READY 的 run（写入不透明 token，state 仍为 READY）。"""
         self._ensure_open()
         ready = ResearchRunState.State.READY
+        token = uuid.uuid4().hex
         with self._conn.transaction():
             row: Any = self._conn.execute(
-                "SELECT run_json FROM runs WHERE run_json ->> 'state' = %s"
+                "SELECT run_id, run_json FROM runs"
+                " WHERE run_json ->> 'state' = %s"
+                " AND NOT (run_json ? '_claim_token')"
                 " ORDER BY created_at, run_id LIMIT 1 FOR UPDATE SKIP LOCKED",
                 (ready,),
             ).fetchone()
             if row is None:
                 self._record("claim_ready_run", "-", result="none")
                 return None
-            candidate = _decode(_json_of(row["run_json"]))
-            try:
-                claimed = candidate.transition(ResearchRunState.Transition.START)
-            except InvalidTransitionError:
-                self._record("claim_ready_run", candidate.id.value, result="invalid")
-                return None
+            run_id = row["run_id"]
+            payload = _json_of(row["run_json"])
+            payload["_claim_token"] = token
             cursor: Any = self._conn.execute(
                 "UPDATE runs SET run_json = %s::jsonb"
-                " WHERE run_id = %s AND run_json ->> 'state' = %s",
+                " WHERE run_id = %s AND run_json ->> 'state' = %s"
+                " AND NOT (run_json ? '_claim_token')",
                 (
-                    json.dumps(_encode(claimed), ensure_ascii=False, sort_keys=True),
-                    claimed.id.value,
+                    json.dumps(payload, ensure_ascii=False, sort_keys=True),
+                    run_id,
                     ready,
                 ),
             )
             if cursor.rowcount != 1:
-                self._record("claim_ready_run", claimed.id.value, result="lost")
+                self._record("claim_ready_run", str(run_id), result="lost")
                 return None
+            claimed = _decode(payload)
         self._record("claim_ready_run", claimed.id.value, result="claimed")
-        return claimed
+        return RunClaim(run=claimed, token=token)
+
+    def compare_and_set_run(
+        self,
+        run: ResearchRun,
+        expected_state: str,
+        *,
+        claim_token: str | None = None,
+        clear_claim: bool = False,
+    ) -> bool:
+        """条件写 run 行；状态（及可选 token）匹配才更新。"""
+        self._ensure_open()
+        encoded = json.dumps(_encode(run), ensure_ascii=False, sort_keys=True)
+        with self._conn.transaction():
+            if clear_claim:
+                sql = (
+                    "UPDATE runs SET run_json = %s::jsonb"
+                    " WHERE run_id = %s AND run_json ->> 'state' = %s"
+                )
+                params: list[Any] = [encoded, run.id.value, expected_state]
+                if claim_token is not None:
+                    sql += " AND run_json ->> '_claim_token' = %s"
+                    params.append(claim_token)
+            else:
+                sql = (
+                    "UPDATE runs SET run_json = CASE"
+                    " WHEN run_json ? '_claim_token' THEN jsonb_set("
+                    " %s::jsonb, '{_claim_token}', run_json->'_claim_token', true)"
+                    " ELSE %s::jsonb END"
+                    " WHERE run_id = %s AND run_json ->> 'state' = %s"
+                )
+                params = [encoded, encoded, run.id.value, expected_state]
+                if claim_token is not None:
+                    sql += " AND run_json ->> '_claim_token' = %s"
+                    params.append(claim_token)
+            cursor: Any = self._conn.execute(sql, tuple(params))
+            ok = bool(cursor.rowcount == 1)
+        self._record("compare_and_set_run", run.id.value, result="updated" if ok else "lost")
+        return ok
 
 
 def _json_of(value: Any) -> dict[str, Any]:

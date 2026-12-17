@@ -81,6 +81,12 @@ class _FakeRunStore:
     def save_run(self, run: ResearchRun) -> None:
         self._runs[run.id.value] = run
 
+    def claim_ready_run(self) -> Any:
+        return None
+
+    def compare_and_set_run(self, run: ResearchRun, expected_state: str, **_: Any) -> bool:
+        return True
+
 
 def _run() -> ResearchRun:
     return ResearchRun(

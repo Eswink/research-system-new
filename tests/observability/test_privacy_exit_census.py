@@ -72,6 +72,7 @@ EXIT_SURFACES: tuple[ExitSurface, ...] = (
             "services/api/experiment_queue.py",
             "services/api/lease_recovery.py",
             "services/api/program_advance_scheduler.py",
+            "services/api/run_queue.py",
             "services/api/scheduler.py",
         ),
     ),
@@ -204,7 +205,7 @@ EXIT_SURFACES: tuple[ExitSurface, ...] = (
         classification=JUDGED,
         observation="受判运行根(临时目录)下的制品 blob 与运行 / 证据目录文件内容",
         reason="",
-        producers=("adapters/sqlite/artifact_store.py",),
+        producers=("adapters/sqlite/artifact_store.py", "services/api/experiment_support.py"),
     ),
     ExitSurface(
         id="stdout-stderr",

@@ -27,6 +27,7 @@ from tests.observability.content_canary_support import (
     CANARIES,
     EVIDENCE_BODY,
     FAILURE_MESSAGE,
+    TASK_INPUT,
     TOOL_ARGUMENT,
     TOOL_OUTPUT,
     artifact_blob_text,
@@ -97,6 +98,28 @@ def scan(
         success_state=str(success.outcome.state),
         failed_state=str(failed.outcome.state),
     )
+
+
+def test_declared_data_artifact_is_visible_on_the_disk_surface(tmp_path: Path) -> None:
+    """EC-06：数据制品落入运行沙箱时，现有磁盘扫描必须能观察到其内容。"""
+    from packages.application.experiments.design_data import ResolvedExperimentData
+    from services.api.experiment_support import SandboxExperimentAssembly, _write_data_artifact
+
+    assembly = SandboxExperimentAssembly(
+        execution=object(),
+        artifacts=object(),
+        policy=object(),
+        image="probe",
+        data=ResolvedExperimentData(
+            artifact_id="task-data:probe.csv",
+            content=TASK_INPUT.value.encode(),
+            digest="sha256:probe",
+            filename="probe.csv",
+        ),
+    )
+    root = tmp_path / "sandbox"
+    _write_data_artifact(assembly, root)
+    assert hits(disk_text(root)) == [TASK_INPUT.kind]
 
 
 def test_both_branches_reach_a_terminal_state(scan: ScanBundle) -> None:

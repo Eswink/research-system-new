@@ -188,6 +188,42 @@ def retrieval_calls(
     )
 
 
+def round_loop_calls(
+    retmax: int | None = None, *, project_retmax: int | None = None
+) -> tuple[Any, ...]:
+    """两轮研究循环协议（`two_round_research_loop_v1`）的运行链调用表；按 `phase_id` 过滤。"""
+    from packages.application.run_orchestration.phase_capabilities import RunChainCall
+
+    hits = configured_retmax(project_retmax=project_retmax) if retmax is None else retmax
+    if not 1 <= hits <= MAX_RETMAX:
+        raise ValueError(f"retmax must be between 1 and {MAX_RETMAX}, got {hits}")
+
+    def call(phase: str, provider: str, tool: str, **extra: Any) -> Any:
+        return RunChainCall(provider_id=provider, tool_id=tool, phase_id=phase, **extra)
+
+    ev = {"capability": "evidence.read", "run_id_argument": True}
+    search = {
+        "capability": "literature.search",
+        "arguments_from_input": ("retrieval.query",),
+        "fixed_arguments": {"retmax": hits},
+        "failover_provider_ids": (NCBI_ID,),
+    }
+    artifact = {"capability": "artifact.read", "artifact_from_previous": "literature_search"}
+    read = {
+        "capability": "literature.read",
+        "ids_from_previous": "content.ids",
+        "requires_previous_ids": False,
+        "failover_provider_ids": (NCBI_ID,),
+    }
+    return (
+        call("round1", "m12_artifact", "evidence_read", **ev),
+        call("round1", EUROPE_PMC_ID, EUROPE_PMC_SEARCH_TOOL, **search),
+        call("round2", "m12_artifact", "evidence_read", **ev),
+        call("round2", "m12_artifact", "artifact_read", **artifact),
+        call("round2", EUROPE_PMC_ID, EUROPE_PMC_READ_TOOL, **read),
+    )
+
+
 __all__ = [
     "DEFAULT_RETMAX",
     "EUROPE_PMC_ID",
@@ -200,4 +236,5 @@ __all__ = [
     "full_text_enabled",
     "retrieval_calls",
     "retrieval_providers",
+    "round_loop_calls",
 ]

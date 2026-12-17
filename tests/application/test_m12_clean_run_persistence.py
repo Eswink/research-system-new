@@ -9,11 +9,13 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass, replace
 from pathlib import Path
+from typing import Any
 
 from adapters.fakes.eval_report_store import FakeEvalReportStore
 from adapters.fakes.experiment_store import FakeExperimentStore
 from packages.application.m12_reference.clean_run import run_clean_workflow
 from packages.application.ports.eval_report_store import EvalReportQuery
+from packages.application.ports.run_store import RunStore
 from packages.domain.run import ResearchRun
 from tests.application.m12_clean_run_fixtures import (
     COMMAND,
@@ -40,6 +42,19 @@ class _RunStore:
     def save_run(self, run: ResearchRun) -> None:
         self.runs[run.id.value] = run
 
+    def claim_ready_run(self) -> Any:
+        return None
+
+    def compare_and_set_run(
+        self,
+        run: ResearchRun,
+        expected_state: str,
+        *,
+        claim_token: str | None = None,
+        clear_claim: bool = False,
+    ) -> bool:
+        return True
+
     def for_program(self, program_id: str) -> tuple[ResearchRun, ...]:
         runs = [r for r in self.runs.values() if r.program_id == program_id]
         return tuple(sorted(runs, key=lambda r: (r.program_index or 0, r.id.value)))
@@ -47,7 +62,7 @@ class _RunStore:
 
 @dataclass(frozen=True, slots=True)
 class _Persistence:
-    run_store: _RunStore
+    run_store: RunStore
     experiment_store: FakeExperimentStore
     eval_report_store: FakeEvalReportStore
 

@@ -13,6 +13,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass, replace
+from typing import Any
 
 from packages.application.ports import CatalogSnapshot, PreflightContext, ProjectSettings
 from packages.application.run_orchestration.commands import StartRunCommand
@@ -78,6 +79,8 @@ class ExecutionRequest:
     program_index: int | None = None
     #: GOAL-20261201-120 EC-04：本 run **显式接受**计划撰写的实验脚本（缺省 false）。
     accept_authored_experiments: bool = False
+    #: 异步队列认领 token；同步入口为 None。
+    claim_token: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -229,6 +232,10 @@ def execution_inputs(req: ExecutionRequest) -> ExecutionInputs:
         trace_id=req.trace_id or f"api-{req.run_id.value}",
         protocol_source=source,
         protocol_body=protocol_body,
+        claim_token=req.claim_token,
+        program_id=req.program_id,
+        program_index=req.program_index,
+        accept_authored_experiments=req.accept_authored_experiments,
     )
     return ExecutionInputs(
         protocol,
@@ -241,6 +248,49 @@ def execution_inputs(req: ExecutionRequest) -> ExecutionInputs:
         program_index=req.program_index,
         accept_authored_experiments=req.accept_authored_experiments,
         trace_id=req.trace_id,
+    )
+
+
+def _run_from_outcome(
+    run_id: ID, project_id: str, protocol_id: str, inputs: ExecutionInputs, outcome: Any
+) -> ResearchRun:
+    return ResearchRun(
+        id=run_id,
+        project_id=project_id,
+        protocol_id=protocol_id,
+        state=outcome.state,
+        manifest_digest=_digest_or_none(outcome.manifest_digest),
+        # cycle 20：语义 digest 与装配来源都必须过 HTTP 边界——前者是 resume 的
+        # 漂移校验输入，后者是重启后重建上下文的唯一入口（丢了就没有续跑入口）。
+        manifest_semantic_digest=_digest_or_none(outcome.manifest_semantic_digest),
+        pricing_version=outcome.pricing_version,
+        pricing_digest=outcome.pricing_digest,
+        protocol_source=inputs.command.protocol_source,
+        protocol_body=inputs.protocol_body,
+        program_id=inputs.program_id,
+        program_index=inputs.program_index,
+        accept_authored_experiments=inputs.accept_authored_experiments,
+        trace_id=inputs.trace_id,
+    )
+
+
+def _failed_execution_run(
+    deps: ApiDeps, run_id: ID, project_id: str, protocol_id: str, inputs: ExecutionInputs
+) -> ResearchRun:
+    refs = frozen_manifest_refs_of(deps, run_id.value)
+    return refs.apply(
+        ResearchRun(
+            id=run_id,
+            project_id=project_id,
+            protocol_id=protocol_id,
+            state="FAILED",
+            protocol_source=inputs.command.protocol_source,
+            protocol_body=inputs.protocol_body,
+            program_id=inputs.program_id,
+            program_index=inputs.program_index,
+            accept_authored_experiments=inputs.accept_authored_experiments,
+            trace_id=inputs.trace_id,
+        )
     )
 
 
@@ -258,40 +308,12 @@ def run_from_execution(
         outcome = deps.runs.start_run(
             inputs.protocol, inputs.catalog, inputs.project, inputs.preflight, inputs.command
         )
-        row = ResearchRun(
-            id=run_id,
-            project_id=project_id,
-            protocol_id=protocol_id,
-            state=outcome.state,
-            manifest_digest=_digest_or_none(outcome.manifest_digest),
-            # cycle 20：语义 digest 与装配来源都必须过 HTTP 边界——前者是 resume 的
-            # 漂移校验输入，后者是重启后重建上下文的唯一入口（丢了就没有续跑入口）。
-            manifest_semantic_digest=_digest_or_none(outcome.manifest_semantic_digest),
-            pricing_version=outcome.pricing_version,
-            pricing_digest=outcome.pricing_digest,
-            protocol_source=inputs.command.protocol_source,
-            protocol_body=inputs.protocol_body,
-            program_id=inputs.program_id,
-            program_index=inputs.program_index,
-        )
+        row = _run_from_outcome(run_id, project_id, protocol_id, inputs, outcome)
         return row if row.manifest_digest else _with_frozen_refs(deps, row)
     except ValueError:
         # 失败收敛：执行期的 outcome 不存在，冻结引用只从事件链补回来，落行走与成功
-        # 路径同一个域方法（with_manifest）。语义 digest 必须在这条路径上活下来：
-        # `assert_semantics_frozen` 缺它就拒绝重建（GOAL-004 cycle 4 = EC-04）。
-        refs = frozen_manifest_refs_of(deps, run_id.value)
-        return refs.apply(
-            ResearchRun(
-                id=run_id,
-                project_id=project_id,
-                protocol_id=protocol_id,
-                state="FAILED",
-                protocol_source=inputs.command.protocol_source,
-                protocol_body=inputs.protocol_body,
-                program_id=inputs.program_id,
-                program_index=inputs.program_index,
-            )
-        )
+        # 路径同一个域方法（with_manifest）。语义 digest 必须在这条路径上活下来。
+        return _failed_execution_run(deps, run_id, project_id, protocol_id, inputs)
 
 
 def start_run_from_source(req: ExecutionRequest) -> ResearchRun:

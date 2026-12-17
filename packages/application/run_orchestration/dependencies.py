@@ -99,6 +99,8 @@ class OrchestrationDependencies:
     #: None（缺省）⇒ 不取租约（既有装配逐字不变）；声明了租约能力的相在会话装配处
     #: 以点名拒绝收敛。注入 = 本装配声明「这次会话真的持有一份活动租约」。
     session_workspaces: Any | None = None
+    #: canonical run 行（冻结后写 RUNNING、并发取消 CAS 用）；None = 既有内存/调用方持久化。
+    run_store: Any | None = None
     default_actor: str = "system:orchestration"
 
     def fact_stores(self) -> dict[str, Any]:

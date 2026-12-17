@@ -74,7 +74,7 @@ DEFAULT_SESSION_TOOL_BINDINGS: tuple[tuple[str, str, str], ...] = (
     # 几个相不走向这里；评审相**有**整个冻结集 ⇒ 它需要这两个名字有实现）。
     # 实测：缺这两条时，六相已跑完、评审相在 agent init 撞
     # `ToolDefinition 'literature.read' is not registered`。
-    ("literature.search", "europe_pmc", "literature_search"),
+    ("literature.search", "ncbi_eutils", "literature_search"),
     ("literature.read", "europe_pmc", "literature_read"),
     # GOAL-20261201-120 EC-01：**写入**面的会话实现。工具名 = 能力名（策略面同源）；
     # provider id 独立（一个 provider 只能绑一个工具名，见 `session_resolution`）。
@@ -106,6 +106,8 @@ def session_tool_invokers(
         provider_spec = provider_specs.get(provider_id)
         if provider is None or provider_spec is None:
             continue
+        if tool_name not in provider_spec.capabilities:
+            continue
         invokers[tool_name] = make_tool_invoker(
             SessionToolSpec(provider_id=provider_id, tool_id=tool_id, capability=tool_name),
             providers={provider_id: provider},
@@ -130,7 +132,11 @@ def implemented_session_tool_names(
     return frozenset(
         tool_name
         for tool_name, provider_id, _tool_id in DEFAULT_SESSION_TOOL_BINDINGS
-        if provider_id in available and provider_id in provider_specs
+        if (
+            provider_id in available
+            and provider_id in provider_specs
+            and tool_name in provider_specs[provider_id].capabilities
+        )
     )
 
 

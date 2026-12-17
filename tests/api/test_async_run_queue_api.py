@@ -96,8 +96,10 @@ def test_two_claims_on_the_same_ready_row_have_one_winner() -> None:
     ready = _start_async(client).json()
     store = deps.runs_store
     first = store.claim_ready_run()
-    assert first is not None and first.id.value == ready["id"]
-    assert first.state == ResearchRunState.State.RUNNING
+    assert first is not None and first.run.id.value == ready["id"]
+    assert first.token
+    # 认领只保留 READY 行；RUNNING 只能由冻结后的 CAS 提交。
+    assert store.get_run(ready["id"]).state == ResearchRunState.State.READY
     assert store.claim_ready_run() is None, "同一行不得被第二次认领（不双跑）"
 
 
@@ -113,8 +115,9 @@ def test_concurrent_claims_from_two_threads_have_one_winner() -> None:
         results = list(pool.map(lambda _: claim(), range(2)))
     winners = [item for item in results if item is not None]
     assert len(winners) == 1, results
-    assert winners[0].id.value == ready["id"]
-    assert winners[0].state == ResearchRunState.State.RUNNING
+    assert winners[0].run.id.value == ready["id"]
+    assert winners[0].token
+    assert store.get_run(ready["id"]).state == ResearchRunState.State.READY
 
 
 def test_the_sync_path_is_unchanged() -> None:
@@ -184,3 +187,81 @@ def test_the_store_round_trips_the_launch_fields_and_old_rows_stay_default() -> 
     assert loaded.accept_authored_experiments is True and loaded.trace_id == "trace-9"
     store.close()
     assert cast(Any, loaded).id.value == run.id.value
+
+
+def test_preflight_failure_never_writes_a_running_row(monkeypatch: Any) -> None:
+    from packages.application.preflight import preflight as preflight_module
+    from packages.application.run_orchestration import service as service_module
+
+    client, deps = _client()
+    seen: list[str] = []
+    real_save = deps.runs_store.save_run
+    real_cas = deps.runs_store.compare_and_set_run
+
+    def spy_save(run: Any) -> None:
+        seen.append(run.state)
+        real_save(run)
+
+    def spy_cas(run: Any, expected_state: str, **kwargs: Any) -> bool:
+        seen.append(f"{expected_state}->{run.state}")
+        return bool(real_cas(run, expected_state, **kwargs))
+
+    monkeypatch.setattr(deps.runs_store, "save_run", spy_save)
+    monkeypatch.setattr(deps.runs_store, "compare_and_set_run", spy_cas)
+    monkeypatch.setattr(
+        service_module,
+        "freeze_manifest",
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(
+            preflight_module.ManifestFreezeError("forced freeze refusal")
+        ),
+    )
+    response = client.post(
+        "/projects/example-project/runs",
+        json={"protocol_path": _PROTOCOL},
+        headers={"Idempotency-Key": f"preflight-{uuid.uuid4()}"},
+    )
+    assert response.status_code == 200, response.text
+    assert response.json()["state"] == ResearchRunState.State.FAILED
+    assert "RUNNING" not in seen, seen
+
+
+def test_a_claim_is_cancelled_in_readiness_and_never_commits_running() -> None:
+    client, deps = _client()
+    ready = _start_async(client).json()
+    store = deps.runs_store
+    claim = store.claim_ready_run()
+    assert claim is not None
+    row = store.get_run(ready["id"])
+    running = row.transition(ResearchRunState.Transition.START)
+    cancelled = row.transition(ResearchRunState.Transition.CANCEL)
+    assert store.compare_and_set_run(cancelled, ResearchRunState.State.READY, clear_claim=True)
+    assert store.get_run(ready["id"]).state == ResearchRunState.State.CANCELLED
+    assert not store.compare_and_set_run(
+        running, ResearchRunState.State.READY, claim_token=claim.token, clear_claim=True
+    )
+    assert store.get_run(ready["id"]).state == ResearchRunState.State.CANCELLED
+
+
+def test_freeze_refusal_releases_the_preflight_budget_reservation(monkeypatch: Any) -> None:
+    from packages.application.preflight import preflight as preflight_module
+    from packages.application.run_orchestration import service as service_module
+
+    client, deps = _client()
+    monkeypatch.setattr(
+        service_module,
+        "freeze_manifest",
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(
+            preflight_module.ManifestFreezeError("forced freeze refusal")
+        ),
+    )
+    before = len(deps.budget.snapshot().reservations)
+    response = client.post(
+        "/projects/example-project/runs",
+        json={"protocol_path": _PROTOCOL},
+        headers={"Idempotency-Key": f"refund-{uuid.uuid4()}"},
+    )
+    assert response.status_code == 200, response.text
+    assert response.json()["state"] == ResearchRunState.State.FAILED
+    after = deps.budget.snapshot().reservations
+    assert len(after) <= before, (before, len(after))
+    assert len(after) == 0, after

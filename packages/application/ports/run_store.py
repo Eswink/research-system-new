@@ -9,14 +9,23 @@ M14 PostgreSQL canonical state 落地后走同一 Port。
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import Protocol, runtime_checkable
 
 from packages.domain.run import ResearchRun
 
 
+@dataclass(frozen=True, slots=True)
+class RunClaim:
+    """Opaque storage claim for an async READY run; token never enters the domain entity."""
+
+    run: ResearchRun
+    token: str
+
+
 @runtime_checkable
 class RunStore(Protocol):
-    """ResearchRun 存储；CRUD 语义由实现保证。"""
+    """ResearchRun 存储；list/get/save 语义由实现保证。"""
 
     def list_runs(self, project_id: str | None = None) -> list[ResearchRun]: ...
 
@@ -24,16 +33,25 @@ class RunStore(Protocol):
 
     def save_run(self, run: ResearchRun) -> None: ...
 
+    def compare_and_set_run(
+        self,
+        run: ResearchRun,
+        expected_state: str,
+        *,
+        claim_token: str | None = None,
+        clear_claim: bool = False,
+    ) -> bool: ...
+
     def for_program(self, program_id: str) -> tuple[ResearchRun, ...]: ...
 
-    def claim_ready_run(self) -> ResearchRun | None: ...
+    def claim_ready_run(self) -> RunClaim | None: ...
 
-    """原子认领一条 `READY` 的 run（GOAL-20261215-127 EC-09）。
+    """原子保留一条 `READY` run 并返回不透明 token；canonical state 仍为 READY。
 
-    认领 = 条件更新 `READY → START → RUNNING`（只对仍处 `READY` 的行生效）并返回
-    迁移后的 run 行；没有可认领行 / 竞争失败 ⇒ `None`。并发认领同一行只有一个赢家
-    （SQLite 条件更新 `rowcount == 1` / PG `FOR UPDATE SKIP LOCKED` + 条件更新），
-    因此「两次认领同一条 ⇒ 只执行一次」由存储层仲裁，不靠调用方互斥。
+    认领 token 与 run JSON 同一行持久化，READY 行仍可见但不能被第二次认领。成功冻结后，
+    调用方须凭 token 通过 `compare_and_set_run` 提交带两个 manifest digest 的 RUNNING。
+    存储不在启动时擅自清除旧 token：进程崩溃时 fail-closed（不会双跑），恢复/人工释放
+    旧 claim 的 liveness 属于后续运维能力。
     """
 
     """某研究程序的全部 run，按 `program_index` **升序**（GOAL-20261008-037 EC-01）。

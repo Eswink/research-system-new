@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime, timezone
+from typing import Any
 
 import pytest
 
@@ -69,6 +70,19 @@ class _FakeRunStore:
 
     def save_run(self, run: ResearchRun) -> None:
         self._runs[run.id.value] = run
+
+    def claim_ready_run(self) -> Any:
+        return None
+
+    def compare_and_set_run(
+        self,
+        run: ResearchRun,
+        expected_state: str,
+        *,
+        claim_token: str | None = None,
+        clear_claim: bool = False,
+    ) -> bool:
+        return True
 
     def for_program(self, program_id: str) -> tuple[ResearchRun, ...]:
         runs = [r for r in self._runs.values() if r.program_id == program_id]

@@ -96,6 +96,7 @@ def _tool_module() -> Any:
     module = sys.modules.get(name)
     if module is not None:
         return module
+    _marker_module()
     spec = importlib.util.spec_from_file_location(name, TOOL)
     assert spec is not None and spec.loader is not None, f"无法加载 {TOOL}"
     loaded = importlib.util.module_from_spec(spec)

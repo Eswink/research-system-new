@@ -177,12 +177,12 @@ def build_postgres_assembly(config: PgAssemblyConfig) -> PostgresAssembly:
         pg_migrate(pg_dsn)
 
     c = _pg_components(pg_dsn, connection, config.events_sink, config.artifact_blob_dir)
-    # GOAL-010 EC-02：与 SQLite 根同一职责（声明输入必须真的在库里；put+mark 可重入）。
-    seed_declared_inputs(c["artifacts"])
+    seed_declared_inputs(c["artifacts"])  # GOAL-010 EC-02：声明输入必须在库（同 SQLite 根）。
     runtime_inputs = _pg_runtime_inputs(config)
     providers = retrieval_providers(
         artifacts=c["artifacts"], credentials=runtime_inputs.credentials
     )
+    c["tool_providers"] = providers
     allocator = _pg_allocator(effective)
     orchestration = _build_pg_orchestration(c, config, runtime_inputs, providers, allocator)
     return PostgresAssembly(
@@ -233,6 +233,7 @@ def _pg_runtime(
     allocator: Any = None,
 ) -> Any:
     """PG 根的 runtime 装配（单列守 50 行函数门；与 SQLite 根只差 Port 实例）。"""
+    providers = c.get("tool_providers")
     return build_agent_runtime(
         config.effective,
         selection=inputs.selection,
@@ -253,6 +254,7 @@ def _pg_runtime(
             # GOAL-20261009-042 EC-02：`memory.read` 的来源（与 ApiDeps 同一实例）。
             c["memory"],
             session_workspaces=allocator,
+            extra_providers=providers if isinstance(providers, dict) else None,
             run_state_reader=getattr(c["workflow"], "run_state", None),
         ),
         telemetry=config.telemetry,  # GOAL-113 EC-07：会话终态只读读数落槽
@@ -287,11 +289,11 @@ def _build_pg_orchestration(
             budget=c["budget"],
             ledger=c["ledger"],
             review_findings=c["review_findings"],
+            run_store=c["runs_store"],
             **pg_executor_seams(c, inputs, config, providers),
             # GOAL-20261008-038 EC-04：前序结论读取器（与 SQLite 根同侧，同一实现）。
             prior_conclusion=prior_conclusion_reader(c["runs_store"], c["review_findings"]),
             memory_gate=pg_memory_gate(c, inputs),  # EC-01：晋升 gate（同一 store 实例）
-            # GOAL-20261014-078 EC-01：检索内容 → 会话上下文（与 SQLite 根同侧）。
             retrieval_context=retrieval_context_builder(
                 artifacts=c["artifacts"], ledger=c["ledger"]
             ),
@@ -306,10 +308,9 @@ def _build_pg_orchestration(
             pricing=_load_pricing(),
             pricing_store=c["pricing_store"],
             approvals=c["approvals"],
-            # GOAL-120 EC-01：会话租约分配面（与 runtime / 会话工具同一实例）。
+            # GOAL-120 EC-01：会话租约分配面（runtime / 会话工具同一实例）。
             session_workspaces=allocator,
-            # GOAL-20261215-127 EC-04：与 SQLite 根同一份配置面声明（同链）。
-            round_loops=configured_round_loops(),
+            round_loops=configured_round_loops(),  # GOAL-127 EC-04：与 SQLite 根同链。
         )
     )
 

@@ -293,8 +293,7 @@ def _sqlite_orchestration(
         register_session_tools=sqlite_session_tools(faces, ports, allocator=allocator),
         telemetry=telemetry,
         session_workspaces=allocator,
-        # GOAL-20261215-126 EC-03：会话 LLM 的 token 费率来自同一张配置价表
-        # （SDK telemetry 算得出成本；投影再按单一来源去重）。
+        # GOAL-20261215-126 EC-03：会话 LLM 的 token 费率来自同一张配置价表（投影同源去重）。
         pricing=ports.pricing,
     )
     return RunOrchestrationService(
@@ -306,6 +305,7 @@ def _sqlite_orchestration(
             budget=ports.budget,
             ledger=ports.ledger,
             review_findings=ports.review_findings,
+            run_store=ports.runs_store,
             **sqlite_executor_seams(faces, ports, dict(ports.tool_providers)),
             prior_conclusion=prior_conclusion_reader(ports.runs_store, ports.review_findings),
             memory_gate=sqlite_memory_gate(faces, ports),  # EC-01：晋升 gate（同一 store 实例）

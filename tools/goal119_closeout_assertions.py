@@ -406,7 +406,6 @@ def _ec09(root: Path, toolbox: Any) -> list[Any]:
     marker = root.joinpath(*MARKER.split("/"))
     witness = _json(root, ".cursor/plans/goals/evidence/M0-WITNESS.json")
     terminal = str(witness.get("terminal_line") or "")
-    # 台账要 run id + 结论是**终态**义务：未终态时（m0/witness 在推送前跑）只要求台账存在。
     ledger_ok = (bool(linked) and not unfinished) if status == "ACHIEVED" else "## CI 台账" in text
     return [
         toolbox.verdict(
@@ -421,12 +420,13 @@ def _ec09(root: Path, toolbox: Any) -> list[Any]:
         ),
         toolbox.verdict(
             "ec09-m0-witness-is-sealed",
-            # GOAL-122：见证在门后才写、本判据在门内跑 ⇒ 标记在场时判「跳过」并点名
-            # （否则上一轮的红会让本判据永远读不到绿，判据成了它自己的反例）。
-            (marker.is_file())
-            or (bool(witness.get("green")) and "23 deterministic checks" in terminal),
-            f"green={witness.get('green')!r} terminal={terminal!r}"
-            + (" (skipped: witness entry is running)" if marker.is_file() else ""),
+            marker.is_file()
+            or (
+                bool(witness.get("green"))
+                and str(witness.get("exit_code")) == "0"
+                and terminal == "PASS: profile=m0; 23 deterministic checks"
+            ),
+            f"green={witness.get('green')!r} terminal={terminal!r}",
         ),
     ]
 
