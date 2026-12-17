@@ -148,9 +148,7 @@ def test_cost_endpoint_uses_the_shipped_tier_pricing(run_ready_client: TestClien
     deps = cast(Any, run_ready_client.app).state.deps
     if deps.budget is None:
         deps.budget = FakeBudgetLedger()
-    deps.budget.record_usage(
-        _entry(task_id, 1000, unit="input-tokens", model_id="research_alpha")
-    )
+    deps.budget.record_usage(_entry(task_id, 1000, unit="input-tokens", model_id="research_alpha"))
     response = run_ready_client.get(f"/runs/{run_id}/cost")
     assert response.status_code == 200
     body = response.json()

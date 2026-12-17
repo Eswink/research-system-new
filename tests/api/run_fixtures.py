@@ -10,6 +10,7 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
+from adapters.contracts.pricing_loaders import load_pricing_table
 from adapters.fakes.agent_runtime import FakeAgentRuntime
 from adapters.fakes.artifact_store import FakeArtifactStore
 from adapters.fakes.budget_ledger import FakeBudgetLedger
@@ -23,7 +24,6 @@ from adapters.sqlite.event_publisher import SqliteOutboxEventPublisher
 from adapters.sqlite.model_store import SqliteModelStore
 from adapters.sqlite.run_projection import SqliteRunProjection
 from adapters.sqlite.workflow_engine import SqliteWorkflowEngine
-from adapters.contracts.pricing_loaders import load_pricing_table
 from packages.application.ports import (
     ApprovalStore,
     ArtifactStore,
@@ -141,6 +141,7 @@ def _run_ready_context() -> _RunReadyContext:
         artifacts=FakeArtifactStore(),
         ledger=FakeEvidenceLedger(),
         review_findings=SqliteReviewFindingStore(connection=connection),
+        pricing=pricing,
     )
     # GOAL-010 EC-02：console_demo 协议**声明**的输入制品必须真的在库里，
     # 否则 `EVIDENCE_COVERAGE`（收紧后只认非模型自述的来源）会如实判拒。
@@ -148,7 +149,7 @@ def _run_ready_context() -> _RunReadyContext:
 
     seed_declared_inputs(shared.artifacts)
     budget = FakeBudgetLedger()
-    runs = _build_orchestration(connection, events, pricing_store, shared, budget, pricing)
+    runs = _build_orchestration(connection, events, pricing_store, shared, budget)
     return _RunReadyContext(
         credentials=credentials,
         connection=connection,
@@ -281,6 +282,8 @@ class _RunReadyStores:
     ledger: EvidenceLedger
     # GOAL-20261008-035 EC-01：验收门结论（编排写、inspection 读，同一实例）。
     review_findings: Any
+    # GOAL-20261217-128 EC-03：真实价表（`deps.pricing` 与编排依赖同源）。
+    pricing: Any = None
 
 
 def _build_orchestration(
@@ -289,7 +292,6 @@ def _build_orchestration(
     pricing_store: FakePricingSnapshotStore,
     shared: _RunReadyStores,
     budget: FakeBudgetLedger,
-    pricing: Any,
 ) -> RunOrchestrationService:
     """装配正式编排链（Fake runtime + SQLite workflow/outbox，共享连接）。"""
     from pathlib import Path
@@ -321,7 +323,7 @@ def _build_orchestration(
             budget=budget,
             ledger=shared.ledger,
             run_store=SqliteRunStore(connection=connection),
-            pricing=pricing,
+            pricing=shared.pricing,
             pricing_store=pricing_store,
             approvals=shared.registry,
             review_findings=shared.review_findings,
