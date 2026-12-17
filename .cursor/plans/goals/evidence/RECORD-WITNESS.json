@@ -458,7 +458,7 @@
       },
       {
         "path": ".cursor/memory/INDEX.md",
-        "sha256": "feb86095a8766abdf5ddba8a65394acfdaf558e9"
+        "sha256": "e1e16791c7a1b229f0abd2aca486ce152bcfa9a5"
       },
       {
         "path": ".cursor/memory/entries/.gitkeep",
@@ -1449,8 +1449,12 @@
         "sha256": "7ee5651672b79be54fa8658d2dbe3aead3334059"
       },
       {
+        "path": ".cursor/memory/entries/MEM-20261217-248-gate-lock-needs-atomic-publish.md",
+        "sha256": "f7cef3831414ae68f590778b0a0a87a70754004a"
+      },
+      {
         "path": ".cursor/plans/ALL_PLAN.md",
-        "sha256": "86b2f6bb63935aef432bae537210773009682229"
+        "sha256": "f002db95a042799a625525dd97a378dd934c19dd"
       },
       {
         "path": ".cursor/plans/archive/PLAN-20260810-001-cursor-governance-bootstrap.md",
@@ -1993,8 +1997,12 @@
         "sha256": "1cb6fb42913ca5b22246883b8a94b1be880a1cfd"
       },
       {
+        "path": ".cursor/plans/goals/GOAL-20261217-128-model-pool-and-concurrency-hardening.md",
+        "sha256": "aee0bddf65f6b9a006869963fc448c3467d57c68"
+      },
+      {
         "path": ".cursor/plans/goals/MAINLINE.md",
-        "sha256": "fd2c2bdf3f071a71dab46786303ec35c318486ff"
+        "sha256": "fb6c024be081a56a1801e00037236b72b2cef682"
       },
       {
         "path": ".cursor/plans/goals/README.md",
@@ -3295,6 +3303,10 @@
       {
         "path": ".cursor/plans/goals/evidence/GOAL-20261215-127-live-readings.json",
         "sha256": "b0d5647fd93c20127cd0aa6e46bda206ea811c6d"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261217-128-live-readings.json",
+        "sha256": "6c36d6902345596dddcfba965f426ef8c11793da"
       },
       {
         "path": ".cursor/plans/m12-r1_remediation_plan_aaca9616.plan.md",
@@ -4893,6 +4905,10 @@
         "sha256": "56806f4ecb7f391c574c55d43f34a71d2ffff150"
       },
       {
+        "path": ".cursor/plans/rechecks/RECHECK-20261217-128-model-pool-and-concurrency-hardening.md",
+        "sha256": "d07189808fc0c1f83cbb4d8a5b7e81db5fe053cb"
+      },
+      {
         "path": ".cursor/plans/research_console_全站重建_9c821507.plan.md",
         "sha256": "19ad4a08c9b0062e24bf71781b2edd7591062bd7"
       },
@@ -6421,6 +6437,10 @@
         "sha256": "a79460857d8f26e864c6f9cbf58595c91044b720"
       },
       {
+        "path": ".cursor/plans/tasks/PLAN-20261217-133-model-pool-and-concurrency-hardening.md",
+        "sha256": "875ec565719a90f4b9553ec42e51d4a0e4b9dc4d"
+      },
+      {
         "path": ".cursor/plans/控制台高保真重建_9be64bbc.plan.md",
         "sha256": "6e8c5c37a700f6a659d5844060ab0ccb10138101"
       },
@@ -6681,7 +6701,7 @@
         "sha256": "48b212666b37e584a8a84b2f4970c552c3d745b2"
       }
     ],
-    "head": "92620131e8a448fbf48fb709e03e0c726f6723fe"
+    "head": "431e013bdb065d3bda1eb50d09d36601e3a2a4c9"
   },
   "fingerprint_before": {
     "files": [
@@ -7103,7 +7123,7 @@
       },
       {
         "path": ".cursor/memory/INDEX.md",
-        "sha256": "feb86095a8766abdf5ddba8a65394acfdaf558e9"
+        "sha256": "e1e16791c7a1b229f0abd2aca486ce152bcfa9a5"
       },
       {
         "path": ".cursor/memory/entries/.gitkeep",
@@ -8094,8 +8114,12 @@
         "sha256": "7ee5651672b79be54fa8658d2dbe3aead3334059"
       },
       {
+        "path": ".cursor/memory/entries/MEM-20261217-248-gate-lock-needs-atomic-publish.md",
+        "sha256": "f7cef3831414ae68f590778b0a0a87a70754004a"
+      },
+      {
         "path": ".cursor/plans/ALL_PLAN.md",
-        "sha256": "86b2f6bb63935aef432bae537210773009682229"
+        "sha256": "f002db95a042799a625525dd97a378dd934c19dd"
       },
       {
         "path": ".cursor/plans/archive/PLAN-20260810-001-cursor-governance-bootstrap.md",
@@ -8638,8 +8662,12 @@
         "sha256": "1cb6fb42913ca5b22246883b8a94b1be880a1cfd"
       },
       {
+        "path": ".cursor/plans/goals/GOAL-20261217-128-model-pool-and-concurrency-hardening.md",
+        "sha256": "aee0bddf65f6b9a006869963fc448c3467d57c68"
+      },
+      {
         "path": ".cursor/plans/goals/MAINLINE.md",
-        "sha256": "fd2c2bdf3f071a71dab46786303ec35c318486ff"
+        "sha256": "fb6c024be081a56a1801e00037236b72b2cef682"
       },
       {
         "path": ".cursor/plans/goals/README.md",
@@ -9940,6 +9968,10 @@
       {
         "path": ".cursor/plans/goals/evidence/GOAL-20261215-127-live-readings.json",
         "sha256": "b0d5647fd93c20127cd0aa6e46bda206ea811c6d"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261217-128-live-readings.json",
+        "sha256": "6c36d6902345596dddcfba965f426ef8c11793da"
       },
       {
         "path": ".cursor/plans/m12-r1_remediation_plan_aaca9616.plan.md",
@@ -11538,6 +11570,10 @@
         "sha256": "56806f4ecb7f391c574c55d43f34a71d2ffff150"
       },
       {
+        "path": ".cursor/plans/rechecks/RECHECK-20261217-128-model-pool-and-concurrency-hardening.md",
+        "sha256": "d07189808fc0c1f83cbb4d8a5b7e81db5fe053cb"
+      },
+      {
         "path": ".cursor/plans/research_console_全站重建_9c821507.plan.md",
         "sha256": "19ad4a08c9b0062e24bf71781b2edd7591062bd7"
       },
@@ -13066,6 +13102,10 @@
         "sha256": "a79460857d8f26e864c6f9cbf58595c91044b720"
       },
       {
+        "path": ".cursor/plans/tasks/PLAN-20261217-133-model-pool-and-concurrency-hardening.md",
+        "sha256": "875ec565719a90f4b9553ec42e51d4a0e4b9dc4d"
+      },
+      {
         "path": ".cursor/plans/控制台高保真重建_9be64bbc.plan.md",
         "sha256": "6e8c5c37a700f6a659d5844060ab0ccb10138101"
       },
@@ -13326,11 +13366,11 @@
         "sha256": "48b212666b37e584a8a84b2f4970c552c3d745b2"
       }
     ],
-    "head": "92620131e8a448fbf48fb709e03e0c726f6723fe"
+    "head": "431e013bdb065d3bda1eb50d09d36601e3a2a4c9"
   },
   "green": true,
   "note": "记录面见证：受判面 = .cursor/（两枚见证自身在自我指涉边界外）。它与 M0-WITNESS.json 互不顶替：产品面改动不该让本见证失效，记录面改动不该让 m0 见证失效。",
-  "ran_at_head": "92620131e8a448fbf48fb709e03e0c726f6723fe",
+  "ran_at_head": "431e013bdb065d3bda1eb50d09d36601e3a2a4c9",
   "terminal_line": "PASS: record-witness; 5 checks",
   "tree_changed_during_the_run": false
 }
