@@ -3309,6 +3309,14 @@
         "sha256": "6c36d6902345596dddcfba965f426ef8c11793da"
       },
       {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261217-128-verdict-clean.txt",
+        "sha256": "33f7fe67f2067252798923663464d7e09b6bd764"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261217-128-verdict-current.txt",
+        "sha256": "33f7fe67f2067252798923663464d7e09b6bd764"
+      },
+      {
         "path": ".cursor/plans/m12-r1_remediation_plan_aaca9616.plan.md",
         "sha256": "48f98bf4dacc6dcb0c32bd73721e420daa115fa0"
       },
@@ -4906,7 +4914,7 @@
       },
       {
         "path": ".cursor/plans/rechecks/RECHECK-20261217-128-model-pool-and-concurrency-hardening.md",
-        "sha256": "d07189808fc0c1f83cbb4d8a5b7e81db5fe053cb"
+        "sha256": "1d6395d057688c2c1cbc1762f2704ca7bf680c61"
       },
       {
         "path": ".cursor/plans/research_console_全站重建_9c821507.plan.md",
@@ -6701,7 +6709,7 @@
         "sha256": "48b212666b37e584a8a84b2f4970c552c3d745b2"
       }
     ],
-    "head": "431e013bdb065d3bda1eb50d09d36601e3a2a4c9"
+    "head": "8070cf3c4f323ab031c50e757c1d9d7ad37fc62c"
   },
   "fingerprint_before": {
     "files": [
@@ -9974,6 +9982,14 @@
         "sha256": "6c36d6902345596dddcfba965f426ef8c11793da"
       },
       {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261217-128-verdict-clean.txt",
+        "sha256": "33f7fe67f2067252798923663464d7e09b6bd764"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261217-128-verdict-current.txt",
+        "sha256": "33f7fe67f2067252798923663464d7e09b6bd764"
+      },
+      {
         "path": ".cursor/plans/m12-r1_remediation_plan_aaca9616.plan.md",
         "sha256": "48f98bf4dacc6dcb0c32bd73721e420daa115fa0"
       },
@@ -11571,7 +11587,7 @@
       },
       {
         "path": ".cursor/plans/rechecks/RECHECK-20261217-128-model-pool-and-concurrency-hardening.md",
-        "sha256": "d07189808fc0c1f83cbb4d8a5b7e81db5fe053cb"
+        "sha256": "1d6395d057688c2c1cbc1762f2704ca7bf680c61"
       },
       {
         "path": ".cursor/plans/research_console_全站重建_9c821507.plan.md",
@@ -13366,11 +13382,11 @@
         "sha256": "48b212666b37e584a8a84b2f4970c552c3d745b2"
       }
     ],
-    "head": "431e013bdb065d3bda1eb50d09d36601e3a2a4c9"
+    "head": "8070cf3c4f323ab031c50e757c1d9d7ad37fc62c"
   },
   "green": true,
   "note": "记录面见证：受判面 = .cursor/（两枚见证自身在自我指涉边界外）。它与 M0-WITNESS.json 互不顶替：产品面改动不该让本见证失效，记录面改动不该让 m0 见证失效。",
-  "ran_at_head": "431e013bdb065d3bda1eb50d09d36601e3a2a4c9",
+  "ran_at_head": "8070cf3c4f323ab031c50e757c1d9d7ad37fc62c",
   "terminal_line": "PASS: record-witness; 5 checks",
   "tree_changed_during_the_run": false
 }
