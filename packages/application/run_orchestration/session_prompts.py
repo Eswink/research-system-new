@@ -42,6 +42,18 @@ def prior_knowledge_prompt(spec_context: "SessionSpecContext") -> str | None:
     return render_prior_knowledge_prompt(view) or None
 
 
+def prior_retrieval_prompt(spec_context: "SessionSpecContext") -> str | None:
+    """上一轮检索报告 → 提示词那一段；**缺省 `None` ⇒ `None`**（GOAL-129 EC-03）。"""
+    view = spec_context.prior_retrieval
+    if view is None:
+        return None
+    from packages.application.run_orchestration.retrieval_prompt import (
+        render_prior_retrieval_prompt,
+    )
+
+    return render_prior_retrieval_prompt(view) or None
+
+
 def review_material_prompt(spec_context: "SessionSpecContext") -> str | None:
     """**被评对象** → 提示词那一段；**缺省 `None` ⇒ `None`**（不加那一段）。"""
     view = spec_context.review_material
@@ -98,6 +110,7 @@ __all__ = [
     "direction_prompt",
     "phase_rejection_prompt",
     "prior_knowledge_prompt",
+    "prior_retrieval_prompt",
     "retrieval_prompt",
     "review_material_prompt",
     "review_outcome_prompt",

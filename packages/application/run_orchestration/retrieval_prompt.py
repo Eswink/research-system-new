@@ -44,6 +44,13 @@ PROMPT_SECTION_TITLE = "RETRIEVED SOURCES (system-fetched; cite these by number)
 #: GOAL-20261018-082 EC-01：**前序知识**那一段的标题（与检索段**并列**，不替换）。
 PRIOR_SECTION_TITLE = "PRIOR KNOWLEDGE (from earlier runs in this project; build on it)"
 
+#: GOAL-20261217-129 EC-03：**上一轮检索报告**那一段的标题（与另几段**并列**）。
+#: 它把同一 program 上一轮读到的检索材料送到下一轮立题会话：下一轮的问题要建立在
+#: 上一轮真正读过的来源上，而不是重新从方向里猜。
+PRIOR_RETRIEVAL_SECTION_TITLE = (
+    "PRIOR RETRIEVAL (the previous round's retrieval report; cite at least one identifier)"
+)
+
 #: GOAL-20261019-089 EC-02：**研究方向**那一段的标题（与另两段**并列**）。
 DIRECTION_SECTION_TITLE = "PROJECT DIRECTION (the operator's stated research direction)"
 
@@ -178,6 +185,33 @@ def prompt_with_prior_knowledge(purpose: str, view: Any) -> str:
     把「拼接顺序」写在一处（`compose_prompt`）而不是散在调用点。
     """
     section = _section_of(view, render_prior_knowledge_prompt)
+    if not section:
+        return purpose
+    return f"{purpose}\n\n{section}"
+
+
+def render_prior_retrieval_prompt(view: Any) -> str:
+    """`PriorRetrievalView` → **上一轮检索报告**那一段（**空集合 ⇒ 空串**）。
+
+    与检索段 / 前序知识段**并列**：这一段是「上一轮已经读过什么」，下一轮的问题要
+    引用其中至少一条标识符（标识符逐字在前，模型不必自己数）。
+    """
+    entries = tuple(getattr(view, "entries", ()) or ())
+    if not entries:
+        return ""
+    lines = [PRIOR_RETRIEVAL_SECTION_TITLE, ""]
+    for entry in entries:
+        identifier = str(getattr(entry, "identifier", "") or "")
+        shown = str(getattr(entry, "shown", "") or "")
+        mark = f" {TRUNCATED_MARK}" if getattr(entry, "truncated", False) else ""
+        lines.append(f"- {identifier}{mark}: {shown}")
+    lines.append("")
+    return "\n".join(lines)
+
+
+def prompt_with_prior_retrieval(purpose: str, view: Any) -> str:
+    """合约 purpose + **上一轮检索报告**那一段（**无条目 ⇒ 逐字返回 purpose**）。"""
+    section = _section_of(view, render_prior_retrieval_prompt)
     if not section:
         return purpose
     return f"{purpose}\n\n{section}"
@@ -332,6 +366,7 @@ def prompt_section_titles() -> tuple[str, ...]:
     return (
         PROMPT_SECTION_TITLE,
         PRIOR_SECTION_TITLE,
+        PRIOR_RETRIEVAL_SECTION_TITLE,
         DIRECTION_SECTION_TITLE,
         REVIEW_MATERIAL_SECTION_TITLE,
         REVIEW_OUTCOME_SECTION_TITLE,
@@ -361,6 +396,7 @@ def compose_prompt(  # noqa: PLR0913 - 提示词多段并列：少一个形参�
     *,
     direction: Any = None,
     prior_knowledge: Any = None,
+    prior_retrieval: Any = None,
     retrieval: Any = None,
     review_material: Any = None,
     review_outcome: Any = None,
@@ -368,9 +404,10 @@ def compose_prompt(  # noqa: PLR0913 - 提示词多段并列：少一个形参�
     correction: str | None = None,
     phase_rejection: Any = None,
 ) -> str:
-    """合约 purpose + [方向] + [前序知识] + [检索摘录] + [上一轮评审] + [评审点表] + [被评对象]。
+    """合约 purpose + [方向] + [前序知识] + [上一轮检索] + [检索摘录] + [上一轮评审]
+    + [评审点表] + [被评对象]。
 
-    **顺序 = 先方向、再前序、再检索、再上一轮评审、再本次评审点表、最后被评对象**：
+    **顺序 = 先方向、再前序、再上一轮检索、再检索、再上一轮评审、再本次评审点表、最后被评对象**：
     模型先知道**被要求研究什么**，再知道自己**已经**知道什么（起点），再看到这一轮新取回
     的材料（对起点的更新），再看到**上一轮被判成什么**（要改什么），再看到**这一轮评审
     提出了哪几条**（要逐条回应什么），最后看到**它这一轮要判的那件东西**
@@ -390,6 +427,7 @@ def compose_prompt(  # noqa: PLR0913 - 提示词多段并列：少一个形参�
     text = prompt_with_direction(purpose, direction)
     for view, render in (
         (prior_knowledge, prompt_with_prior_knowledge),
+        (prior_retrieval, prompt_with_prior_retrieval),
         (retrieval, prompt_with_retrieval),
         (review_outcome, prompt_with_review_outcome),
         (review_points, prompt_with_review_points),
@@ -425,6 +463,7 @@ __all__ = [
     "DIRECTION_SECTION_TITLE",
     "NOT_CITABLE_MARK",
     "PROMPT_SECTION_TITLE",
+    "PRIOR_RETRIEVAL_SECTION_TITLE",
     "PRIOR_SECTION_TITLE",
     "REVIEW_DUE_MARK",
     "REVIEW_MATERIAL_SECTION_TITLE",
@@ -435,6 +474,7 @@ __all__ = [
     "prompt_with_correction",
     "prompt_with_direction",
     "prompt_with_prior_knowledge",
+    "prompt_with_prior_retrieval",
     "prompt_with_retrieval",
     "prompt_with_review_material",
     "prompt_with_review_outcome",
@@ -442,6 +482,7 @@ __all__ = [
     "prompt_section_titles",
     "render_direction_prompt",
     "render_prior_knowledge_prompt",
+    "render_prior_retrieval_prompt",
     "render_retrieval_prompt",
     "render_review_material_prompt",
     "render_review_outcome_prompt",

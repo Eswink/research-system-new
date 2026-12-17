@@ -9,8 +9,8 @@
 
 1. **真实形态**（`direction` 是已渲染的段 + 其余段在场）⇒ 每个段标题**恰好一次**，
    且提示词与「传原始方向文本」**逐字相同**（两种输入形态同一条纪律）；
-2. **通用守卫**：六个段标题**逐个**人为重复 ⇒ `compose_prompt` **点名拒绝**
-   （fail-closed，消息含标题与次数）；空真守卫：六个标题常量非空且互不相同；
+2. **通用守卫**：七个段标题**逐个**人为重复 ⇒ `compose_prompt` **点名拒绝**
+   （fail-closed，消息含标题与次数）；空真守卫：七个标题常量非空且互不相同；
 3. **反证**：把方向段的「认已渲染 str」判别去掉（退回再渲染一次）⇒ 标题出现两次 ⇒ 红。
 
 **边界**：本文件判的是**标题唯一性**；内容级去重不做（GOAL-122 `W-25`）——
@@ -26,6 +26,7 @@ import pytest
 from packages.application.ports.errors import InvalidInputError
 from packages.application.run_orchestration.retrieval_prompt import (
     DIRECTION_SECTION_TITLE,
+    PRIOR_RETRIEVAL_SECTION_TITLE,
     PRIOR_SECTION_TITLE,
     PROMPT_SECTION_TITLE,
     REVIEW_MATERIAL_SECTION_TITLE,
@@ -35,6 +36,7 @@ from packages.application.run_orchestration.retrieval_prompt import (
     prompt_section_titles,
     render_direction_prompt,
     render_prior_knowledge_prompt,
+    render_prior_retrieval_prompt,
     render_retrieval_prompt,
     render_review_material_prompt,
     render_review_outcome_prompt,
@@ -46,7 +48,7 @@ _PURPOSE = "TASK — answer the contract."
 
 
 class _Entry:
-    """一份视图条目：六段渲染器各自取它认识的字段（一处夹具覆盖六段）。"""
+    """一份视图条目：七段渲染器各自取它认识的字段（一处夹具覆盖七段）。"""
 
     identifier = "PMID:1"
     shown = "an excerpt"
@@ -77,10 +79,11 @@ class _OutcomeView:
 
 
 def _segments() -> dict[str, Any]:
-    """六段**已渲染的 `str`**（真实路径的形态：`session_prompts.*_prompt` 的返回值）。"""
+    """七段**已渲染的 `str`**（真实路径的形态：`session_prompts.*_prompt` 的返回值）。"""
     return {
         "direction": render_direction_prompt("does retrieval help planning?"),
         "prior_knowledge": render_prior_knowledge_prompt(_EntriesView()),
+        "prior_retrieval": render_prior_retrieval_prompt(_EntriesView()),
         "retrieval": render_retrieval_prompt(_EntriesView()),
         "review_outcome": render_review_outcome_prompt(_OutcomeView()),
         "review_points": render_review_points_prompt((_Entry(),)),
@@ -135,7 +138,7 @@ def _spec_context(direction: str | None) -> Any:
 
 
 class TestTheGuardRefusesDuplicatesForEveryTitle:
-    """EC-02：**通用**守卫 —— 六个标题逐个按压都必须点名拒绝。"""
+    """EC-02：**通用**守卫 —— 七个标题逐个按压都必须点名拒绝。"""
 
     @pytest.mark.parametrize("title", prompt_section_titles(), ids=lambda t: t[:18])
     def test_a_duplicated_title_is_refused_by_name(self, title: str) -> None:
@@ -161,21 +164,22 @@ class TestTheGuardRefusesDuplicatesForEveryTitle:
 
 
 class TestTheTitleVocabularyIsNotVacuous:
-    """空真守卫：六个标题常量非空且互不相同（否则参数化按压没有对象）。"""
+    """空真守卫：七个标题常量非空且互不相同（否则参数化按压没有对象）。"""
 
-    def test_the_six_titles_are_non_empty_and_distinct(self) -> None:
+    def test_the_seven_titles_are_non_empty_and_distinct(self) -> None:
         titles = prompt_section_titles()
-        assert len(titles) == 6, titles
+        assert len(titles) == 7, titles
         assert all(title.strip() for title in titles), titles
-        assert len(set(titles)) == 6, titles
+        assert len(set(titles)) == 7, titles
         assert titles == (
             PROMPT_SECTION_TITLE,
             PRIOR_SECTION_TITLE,
+            PRIOR_RETRIEVAL_SECTION_TITLE,
             DIRECTION_SECTION_TITLE,
             REVIEW_MATERIAL_SECTION_TITLE,
             REVIEW_OUTCOME_SECTION_TITLE,
             REVIEW_POINTS_SECTION_TITLE,
-        ), "守卫的标题投影必须就是六个常量本身（两套清单会漂移）"
+        ), "守卫的标题投影必须就是七个常量本身（两套清单会漂移）"
 
 
 class TestTheCriterionBites:

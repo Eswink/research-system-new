@@ -50,6 +50,7 @@ def _headline(spec: AgentSessionSpec) -> str:
         spec.task_contract.purpose,
         direction=spec.direction_prompt,
         prior_knowledge=spec.prior_knowledge_prompt,
+        prior_retrieval=spec.prior_retrieval_prompt,
         retrieval=spec.retrieval_prompt,
         review_outcome=spec.review_outcome_prompt,
         review_points=spec.review_points_prompt,

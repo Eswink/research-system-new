@@ -160,6 +160,9 @@ class SessionSpecContext:
     retrieval_context: Any | None = None
     #: GOAL-20261018-082 EC-01：前序知识的装配结果（与 `retrieval_context` 并列；None ⇒ 无该段）。
     prior_knowledge: Any | None = None
+    #: GOAL-20261217-129 EC-03：同一 program **上一轮**检索报告的有界摘录
+    #: （`prior_retrieval.PriorRetrievalView`；只挂立题相，None ⇒ 无该段）。
+    prior_retrieval: Any | None = None
     #: GOAL-20261020-091 EC-02：**被评对象**的装配结果（`review_material.ReviewMaterialView`）。
     #: 与前三段**并列**：前几段说「被要求做什么 / 已经知道什么 / 取回了什么」，这一段说
     #: 「你要判的是这一件东西」。缺省 `None` ⇒ 提示词逐字节等于既有形态。

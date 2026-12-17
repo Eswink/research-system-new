@@ -59,6 +59,10 @@ class OrchestrationDependencies:
     #: GOAL-20261018-082 EC-01：**前序知识** → 会话提示词的装配器（每任务求值）。
     #: None ⇒ 提示词里没有那一段（既有语义逐字不变）。
     prior_knowledge: Any | None = None
+    #: GOAL-20261217-129 EC-03：**上一轮检索报告** → 立题会话提示词的装配器
+    #: （`(run_id) -> PriorRetrievalView`；每任务求值，只挂立题相）。
+    #: None ⇒ 提示词里没有那一段（既有语义逐字不变）。
+    prior_retrieval: Any | None = None
     #: GOAL-20261020-091 EC-02：**被评对象** → 评审者提示词的装配器
     #: （`(task, declared_cross_phase_inputs) -> ReviewMaterialView`；每任务求值）。
     #: None（缺省）⇒ 提示词里没有那一段（既有语义逐字不变）。

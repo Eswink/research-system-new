@@ -60,6 +60,7 @@ from packages.application.run_orchestration.phase_pause import (
     stop_or_edge_refusal as _stop_or_edge_refusal,
 )
 from packages.application.run_orchestration.prior_knowledge import with_prior_knowledge
+from packages.application.run_orchestration.prior_retrieval import with_prior_retrieval
 from packages.application.run_orchestration.reentry_groups import (
     group_index,
     phase_groups,
@@ -337,6 +338,7 @@ def _task_correlation(ctx: PhaseContext, task: ResearchTask, phase_id: str) -> C
 _SPEC_HELPERS: tuple[Any, ...] = (
     ("with_retrieval_context", with_retrieval_context),
     ("with_prior_knowledge", with_prior_knowledge),
+    ("with_prior_retrieval", with_prior_retrieval),
     ("with_review_material", with_review_material),
     ("with_review_outcome", with_review_outcome),
     ("with_review_points", with_review_points),
