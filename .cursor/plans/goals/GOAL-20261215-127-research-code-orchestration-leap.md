@@ -321,7 +321,7 @@ EC 表见 frontmatter。前情：GOAL-126 把稳态、五条复核闭环与出�
 | 9 | WP-I（EC-09） | `60aff74f` | `test_async_run_queue_api.py` **9 passed**；架构 + 契约 989 passed / 72 skipped | 见 CI 台账（批次推送） | 条件 UPDATE 仲裁认领；异步行保留 trace / authored 字段 | EC-10…12 PENDING | cycle 10 |
 | 10 | WP-J（EC-10） | `131bcc12` | `test_session_exec_interrupt.py` **8 passed**；Docker e2e 5 passed（暂停打断 60s 容器） | 见 CI 台账（批次推送） | 探针读 canonical 状态；打断撤销租约并标注读面 | EC-11…12 PENDING | cycle 11 |
 | 11 | WP-K（EC-11） | `28791449`（规模修复）、`74d426ee` | 策略单测 8 passed、工厂 14 passed、绑定 8 passed、e2e 2 passed（有成对臂）；规模门 1595 passed | 见 CI 台账（批次推送） | `plan_fallback` 在会话 LLM 被消费；无候选拒绝文本不被 `retry budget exhausted` 覆盖；同源判据改签（理由 + 更强反证臂） | EC-12 收口 | cycle 12 |
-| 12 | WP-L / WP-M（EC-12） | `8818189d`（收口前规模/凭据修复）、本记录提交（不写自己的 sha） | MAINLINE 阶梯四域 + 进展行判据 14 passed；证据 JSON 六组读数全绿；`verify_goal127` 判词见收口 | 见 CI 台账（批次推送） | 新提供商与 free 模型下架登记为残余；不修改任何既有判据的强度 | 无（十二 EC 全 PASS） | 收口 |
+| 12 | WP-L / WP-M（EC-12） | `8818189d`（收口前规模/凭据修复）、`bc3192be`（收口记录与复检资产）、`18593161`（收口后产品与见证修正） | MAINLINE 阶梯四域 + 进展行判据 14 passed；证据 JSON 六组读数全绿；`verify_goal127` 判词见收口 | 见 CI 台账（批次推送） | 新提供商与 free 模型下架登记为残余；不修改任何既有判据的强度 | 无（十二 EC 全 PASS） | 收口 |
 
 ## 状态历史
 
@@ -381,4 +381,4 @@ EC 表见 frontmatter。前情：GOAL-126 把稳态、五条复核闭环与出�
 | 提交 | run | 结论 | 说明 |
 | --- | --- | --- | --- |
 | `02bc2291`（建档） | 无（record-only；批次前） | 无 CI 义务（只改 `.cursor/`） | GOAL-127 建档 + 子 PLAN + MAINLINE 序 95 |
-| `67d49ce6` `974aa8bc` `f4d8e0da` `6dae56c1` `93c9a6e1` `e3964a15` `d3f253b8` `83190843` `60aff74f` `131bcc12` `28791449` `74d426ee` `8818189d` | （批次推送；run id 待回填） | 待回填（批次 push 后轮询八 job） | 序 95 的全部产品提交（EC-01…EC-11）；批次推送后回填真实 run 与逐 job 结论 |
+| `67d49ce6` `974aa8bc` `f4d8e0da` `6dae56c1` `93c9a6e1` `e3964a15` `d3f253b8` `83190843` `60aff74f` `131bcc12` `28791449` `74d426ee` `8818189d` `bc3192be` `18593161` | —（未推送；批次收口统一推送） | —（未推送） | 序 95 的全部产品与收口提交（EC-01…EC-12）；批次推送后回填真实 run 与逐 job 结论 |
