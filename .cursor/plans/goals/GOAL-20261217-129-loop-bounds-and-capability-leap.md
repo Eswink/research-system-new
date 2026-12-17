@@ -268,17 +268,18 @@ W-5 / W-6 两条结构性残余，再把 Agent 的科研、修复、执行与模
 
 | # | 子 PLAN | commits | 本地验证 | CI run/结论 | 修复 | 剩余差距 | 下一轮输入 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | （建档，无子 PLAN） | `f04a711e` | 治理 `validate_bundle.py` 绿；记录面判据绿 | 见「CI 台账」 | — | EC-01…07 全 PENDING | cycle 1 = WP-A 最坏相数上界（EC-01） |
-| 1 | WP-A（EC-01） | `95a3669f` | contracts 723 passed；旗舰闭式 48 / 精确 DP 32；ruff/format/mypy 绿 | —（未推送；批次收口统一推送） | 后缀取执行序（运行期真实重跑面）；DP 与闭式在多回边协议上不相等 ⇒ 登记 `W-15` | EC-01 完成（一处如实偏差） | EC-02 |
-| 2 | WP-B（EC-02） | `86c73df3` | 新判据 4 passed | 同上 | 「面 ⊆ 显式绑定」在历史协议上不成立 ⇒ 取本相 provider 集并登记 `W-16` | EC-02 完成 | EC-03 |
-| 3 | WP-C（EC-03） | `cf2d27fe`、`bfc7176b` | prior_retrieval 7 passed；提示词唯一性 23 passed | 同上 | 接缝收进 `executor_wiring`（组合根规模门）；渲染器拆到 `prior_retrieval_prompt.py` | EC-03 完成 | EC-04 |
-| 4 | WP-D（EC-04） | `fccb0c79` | back-edge/audit 67 passed | 同上 | 旗舰实验回边使新界 39→48 | EC-04 完成 | EC-05 |
-| 5 | WP-E（EC-05） | `701791c3` | run-queue 23 passed | 同上 | 执行池 + 排队期重读 + 读面 `/run-queue` | EC-05 完成 | EC-06 |
-| 6 | WP-F（EC-06） | `0b7989cb`、`12fbbdd4` | loaders 24 passed；代理 smoke 真跑 1 passed | 同上 | 工具角色用 `research_fast_tools`（`validate_bundle` 要求全链满足硬能力） | EC-06 完成 | EC-07 |
-| 7 | WP-G/H（EC-07） | `63b8bebf`、`9726f051`、`ac208708`、收口批次（见「CI 台账」） | `verify_goal129`、两树、两枚见证（见 RECHECK） | 同上 | 旧断言集随新语义更新（三条） | 七 EC 全 PASS；残余 `W-1…W-16` | 收口 |
+| 0 | （建档，无子 PLAN） | `f04a711e` | 治理 `validate_bundle.py` 绿；记录面判据绿 | 见「CI 台账」（批次 tip `e32cf9b2`） | — | EC-01…07 全 PENDING | cycle 1 = WP-A 最坏相数上界（EC-01） |
+| 1 | WP-A（EC-01） | `95a3669f` | contracts 723 passed；旗舰闭式 48 / 精确 DP 32；ruff/format/mypy 绿 | 见「CI 台账」（批次 tip `e32cf9b2`） | 后缀取执行序（运行期真实重跑面）；DP 与闭式在多回边协议上不相等 ⇒ 登记 `W-15` | EC-01 完成（一处如实偏差） | EC-02 |
+| 2 | WP-B（EC-02） | `86c73df3` | 新判据 4 passed | 见「CI 台账」（批次 tip `e32cf9b2`） | 「面 ⊆ 显式绑定」在历史协议上不成立 ⇒ 取本相 provider 集并登记 `W-16` | EC-02 完成 | EC-03 |
+| 3 | WP-C（EC-03） | `cf2d27fe`、`bfc7176b` | prior_retrieval 7 passed；提示词唯一性 23 passed | 见「CI 台账」（批次 tip `e32cf9b2`） | 接缝收进 `executor_wiring`（组合根规模门）；渲染器拆到 `prior_retrieval_prompt.py` | EC-03 完成 | EC-04 |
+| 4 | WP-D（EC-04） | `fccb0c79` | back-edge/audit 67 passed | 见「CI 台账」（批次 tip `e32cf9b2`） | 旗舰实验回边使新界 39→48 | EC-04 完成 | EC-05 |
+| 5 | WP-E（EC-05） | `701791c3` | run-queue 23 passed | 见「CI 台账」（批次 tip `e32cf9b2`） | 执行池 + 排队期重读 + 读面 `/run-queue` | EC-05 完成 | EC-06 |
+| 6 | WP-F（EC-06） | `0b7989cb`、`12fbbdd4` | loaders 24 passed；代理 smoke 真跑 1 passed | 见「CI 台账」（批次 tip `e32cf9b2`） | 工具角色用 `research_fast_tools`（`validate_bundle` 要求全链满足硬能力） | EC-06 完成 | EC-07 |
+| 7 | WP-G/H（EC-07） | `63b8bebf`、`9726f051`、`ac208708`、收口批次（见「CI 台账」） | `verify_goal129`、两树、两枚见证（见 RECHECK） | 见「CI 台账」（批次 tip `e32cf9b2`） | 旧断言集随新语义更新（三条） | 七 EC 全 PASS；残余 `W-1…W-16` | 收口 |
 
 ## 状态历史
 
+- 2026-12-18：批次推送 `e32cf9b2`（与远端的两个 README 提交普通 merge，不改写历史）：M0 50154812425 八 job 全 success、Push 50154818204 3/3。**如实登记**：远端那两个 README 提交（Eswlnk，2026-12-17）不点名任何 GOAL ⇒ 本地提交链判据在合并后判红（CI 浅克隆下该判据 skip）；按 `fix_policy` 不得自行往 `_UNTAGGED_EXEMPT` 加条目，**豁免与否需用户拍板**。
 - 2026-12-18：七条 EC 落地；收口复检 PASS_WITH_WARNINGS（`W-15` 闭式上界与精确 DP 差额、`W-16` 绑定口径）。
 - 2026-12-17：建档（序 97）。用户要求先结清 W-5/W-6，再让 Agent 更好；拍板：
   W-5 = 收紧公式 + 加实验修复回边；四项能力（检索→下一轮、实验修复、执行面扩容、
@@ -344,17 +345,19 @@ W-5 / W-6 两条结构性残余，再把 Agent 的科研、修复、执行与模
 
 （逐提交逐 job。零 run ≠ cancelled；判红也如实登记。结论列不得留空。）
 
+批次读数（2026-12-18 推送，tip `e32cf9b2`）：M0 [50154812425](https://github.com/Eswink/research-system-new/actions/runs/50154812425) = **八 job 全 success**（`run_attempt=1`）；Push [50154818204](https://github.com/Eswink/research-system-new/actions/runs/50154818204) = **3/3 success**。
+
 | 提交 | run | 结论 | 说明 |
 | --- | --- | --- | --- |
-| `f04a711e` | —（未推送；留 GOAL 收口批次） | —（未推送） | GOAL-129 建档 + 子 PLAN + MAINLINE 序 97 |
-| `95a3669f` | —（未推送；批次收口统一推送） | 未单独运行 | EC-01 goto 感知上界 + 精确 DP |
-| `86c73df3` | 同上 | 同上 | EC-02 按相工具面兼容登记 |
-| `cf2d27fe` | 同上 | 同上 | EC-03 上一轮检索进下一轮立题 |
-| `fccb0c79` | 同上 | 同上 | EC-04 旗舰实验修复回边 |
-| `701791c3` | 同上 | 同上 | EC-05 执行池与队列读面 |
-| `0b7989cb` | 同上 | 同上 | EC-06 Command Code 回退池 |
-| `63b8bebf` | 同上 | 同上 | 旧断言集维护（goal121 / goal128） |
-| `bfc7176b` | 同上 | 同上 | 组合根接缝与提示词模块拆分 |
-| `12fbbdd4` | 同上 | 同上 | 路由白名单与计数同步 |
-| `9726f051` | 同上 | 同上 | EC-07 收口验证器与断言集、接缝收尾 |
-| `ac208708` | 同上 | 同上 | 收口轮记录面判据对齐（路由 / 接缝 / 阶梯 / 规模） |
+| `f04a711e` | 50154812425（covered_by: `e32cf9b2`） | 八 job 全 success | GOAL-129 建档 + 子 PLAN + MAINLINE 序 97 |
+| `95a3669f` | 50154812425（covered_by: `e32cf9b2`） | 八 job 全 success | EC-01 goto 感知上界 + 精确 DP |
+| `86c73df3` | 50154812425（covered_by: `e32cf9b2`） | 八 job 全 success | EC-02 按相工具面兼容登记 |
+| `cf2d27fe` | 50154812425（covered_by: `e32cf9b2`） | 八 job 全 success | EC-03 上一轮检索进下一轮立题 |
+| `fccb0c79` | 50154812425（covered_by: `e32cf9b2`） | 八 job 全 success | EC-04 旗舰实验修复回边 |
+| `701791c3` | 50154812425（covered_by: `e32cf9b2`） | 八 job 全 success | EC-05 执行池与队列读面 |
+| `0b7989cb` | 50154812425（covered_by: `e32cf9b2`） | 八 job 全 success | EC-06 Command Code 回退池 |
+| `63b8bebf` | 50154812425（covered_by: `e32cf9b2`） | 八 job 全 success | 旧断言集维护（goal121 / goal128） |
+| `bfc7176b` | 50154812425（covered_by: `e32cf9b2`） | 八 job 全 success | 组合根接缝与提示词模块拆分 |
+| `12fbbdd4` | 50154812425（covered_by: `e32cf9b2`） | 八 job 全 success | 路由白名单与计数同步 |
+| `9726f051` | 50154812425（covered_by: `e32cf9b2`） | 八 job 全 success | EC-07 收口验证器与断言集、接缝收尾 |
+| `ac208708` | 50154812425（covered_by: `e32cf9b2`） | 八 job 全 success | 收口轮记录面判据对齐（路由 / 接缝 / 阶梯 / 规模） |
