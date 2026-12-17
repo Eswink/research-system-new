@@ -113,9 +113,19 @@ def test_telemetry_outbox_read_failure_is_unknown(run_ready_client: TestClient) 
 
 
 def test_cost_endpoint_reports_unpriced_as_unavailable(run_ready_client: TestClient) -> None:
+    """未定价 ⇒ 不可计价（不报 0）。
+
+    **GOAL-20261217-128 EC-03 改签**：原用例依赖夹具写死的 `unpriced_table()`；夹具现在
+    载入真实 `examples/config/pricing.yaml`（与产品两组合根同源）⇒ 本用例**显式注入**
+    `unpriced_table()` 保留「未定价仍 `MONETARY_UNAVAILABLE`」的语义（断言强度不变）。
+    """
+    from packages.application.cost.pricing import unpriced_table
+    from packages.application.run_orchestration.service import RunOrchestrationService
+
+    deps = cast(Any, run_ready_client.app).state.deps
+    deps.runs = RunOrchestrationService(replace(deps.runs._deps, pricing=unpriced_table()))
     run_id = _start_run(run_ready_client)
     task_id = _seed_task(run_ready_client, run_id)
-    deps = cast(Any, run_ready_client.app).state.deps
     if deps.budget is None:
         deps.budget = FakeBudgetLedger()
     deps.budget.record_usage(_entry(task_id, 500, estimated_cost_minor=12))
@@ -128,6 +138,30 @@ def test_cost_endpoint_reports_unpriced_as_unavailable(run_ready_client: TestCli
     assert model_dimensions, "model usage must appear as a dimension"
     assert model_dimensions[0]["amount"]["status"] == "MONETARY_UNAVAILABLE"
     assert model_dimensions[0]["amount"]["minor_units"] is None
+
+
+def test_cost_endpoint_uses_the_shipped_tier_pricing(run_ready_client: TestClient) -> None:
+    """**GOAL-20261217-128 EC-03**：夹具载入真实价表 ⇒ 成本读面落 `tier-20261201-v1`，
+    model 维度按价表估算为 `ESTIMATED`（不再是写死的 `unpriced_v1`）。"""
+    run_id = _start_run(run_ready_client)
+    task_id = _seed_task(run_ready_client, run_id)
+    deps = cast(Any, run_ready_client.app).state.deps
+    if deps.budget is None:
+        deps.budget = FakeBudgetLedger()
+    deps.budget.record_usage(
+        _entry(task_id, 1000, unit="input-tokens", model_id="research_alpha")
+    )
+    response = run_ready_client.get(f"/runs/{run_id}/cost")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["pricing_version"] == "tier-20261201-v1", body["pricing_version"]
+    assert body["pricing_frozen"] is True
+    assert body["pricing_degraded_reason"] is None
+    model_dimensions = [d for d in body["dimensions"] if d["dimension"] == "model"]
+    assert model_dimensions, body
+    amount = model_dimensions[0]["amount"]
+    assert amount["status"] == "ESTIMATED", amount
+    assert amount["minor_units"] is not None
 
 
 def test_cost_endpoint_gpu_time_is_unpriced_experiment_usage(

@@ -23,7 +23,7 @@ from adapters.sqlite.event_publisher import SqliteOutboxEventPublisher
 from adapters.sqlite.model_store import SqliteModelStore
 from adapters.sqlite.run_projection import SqliteRunProjection
 from adapters.sqlite.workflow_engine import SqliteWorkflowEngine
-from packages.application.cost.pricing import unpriced_table
+from adapters.contracts.pricing_loaders import load_pricing_table
 from packages.application.ports import (
     ApprovalStore,
     ArtifactStore,
@@ -109,6 +109,7 @@ class _RunReadyContext:
     credentials: FakeCredentialResolver
     connection: sqlite3.Connection
     events: SqliteOutboxEventPublisher
+    pricing: Any
     pricing_store: FakePricingSnapshotStore
     shared: _RunReadyStores
     runs: RunOrchestrationService
@@ -126,6 +127,9 @@ def _run_ready_context() -> _RunReadyContext:
     credentials.register("LLM_MAIN_KEY", "sk-test-e2e-secret")
     connection = connect(":memory:")
     events = SqliteOutboxEventPublisher(connection=connection)
+    # GOAL-20261217-128 EC-03：夹具载入**真实** `examples/config/pricing.yaml`
+    # （与产品两组合根 `_load_pricing()` 同一来源），不再写死 `unpriced_table()`。
+    pricing = load_pricing_table("examples/config/pricing.yaml")
     pricing_store = FakePricingSnapshotStore()
     # WP-C：编排产出与控制面读取共享同一 artifact store。
     # WP-H：编排链与 ApiDeps 共享同一审批 registry（注册与裁决同实例）。
@@ -144,11 +148,12 @@ def _run_ready_context() -> _RunReadyContext:
 
     seed_declared_inputs(shared.artifacts)
     budget = FakeBudgetLedger()
-    runs = _build_orchestration(connection, events, pricing_store, shared, budget)
+    runs = _build_orchestration(connection, events, pricing_store, shared, budget, pricing)
     return _RunReadyContext(
         credentials=credentials,
         connection=connection,
         events=events,
+        pricing=pricing,
         pricing_store=pricing_store,
         shared=shared,
         runs=runs,
@@ -191,6 +196,7 @@ def make_run_ready_deps(*, gateway: FakeModelGateway | None = None) -> ApiDeps:
         runs=ctx.runs,
         workflow=ctx.runs._deps.workflow,
         pricing_snapshot_store=ctx.pricing_store,
+        pricing=ctx.pricing,
         preflight_override=ctx.preflight,
         protocol_draft_service=_make_draft_service(ctx.connection),
         # WP-Z live e2e 只读链装配：ledger/通知读状态/memory/artifact 均为受控 Fake。
@@ -283,6 +289,7 @@ def _build_orchestration(
     pricing_store: FakePricingSnapshotStore,
     shared: _RunReadyStores,
     budget: FakeBudgetLedger,
+    pricing: Any,
 ) -> RunOrchestrationService:
     """装配正式编排链（Fake runtime + SQLite workflow/outbox，共享连接）。"""
     from pathlib import Path
@@ -299,7 +306,6 @@ def _build_orchestration(
     assert isinstance(connection, Connection)
     assert isinstance(events, EventPublisher)
     workflow = SqliteWorkflowEngine(connection=connection)
-    pricing = unpriced_table()
     return RunOrchestrationService(
         OrchestrationDependencies(
             runtime=FakeAgentRuntime(),
