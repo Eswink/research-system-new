@@ -5,9 +5,9 @@
       "deselected": [
         "tests/tooling/test_m0_witness_matches_the_tree.py::test_the_witness_is_for_the_tree_we_are_looking_at"
       ],
-      "exit_code": 0,
+      "exit_code": 1,
       "name": "pytest-tests-tooling",
-      "passed": true
+      "passed": false
     },
     {
       "command": "-m pytest tests/architecture/python -q",
@@ -1454,7 +1454,7 @@
       },
       {
         "path": ".cursor/plans/ALL_PLAN.md",
-        "sha256": "f002db95a042799a625525dd97a378dd934c19dd"
+        "sha256": "78e6aad43c54c463f6f34ad7e475c044a832e50b"
       },
       {
         "path": ".cursor/plans/archive/PLAN-20260810-001-cursor-governance-bootstrap.md",
@@ -1970,7 +1970,7 @@
       },
       {
         "path": ".cursor/plans/goals/GOAL-20261201-121-authored-readings.md",
-        "sha256": "c47cdea9138bf650ebd2ebc00604fab788d0bb6d"
+        "sha256": "227cc77c725b33e2ff58f927807961116cc48cf8"
       },
       {
         "path": ".cursor/plans/goals/GOAL-20261202-122-prompt-and-plan-integrity.md",
@@ -1998,11 +1998,15 @@
       },
       {
         "path": ".cursor/plans/goals/GOAL-20261217-128-model-pool-and-concurrency-hardening.md",
-        "sha256": "c269264a421cdcdae0d4d2182120669f93001142"
+        "sha256": "cf1913c42bf0170ccab3a89102b2a1f9856ca7aa"
+      },
+      {
+        "path": ".cursor/plans/goals/GOAL-20261217-129-loop-bounds-and-capability-leap.md",
+        "sha256": "79fa86b9a16976c74ea4948e7d9c4edaa78c6ed5"
       },
       {
         "path": ".cursor/plans/goals/MAINLINE.md",
-        "sha256": "fb6c024be081a56a1801e00037236b72b2cef682"
+        "sha256": "43a4ab459c9309e9e50efec1e8283760c2a86c23"
       },
       {
         "path": ".cursor/plans/goals/README.md",
@@ -3315,6 +3319,18 @@
       {
         "path": ".cursor/plans/goals/evidence/GOAL-20261217-128-verdict-current.txt",
         "sha256": "33f7fe67f2067252798923663464d7e09b6bd764"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261217-129-live-readings.json",
+        "sha256": "d46c50ff29bc45e12568202a3e8276df49870bea"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261217-129-verdict-clean.txt",
+        "sha256": "7644a8ee57558dfa54796be6a5e611bdd7e10aee"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261217-129-verdict-current.txt",
+        "sha256": "7644a8ee57558dfa54796be6a5e611bdd7e10aee"
       },
       {
         "path": ".cursor/plans/m12-r1_remediation_plan_aaca9616.plan.md",
@@ -4917,6 +4933,10 @@
         "sha256": "1d6395d057688c2c1cbc1762f2704ca7bf680c61"
       },
       {
+        "path": ".cursor/plans/rechecks/RECHECK-20261217-129-loop-bounds-and-capability-leap.md",
+        "sha256": "4d19322db2ed9aab3a3832e7117d029002ba39fa"
+      },
+      {
         "path": ".cursor/plans/research_console_全站重建_9c821507.plan.md",
         "sha256": "19ad4a08c9b0062e24bf71781b2edd7591062bd7"
       },
@@ -6449,6 +6469,10 @@
         "sha256": "875ec565719a90f4b9553ec42e51d4a0e4b9dc4d"
       },
       {
+        "path": ".cursor/plans/tasks/PLAN-20261217-134-loop-bounds-and-capability-leap.md",
+        "sha256": "25f0b0677c0cbfdd95932e566422dceebac690fe"
+      },
+      {
         "path": ".cursor/plans/控制台高保真重建_9be64bbc.plan.md",
         "sha256": "6e8c5c37a700f6a659d5844060ab0ccb10138101"
       },
@@ -6709,7 +6733,7 @@
         "sha256": "48b212666b37e584a8a84b2f4970c552c3d745b2"
       }
     ],
-    "head": "472d5633dfeff1618c2b08ff3dbea5ca04eca015"
+    "head": "ff8dd4663f550f66930afcccff2d6542a37efcec"
   },
   "fingerprint_before": {
     "files": [
@@ -8127,7 +8151,7 @@
       },
       {
         "path": ".cursor/plans/ALL_PLAN.md",
-        "sha256": "f002db95a042799a625525dd97a378dd934c19dd"
+        "sha256": "78e6aad43c54c463f6f34ad7e475c044a832e50b"
       },
       {
         "path": ".cursor/plans/archive/PLAN-20260810-001-cursor-governance-bootstrap.md",
@@ -8643,7 +8667,7 @@
       },
       {
         "path": ".cursor/plans/goals/GOAL-20261201-121-authored-readings.md",
-        "sha256": "c47cdea9138bf650ebd2ebc00604fab788d0bb6d"
+        "sha256": "227cc77c725b33e2ff58f927807961116cc48cf8"
       },
       {
         "path": ".cursor/plans/goals/GOAL-20261202-122-prompt-and-plan-integrity.md",
@@ -8671,11 +8695,15 @@
       },
       {
         "path": ".cursor/plans/goals/GOAL-20261217-128-model-pool-and-concurrency-hardening.md",
-        "sha256": "c269264a421cdcdae0d4d2182120669f93001142"
+        "sha256": "cf1913c42bf0170ccab3a89102b2a1f9856ca7aa"
+      },
+      {
+        "path": ".cursor/plans/goals/GOAL-20261217-129-loop-bounds-and-capability-leap.md",
+        "sha256": "79fa86b9a16976c74ea4948e7d9c4edaa78c6ed5"
       },
       {
         "path": ".cursor/plans/goals/MAINLINE.md",
-        "sha256": "fb6c024be081a56a1801e00037236b72b2cef682"
+        "sha256": "43a4ab459c9309e9e50efec1e8283760c2a86c23"
       },
       {
         "path": ".cursor/plans/goals/README.md",
@@ -9988,6 +10016,18 @@
       {
         "path": ".cursor/plans/goals/evidence/GOAL-20261217-128-verdict-current.txt",
         "sha256": "33f7fe67f2067252798923663464d7e09b6bd764"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261217-129-live-readings.json",
+        "sha256": "d46c50ff29bc45e12568202a3e8276df49870bea"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261217-129-verdict-clean.txt",
+        "sha256": "7644a8ee57558dfa54796be6a5e611bdd7e10aee"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261217-129-verdict-current.txt",
+        "sha256": "7644a8ee57558dfa54796be6a5e611bdd7e10aee"
       },
       {
         "path": ".cursor/plans/m12-r1_remediation_plan_aaca9616.plan.md",
@@ -11590,6 +11630,10 @@
         "sha256": "1d6395d057688c2c1cbc1762f2704ca7bf680c61"
       },
       {
+        "path": ".cursor/plans/rechecks/RECHECK-20261217-129-loop-bounds-and-capability-leap.md",
+        "sha256": "4d19322db2ed9aab3a3832e7117d029002ba39fa"
+      },
+      {
         "path": ".cursor/plans/research_console_全站重建_9c821507.plan.md",
         "sha256": "19ad4a08c9b0062e24bf71781b2edd7591062bd7"
       },
@@ -13122,6 +13166,10 @@
         "sha256": "875ec565719a90f4b9553ec42e51d4a0e4b9dc4d"
       },
       {
+        "path": ".cursor/plans/tasks/PLAN-20261217-134-loop-bounds-and-capability-leap.md",
+        "sha256": "25f0b0677c0cbfdd95932e566422dceebac690fe"
+      },
+      {
         "path": ".cursor/plans/控制台高保真重建_9be64bbc.plan.md",
         "sha256": "6e8c5c37a700f6a659d5844060ab0ccb10138101"
       },
@@ -13382,11 +13430,11 @@
         "sha256": "48b212666b37e584a8a84b2f4970c552c3d745b2"
       }
     ],
-    "head": "472d5633dfeff1618c2b08ff3dbea5ca04eca015"
+    "head": "ff8dd4663f550f66930afcccff2d6542a37efcec"
   },
-  "green": true,
+  "green": false,
   "note": "记录面见证：受判面 = .cursor/（两枚见证自身在自我指涉边界外）。它与 M0-WITNESS.json 互不顶替：产品面改动不该让本见证失效，记录面改动不该让 m0 见证失效。",
-  "ran_at_head": "472d5633dfeff1618c2b08ff3dbea5ca04eca015",
-  "terminal_line": "PASS: record-witness; 5 checks",
+  "ran_at_head": "ff8dd4663f550f66930afcccff2d6542a37efcec",
+  "terminal_line": "FAILED: record-witness; failed checks: pytest-tests-tooling",
   "tree_changed_during_the_run": false
 }
