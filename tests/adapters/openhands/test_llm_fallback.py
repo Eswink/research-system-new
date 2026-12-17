@@ -1,13 +1,15 @@
 """GOAL-20261215-127 EC-11：声明候选的 per-call LLM 回退（`plan_fallback` 不再是死缝）。
 
-**它补哪一格**：`plan_fallback` 有实现、被 preflight 读，运行期从不消费；`session_llm_factory`
-直调 `build_llm`。本文件判六件事（每条带反证臂）：
+**GOAL-20261217-128 EC-05 扩展为多级回退链**：按声明候选顺序**逐个尝试**（每候选至多
+一次），首成即返，每个被尝试的候选留一条 `FallbackAuditRecord`；全败点名全部候选，
+`allow_session_switch` 恒 False。本文件判七件事（每条带反证臂）：
 
-1. **瞬时失败 + 有候选 ⇒ 回退一次并落审计**：relay 对主模型 5xx、对候选成功 ⇒ 结果来自
+1. **瞬时失败 + 有候选 ⇒ 回退并落审计**：relay 对主模型 5xx、对候选成功 ⇒ 结果来自
    候选，审计记录 `from_model=主 / to_model=候选 / session_switched=False`，主模型的
    `Metrics` 合并了候选的 token 用量（账目仍归主目标那一条）；
 2. **无候选 ⇒ 点名**：错误消息含主模型 id 与 `no eligible fallback candidate`；
-3. **只回退一次**：两个候选、第一个也失败 ⇒ 点名该候选，第二个候选**零请求**；
+3. **多级链**：两个候选、第一个失败 ⇒ 第二个被尝试且成功（审计两条：失败原因 +
+   接受记录）；两候选都失败 ⇒ 点名两个候选且无第三请求；顺序反转 ⇒ 尝试顺序随声明；
 4. **不满足硬能力的候选被跳过并留拒绝审计**（`candidate lacks hard capabilities`）；
 5. **只有瞬时异常触发回退**：配置 / 鉴权类 SDK 异常 `should_fallback` 为假，
    5xx / timeout / rate limit 为真（`_LLM_FALLBACK_EXCEPTIONS` 同源，不自造清单）；
@@ -178,7 +180,7 @@ def _say() -> list[Message]:
     return [Message(role="user", content=[TextContent(text="hello")])]
 
 
-class TestATransientFailureFallsBackExactlyOnce:
+class TestATransientFailureFallsBackAlongTheDeclaredChain:
     def test_the_candidate_answers_and_the_audit_is_recorded(self, relay: str) -> None:
         endpoint = _endpoint(relay)
         _Relay.fail_models = {_PRIMARY_ID}
@@ -199,8 +201,8 @@ class TestATransientFailureFallsBackExactlyOnce:
         usage = llm.metrics.accumulated_token_usage
         assert usage is not None and usage.prompt_tokens == 7 and usage.completion_tokens == 2
 
-    def test_two_candidates_only_the_first_is_attempted(self, relay: str) -> None:
-        """反证：第一个候选也失败 ⇒ 点名它；第二个候选零请求（不链式再退）。"""
+    def test_first_fails_second_succeeds_with_two_audits(self, relay: str) -> None:
+        """**多级链**（EC-05）：第一候选失败 ⇒ 尝试第二候选并成功；审计含两条。"""
         endpoint = _endpoint(relay)
         _Relay.fail_models = {_PRIMARY_ID, _CANDIDATE_ID}
         llm = _llm(_model(_PRIMARY_ID, CHAT), endpoint)
@@ -210,10 +212,56 @@ class TestATransientFailureFallsBackExactlyOnce:
         )
         llm.fallback_strategy = strategy
 
+        response = llm.completion(_say())
+
+        assert _SECOND_ID in str(response.message.content), str(response.message.content)
+        assert any(_CANDIDATE_ID in model for model in _Relay.seen), _Relay.seen
+        assert any(_SECOND_ID in model for model in _Relay.seen), _Relay.seen
+        audits = strategy.audits
+        assert [item.to_model for item in audits] == [_CANDIDATE_ID, _SECOND_ID], audits
+        assert all(item.session_switched is False for item in audits), audits
+        # 失败那条带原因；成功那条带 primary_error 的摘要（接受记录）。
+        assert audits[0].reason and _CANDIDATE_ID in audits[0].reason, audits[0]
+        assert audits[1].from_model == _PRIMARY_ID
+
+    def test_both_candidates_fail_and_both_are_named(self, relay: str) -> None:
+        """反证：两个候选都失败 ⇒ 点名两个候选，且没有第三请求。"""
+        endpoint = _endpoint(relay)
+        _Relay.fail_models = {_PRIMARY_ID, _CANDIDATE_ID, _SECOND_ID}
+        llm = _llm(_model(_PRIMARY_ID, CHAT), endpoint)
+        strategy = _strategy(
+            endpoint,
+            candidates=(_model(_CANDIDATE_ID, CHAT), _model(_SECOND_ID, CHAT)),
+        )
+        llm.fallback_strategy = strategy
+
         with pytest.raises(LLMServiceUnavailableError) as excinfo:
             llm.completion(_say())
-        assert _CANDIDATE_ID in str(excinfo.value)
-        assert not any(_SECOND_ID in model for model in _Relay.seen), _Relay.seen
+        message = str(excinfo.value)
+        assert _PRIMARY_ID in message, message
+        assert _CANDIDATE_ID in message and _SECOND_ID in message, message
+        # 被尝试的模型集合恰是两个候选（没有第三个模型被请求）；SDK 会在单次尝试内
+        # 对 500 做内部重试，所以这里按**去重后的模型集合**判，不按原始请求条数判。
+        attempted = {model for model in _Relay.seen if _PRIMARY_ID not in model}
+        assert attempted == {_CANDIDATE_ID, _SECOND_ID}, _Relay.seen
+        assert [item.to_model for item in strategy.audits] == [_CANDIDATE_ID, _SECOND_ID]
+
+    def test_reversing_the_declaration_reverses_the_attempt_order(self, relay: str) -> None:
+        """顺序反转 ⇒ 尝试顺序随声明（首个成功即返，后面的候选零请求）。"""
+        endpoint = _endpoint(relay)
+        _Relay.fail_models = {_PRIMARY_ID}
+        llm = _llm(_model(_PRIMARY_ID, CHAT), endpoint)
+        strategy = _strategy(
+            endpoint,
+            candidates=(_model(_SECOND_ID, CHAT), _model(_CANDIDATE_ID, CHAT)),
+        )
+        llm.fallback_strategy = strategy
+
+        response = llm.completion(_say())
+
+        assert _SECOND_ID in str(response.message.content)
+        assert [item.to_model for item in strategy.audits] == [_SECOND_ID]
+        assert not any(_CANDIDATE_ID in model for model in _Relay.seen), _Relay.seen
 
 
 class TestNoCandidateIsNamed:

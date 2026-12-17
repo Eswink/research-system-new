@@ -1,13 +1,15 @@
-"""声明候选的 per-call fallback 策略（GOAL-20261215-127 EC-11）。
+"""声明候选的 per-call fallback 策略（GOAL-20261215-127 EC-11；GOAL-20261217-128 EC-05 多级链）。
 
 `plan_fallback`（`packages/application/model_relay/fallback.py`）此前是死缝：有实现、
 被 preflight 读，运行期从不消费。本模块把 SDK 的 per-call `FallbackStrategy` 接到它：
 
 - 只在**主目标瞬时失败**（relay 5xx / timeout 等 SDK 可回退异常）时触发；
-- 按声明候选（profile `fallback` 经目录解析、再过 URL/凭据门）调用 `plan_fallback`，
-  由它按硬能力选**一个**候选并产出 `FallbackAuditRecord`；
-- 只尝试**一个**候选一次（`call_fn` 调一次）；候选也失败 ⇒ 点名失败，不链式再退；
-- 没有可用候选 ⇒ **点名**拒绝（消息含主模型 id 与 `no eligible fallback candidate`）；
+- 按声明顺序逐个尝试候选（每个候选至多一次）：每个候选先过 `plan_fallback` 的硬能力
+  门槛，再调用 `call_fn`；**首个成功即返回**，并把它自己的 `plan_fallback` 审计并入；
+- 每个被尝试的候选留一条 `FallbackAuditRecord`（成功=接受记录；失败=失败原因记录），
+  `session_switched` 恒 False；
+- 全部失败（或无可尝试候选）⇒ `LLMServiceUnavailableError` **点名主模型 + 每个候选
+  的失败摘要**；无候选时消息仍含 `no eligible fallback candidate`；
 - `allow_session_switch=False` 写死：不调用 `switch_llm`、不改会话绑定的模型，
   每次调用仍以主目标开始（SDK per-call 语义），审计记录 `session_switched=False`。
 """
@@ -97,7 +99,7 @@ class DeclaredFallbackStrategy(FallbackStrategy):
         primary_metrics: Any,
         call_fn: Callable[[Any], Any],
     ) -> Any | None:
-        """按 `plan_fallback` 选一个候选，只调用一次；无候选 / 候选失败 ⇒ 点名拒绝。"""
+        """按声明候选顺序逐个尝试（每候选至多一次），首成即返；全败点名拒绝。"""
         del primary_model  # 主模型身份取自 self._primary（ModelDefinition，不是 runtime 名）
         models = [model for _endpoint, model in self._candidates]
         context = FallbackContext(
@@ -109,31 +111,73 @@ class DeclaredFallbackStrategy(FallbackStrategy):
             allow_session_switch=self._allow_session_switch,
             occurred_at=datetime.now(timezone.utc),
         )
-        plan = plan_fallback(context=context, candidates=models)
-        self._audits.extend(plan.audits)
-        if not plan.should_fallback or plan.target_model_id is None:
-            raise LLMServiceUnavailableError(self._refusal(plan.reason, models))
-        chosen = next(
-            (item for item in self._candidates if item[1].id == plan.target_model_id), None
-        )
-        if chosen is None or self._build is None:
-            raise LLMServiceUnavailableError(self._refusal(plan.reason, models))
-        endpoint, target = chosen
+        failures: list[str] = []
+        for endpoint, target in self._candidates:
+            plan = plan_fallback(context=context, candidates=[target])
+            if not plan.should_fallback or plan.target_model_id is None:
+                self._audits.extend(plan.audits)
+                failures.append(f"{target.id}: {FALLBACK_UNAVAILABLE_MARKER}")
+                continue
+            if self._build is None:
+                failures.append(f"{target.id}: no builder configured")
+                continue
+            outcome = self._attempt_candidate(context, endpoint, target, call_fn, primary_metrics)
+            if outcome.result_ok:
+                self._audits.extend(plan.audits)
+                return outcome.value
+            failures.append(outcome.summary or target.id)
+        if not failures:
+            raise LLMServiceUnavailableError(self._refusal(FALLBACK_UNAVAILABLE_MARKER, models))
+        raise LLMServiceUnavailableError(self._all_failed(failures))
+
+    def _attempt_candidate(
+        self,
+        context: FallbackContext,
+        endpoint: LLMEndpoint,
+        target: ModelDefinition,
+        call_fn: Callable[[Any], Any],
+        primary_metrics: Any,
+    ) -> "_AttemptOutcome":
+        """试一个候选一次：成功返回结果；失败留一条审计并返回失败摘要。"""
+        assert self._build is not None
         try:
             fallback_llm = self._build(endpoint, target)
-        except Exception as error:  # noqa: BLE001 - 候选装配失败 ⇒ 点名（只回退一次）
-            raise LLMServiceUnavailableError(
-                f"fallback model {target.id} cannot be built: {_failure_reason(error)}"
-            ) from error
+        except Exception as error:  # noqa: BLE001 - 候选装配失败 ⇒ 留审计、继续下一个
+            summary = f"{target.id}: cannot be built: {_failure_reason(error)}"
+            self._record_failure(context, target, summary)
+            return _AttemptOutcome(False, None, summary)
         before = fallback_llm.metrics.deep_copy()
         try:
             result = call_fn(fallback_llm)
-        except Exception as error:  # noqa: BLE001 - 候选失败 ⇒ 点名（只回退一次）
-            raise LLMServiceUnavailableError(
-                f"fallback model {target.id} also failed: {_failure_reason(error)}"
-            ) from error
+        except Exception as error:  # noqa: BLE001 - 候选失败 ⇒ 留审计、继续下一个
+            summary = f"{target.id}: {_failure_reason(error)}"
+            self._record_failure(context, target, summary)
+            return _AttemptOutcome(False, None, summary)
         primary_metrics.merge(fallback_llm.metrics.diff(before))
-        return result
+        return _AttemptOutcome(True, result, None)
+
+    def _record_failure(
+        self, context: FallbackContext, target: ModelDefinition, summary: str
+    ) -> None:
+        """候选尝试失败 ⇒ 一条 `FallbackAuditRecord`（`session_switched=False`）。"""
+        self._audits.append(
+            FallbackAuditRecord(
+                from_model=context.primary_model.id,
+                to_model=target.id,
+                reason=summary,
+                occurred_at=context.occurred_at or datetime.now(timezone.utc),
+                task_ref=context.task_ref,
+                manifest_policy=context.manifest_policy,
+                session_switched=False,
+            )
+        )
+
+    def _all_failed(self, failures: list[str]) -> str:
+        primary_id = getattr(self._primary, "id", "<unknown>")
+        return (
+            f"primary model {primary_id} failed with a transient error; "
+            f"all declared fallback candidates failed: {'; '.join(failures)}"
+        )
 
     def _refusal(self, reason: str, models: list[ModelDefinition]) -> str:
         primary_id = getattr(self._primary, "id", "<unknown>")
@@ -144,6 +188,15 @@ class DeclaredFallbackStrategy(FallbackStrategy):
             f"{FALLBACK_UNAVAILABLE_MARKER} was available (reason: {reason}; declared "
             f"candidates: {declared}; usable after gating: {usable})"
         )
+
+
+@dataclass(frozen=True, slots=True)
+class _AttemptOutcome:
+    """单候选尝试的结果（`summary` 只在失败时非空）。"""
+
+    result_ok: bool
+    value: Any
+    summary: str | None
 
 
 def declared_strategy(wiring: DeclaredFallback) -> DeclaredFallbackStrategy:

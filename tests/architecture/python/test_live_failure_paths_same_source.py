@@ -139,15 +139,21 @@ class TestEndpointRefusalIsAlreadyJudgedElsewhere:
             )
 
 
-class TestTheRunLegOnlyFallsBackOnTransientFailureToDeclaredCandidatesOnce:
-    """「模型不存在 ⇒ 不回退；瞬时失败 ⇒ 按**声明**候选回退**一次**」的装配面判据。
+class TestTheRunLegOnlyFallsBackOnTransientFailureToDeclaredCandidatesInOrder:
+    """「模型不存在 ⇒ 不回退；瞬时失败 ⇒ 按**声明**候选逐个尝试一次」的装配面判据。
 
     **改签理由（GOAL-20261215-127 EC-11，逐条申报）**：本类原先断言
     `"fallback" not in` 两个装配面的文本。EC-11 的 GOAL 明文要求把 `plan_fallback`
     接进 `session_llm_factory`（「死缝」必须被消费），所以「装配路径永不提及 fallback」
     这条口径被 GOAL 本身取代。**断言强度不减反增**：从「文本里没有这个词」改为下面五条
-    可判行为（每条都带反证臂）——只对**瞬时**异常触发、只尝试**一个**候选一次、
-    候选**只能来自 spec 声明**、无候选**点名**、中途切换**判红**。
+    可判行为（每条都带反证臂）——只对**瞬时**异常触发、候选**只能来自 spec 声明**、
+    无候选**点名**、中途切换**判红**。
+
+    **再改签（GOAL-20261217-128 EC-05）**：链式回退从「只试一个候选一次」升级为「按
+    声明顺序**逐个**候选各试一次、首成即返、每候选一条审计、全败点名全部候选」。
+    本类里的单次尝试判据随之改签为「**每个候选至多一次**（`call_fn` 只有一个调用点；
+    尝试循环只遍历声明候选、不回溯不重试）」，强度不变（结构 + 行为两臂都在），
+    `allow_session_switch` 恒 False 的判据逐字未改。
 
     「模型不存在」那一格的语义**没有变**：SDK 的可回退异常集不含配置 / 鉴权类异常
     （`LLMBadRequestError` / `LLMAuthenticationError`），所以它照旧不回退、点名失败。
@@ -175,26 +181,32 @@ class TestTheRunLegOnlyFallsBackOnTransientFailureToDeclaredCandidatesOnce:
             "presence); the factory must not pick models itself"
         )
 
-    def test_the_strategy_attempts_one_candidate_at_most(self) -> None:
-        """结构判据：`try_fallback` 里 `call_fn` 恰一次、没有遍历候选的循环。"""
+    def test_the_strategy_attempts_each_candidate_at_most_once_in_declaration_order(self) -> None:
+        """结构判据（EC-05 改签）：`call_fn` 全模块恰一个调用点；循环只遍历声明候选。
+
+        逐候选尝试允许一个循环（遍历 `self._candidates`，声明序）；每个候选至多调用一次
+        `call_fn` —— 唯一调用点意味着没有「同一候选重试/回溯」的第二条路径。
+        """
         import ast
 
-        tree = ast.parse((REPO_ROOT / "adapters/openhands/llm_fallback.py").read_text("utf-8"))
+        source = (REPO_ROOT / "adapters/openhands/llm_fallback.py").read_text("utf-8")
+        assert source.count("call_fn(") == 1, "每个候选至多调用一次：call_fn 只允许一个调用点"
+        tree = ast.parse(source)
         method = next(
             node
             for node in ast.walk(tree)
             if isinstance(node, ast.FunctionDef) and node.name == "try_fallback"
         )
-        calls = [
-            node
-            for node in ast.walk(method)
-            if isinstance(node, ast.Call)
-            and isinstance(node.func, ast.Name)
-            and node.func.id == "call_fn"
-        ]
-        assert len(calls) == 1, "回退只允许尝试一个候选一次（不得链式再退）"
-        assert not any(isinstance(node, (ast.For, ast.While)) for node in ast.walk(method)), (
-            "try_fallback 不得遍历候选：一次失败只回退一次"
+        loops = [node for node in ast.walk(method) if isinstance(node, (ast.For, ast.While))]
+        assert loops, "try_fallback 必须按声明候选逐个尝试（循环遍历 self._candidates）"
+        for_loops = [node for node in loops if isinstance(node, ast.For)]
+        assert len(for_loops) == 1 and not any(isinstance(node, ast.While) for node in loops), (
+            "只允许一个 for 循环（遍历声明候选），不允许 while 重试"
+        )
+        target = for_loops[0].iter
+        assert isinstance(target, ast.Attribute) and target.attr == "_candidates", ast.dump(target)
+        assert not any(isinstance(node, ast.Break) for node in ast.walk(method)), (
+            "首成即返（return），不得 break 后继续处理其它候选"
         )
 
     def test_only_transient_sdk_errors_are_eligible(self) -> None:
