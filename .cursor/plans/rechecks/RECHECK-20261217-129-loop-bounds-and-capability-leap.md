@@ -27,6 +27,13 @@ verify_paths:
 
 ## 检查结果
 
+两树复检：`uv run --frozen --no-sync python -B tools/two_tree_recheck.py --script
+tools/verify_goal129_closeout.py --root . --base-ref HEAD --verdict-current
+.cursor/plans/goals/evidence/GOAL-20261217-129-verdict-current.txt --verdict-clean
+.cursor/plans/goals/evidence/GOAL-20261217-129-verdict-clean.txt` ⇒ 两树 70 判词逐行相同、
+`sha256` 同为 `a56077e395c52e9346b681af00463ad5f07a851f2abbacab151eb746f5023538`
+（`TWO-TREE PASS`）。
+
 | EC | 结论 | 判据（树内） |
 | --- | --- | --- |
 | EC-01 W-5 goto 感知上界 + 精确 DP | PASS | `tests/contracts/test_protocol_back_edges.py`（闭式 48 / 精确 32 并列登记）、`tests/contracts/test_direction_to_manuscript_protocol.py`（`worst_case_phases == 48`） |
