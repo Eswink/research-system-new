@@ -68,9 +68,12 @@ def test_async_start_returns_ready_under_a_second_and_reaches_terminal() -> None
     assert stored.state == ResearchRunState.State.READY
     assert stored.protocol_source is not None
 
-    outcomes = cast(list[Any], _dispatcher(deps).run_once())
-    assert len(outcomes) == 1, outcomes
-    assert outcomes[0].started is True and outcomes[0].run_id == run_id, outcomes
+    dispatcher = _dispatcher(deps)
+    submitted = cast(list[Any], dispatcher.run_once())
+    assert len(submitted) == 1, submitted
+    assert submitted[0].started is True and submitted[0].run_id == run_id, submitted
+    # 认领与执行解耦（GOAL-129 EC-05）：真实结局在 wait_for_idle() 的结果里。
+    outcomes = dispatcher.wait_for_idle(timeout=60)
     assert outcomes[0].state in _TERMINAL, outcomes[0]
     assert client.get(f"/runs/{run_id}").json()["state"] in _TERMINAL
     # 认领后行不再 READY ⇒ 再跑一轮没有可认领的。
@@ -146,8 +149,10 @@ def test_async_preserves_the_authored_acceptance_flag_and_trace_id() -> None:
     stored = deps.runs_store.get_run(ready["id"])
     assert stored.accept_authored_experiments is True
     assert stored.trace_id == "trace-async-1"
-    outcome = cast(list[Any], _dispatcher(deps).run_once())[0]
+    dispatcher = _dispatcher(deps)
+    outcome = cast(list[Any], dispatcher.run_once())[0]
     assert outcome.started is True
+    dispatcher.wait_for_idle(timeout=60)
     done = deps.runs_store.get_run(ready["id"])
     assert done.accept_authored_experiments is True
     assert done.trace_id == "trace-async-1"

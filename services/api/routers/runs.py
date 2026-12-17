@@ -19,7 +19,13 @@ from packages.domain.run_state import ResearchRunState
 from packages.domain.state_base import InvalidTransitionError
 from services.api.composition import ApiDeps
 from services.api.deps import get_deps
-from services.api.dto.runs import DispatchOwnershipDto, RunDetailDto, RunStartDto, TaskDto
+from services.api.dto.runs import (
+    DispatchOwnershipDto,
+    RunDetailDto,
+    RunQueueViewDto,
+    RunStartDto,
+    TaskDto,
+)
 from services.api.errors import ApiError
 from services.api.protocol_source import draft_ref_of
 from services.api.run_access import get_run_or_error, save_run
@@ -174,6 +180,23 @@ async def list_runs(project_id: str, request: Request) -> list[RunDetailDto]:
         )
         for run in runs
     ]
+
+
+@projects_router.get("/run-queue", response_model=RunQueueViewDto)
+async def read_run_queue(request: Request) -> RunQueueViewDto:
+    """异步 run 队列读数：队列深度、在跑数与执行槽位（GOAL-20261217-129 EC-05）。
+
+    本进程没有运行队列派发器（未启动或测试装配）⇒ 三个数都是 0 并如实表达
+    `execution_slots=0`（不是「有队列但空」）。
+    """
+    dispatcher = getattr(request.app.state, "run_queue", None)
+    if dispatcher is None:
+        return RunQueueViewDto(depth=0, in_flight=0, execution_slots=0)
+    return RunQueueViewDto(
+        depth=dispatcher.queue_depth(),
+        in_flight=dispatcher.in_flight,
+        execution_slots=dispatcher.execution_slots,
+    )
 
 
 @router.get("/{run_id}", response_model=RunDetailDto)

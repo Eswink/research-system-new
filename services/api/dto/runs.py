@@ -268,3 +268,14 @@ class TaskDto(BaseModel):
     agent_id: str | None = None
     status: str
     attempt: int
+
+
+class RunQueueViewDto(BaseModel):
+    """异步 run 队列读数（GOAL-20261217-129 EC-05）。"""
+
+    #: 队列深度：canonical 里仍为 `READY` 的 run 行数。
+    depth: int
+    #: 在跑数：已提交、未完成的执行数（与执行池里在跑的线程数一致）。
+    in_flight: int
+    #: 执行池槽位；`0` = 本进程没有运行队列派发器（不是「有队列但空」）。
+    execution_slots: int

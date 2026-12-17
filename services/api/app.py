@@ -270,11 +270,15 @@ def _start_run_queue(deps: ApiDeps) -> "RunQueueDispatcher | None":
     if getattr(deps, "runs_store", None) is None or deps.runs is None:
         return None
     try:
+        from services.api.run_queue import execution_slots_from_env
+
         dispatcher = RunQueueDispatcher(
             deps,
             interval_seconds=15.0,
             telemetry=getattr(deps, "telemetry", None),
             control=_schedule_control(deps),
+            # GOAL-20261217-129 EC-05：执行池槽位可配（缺省 >= 2；非法值在启动时点名拒绝）。
+            execution_slots=execution_slots_from_env(),
         )
         dispatcher.start()
         return dispatcher
@@ -311,7 +315,12 @@ async def _lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     deps: ApiDeps | None = getattr(app.state, "deps", None)
     telemetry = getattr(deps, "telemetry", None) if deps is not None else None
     sectors = _start_schedulers(deps)
+    # GOAL-20261217-129 EC-05：队列读面（深度 / 在跑数）经 `GET /run-queue` 暴露。
+    app.state.run_queue = next(
+        (sector for sector in sectors if isinstance(sector, RunQueueDispatcher)), None
+    )
     yield
+    app.state.run_queue = None
     _stop_schedulers(*sectors)
     if telemetry is not None:
         shutdown = getattr(telemetry, "shutdown", None)

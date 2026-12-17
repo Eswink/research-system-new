@@ -62,9 +62,11 @@ def test_two_ready_rows_are_claimed_by_different_workers_and_both_reach_terminal
     second = _start_async(client)["id"]
     dispatcher = RunQueueDispatcher(deps, interval_seconds=60.0, workers=2)
 
-    outcomes = cast(list[Any], dispatcher.run_once())
+    # 认领与执行解耦（GOAL-129 EC-05）：run_once 只返回提交结果，真实结局在 wait_for_idle。
+    submitted = cast(list[Any], dispatcher.run_once())
+    outcomes = dispatcher.wait_for_idle(timeout=60)
 
-    assert len(outcomes) == 2, outcomes
+    assert len(submitted) == 2, submitted
     assert {item.run_id for item in outcomes} == {first, second}, outcomes
     assert all(item.started for item in outcomes), outcomes
     for run_id in (first, second):
@@ -82,11 +84,11 @@ def test_a_cancelled_ready_row_is_not_dispatched_under_parallel_workers() -> Non
     assert response.status_code == 200, response.text
     assert response.json()["state"] == ResearchRunState.State.CANCELLED
 
-    outcomes = cast(
-        list[Any], RunQueueDispatcher(deps, interval_seconds=60.0, workers=2).run_once()
-    )
+    dispatcher = RunQueueDispatcher(deps, interval_seconds=60.0, workers=2)
+    submitted = cast(list[Any], dispatcher.run_once())
+    dispatcher.wait_for_idle(timeout=60)
 
-    assert [item.run_id for item in outcomes] == [ready], outcomes
+    assert [item.run_id for item in submitted] == [ready], submitted
     assert deps.runs_store.get_run(cancelled).state == ResearchRunState.State.CANCELLED
     assert deps.runs_store.get_run(ready).state in _TERMINAL
 
@@ -116,6 +118,7 @@ def test_workers_one_keeps_the_old_single_claim_semantics() -> None:
 
     assert len(outcomes) == 1, outcomes
     assert outcomes[0].run_id in {first, second}, outcomes
+    dispatcher.wait_for_idle(timeout=60)
     remaining = [run_id for run_id in (first, second) if run_id != outcomes[0].run_id]
     assert deps.runs_store.get_run(remaining[0]).state == ResearchRunState.State.READY
 

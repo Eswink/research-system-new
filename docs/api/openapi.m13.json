@@ -7145,6 +7145,31 @@
         "title": "RunPlacementDto",
         "type": "object"
       },
+      "RunQueueViewDto": {
+        "additionalProperties": false,
+        "description": "异步 run 队列读数（GOAL-20261217-129 EC-05）。",
+        "properties": {
+          "depth": {
+            "title": "Depth",
+            "type": "integer"
+          },
+          "execution_slots": {
+            "title": "Execution Slots",
+            "type": "integer"
+          },
+          "in_flight": {
+            "title": "In Flight",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "depth",
+          "in_flight",
+          "execution_slots"
+        ],
+        "title": "RunQueueViewDto",
+        "type": "object"
+      },
       "RunStartDto": {
         "additionalProperties": false,
         "description": "启动运行：旧 `protocol_path` 与新草稿修订引用二选一。\n\n草稿修订引用（PLAN-20260908-033）：服务端加载不可变修订正文后走\n与 path 完全相同的 Compile → Preflight → Freeze 链；草稿后续变化\n不改写已冻结运行。",
@@ -13807,6 +13832,28 @@
         "summary": "Create Custom Role",
         "tags": [
           "team-protocol"
+        ]
+      }
+    },
+    "/run-queue": {
+      "get": {
+        "description": "异步 run 队列读数：队列深度、在跑数与执行槽位（GOAL-20261217-129 EC-05）。\n\n本进程没有运行队列派发器（未启动或测试装配）⇒ 三个数都是 0 并如实表达\n`execution_slots=0`（不是「有队列但空」）。",
+        "operationId": "read_run_queue_run_queue_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunQueueViewDto"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Read Run Queue",
+        "tags": [
+          "runs"
         ]
       }
     },
