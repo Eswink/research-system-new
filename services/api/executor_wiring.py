@@ -24,6 +24,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from services.api.prior_retrieval_support import prior_retrieval_builder
+
 #: 组合根兜底脚本（契约**没有** pin 脚本时用它）。选 `exact_match_index_benchmark.py`：
 #: 只依赖 stdlib、确定性、产出 `metrics`（`experiment_execution` 的 `ARTIFACT_EXISTS(metrics)`
 #: 判的就是它），且是既有 e2e 一直在用的那一个。
@@ -138,6 +140,9 @@ def sqlite_executor_seams(faces: Any, ports: Any, providers: dict[str, Any]) -> 
             review_findings=ports.review_findings,
         ),
         "audit_task": audit_task_for(artifacts=ports.artifacts, ledger=ports.ledger),
+        # GOAL-20261217-129 EC-03：上一轮检索报告 → 下一轮立题提示词（接缝收在这里，
+        # 组合根不再加行）。
+        "prior_retrieval": prior_retrieval_builder(ports.runs_store, ports.artifacts),
     }
 
 
@@ -176,6 +181,10 @@ def pg_executor_seams(  # noqa: PLR0913 - 装配面：三个输入对象
         ),
         "audit_task": audit_task_for(
             artifacts=components["artifacts"], ledger=components["ledger"]
+        ),
+        # GOAL-20261217-129 EC-03：同 SQLite 根（同一份装配决策，只差 Port 实例）。
+        "prior_retrieval": prior_retrieval_builder(
+            components["runs_store"], components["artifacts"]
         ),
     }
 

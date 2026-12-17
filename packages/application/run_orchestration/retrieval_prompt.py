@@ -35,6 +35,11 @@ from packages.application.run_orchestration.phase_rejection_prompt import (  # n
     MAX_PHASE_REJECTION_CHARS,
     prompt_with_phase_rejection,
 )
+from packages.application.run_orchestration.prior_retrieval_prompt import (
+    PRIOR_RETRIEVAL_SECTION_TITLE,
+    prompt_with_prior_retrieval,
+    render_prior_retrieval_prompt,
+)
 
 #: 提示词里那一段的标题（**逐字**；判据按它定位）。
 #: GOAL-20261029-100 EC-01 改字面（`cite these by number`）：编号现在**随行给到**，
@@ -43,13 +48,6 @@ PROMPT_SECTION_TITLE = "RETRIEVED SOURCES (system-fetched; cite these by number)
 
 #: GOAL-20261018-082 EC-01：**前序知识**那一段的标题（与检索段**并列**，不替换）。
 PRIOR_SECTION_TITLE = "PRIOR KNOWLEDGE (from earlier runs in this project; build on it)"
-
-#: GOAL-20261217-129 EC-03：**上一轮检索报告**那一段的标题（与另几段**并列**）。
-#: 它把同一 program 上一轮读到的检索材料送到下一轮立题会话：下一轮的问题要建立在
-#: 上一轮真正读过的来源上，而不是重新从方向里猜。
-PRIOR_RETRIEVAL_SECTION_TITLE = (
-    "PRIOR RETRIEVAL (the previous round's retrieval report; cite at least one identifier)"
-)
 
 #: GOAL-20261019-089 EC-02：**研究方向**那一段的标题（与另两段**并列**）。
 DIRECTION_SECTION_TITLE = "PROJECT DIRECTION (the operator's stated research direction)"
@@ -167,15 +165,17 @@ def _section_of(value: Any, render: Any) -> str:
     return str(render(value) or "")
 
 
+def _with_section(purpose: str, section: str) -> str:
+    """purpose + 一段（**空段 ⇒ 逐字返回 purpose**）：各 `prompt_with_*` 共用的唯一拼法。"""
+    return purpose if not section else f"{purpose}\n\n{section}"
+
+
 def prompt_with_retrieval(purpose: str, view: Any) -> str:
     """合约 purpose + 检索那一段（**无摘录 ⇒ 逐字返回 purpose**）。
 
     顺序：**先任务后来源** —— 模型先知道要做什么，再看到手上的材料。
     """
-    section = _section_of(view, render_retrieval_prompt)
-    if not section:
-        return purpose
-    return f"{purpose}\n\n{section}"
+    return _with_section(purpose, _section_of(view, render_retrieval_prompt))
 
 
 def prompt_with_prior_knowledge(purpose: str, view: Any) -> str:
@@ -184,37 +184,7 @@ def prompt_with_prior_knowledge(purpose: str, view: Any) -> str:
     单独一个入口（不复用 `prompt_with_retrieval`）：两段可以**同时**在场，也可以各自缺席；
     把「拼接顺序」写在一处（`compose_prompt`）而不是散在调用点。
     """
-    section = _section_of(view, render_prior_knowledge_prompt)
-    if not section:
-        return purpose
-    return f"{purpose}\n\n{section}"
-
-
-def render_prior_retrieval_prompt(view: Any) -> str:
-    """`PriorRetrievalView` → **上一轮检索报告**那一段（**空集合 ⇒ 空串**）。
-
-    与检索段 / 前序知识段**并列**：这一段是「上一轮已经读过什么」，下一轮的问题要
-    引用其中至少一条标识符（标识符逐字在前，模型不必自己数）。
-    """
-    entries = tuple(getattr(view, "entries", ()) or ())
-    if not entries:
-        return ""
-    lines = [PRIOR_RETRIEVAL_SECTION_TITLE, ""]
-    for entry in entries:
-        identifier = str(getattr(entry, "identifier", "") or "")
-        shown = str(getattr(entry, "shown", "") or "")
-        mark = f" {TRUNCATED_MARK}" if getattr(entry, "truncated", False) else ""
-        lines.append(f"- {identifier}{mark}: {shown}")
-    lines.append("")
-    return "\n".join(lines)
-
-
-def prompt_with_prior_retrieval(purpose: str, view: Any) -> str:
-    """合约 purpose + **上一轮检索报告**那一段（**无条目 ⇒ 逐字返回 purpose**）。"""
-    section = _section_of(view, render_prior_retrieval_prompt)
-    if not section:
-        return purpose
-    return f"{purpose}\n\n{section}"
+    return _with_section(purpose, _section_of(view, render_prior_knowledge_prompt))
 
 
 def render_direction_prompt(direction: str | None) -> str:
@@ -291,10 +261,7 @@ def render_review_material_prompt(view: Any) -> str:
 
 def prompt_with_review_material(purpose: str, view: Any) -> str:
     """合约 purpose + **被评对象**那一段（**无条目 ⇒ 逐字返回 purpose**）。"""
-    section = _section_of(view, render_review_material_prompt)
-    if not section:
-        return purpose
-    return f"{purpose}\n\n{section}"
+    return _with_section(purpose, _section_of(view, render_review_material_prompt))
 
 
 def render_review_outcome_prompt(view: Any) -> str:
@@ -334,27 +301,20 @@ def render_review_points_prompt(points: Any) -> str:
 def prompt_with_review_points(purpose: str, points: Any) -> str:
     """合约 purpose + **评审点表**那一段（**无点 ⇒ 逐字返回 purpose**）。
 
-    **已渲染的 `str` 原样用**（与 `_section_of` 同一条缝、同一个理由）：会话创建点把
+    已渲染的 `str` 原样用（与 `_section_of` 同一条缝、同一个理由）：会话创建点把
     `session_prompts.review_points_prompt(...)` 的**返回值**（已是那段文本）放进
     `AgentSessionSpec`，`compose_prompt` 又把它交回本函数 —— 若这里只按点对象渲染，
     `render_review_points_prompt("<一段文本>")` 会去迭代字符串的**每个字符**、拿不到
     `point_id` ⇒ 那一段变成 `-  (): ` 的空白行（本轮实测到的形态：19 行空点）。
     """
-    if isinstance(points, str):
-        section = points
-    else:
-        section = render_review_points_prompt(points)
-    if not section:
-        return purpose
-    return f"{purpose}\n\n{section}"
+    return _with_section(
+        purpose, points if isinstance(points, str) else render_review_points_prompt(points)
+    )
 
 
 def prompt_with_review_outcome(purpose: str, view: Any) -> str:
     """合约 purpose + **上一轮评审结论**那一段（**无可搬运内容 ⇒ 逐字返回 purpose**）。"""
-    section = _section_of(view, render_review_outcome_prompt)
-    if not section:
-        return purpose
-    return f"{purpose}\n\n{section}"
+    return _with_section(purpose, _section_of(view, render_review_outcome_prompt))
 
 
 def prompt_section_titles() -> tuple[str, ...]:
@@ -408,21 +368,17 @@ def compose_prompt(  # noqa: PLR0913 - 提示词多段并列：少一个形参�
     + [评审点表] + [被评对象]。
 
     **顺序 = 先方向、再前序、再上一轮检索、再检索、再上一轮评审、再本次评审点表、最后被评对象**：
-    模型先知道**被要求研究什么**，再知道自己**已经**知道什么（起点），再看到这一轮新取回
-    的材料（对起点的更新），再看到**上一轮被判成什么**（要改什么），再看到**这一轮评审
-    提出了哪几条**（要逐条回应什么），最后看到**它这一轮要判的那件东西**
-    （`GOAL-20261020-091 EC-02`）—— 被评对象放在最后读，紧贴它要给出的判词。
+    模型先知道**被要求研究什么**，再知道自己**已经**知道什么（起点），再看到这一轮新取回的材料
+    （对起点的更新），再看到**上一轮被判成什么**（要改什么），再看到**这一轮评审提出了哪几条**
+    （要逐条回应什么），最后看到**它这一轮要判的那件东西**（`GOAL-20261020-091 EC-02`）。
 
-    **上一轮评审排在检索之后、被评对象之前**（`GOAL-20261022-093`）：它是「这一轮该改
-    什么」的依据，而它依据的是**上一轮**的被评对象 —— 与被评对象段（**本轮**要判的东西）
-    是两件事，故分列且先读评审结论（先知道要改什么，再读要判什么）。
+    **上一轮评审排在检索之后、被评对象之前**（`GOAL-20261022-093`）：它是「这一轮该改什么」
+    的依据，而它依据的是**上一轮**的被评对象 —— 与本轮要判的东西是两件事，故先读结论。
+    **本次评审点表排在它之后**（`GOAL-20261029-100 EC-03`）：这一轮要逐条回应什么，紧跟着
+    「上一轮被改判成什么」读（同一条返修线上的两个时点）。
 
-    **本次评审点表排在上一轮评审之后、被评对象之前**（`GOAL-20261029-100 EC-03`）：
-    它是「这一轮要**逐条回应**什么」，紧跟着「上一轮被改判成什么」读 —— 两者是同一条
-    返修线上的两个时点（上一轮的结论 / 这一轮的点表）。
-
-    **全缺 ⇒ 逐字返回 purpose**（六段各自的零回归口径在本函数里合成一条）。
-    **出口守卫**（GOAL-122 EC-02）：六个段标题各自至多一次，重复 ⇒ 点名拒绝。
+    **全缺 ⇒ 逐字返回 purpose**（各段零回归口径在本函数里合成一条）。
+    **出口守卫**（GOAL-122 EC-02）：每个段标题至多一次，重复 ⇒ 点名拒绝。
     """
     text = prompt_with_direction(purpose, direction)
     for view, render in (

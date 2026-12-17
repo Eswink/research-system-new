@@ -11,6 +11,14 @@ model_profiles:
     fallback:
       - coding_beta
 
+  # GOAL-20261217-129 EC-06：与 `research_fast` 的 primary / 既有 fallback **逐字相同**，
+  # 但**不含** Command Code 回退池。给要求 `TOOL_CALLING_NATIVE` 的角色用（Command Code
+  # 五个模型只声明 CHAT，未实测工具面 ⇒ 不进它们的默认链；`validate_bundle` 逐角色判这条）。
+  research_fast_tools:
+    primary: coding_beta
+    fallback:
+      - research_alpha
+
   research_fast:
     primary: coding_beta
     fallback:

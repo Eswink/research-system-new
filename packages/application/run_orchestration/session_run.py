@@ -75,7 +75,6 @@ def run_session(
         retrieval_prompt=session_prompts.retrieval_prompt(spec_context),
         # GOAL-20261018-082 EC-01：**前序知识那一段**（缺省 None ⇒ 提示词逐字不变）。
         prior_knowledge_prompt=session_prompts.prior_knowledge_prompt(spec_context),
-        # GOAL-20261217-129 EC-03：**上一轮检索报告那一段**（缺省 None ⇒ 提示词逐字不变）。
         prior_retrieval_prompt=session_prompts.prior_retrieval_prompt(spec_context),
         # GOAL-20261020-091 EC-02：**被评对象**那一段（缺省 None ⇒ 提示词逐字不变）。
         review_material_prompt=session_prompts.review_material_prompt(spec_context),

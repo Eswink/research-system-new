@@ -14,7 +14,7 @@ from collections.abc import Callable
 from typing import Any
 
 
-def prior_retrieval_builder(*, runs_store: Any, artifacts: Any) -> Callable[[str], Any]:
+def prior_retrieval_builder(runs_store: Any, artifacts: Any) -> Callable[[str], Any]:
     """`(run_id) -> PriorRetrievalView` 的闭包（两个组合根共用这一处装配决策）。"""
     from packages.application.run_orchestration.prior_retrieval import build_prior_retrieval
 
