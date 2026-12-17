@@ -22,7 +22,7 @@ from typing import Final
 import yaml
 
 #: 默认门必须隐藏的凭据环境变量。与出厂目录的 active `credential_ref` 一一对应。
-LIVE_CREDENTIAL_KEYS: Final = ("LLM_MAIN_KEY",)
+LIVE_CREDENTIAL_KEYS: Final = ("LLM_MAIN_KEY", "COMMANDCODE_API_KEY")
 
 #: 出厂目录（相对仓库根）。
 CONFIG_DIR: Final = "examples/config"

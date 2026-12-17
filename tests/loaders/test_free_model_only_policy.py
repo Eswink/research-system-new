@@ -104,6 +104,21 @@ def declared_model_names(path: Path | None = None) -> list[str]:
     return [str(item["model_name"]) for item in (raw.get("models") or {}).values()]
 
 
+#: Command Code 本地代理的模型闭集（GOAL-20261217-128 EC-02）：**恰五个** `:free` 模型，
+#: 逐字来自用户 2026-12-17 拍板（`examples/config/models.yaml` 的 `commandcode` 目录）。
+COMMANDCODE_MODELS: frozenset[str] = frozenset({
+    "commandcode-plan/recursive/flint-v1.1:free",
+    "commandcode-plan/reflection/beam-contributor:free",
+    "commandcode-plan/stealth/glyph-cluster:free",
+    "commandcode-plan/stealth/crux-alpha:free",
+    "commandcode-plan/subquadratic/subq-savant-1.4:free",
+})
+#: Command Code 本地代理的 loopback 声明前缀（只读探测确认 OpenAI 面在 `/v1`）。
+COMMANDCODE_BASE_URL = "http://127.0.0.1:3425"
+#: opencode 端点的域前缀（既有判定）。
+_OPENCODE_DOMAIN_PREFIX = "https://opencode.ai/inference/go/"
+
+
 class TestOnlyFreeModelsAreConfigured:
     """受判面：`models.yaml` 的九个 `model_name` 落在零价集合 ∪ 授权集合里。"""
 
@@ -192,12 +207,28 @@ class TestOnlyFreeModelsAreConfigured:
         )
 
     def test_every_configured_model_name_is_zero_price(self) -> None:
+        """默认 `main` 目录的每个 `model_name` ∈ 零价集合 ∪ 授权集合；`commandcode` 目录
+        只允许五元 `:free` 闭集（GOAL-128 EC-02）。"""
         free = zero_price_models(catalog())
         allowed = free | AUTHORIZED_PAID_MODELS
-        declared = declared_model_names()
-        assert declared, "models.yaml 里没有任何 model_name ⇒ 受判面不成立"
-        paid = sorted({name for name in declared if name not in allowed})
+        models = yaml.safe_load((_ROOT / _MODELS).read_text(encoding="utf-8")) or {}
+        main_names = [
+            str(item["model_name"])
+            for item in (models.get("models") or {}).values()
+            if item.get("endpoint") != "commandcode"
+        ]
+        assert main_names, "models.yaml 里没有任何非 commandcode model_name ⇒ 受判面不成立"
+        paid = sorted({name for name in main_names if name not in allowed})
         assert not paid, f"这些收费模型名出现在 models.yaml 里（会真实扣费）：{paid}"
+        commandcode_names = {
+            str(item["model_name"])
+            for item in (models.get("models") or {}).values()
+            if item.get("endpoint") == "commandcode"
+        }
+        assert commandcode_names == COMMANDCODE_MODELS, sorted(
+            commandcode_names ^ COMMANDCODE_MODELS
+        )
+        assert all(name.endswith(":free") for name in commandcode_names), sorted(commandcode_names)
 
     def test_the_press_naming_a_paid_model_is_refused(self, tmp_path: Path) -> None:
         """**反证臂**：把任一 model_name 换成夹具里的**未授权**收费名 ⇒ 判据红且点名。"""
@@ -207,7 +238,13 @@ class TestOnlyFreeModelsAreConfigured:
         target = tmp_path / "models.yaml"
         target.write_text(pressed, encoding="utf-8")
         allowed = zero_price_models(catalog()) | AUTHORIZED_PAID_MODELS
-        paid = sorted({name for name in declared_model_names(target) if name not in allowed})
+        raw = yaml.safe_load(pressed) or {}
+        main_names = [
+            str(item["model_name"])
+            for item in (raw.get("models") or {}).values()
+            if item.get("endpoint") != "commandcode"
+        ]
+        paid = sorted({name for name in main_names if name not in allowed})
         assert paid == ["deepseek-v4-pro"], paid
 
     def test_a_paid_model_really_is_absent_from_the_zero_set(self) -> None:
@@ -229,12 +266,29 @@ class TestTheEndpointsPointAtTheNewStation:
         assert endpoints["agnes-anthropic"].protocol == "ANTHROPIC"
 
     def test_neither_face_is_the_other_inference_tree(self) -> None:
-        """`/inference/v1` 是**另一棵树**（模型集不同），别混用。"""
-        for endpoint in load_llm_endpoints(_ENDPOINTS).values():
+        """`/inference/v1` 是**另一棵树**（模型集不同），别混用。
+
+        **2026-12-17 改签（GOAL-128 EC-02）**：新增 `commandcode` 本地代理端点（loopback，
+        不在 opencode 域）。原断言要求**所有**端点 `base_url` 在 opencode 域 —— 现改为
+        「opencode 端点（`main` / `agnes-anthropic`）必须在 opencode 域 + `commandcode`
+        必须是 loopback 声明」。判法强度不变：opencode 端点仍逐字在 go 树、`commandcode`
+        逐字在 `http://127.0.0.1:3425`；闭集外的任何地址仍判红。
+        """
+        endpoints = load_llm_endpoints(_ENDPOINTS)
+        for endpoint_id in ("main", "agnes-anthropic"):
+            endpoint = endpoints[endpoint_id]
             assert "/inference/v1" not in endpoint.base_url, endpoint.base_url
-            assert endpoint.base_url.startswith("https://opencode.ai/inference/go/"), (
+            assert endpoint.base_url.startswith(_OPENCODE_DOMAIN_PREFIX), (
                 f"{endpoint.id} 不在新站的 go 树里：{endpoint.base_url}"
             )
+        commandcode = endpoints["commandcode"]
+        assert commandcode.base_url.startswith(COMMANDCODE_BASE_URL), (
+            f"commandcode 端点必须是 loopback 声明（{COMMANDCODE_BASE_URL}）："
+            f"{commandcode.base_url}"
+        )
+        assert commandcode.base_url == f"{COMMANDCODE_BASE_URL}/v1", (
+            f"commandcode 的 OpenAI 兼容面实测在 /v1：{commandcode.base_url}"
+        )
 
     @pytest.mark.parametrize("endpoint_id", ["main", "agnes-anthropic"])
     def test_both_faces_declare_the_session_header(self, endpoint_id: str) -> None:
@@ -297,6 +351,52 @@ def test_the_loader_points_at_the_file_this_judge_reads() -> None:
     loaded = load_models(_MODELS)
     allowed = zero_price_models(catalog()) | AUTHORIZED_PAID_MODELS
     assert loaded, "load_models 读出空目录 ⇒ 受判面不成立"
-    assert all(item.model_name in allowed for item in loaded.values()), sorted(
-        item.model_name for item in loaded.values()
+    by_endpoint = {}
+    for item in loaded.values():
+        by_endpoint.setdefault(item.endpoint_id, []).append(item.model_name)
+    for name in by_endpoint.get("main", []):
+        assert name in allowed, name
+    assert set(by_endpoint.get("commandcode", [])) == COMMANDCODE_MODELS, sorted(
+        by_endpoint.get("commandcode", [])
     )
+
+
+class TestTheCommandCodeLocalProxyEndpoint:
+    """GOAL-20261217-128 EC-02：本地代理端点只做目录面，凭据只走 `credential_ref`。"""
+
+    def test_the_commandcode_endpoint_is_loopback_and_carries_its_own_credential_ref(self) -> None:
+        endpoint = load_llm_endpoints(_ENDPOINTS)["commandcode"]
+        assert endpoint.protocol == "OPENAI_COMPATIBLE"
+        assert endpoint.base_url == f"{COMMANDCODE_BASE_URL}/v1"
+        assert endpoint.credential_ref == "COMMANDCODE_API_KEY"
+        assert endpoint.enabled is True
+        names = {name.lower() for name, _value in endpoint.extra_headers}
+        assert not (names & {"authorization", "x-api-key"}), names
+
+    def test_the_commandcode_models_are_not_bound_to_any_agent_or_profile(self) -> None:
+        """目录面：五个 `:free` 模型不绑 agent / model_profile / fallback 候选。"""
+        import re
+
+        agents_text = (_ROOT / "examples" / "config" / "agents.yaml").read_text(encoding="utf-8")
+        profiles_text = (_ROOT / "examples" / "config" / "model_profiles.yaml").read_text(
+            encoding="utf-8"
+        )
+        bound_to_commandcode = re.findall(r"commandcode|commandcode_[A-Za-z0-9_]+", agents_text)
+        assert not bound_to_commandcode, bound_to_commandcode
+        for name in COMMANDCODE_MODELS:
+            assert name not in agents_text, name
+            assert name not in profiles_text, name
+        # 模型 id 也不得出现在 profile 的 primary/fallback 里。
+        profiles = yaml.safe_load(profiles_text) or {}
+        profile_blocks = json.dumps(profiles.get("model_profiles") or {}, ensure_ascii=False)
+        assert "commandcode" not in profile_blocks, profile_blocks
+
+    def test_the_default_url_policy_still_denies_localhost(self) -> None:
+        """本地代理不改默认姿态：默认 `EndpointUrlPolicy` 仍拒 `http://127.0.0.1:3425/v1`。"""
+        from packages.application.model_relay.endpoint_policy import (
+            EndpointUrlPolicy,
+            endpoint_url_refusal,
+        )
+
+        refusal = endpoint_url_refusal(f"{COMMANDCODE_BASE_URL}/v1", EndpointUrlPolicy())
+        assert refusal is not None and "localhost base_url not allowed" in refusal, refusal

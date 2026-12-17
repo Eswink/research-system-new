@@ -68,3 +68,21 @@ llm_endpoints:
     enabled: true
     discovery:
       enabled: false
+
+  commandcode:
+    name: Command Code Local Proxy
+    protocol: OPENAI_COMPATIBLE
+    # GOAL-20261217-128 EC-02：本机 Command Code 代理（不连官方）。只读探测确认
+    # OpenAI 兼容面在 `/v1`（`GET /v1/models` 200、`POST /v1/chat/completions`）；
+    # 默认 `EndpointUrlPolicy` **仍拒 localhost**，本地运行需显式
+    # `RESEARCHOS_ALLOW_LOCALHOST_ENDPOINTS=1`（运维开关，不改默认姿态）。
+    # 凭据只走 `credential_ref`（值只在 gitignored `.env`，不写配置/测试/文档/证据）。
+    # 目录面：下方五个 `:free` 模型不绑任何 agent / profile / fallback 候选。
+    base_url: http://127.0.0.1:3425/v1
+    credential_ref: COMMANDCODE_API_KEY
+    request_timeout_seconds: 300
+    max_retries: 2
+    concurrency_limit: 4
+    enabled: true
+    discovery:
+      enabled: false

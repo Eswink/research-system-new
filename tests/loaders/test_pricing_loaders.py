@@ -51,10 +51,22 @@ def test_the_shipped_pricing_yaml_prices_the_current_tier() -> None:
 
 
 def test_every_model_in_the_catalog_has_a_price_or_is_registered_unpriced() -> None:
-    """新模型进目录而不进价目 ⇒ 成本读面会静默变 UNKNOWN；这里要求显式分类。"""
+    """新模型进目录而不进价目 ⇒ 成本读面会静默变 UNKNOWN；这里要求显式分类。
+
+    **GOAL-20261217-128 EC-02 登记**：`commandcode_*` 五个模型只挂在本地代理目录面
+    （不绑 agent / profile / fallback），价表冻结在 `tier-20261201-v1`（18 行）不动
+    ⇒ 按本判据的显式分类登记为 `unpriced_by_design`；若将来被绑定，未定价仍投影
+    `MONETARY_UNAVAILABLE`（不报 0）。
+    """
     from adapters.contracts import load_models
 
-    unpriced_by_design: set[str] = set()
+    unpriced_by_design: set[str] = {
+        "commandcode_flint_v1_1",
+        "commandcode_beam_contributor",
+        "commandcode_glyph_cluster",
+        "commandcode_crux_alpha",
+        "commandcode_subq_savant_1_4",
+    }
     table = load_pricing_table("examples/config/pricing.yaml")
     missing = sorted(
         model_id

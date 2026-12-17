@@ -144,9 +144,20 @@ def _free_model_verdicts(root: Path, toolbox: Any) -> list[Any]:
         return [toolbox.verdict("free-model-catalog-present", False, f"{CATALOG} 不在树")]
     free = _zero_price(json.loads(catalog_path.read_text(encoding="utf-8")))
     models = _text(root, MODELS)
-    declared = re.findall(r"^\s+model_name:\s*([A-Za-z0-9._/-]+)", models, re.MULTILINE)
+    # 2026-12-17 改签（GOAL-128 EC-02）：`models.yaml` 新增 `commandcode` 端口 +
+    # 五个 `:free` 模型（本地代理目录面，不绑 agent/profile）。本断言仍判**main 站**
+    # 的每个 model_name ∈ 零价集合 ∪ 授权集合；`commandcode` 目录的闭集由
+    # `tests/loaders/test_free_model_only_policy.py` 判。原 `re.findall(...)` 被读成
+    # 全文件 ⇒ 五个本地模型名（不在开放零价夹具里）误伤；判法强度不变（main 名逐条全判）。
+    blocks = re.split(r"^  ([a-z_][a-z0-9_]*):\s*$", models, flags=re.MULTILINE)
+    main_names: list[str] = []
+    for index in range(1, len(blocks) - 1, 2):
+        body = blocks[index + 1]
+        if re.search(r"^\s+endpoint:\s*commandcode\s*$", body, flags=re.MULTILINE):
+            continue
+        main_names.extend(re.findall(r"^\s+model_name:\s*([A-Za-z0-9._/-]+)", body, re.MULTILINE))
     allowed = free | AUTHORIZED_PAID_MODELS
-    paid = sorted({name for name in declared if name not in allowed})
+    paid = sorted({name for name in main_names if name not in allowed})
     return [
         toolbox.verdict(
             "free-model-set-is-non-vacuous",
@@ -157,7 +168,7 @@ def _free_model_verdicts(root: Path, toolbox: Any) -> list[Any]:
         ),
         toolbox.verdict(
             "free-model-every-configured-name-is-zero-price",
-            bool(declared) and not paid,
+            bool(main_names) and not paid,
             f"这些收费模型名出现在 models.yaml 里（会真实扣费）：{paid}",
         ),
     ]

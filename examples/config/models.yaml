@@ -165,3 +165,47 @@ models:
       CHAT: *user_declared_supported
       STREAMING: *user_declared_supported
       USAGE_REPORTING: *user_declared_supported
+
+  # --- Command Code 本地代理目录（GOAL-20261217-128 EC-02）------------------
+  # 仅目录面：绑定 `commandcode` 端点，不绑任何 agent / model_profile / fallback 候选；
+  # 闭集恰五个 `:free` 模型（`test_free_model_only_policy.py` 逐条判）。
+  # 能力按实测声明口径：只声明 CHAT（未实测工具/结构化面，不声称）。
+  commandcode_flint_v1_1:
+    endpoint: commandcode
+    display_name: Command Code Flint V1.1 (local proxy)
+    model_name: commandcode-plan/recursive/flint-v1.1:free
+    context_window_tokens: 262144
+    capabilities:
+      CHAT: *user_declared_supported
+
+  commandcode_beam_contributor:
+    endpoint: commandcode
+    display_name: Command Code Beam Contributor (local proxy)
+    model_name: commandcode-plan/reflection/beam-contributor:free
+    context_window_tokens: 1048576
+    capabilities:
+      CHAT: *user_declared_supported
+
+  commandcode_glyph_cluster:
+    endpoint: commandcode
+    display_name: Command Code Glyph Cluster (local proxy)
+    model_name: commandcode-plan/stealth/glyph-cluster:free
+    context_window_tokens: 256000
+    capabilities:
+      CHAT: *user_declared_supported
+
+  commandcode_crux_alpha:
+    endpoint: commandcode
+    display_name: Command Code Crux Alpha (local proxy)
+    model_name: commandcode-plan/stealth/crux-alpha:free
+    context_window_tokens: 1048576
+    capabilities:
+      CHAT: *user_declared_supported
+
+  commandcode_subq_savant_1_4:
+    endpoint: commandcode
+    display_name: Command Code Subq Savant 1.4 (local proxy)
+    model_name: commandcode-plan/subquadratic/subq-savant-1.4:free
+    context_window_tokens: 4194304
+    capabilities:
+      CHAT: *user_declared_supported
