@@ -1,0 +1,113 @@
+{
+  "schema": "goal128-live-readings-v1",
+  "captured_at": "2026-12-17",
+  "source": "real readings on this tree: a live GET /models refresh (--check), a read-only probe of the local Command Code proxy, an assemble()-rooted offline cost run, and the named targeted suites. No paid provider call is claimed; no credential value is recorded here.",
+  "free_catalog": {
+    "command": "uv run --frozen --no-sync python -B tools/refresh_free_model_catalog.py --check --read-at 2026-12-17",
+    "live_zero_price": [
+      "beam-contributor",
+      "iceman-contributor-free",
+      "subq-savant-1.4-free"
+    ],
+    "fixture_zero_price": [
+      "beam-contributor",
+      "iceman-contributor-free",
+      "subq-savant-1.4-free"
+    ],
+    "retired_named": [
+      "hy4-flash-free",
+      "hungerg-free",
+      "beam-free",
+      "muse-ember-1.1-free"
+    ],
+    "read_at": "2026-12-17",
+    "byte_identical": true,
+    "allow_models_aligned": true,
+    "authorized_paid_models_unchanged": [
+      "deepseek-v4.1-flash",
+      "muse-spark-1.3-contributor"
+    ],
+    "ok": true
+  },
+  "commandcode_endpoint": {
+    "base_url": "http://127.0.0.1:3425/v1",
+    "protocol": "OPENAI_COMPATIBLE",
+    "credential_ref": "COMMANDCODE_API_KEY",
+    "credential_value_recorded": false,
+    "probe": {
+      "path": "/v1/models",
+      "status": 200,
+      "model_count": 82,
+      "five_present": [
+        "commandcode-plan/recursive/flint-v1.1:free",
+        "commandcode-plan/reflection/beam-contributor:free",
+        "commandcode-plan/stealth/crux-alpha:free",
+        "commandcode-plan/stealth/glyph-cluster:free",
+        "commandcode-plan/subquadratic/subq-savant-1.4:free"
+      ],
+      "missing": []
+    },
+    "models_bound_to_agent_or_profile": false,
+    "default_localhost_policy_still_denies": true,
+    "ok": true
+  },
+  "cost": {
+    "entry": "services.api.composition.assemble() with an explicit offline preflight context; console_demo_research_v1.yaml run",
+    "run_state": "SUCCEEDED",
+    "pricing_version": "tier-20261201-v1",
+    "pricing_frozen": true,
+    "pricing_degraded_reason": null,
+    "model_dimension_status": "ESTIMATED",
+    "model_dimension_minor_units": 3,
+    "unpriced_still_monetary_unavailable": true,
+    "ok": true
+  },
+  "gate_lock": {
+    "holder_has_pid_and_acquired_at": true,
+    "busy_refused_with_holder_pid": true,
+    "stale_dead_pid_taken_over": true,
+    "release_removes_lock": true,
+    "reacquire_after_release": true,
+    "verify_only_takes_no_lock": true,
+    "criterion": "tests/tooling/test_gate_lock.py (9 passed)",
+    "ok": true
+  },
+  "llm_fallback": {
+    "multi_level_chain_attempts_in_declaration_order": true,
+    "one_audit_per_attempted_candidate": true,
+    "all_failed_names_every_candidate": true,
+    "reversed_declaration_reverses_order": true,
+    "session_switched_always_false": true,
+    "suite": "tests/adapters/openhands/test_llm_fallback.py + tests/e2e/test_declared_fallback_on_the_run_path.py (12 passed)",
+    "ok": true
+  },
+  "retrieval_circuit": {
+    "open_after_threshold_zero_requests": true,
+    "annotation": "RETRIEVAL_OPEN_CIRCUIT",
+    "success_resets": true,
+    "undeclared_unchanged": true,
+    "per_run_isolation": true,
+    "threshold": 2,
+    "suite": "tests/application/run_orchestration/test_retrieval_circuit.py (6 passed)",
+    "ok": true
+  },
+  "queue_workers": {
+    "default_workers": 2,
+    "two_ready_rows_two_workers_both_terminal": true,
+    "claim_atomicity_one_winner": true,
+    "cancelled_ready_not_dispatched": true,
+    "workers_one_old_semantics": true,
+    "suite": "tests/api/test_async_run_queue_parallel_workers.py + tests/api/test_async_run_queue_api.py (18 passed)",
+    "ok": true
+  },
+  "summary": {
+    "schema": "goal128-live-readings-v1",
+    "free_catalog_ok": true,
+    "commandcode_endpoint_ok": true,
+    "cost_ok": true,
+    "gate_lock_ok": true,
+    "llm_fallback_ok": true,
+    "retrieval_circuit_ok": true,
+    "queue_workers_ok": true
+  }
+}

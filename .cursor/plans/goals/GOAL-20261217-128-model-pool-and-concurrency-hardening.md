@@ -2,12 +2,12 @@
 id: GOAL-20261217-128
 slug: model-pool-and-concurrency-hardening
 title: 模型池刷新与 Command Code 本地代理、成本路径修实、多窗口门锁、多级回退、检索熔断、异步并行
-status: ACTIVE
+status: ACHIEVED
 created_at: 2026-12-17
 updated_at: 2026-12-17
 owners:
   - root-agent
-latest_recheck: null
+latest_recheck: .cursor/plans/rechecks/RECHECK-20261217-128-model-pool-and-concurrency-hardening.md
 budget:
   max_cycles: 30
   per_cycle_minutes: 180
@@ -44,7 +44,7 @@ exit_criteria:
     verify: >-
       反证：夹具与 live 不一致（`--check` 非零）⇒ 红；下架名留在零价集合或 `allow_models` ⇒
       红；`AUTHORIZED_PAID_MODELS` 被改 ⇒ 红；空真守卫：夹具条数 > 0、零价集合非空。
-    status: PENDING
+    status: PASS
   - id: EC-02
     criterion: >-
       **Command Code 本地代理 endpoint（W-10 下半）**：新增 endpoint `commandcode`（
@@ -68,7 +68,7 @@ exit_criteria:
       反证：给 commandcode 加一个闭集外或非 `:free` 模型 ⇒ 模型判据红；把端点 base_url 改成非
       loopback ⇒ 端点判据红；在 `extra_headers` 写凭据 ⇒ 契约/判据红；默认策略放行 localhost
       ⇒ 判据红；凭据值出现在任何跟踪文件 ⇒ 凭据审计红。
-    status: PENDING
+    status: PASS
   - id: EC-03
     criterion: >-
       **成本读面 `unpriced_v1` 根因修实（W-2）**：GOAL-127 live 读数的成本腿
@@ -86,7 +86,7 @@ exit_criteria:
     verify: >-
       反证：把夹具改回 `unpriced_table()` ⇒ 红；未定价模型仍 `MONETARY_UNAVAILABLE`（不报 0）；
       夹具改真实价表后既有 API 测试全绿（改签的用例逐条写理由）。
-    status: PENDING
+    status: PASS
   - id: EC-04
     criterion: >-
       **多窗口工作树门锁（W-4）**：新增 `tools/gate_lock.py`：跨进程文件锁（锁文件落
@@ -99,7 +99,7 @@ exit_criteria:
     verify: >-
       反证四臂：两进程同时抢锁只有一个赢家且输家点名持有者 pid；死 pid 陈旧锁可接管且点名；
       正常结束锁文件清理/可再取；`--verify-only` 不取锁（只读不阻塞）。
-    status: PENDING
+    status: PASS
   - id: EC-05
     criterion: >-
       **LLM 多级回退链（W-9）**：今天 `DeclaredFallbackStrategy.try_fallback`
@@ -111,7 +111,7 @@ exit_criteria:
     verify: >-
       反证：第一候选失败第二候选成功 ⇒ 成功且审计含两条；两候选都失败 ⇒ 点名两个候选且无第三
       请求；顺序反转 ⇒ 尝试顺序随声明；`session_switched=True` 判据仍抛错；无候选 ⇒ 点名不含候选。
-    status: PENDING
+    status: PASS
   - id: EC-06
     criterion: >-
       **检索熔断状态（W-1）**：`failover_provider_ids` 已落地（`RETRIEVAL_FALLBACK` /
@@ -124,7 +124,7 @@ exit_criteria:
     verify: >-
       反证：阈值失败后下一次调用 provider 的 mock 计数为 0 且点名 `RETRIEVAL_OPEN_CIRCUIT`；
       阈值前仍按既有 failover 逻辑；重置臂（成功一次后恢复调用）；不声明熔断 ⇒ 行为逐字不变。
-    status: PENDING
+    status: PASS
   - id: EC-07
     criterion: >-
       **异步队列并行消费（W-3）**：今天 `RunQueueDispatcher._execute_pass`
@@ -136,7 +136,7 @@ exit_criteria:
     verify: >-
       反证：两 READY 行同批被不同线程认领且 run_id 不同；同一行两次认领仍只一个赢家；
       取消的 READY 不被派发；`workers=1` 的旧语义逐字不变。
-    status: PENDING
+    status: PASS
   - id: EC-08
     criterion: >-
       **收口证据与残余（记录面）**：证据 JSON 落 `evidence/GOAL-20261217-128-live-readings.json`
@@ -148,7 +148,7 @@ exit_criteria:
     verify: >-
       反证：读数缺项 / 阶梯未收本 GOAL ⇒ 收口验证器或阶梯判据红；残余断号 ⇒ 判据红；验证器
       自身断言集按 `test_closeout_verifiers_run_their_own_assertions.py` 可执行。
-    status: PENDING
+    status: PASS
 fix_policy:
   same_signature_retries: 3
   cycle_fix_retries: 10
@@ -173,7 +173,8 @@ escalation_triggers:
   - 同一失败签名超过 fix_policy 上限
 child_plans:
   - .cursor/plans/tasks/PLAN-20261217-133-model-pool-and-concurrency-hardening.md
-memory_entries: []
+memory_entries:
+  - .cursor/memory/entries/MEM-20261217-248-gate-lock-needs-atomic-publish.md
 ---
 
 # GOAL-20261217-128 — 模型池刷新与 Command Code 本地代理、成本路径修实、多窗口门锁、多级回退、检索熔断、异步并行
@@ -278,13 +279,26 @@ EC 表见 frontmatter。前情：GOAL-127 把科研 / 代码 / 编排能力抬�
 
 | # | 子 PLAN | commits | 本地验证 | CI run/结论 | 修复 | 剩余差距 | 下一轮输入 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | （建档，无子 PLAN） | 见「CI 台账」 | 治理 `validate_bundle.py` 绿；记录面判据绿 | 见「CI 台账」 | — | EC-01…08 全 PENDING | cycle 1 = WP-A 零价集合实查刷新（EC-01） |
+| 0 | （建档，无子 PLAN） | `2d43d3f3`（建档；CI 台账同记） | 治理 `validate_bundle.py` 绿；记录面判据绿 | 见「CI 台账」（批次推送） | — | EC-01…08 全 PENDING | cycle 1 = WP-A 零价集合实查刷新（EC-01） |
+| 1 | WP-A（EC-01） | `444d60fb` | `tools/refresh_free_model_catalog.py --check --read-at 2026-12-17` 字节一致；零价集合 3 元；`test_free_model_only_policy.py` 19 passed / 1 skipped；历史断言集三处按实查对齐 | 见「CI 台账」（批次推送） | `muse-ember-1.1-free` 下架逐一点名退役；`allow_models` 与判据硬编码集合同轮对齐；`AUTHORIZED_PAID_MODELS` 不动 | EC-02…08 PENDING | cycle 2 = WP-B Command Code 本地代理 endpoint |
+| 2 | WP-B（EC-02） | `59817da6` | 只读探测 `GET /v1/models` 返回 200 / 82 条、五模型全在列；`TestTheCommandCodeLocalProxyEndpoint` 与端点域改签判据绿；`test_pricing_loaders.py` 全绿 | 见「CI 台账」（批次推送） | 端点域判据改签为「opencode 端点必须在 opencode 域 + `commandcode` 必须 loopback」并写理由（新增断言，不降强度）；凭据只走 `credential_ref`，值只在 gitignored `.env` | EC-03…08 PENDING | cycle 3 = WP-C 成本读面修实 |
+| 3 | WP-C（EC-03） | `a1f04ee8` | `test_operations_api.py` 全绿（新增 `test_cost_endpoint_uses_the_shipped_tier_pricing`；unpriced 用例显式注入 `unpriced_table()`）；`assemble()` 读数 `tier-20261201-v1` + model 维度 `ESTIMATED` | 见「CI 台账」（批次推送） | 夹具改真实加载 `examples/config/pricing.yaml`（与产品两组合根同源）；未定价仍 `MONETARY_UNAVAILABLE` | EC-04…08 PENDING | cycle 4 = WP-D 多窗口门锁 |
+| 4 | WP-D（EC-04） | `49cb84a0` | `tests/tooling/test_gate_lock.py` **9 passed**（一赢家 / 死 pid 接管 / 幂等释放 / 持有者点名 / 两入口共享锁目录 / `--verify-only` 不取锁 / 两入口被占 exit 3）；`test_tooling_scripts_meet_product_gates.py` 四门全绿 | 见「CI 台账」（批次推送） | 锁发布改临时文件 + `os.link` 原子发布（修掉 `O_CREAT` + `O_EXCL` 空文件窗口被读成陈旧锁的偶发双赢家）；两入口共享 `gate` 锁、`finally` 释放 | EC-05…08 PENDING | cycle 5 = WP-E LLM 多级回退链 |
+| 5 | WP-E（EC-05） | `ca61c5cf` | `tests/adapters/openhands/test_llm_fallback.py` + `tests/e2e/test_declared_fallback_on_the_run_path.py` 全绿；同源 AST 判据：`call_fn(` 恰一次、单 for、无 while / break | 见「CI 台账」（批次推送） | 按声明候选顺序逐个尝试（每候选至多一次），每候选一条 `FallbackAuditRecord`，全败点名主模型与全部候选；`allow_session_switch` 仍恒 False | EC-06…08 PENDING | cycle 6 = WP-F 检索熔断 |
+| 6 | WP-F（EC-06） | `c60d8e59` | `tests/application/run_orchestration/test_retrieval_circuit.py` **6 passed**（阈值后零请求 + `RETRIEVAL_OPEN_CIRCUIT` / 阈值前不变 / 成功重置 / 未声明不变 / 每 run 隔离 / 无 failover 点名） | 见「CI 台账」（批次推送） | 复用 `packages/domain/circuit_breaker.py`，按 `(run_id, provider_id)` 分键；出厂阈值 `RETRIEVAL_CIRCUIT_FAILURE_THRESHOLD = 2` | EC-07…08 PENDING | cycle 7 = WP-G 异步队列并行消费 |
+| 7 | WP-G（EC-07） | `8a5c7f46` | `tests/api/test_async_run_queue_parallel_workers.py` **6 passed** + `tests/api/test_async_run_queue_api.py` 全绿（两套件 18 passed，五次重复） | 见「CI 台账」（批次推送） | `RunQueueDispatcher(workers>=2)`（缺省 2）并发认领派发；认领原子性仍在 store；`workers=1` 旧语义逐字不变；`workers<1` 构造期点名拒 | EC-08 收口 | cycle 8 = WP-H 收口证据与残余 |
+| 8 | WP-H / WP-I（EC-08） | 本记录提交（不写自己的 sha） | 证据 JSON 七组读数全绿；`verify_goal128_closeout.py` 判词见收口；两树 `sha256` 相同 | 见「CI 台账」（批次推送） | 残余 `W-1…W-11` 连续；MAINLINE 阶梯「检索」「迭代」两行收录本 GOAL + 进展行指向本复检；验证器与断言集登记 `_VERIFIERS` / `IN_SCOPE` | 无（八 EC 全 PASS） | 收口 |
 
 ## 状态历史
 
 - 2026-12-17：建档（序 96）。用户要求进入下一步计划；拍板：W-10 全做（零价刷新 + Command Code
   本地代理 endpoint，凭据只进 .env，五个 `:free` 模型闭集）、W-2 一并修、W-4 仓库内门锁、
   W-1 检索熔断 + W-3 异步队列并行消费两项都做。
+- 2026-12-17：**收口（cycle 8）**。八条 EC 全 PASS；独立复检 `RECHECK-20261217-128` =
+  `PASS_WITH_WARNINGS`（八 EC 逐条取证，`W-1…W-11` 为边界）。证据读数落
+  `evidence/GOAL-20261217-128-live-readings.json`（零价实查 / 代理探测 / 成本 / 门锁 /
+  回退 / 熔断 / 并行队列七组读数）。收口顺序按 README：记录定稿（含翻终态与复检）→
+  全量 m0 + 见证 → 记录见证 → 批次 push → 轮询八 job → 台账回填。
 
 ## 残余与未覆盖范围
 
@@ -338,4 +352,13 @@ EC 表见 frontmatter。前情：GOAL-127 把科研 / 代码 / 编排能力抬�
 
 | 提交 | run | 结论 | 说明 |
 | --- | --- | --- | --- |
-| （建档提交） | —（未推送；留 GOAL 收口批次） | —（未推送） | GOAL-128 建档 + 子 PLAN + MAINLINE 序 96 |
+| `2d43d3f3` | —（未推送；批次收口统一推送） | —（未推送） | GOAL-128 建档 + 子 PLAN + MAINLINE 序 96 |
+| `444d60fb` | —（未推送；批次收口统一推送） | —（未推送） | EC-01：零价集合实查刷新（`muse-ember-1.1-free` 退役点名 + `allow_models` 对齐 + 历史断言集三处按实查对齐） |
+| `59817da6` | —（未推送；批次收口统一推送） | —（未推送） | EC-02：`commandcode` 本地代理端点 + 五个 `:free` 模型闭集 + 端点域判据改签 |
+| `a1f04ee8` | —（未推送；批次收口统一推送） | —（未推送） | EC-03：API 夹具改真实加载 `pricing.yaml` + unpriced 用例显式注入 + live 读数 |
+| `49cb84a0` | —（未推送；批次收口统一推送） | —（未推送） | EC-04：`tools/gate_lock.py` 跨进程门锁 + 两见证入口取锁 + 四臂判据 |
+| `ca61c5cf` | —（未推送；批次收口统一推送） | —（未推送） | EC-05：LLM 多级回退链（按声明顺序逐候选一次 + 每候选一条审计 + 全败点名） |
+| `c60d8e59` | —（未推送；批次收口统一推送） | —（未推送） | EC-06：每 run 每 provider 检索熔断（复用 domain 状态机 + `RETRIEVAL_OPEN_CIRCUIT`） |
+| `8a5c7f46` | —（未推送；批次收口统一推送） | —（未推送） | EC-07：异步队列 `RunQueueDispatcher(workers>=2)` 并行认领派发 |
+
+**批次推送与 CI 读数（如实登记）**：批次推送后由 record-only 回填本表（不列自己）。

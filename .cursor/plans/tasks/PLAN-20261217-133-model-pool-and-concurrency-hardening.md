@@ -2,15 +2,16 @@
 id: PLAN-20261217-133
 slug: model-pool-and-concurrency-hardening
 title: GOAL-128 子计划 —— 零价集合刷新、Command Code 本地代理、成本路径修实、门锁、多级回退、检索熔断、异步并行
-status: IN_PROGRESS
+status: DONE
 created_at: 2026-12-17
 updated_at: 2026-12-17
 parent_goal: GOAL-20261217-128
 owners:
   - root-agent
 subagent_parallel_limit: 3
-latest_recheck: null
-memory_entries: []
+latest_recheck: .cursor/plans/rechecks/RECHECK-20261217-128-model-pool-and-concurrency-hardening.md
+memory_entries:
+  - .cursor/memory/entries/MEM-20261217-248-gate-lock-needs-atomic-publish.md
 ---
 
 # PLAN-20261217-133
@@ -40,14 +41,14 @@ W-4 仓库内门锁、W-1 检索熔断 + W-3 异步队列并行消费两项都�
 
 ## 交付面（checkbox）
 
-- [ ] EC-01 零价集合实查刷新 + 退役点名
-- [ ] EC-02 Command Code 本地代理 endpoint + 五模型闭集 + 端点判据改签
-- [ ] EC-03 成本读面 `unpriced_v1` 根因修实
-- [ ] EC-04 多窗口工作树门锁
-- [ ] EC-05 LLM 多级回退链
-- [ ] EC-06 检索熔断状态
-- [ ] EC-07 异步队列并行消费
-- [ ] EC-08 收口证据与残余
+- [x] EC-01 零价集合实查刷新 + 退役点名
+- [x] EC-02 Command Code 本地代理 endpoint + 五模型闭集 + 端点判据改签
+- [x] EC-03 成本读面 `unpriced_v1` 根因修实
+- [x] EC-04 多窗口工作树门锁
+- [x] EC-05 LLM 多级回退链
+- [x] EC-06 检索熔断状态
+- [x] EC-07 异步队列并行消费
+- [x] EC-08 收口证据与残余
 
 ## 实施清单
 
@@ -158,14 +159,14 @@ cd apps/web && pnpm exec tsc --noEmit && pnpm test --run
 | ID | 对应项 | 类型 | 引用或命令 | 结果 |
 | --- | --- | --- | --- | --- |
 | EV-00 | 建档 | trace | 三国只读探查（成本路径 / 目录与 W-10 / 残余盘点） | 已定界 |
-| EV-01 | EC-01 | run | `tools/refresh_free_model_catalog.py --check` | PENDING |
-| EV-02 | EC-02 | test | commandcode 闭集 / 端点域 / 凭据面判据 | PENDING |
-| EV-03 | EC-03 | live | `assemble()` run 的 `GET /runs/{id}/cost` | PENDING |
-| EV-04 | EC-04 | test | 门锁四臂 | PENDING |
-| EV-05 | EC-05 | test | 多级回退链反证四臂 | PENDING |
-| EV-06 | EC-06 | test | 熔断零请求 / 重置 | PENDING |
-| EV-07 | EC-07 | test | 并行认领 / 不双跑 / 取消 | PENDING |
-| EV-08 | EC-08 | test | 读数 JSON + 验证器 | PENDING |
+| EV-01 | EC-01 | run | `tools/refresh_free_model_catalog.py --check --read-at 2026-12-17` | PASS（字节一致；零价集合 3 元；`muse-ember-1.1-free` 退役点名） |
+| EV-02 | EC-02 | test | commandcode 闭集 / 端点域 / 凭据面判据 | PASS（五模型闭集 + loopback + 默认拒 localhost；探测 200 / 82 条） |
+| EV-03 | EC-03 | live | `assemble()` run 的 `GET /runs/{id}/cost` | PASS（`tier-20261201-v1` / frozen / model 维度 `ESTIMATED`；unpriced 仍 `MONETARY_UNAVAILABLE`） |
+| EV-04 | EC-04 | test | 门锁四臂 | PASS（`test_gate_lock.py` 9 passed） |
+| EV-05 | EC-05 | test | 多级回退链反证四臂 | PASS（回退单测 + e2e + 同源 AST 判据全绿） |
+| EV-06 | EC-06 | test | 熔断零请求 / 重置 | PASS（`test_retrieval_circuit.py` 6 passed） |
+| EV-07 | EC-07 | test | 并行认领 / 不双跑 / 取消 | PASS（`test_async_run_queue_parallel_workers.py` 6 passed；两套件 18 passed） |
+| EV-08 | EC-08 | test | 读数 JSON + 验证器 | PASS（七组读数全绿；`verify_goal128` 0 FAIL；两树 sha256 相同） |
 
 ## 验收条件
 
@@ -178,6 +179,8 @@ cd apps/web && pnpm exec tsc --noEmit && pnpm test --run
 
 - 2026-12-17：建档。单轮 8 EC；四项拍板（W-10 全做 / W-2 一并修 / W-4 仓库内门锁 /
   W-1 熔断 + W-3 并行都做）。
+- 2026-12-17：**收口**。八 EC 全 PASS；`RECHECK-20261217-128` = `PASS_WITH_WARNINGS`；
+  证据 JSON 七组读数全绿；`verify_goal128` 0 FAIL；两树 `sha256` 相同。
 
 ## 影响报告
 

@@ -285,6 +285,9 @@ IN_SCOPE: tuple[str, ...] = (
     "tools/verify_goal127_closeout.py",
     # GOAL-128 EC-04：跨进程工作树门锁（两个见证入口共享它取锁）。
     "tools/gate_lock.py",
+    # GOAL-128 收口资产（八 EC 断言集 + 收口验证器）。
+    "tools/goal128_closeout_assertions.py",
+    "tools/verify_goal128_closeout.py",
 )
 
 
