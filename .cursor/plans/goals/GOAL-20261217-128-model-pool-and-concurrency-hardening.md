@@ -352,16 +352,29 @@ EC 表见 frontmatter。前情：GOAL-127 把科研 / 代码 / 编排能力抬�
 
 | 提交 | run | 结论 | 说明 |
 | --- | --- | --- | --- |
-| `2d43d3f3` | —（未推送；批次收口统一推送） | —（未推送） | GOAL-128 建档 + 子 PLAN + MAINLINE 序 96 |
-| `444d60fb` | —（未推送；批次收口统一推送） | —（未推送） | EC-01：零价集合实查刷新（`muse-ember-1.1-free` 退役点名 + `allow_models` 对齐 + 历史断言集三处按实查对齐） |
-| `59817da6` | —（未推送；批次收口统一推送） | —（未推送） | EC-02：`commandcode` 本地代理端点 + 五个 `:free` 模型闭集 + 端点域判据改签 |
-| `a1f04ee8` | —（未推送；批次收口统一推送） | —（未推送） | EC-03：API 夹具改真实加载 `pricing.yaml` + unpriced 用例显式注入 + live 读数 |
-| `49cb84a0` | —（未推送；批次收口统一推送） | —（未推送） | EC-04：`tools/gate_lock.py` 跨进程门锁 + 两见证入口取锁 + 四臂判据 |
-| `ca61c5cf` | —（未推送；批次收口统一推送） | —（未推送） | EC-05：LLM 多级回退链（按声明顺序逐候选一次 + 每候选一条审计 + 全败点名） |
-| `c60d8e59` | —（未推送；批次收口统一推送） | —（未推送） | EC-06：每 run 每 provider 检索熔断（复用 domain 状态机 + `RETRIEVAL_OPEN_CIRCUIT`） |
-| `8a5c7f46` | —（未推送；批次收口统一推送） | —（未推送） | EC-07：异步队列 `RunQueueDispatcher(workers>=2)` 并行认领派发 |
-| `57e4f894` | —（未推送；批次收口统一推送） | —（未推送） | EC-08：收口记录与复检资产（RECHECK / 阶梯 / 读数 / 验证器 / 断言集 / 工程记忆） |
-| `f1d773ec` | —（未推送；批次收口统一推送） | —（未推送） | 收口后修复：API 夹具与成本用例过产品 lint/format 门（`_build_orchestration` 五参 + 导入序） |
-| `4592ad48` | —（未推送；批次收口统一推送） | —（未推送） | 收口后修复：两见证入口在 `gate_lock` 导入前把 `tools/` 放进 `sys.path`（单文件 pytest 不再 `ModuleNotFoundError`） |
+| `2d43d3f3` | 见 CI 台账（批次 tip `e898c948`） | —（未推送） | GOAL-128 建档 + 子 PLAN + MAINLINE 序 96 |
+| `444d60fb` | 见 CI 台账（批次 tip `e898c948`） | —（未推送） | EC-01：零价集合实查刷新（`muse-ember-1.1-free` 退役点名 + `allow_models` 对齐 + 历史断言集三处按实查对齐） |
+| `59817da6` | 见 CI 台账（批次 tip `e898c948`） | —（未推送） | EC-02：`commandcode` 本地代理端点 + 五个 `:free` 模型闭集 + 端点域判据改签 |
+| `a1f04ee8` | 见 CI 台账（批次 tip `e898c948`） | —（未推送） | EC-03：API 夹具改真实加载 `pricing.yaml` + unpriced 用例显式注入 + live 读数 |
+| `49cb84a0` | 见 CI 台账（批次 tip `e898c948`） | —（未推送） | EC-04：`tools/gate_lock.py` 跨进程门锁 + 两见证入口取锁 + 四臂判据 |
+| `ca61c5cf` | 见 CI 台账（批次 tip `e898c948`） | —（未推送） | EC-05：LLM 多级回退链（按声明顺序逐候选一次 + 每候选一条审计 + 全败点名） |
+| `c60d8e59` | 见 CI 台账（批次 tip `e898c948`） | —（未推送） | EC-06：每 run 每 provider 检索熔断（复用 domain 状态机 + `RETRIEVAL_OPEN_CIRCUIT`） |
+| `8a5c7f46` | 见 CI 台账（批次 tip `e898c948`） | —（未推送） | EC-07：异步队列 `RunQueueDispatcher(workers>=2)` 并行认领派发 |
+| `57e4f894` | 见 CI 台账（批次 tip `e898c948`） | —（未推送） | EC-08：收口记录与复检资产（RECHECK / 阶梯 / 读数 / 验证器 / 断言集 / 工程记忆） |
+| `f1d773ec` | 见 CI 台账（批次 tip `e898c948`） | —（未推送） | 收口后修复：API 夹具与成本用例过产品 lint/format 门（`_build_orchestration` 五参 + 导入序） |
+| `4592ad48` | 见 CI 台账（批次 tip `e898c948`） | —（未推送） | 收口后修复：两见证入口在 `gate_lock` 导入前把 `tools/` 放进 `sys.path`（单文件 pytest 不再 `ModuleNotFoundError`） |
 
-**批次推送与 CI 读数（如实登记）**：批次推送后由 record-only 回填本表（不列自己）。
+**批次推送与 CI 读数（如实登记）**：
+- 收口批次 tip `e898c948`（`2d43d3f3`…`e898c948` 共 17 个提交，含收口记录 `57e4f894`、
+  收口后修复 `f1d773ec` / `4592ad48`、两树判词归档 `8070cf3c` 与两枚见证重封）：
+  M0 Quality Gates [https://github.com/Eswink/research-system-new/actions/runs/50041377508](https://github.com/Eswink/research-system-new/actions/runs/50041377508) **success**（八 job 全 success：
+  `collector-quality` / `console-frontend` / `container-quality` / `eval-gate` /
+  `observability-overhead-ubuntu-latest` / `observability-overhead-windows-latest` /
+  `quality-ubuntu-latest` / `quality-windows-latest`）；
+  Push on main [50041374769](https://github.com/Eswink/research-system-new/actions/runs/50041374769) **success**
+  （`Analyze (actions)` / `Analyze (javascript-typescript)` / `Analyze (python)` 3/3 success）。
+  两 run 的 `head_sha` = `e898c948bc883988b6c21adea6585a1c4cff67e3`、`run_attempt=1`、`status=completed`。
+- `89e02c9d`（台账补记）/ `431e013b`（M0 见证）/ `9daf1b4e`（记录见证）/ `8070cf3c`（两树判词归档）/
+  `e898c948`（记录见证重封，批次 tip）是 record-only，按 README 的自我指涉边界不单列台账行；
+  `e898c948` 作为批次 tip 覆盖整批推送。回填本台账的后续 record-only 提交不列自己、不产生新内容面。
+- 逐 job 由 GitHub REST `/actions/runs/<id>/jobs` 实查；判红/取消登记口径与 README 一致。
