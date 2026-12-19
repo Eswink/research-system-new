@@ -5,9 +5,9 @@
       "deselected": [
         "tests/tooling/test_m0_witness_matches_the_tree.py::test_the_witness_is_for_the_tree_we_are_looking_at"
       ],
-      "exit_code": 1,
+      "exit_code": 0,
       "name": "pytest-tests-tooling",
-      "passed": false
+      "passed": true
     },
     {
       "command": "-m pytest tests/architecture/python -q",
@@ -1454,7 +1454,7 @@
       },
       {
         "path": ".cursor/plans/ALL_PLAN.md",
-        "sha256": "78e6aad43c54c463f6f34ad7e475c044a832e50b"
+        "sha256": "56400b8dbe31a35c304159c5a81b9e16f9182cc6"
       },
       {
         "path": ".cursor/plans/archive/PLAN-20260810-001-cursor-governance-bootstrap.md",
@@ -2005,8 +2005,12 @@
         "sha256": "413ce9f3d6924a27bd6b997a9adf9d6c7ba95315"
       },
       {
+        "path": ".cursor/plans/goals/GOAL-20261218-130-witness-truth-and-agent-leap.md",
+        "sha256": "f4dcafc97267031d474ddd6a54fe3b2e697f29d1"
+      },
+      {
         "path": ".cursor/plans/goals/MAINLINE.md",
-        "sha256": "43a4ab459c9309e9e50efec1e8283760c2a86c23"
+        "sha256": "e73fe0d5706d9bc56d496e51cdd55ab73db1e230"
       },
       {
         "path": ".cursor/plans/goals/README.md",
@@ -6473,6 +6477,10 @@
         "sha256": "25f0b0677c0cbfdd95932e566422dceebac690fe"
       },
       {
+        "path": ".cursor/plans/tasks/PLAN-20261218-135-witness-truth-and-agent-leap.md",
+        "sha256": "f2292e13ad9ec5bf32179b983caaf0dc7314a84b"
+      },
+      {
         "path": ".cursor/plans/控制台高保真重建_9be64bbc.plan.md",
         "sha256": "6e8c5c37a700f6a659d5844060ab0ccb10138101"
       },
@@ -6733,7 +6741,7 @@
         "sha256": "48b212666b37e584a8a84b2f4970c552c3d745b2"
       }
     ],
-    "head": "e32cf9b21a473f96b8e6299959a0b2a511162d2e"
+    "head": "ac7dc7d40f63448ff5b0b40765454ed430f928d4"
   },
   "fingerprint_before": {
     "files": [
@@ -8151,7 +8159,7 @@
       },
       {
         "path": ".cursor/plans/ALL_PLAN.md",
-        "sha256": "78e6aad43c54c463f6f34ad7e475c044a832e50b"
+        "sha256": "56400b8dbe31a35c304159c5a81b9e16f9182cc6"
       },
       {
         "path": ".cursor/plans/archive/PLAN-20260810-001-cursor-governance-bootstrap.md",
@@ -8702,8 +8710,12 @@
         "sha256": "413ce9f3d6924a27bd6b997a9adf9d6c7ba95315"
       },
       {
+        "path": ".cursor/plans/goals/GOAL-20261218-130-witness-truth-and-agent-leap.md",
+        "sha256": "f4dcafc97267031d474ddd6a54fe3b2e697f29d1"
+      },
+      {
         "path": ".cursor/plans/goals/MAINLINE.md",
-        "sha256": "43a4ab459c9309e9e50efec1e8283760c2a86c23"
+        "sha256": "e73fe0d5706d9bc56d496e51cdd55ab73db1e230"
       },
       {
         "path": ".cursor/plans/goals/README.md",
@@ -13170,6 +13182,10 @@
         "sha256": "25f0b0677c0cbfdd95932e566422dceebac690fe"
       },
       {
+        "path": ".cursor/plans/tasks/PLAN-20261218-135-witness-truth-and-agent-leap.md",
+        "sha256": "f2292e13ad9ec5bf32179b983caaf0dc7314a84b"
+      },
+      {
         "path": ".cursor/plans/控制台高保真重建_9be64bbc.plan.md",
         "sha256": "6e8c5c37a700f6a659d5844060ab0ccb10138101"
       },
@@ -13430,11 +13446,11 @@
         "sha256": "48b212666b37e584a8a84b2f4970c552c3d745b2"
       }
     ],
-    "head": "e32cf9b21a473f96b8e6299959a0b2a511162d2e"
+    "head": "ac7dc7d40f63448ff5b0b40765454ed430f928d4"
   },
-  "green": false,
+  "green": true,
   "note": "记录面见证：受判面 = .cursor/（两枚见证自身在自我指涉边界外）。它与 M0-WITNESS.json 互不顶替：产品面改动不该让本见证失效，记录面改动不该让 m0 见证失效。",
-  "ran_at_head": "e32cf9b21a473f96b8e6299959a0b2a511162d2e",
-  "terminal_line": "FAILED: record-witness; failed checks: pytest-tests-tooling",
+  "ran_at_head": "ac7dc7d40f63448ff5b0b40765454ed430f928d4",
+  "terminal_line": "PASS: record-witness; 5 checks",
   "tree_changed_during_the_run": false
 }
