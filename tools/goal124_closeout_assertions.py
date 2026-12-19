@@ -39,8 +39,11 @@ FREE_JUDGE = "tests/loaders/test_free_model_only_policy.py"
 ENDPOINTS = "examples/config/llm_endpoints.yaml"
 CATALOG = "tests/fixtures/free_models_catalog.json"
 
-#: EC-03 的「不得再加豁免」：基准条目数（GOAL-123 收口时的 6 条）。
-EXEMPT_BASELINE = 6
+#: EC-03 的「不得再加豁免」：基准条目数。
+#: GOAL-123 收口时 6 条；GOAL-130 EC-01 按既有先例一次性登记两条 README-only 远端提交
+#: （`79c0ae32`、`26129fec`，已推远端、无 GOAL 归属、README-only）⇒ 基准 6 → 8。
+#: 口径不变：条目数必须**恰好等于**基准（仍是有界豁免，不是放开）。
+EXEMPT_BASELINE = 8
 #: EC-05 实查得到的 free（必须落进零价集合）。2026-12-17 实查（GOAL-128 EC-01）：
 #: `muse-ember-1.1-free` 已下架 ⇒ 仍零价的新 free 只剩 `subq-savant-1.4-free`；
 #: 零价集合整体按实查读数对齐（判法不变）。
@@ -145,7 +148,7 @@ def _ec03_verdicts(root: Path, toolbox: Any) -> list[Any]:
         toolbox.verdict(
             "untagged-exempt-stays-bounded",
             count == EXEMPT_BASELINE,
-            f"_UNTAGGED_EXEMPT 条目={count}（本轮不得再增，基准 {EXEMPT_BASELINE}）",
+            f"_UNTAGGED_EXEMPT 条目={count}（必须恰好等于基准 {EXEMPT_BASELINE}）",
         ),
         toolbox.verdict(
             "goal123-ledger-has-the-closeout-commit",
