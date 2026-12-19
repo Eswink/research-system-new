@@ -186,7 +186,6 @@ LEGACY_INLINE: tuple[tuple[str, str], ...] = (  # 旧一代内联断言（逐条
     ("tools/verify_goal030_closeout.py", "旧一代：断言内联，无外部断言集"),
 )
 _MIN_VERIFIERS = 23
-
 pytestmark = pytest.mark.filterwarnings("ignore::UserWarning")
 
 

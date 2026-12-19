@@ -98,16 +98,13 @@ def _cross_run_target(declared: str, runs: Any) -> tuple[str, str] | None:
     return head, rest
 
 
-def _cross_run_artifact(
+def _resolve_cross_run_artifact_id(
     artifacts: ArtifactStore,
     ledger: Any,
     runs: Any,
     target: tuple[str, str, str, str],
-) -> ResolvedExperimentData:
-    """同一 program 上一轮 run 的已落库制品（跨 run；他 program 点名拒）。
-
-    `target = (current_run_id, prior_run_id, declared_rest, where)`。
-    """
+) -> str:
+    """跨 run 声明 → 已通过 program 归属校验的制品 id（任何问题点名拒）。"""
     run_id, prior_run_id, declared_rest, where = target
     if runs is None:
         raise ExperimentDesignUnreadableError(
@@ -139,7 +136,13 @@ def _cross_run_artifact(
         raise ExperimentDesignUnreadableError(
             f"prior run {prior_run_id!r} has no registered artifacts in the evidence ledger"
         )
-    artifact_id = _select_from_view(artifacts, prior_view, prior_run_id, declared_rest, where=where)
+    return _select_from_view(artifacts, prior_view, prior_run_id, declared_rest, where=where)
+
+
+def _verify_and_load(
+    artifacts: ArtifactStore, artifact_id: str, *, where: str
+) -> ResolvedExperimentData:
+    """制品 id → 读取字节并重算 digest（不匹配 ⇒ 点名拒）。"""
     meta = _meta_or_none(artifacts, artifact_id)
     if meta is None:
         raise ExperimentDesignUnreadableError(
@@ -158,6 +161,21 @@ def _cross_run_artifact(
         digest=str(recomputed),
         filename=safe_data_filename(artifact_id),
     )
+
+
+def _cross_run_artifact(
+    artifacts: ArtifactStore,
+    ledger: Any,
+    runs: Any,
+    target: tuple[str, str, str, str],
+) -> ResolvedExperimentData:
+    """同一 program 上一轮 run 的已落库制品（跨 run；他 program 点名拒）。
+
+    `target = (current_run_id, prior_run_id, declared_rest, where)`。
+    """
+    where = target[3]
+    artifact_id = _resolve_cross_run_artifact_id(artifacts, ledger, runs, target)
+    return _verify_and_load(artifacts, artifact_id, where=where)
 
 
 def _select_from_view(
