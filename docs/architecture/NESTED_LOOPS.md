@@ -113,7 +113,7 @@ L3 外循环  program advance
 1. **未知目标**：`goto` 指向不存在的相。
 2. **非上游目标**：`goto` 指向下游相或无关相（会造成非法的时间旅行）。
 3. **缺 `max_iterations`**：没有上限的回边一律拒绝；`max_iterations < 1` 同样拒绝。
-4. **最坏相数不可算或超限**：`基线相数 + Σ k × 后缀(goto)`（goto 感知上界；GOAL-129 EC-01）必须可算且 ≤ `MAX_PHASES`（`packages/application/protocol_authoring/service.py:39` = 64）。
+4. **最坏相数不可算或超限**：`worst_case_phases` = **精确记忆化 DP**（按运行期语义：判负相直接重入，当遍后缀被截断；GOAL-130 EC-03 / W-15）必须可算且 ≤ `MAX_PHASES`（`packages/application/protocol_authoring/service.py:39` = 64）；历史闭式 `基线相数 + Σ k × 后缀(goto)`（GOAL-129 EC-01）降为旁证读数 `upper_bound`（旗舰闭式 48 / 精确 DP 32）。
 5. **与装配面 `RoundLoop` 共存**：同一协议既声明 `on_result`、又被装配成覆盖这些相的 `RoundLoop` ⇒ 拒绝（两套回路不得同时驱动一次 run；`RoundLoop` 已要求覆盖全部相）。
 
 编译产物要带 `worst_case_phases` 字段，供预检与预算求值；它也必须进 `CompiledRunPlan` 的语义摘要 —— 改上限 ⇒ 摘要变。
@@ -226,7 +226,7 @@ L3 读 `program_id` 对应的 `max_runs` 与 run 的 `program_index`。`stop_rea
 | `iteration_audit` 与制品差异对得上 | 制品级判据（EC-02） |
 | `W-12` 走回边而不放宽闭合 | 真实 run + 反证（EC-05）；出厂实例 =
   `direction_to_manuscript_v1.yaml` 的 `report.on_result → manuscript`（`max_iterations: 3`；
-  最坏相数按 GOTO 感知上界读，见 §5） |
+  最坏相数按精确 DP 封顶读，见 §5；闭式上界 48 为旁证） |
 | 同源完成率 | `evidence/GOAL-20261129-118-completion.json`（EC-07） |
 
 ## 12. 判词与编号的同源边界

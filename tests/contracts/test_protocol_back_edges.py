@@ -2,8 +2,8 @@
 
 判什么：
 
-- 合法回边编译零 ERROR，`worst_case_phases` 与手算一致（GOAL-129 起为 goto 感知上界
-  `基线 + Σ k × 后缀(goto)`，精确值由记忆化 DP 交叉验证）；
+- 合法回边编译零 ERROR，`worst_case_phases` 与手算一致（GOAL-130 EC-03 起为**精确
+  记忆化 DP**；闭式上界降为旁证读数 `upper_bound`）；
 - 五类非法各一条反证臂，逐条点名 finding code：
   未知目标 / 非上游目标 / 缺或非法 `max_iterations` / 最坏相数超 `MAX_PHASES` /
   与装配面 `RoundLoop` 共存；
@@ -222,13 +222,13 @@ def test_the_authored_protocol_declares_the_experiment_back_edge_within_the_phas
 
 
 def test_the_flagship_protocol_declares_the_experiment_back_edge_within_the_phase_bound() -> None:
-    """GOAL-129 EC-04：旗舰 `experiment` 相声明 `experiment_failed → plan, k=1`；新界 = 48。
+    """GOAL-130 EC-03：旗舰封顶值 = 精确记忆化 DP = 32（闭式 48 降为旁证读数）。
 
     旗舰四条回边：review→plan 1×9、report→manuscript 3×6、experiment→plan 1×9
-    ⇒ 12 + 9 + 18 + 9 = 48 ≤ 64。
+    闭式 = 12 + 9 + 18 + 9 = 48（`upper_bound`）；精确 DP = 32（`worst_case_phases`）≤ 64。
     """
     from adapters.contracts.protocol_loaders import load_protocol
-    from packages.application.protocol_compile.back_edges import worst_case_phases
+    from packages.application.protocol_compile.back_edges import upper_bound, worst_case_phases
     from packages.domain.protocols import MAX_PROTOCOL_PHASES
 
     protocol = load_protocol("examples/protocols/direction_to_manuscript_v1.yaml")
@@ -236,7 +236,8 @@ def test_the_flagship_protocol_declares_the_experiment_back_edge_within_the_phas
     assert experiment.on_result == [
         PhaseBackEdge(BackEdgeWhen.EXPERIMENT_FAILED, "plan", max_iterations=1)
     ]
-    assert worst_case_phases(protocol) == 48
+    assert worst_case_phases(protocol) == 32
+    assert upper_bound(protocol) == 48
     assert worst_case_phases(protocol) <= MAX_PROTOCOL_PHASES
 
 
@@ -267,7 +268,7 @@ def test_the_goto_aware_bound_accepts_what_the_old_product_formula_refused() -> 
     """GOAL-129 EC-01 反证：旧乘积式拒绝、新界接受的协议必须可编译。
 
     12 相链，末相回 `phase_3`（后缀 9）k=5：旧式 12 × (1 + 5) = 72 > 64，
-    新界 12 + 5 × 9 = 57 ≤ 64。
+    精确 DP（单回边时与 goto 感知闭式相同）= 12 + 5 × 9 = 57 ≤ 64。
     """
     from packages.application.protocol_compile.back_edges import worst_case_phases
     from packages.domain.protocols import MAX_PROTOCOL_PHASES
@@ -278,6 +279,46 @@ def test_the_goto_aware_bound_accepts_what_the_old_product_formula_refused() -> 
     result = _compile(protocol)
     assert _errors(result, CompileFindingCode.BACK_EDGE_PHASE_CEILING) == []
     assert result.plan is not None and result.plan.worst_case_phases == 57
+
+
+def test_the_ceiling_uses_the_exact_dp_not_the_closed_form() -> None:
+    """GOAL-130 EC-03 反证：闭式上界 > 64 而精确 DP ≤ 64 ⇒ 仍接受（封顶取 DP 更紧）。
+
+    10 相链、五条回边：闭式 `upper_bound` = 96 > 64，精确 DP = 41 ≤ 64（实测值）。
+    若封顶值退回闭式 ⇒ 本用例会判 `BACK_EDGE_PHASE_CEILING` 红。
+    """
+    from packages.application.protocol_compile.back_edges import (
+        exact_worst_case_phases,
+        upper_bound,
+    )
+    from packages.domain.protocols import MAX_PROTOCOL_PHASES
+
+    phases = _chain(10)
+    spec = {
+        1: [
+            PhaseBackEdge(BackEdgeWhen.REVIEW_REJECTED, "phase_0", 1),
+            PhaseBackEdge(BackEdgeWhen.GATE_REJECTED, "phase_1", 2),
+        ],
+        2: [
+            PhaseBackEdge(BackEdgeWhen.EXPERIMENT_FAILED, "phase_2", 2),
+            PhaseBackEdge(BackEdgeWhen.AUDIT_INCOMPLETE, "phase_1", 1),
+        ],
+        5: [
+            PhaseBackEdge(BackEdgeWhen.REVIEW_REJECTED, "phase_0", 1),
+            PhaseBackEdge(BackEdgeWhen.EXPERIMENT_FAILED, "phase_5", 1),
+        ],
+        8: [PhaseBackEdge(BackEdgeWhen.REVIEW_UNAVAILABLE, "phase_2", 2)],
+        9: [PhaseBackEdge(BackEdgeWhen.GATE_REJECTED, "phase_9", 2)],
+    }
+    for position, edges in spec.items():
+        phases[position] = replace(phases[position], on_result=edges)
+    protocol = ProtocolDefinition(id="dp_tighter", version=Version("0.1.0"), phases=phases)
+    assert upper_bound(protocol) > MAX_PROTOCOL_PHASES
+    exact = exact_worst_case_phases(protocol)
+    assert exact == 41 <= MAX_PROTOCOL_PHASES
+    result = _compile(protocol)
+    assert _errors(result, CompileFindingCode.BACK_EDGE_PHASE_CEILING) == []
+    assert result.plan is not None and result.plan.worst_case_phases == exact
 
 
 def test_a_protocol_whose_exact_dp_exceeds_the_ceiling_is_named() -> None:
@@ -298,6 +339,7 @@ def test_a_single_back_edge_keeps_the_old_product_formula(bound: int) -> None:
     """单回边：旧乘积式与 goto 感知上界**逐字相同**（6 / 64 两个边界值照旧）。"""
     from packages.application.protocol_compile.back_edges import (
         exact_worst_case_phases,
+        upper_bound,
         worst_case_phases,
     )
 
@@ -305,10 +347,11 @@ def test_a_single_back_edge_keeps_the_old_product_formula(bound: int) -> None:
     protocol = _protocol((edge,))
     assert worst_case_phases(protocol) == 2 * (1 + bound)
     assert exact_worst_case_phases(protocol) == 2 * (1 + bound)
+    assert upper_bound(protocol) == 2 * (1 + bound)
 
 
 def test_the_exact_dp_never_exceeds_the_closed_form_on_shipped_protocols() -> None:
-    """GOAL-129 EC-01：闭式是上界；两者只在多回边且当遍被截断时分离（如实登记）。
+    """GOAL-130 EC-03：`upper_bound` 是闭式上界，`worst_case_phases` 取精确 DP。
 
     旗舰（含 EC-04 的实验回边）：闭式 12 + 1×9 + 3×6 + 1×9 = 48；精确 DP = 32。
     差额来自运行期在判负相 `return _reenter(...)`：当遍在判负相之后的剩余相不再
@@ -317,13 +360,15 @@ def test_the_exact_dp_never_exceeds_the_closed_form_on_shipped_protocols() -> No
     from adapters.contracts.protocol_loaders import load_protocol
     from packages.application.protocol_compile.back_edges import (
         exact_worst_case_phases,
+        upper_bound,
         worst_case_phases,
     )
 
     for path in sorted(Path("examples/protocols").glob("*.yaml")):
         protocol = load_protocol(f"examples/protocols/{path.name}")
-        closed = worst_case_phases(protocol)
+        closed = upper_bound(protocol)
         exact = exact_worst_case_phases(protocol)
+        assert worst_case_phases(protocol) == exact, path.name
         assert exact <= closed, path.name
         if path.name == "direction_to_manuscript_v1.yaml":
             assert (closed, exact) == (48, 32), path.name
@@ -335,6 +380,7 @@ def test_the_exact_dp_sees_the_truncated_pass() -> None:
     """3 相链、`phase_1→0` 与 `phase_2→0` 各 k=1：闭式 9，精确 8（首遍在 phase_1 截断）。"""
     from packages.application.protocol_compile.back_edges import (
         exact_worst_case_phases,
+        upper_bound,
         worst_case_phases,
     )
 
@@ -346,5 +392,6 @@ def test_the_exact_dp_sees_the_truncated_pass() -> None:
         phases[2], on_result=[PhaseBackEdge(BackEdgeWhen.REVIEW_UNAVAILABLE, "phase_0", 1)]
     )
     protocol = ProtocolDefinition(id="truncation_protocol", version=Version("0.1.0"), phases=phases)
-    assert worst_case_phases(protocol) == 3 + 3 + 3
+    assert upper_bound(protocol) == 3 + 3 + 3
     assert exact_worst_case_phases(protocol) == 8
+    assert worst_case_phases(protocol) == 8

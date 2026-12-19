@@ -136,9 +136,9 @@ def test_the_protocol_compiles_with_zero_errors() -> None:
     assert [phase.id for phase in result.plan.phases] == list(_PHASES)
     # GOAL-20261129-118 EC-05：L2 回边进编译产物；GOAL-120 EC-09：默认 2→3；
     # GOAL-20261215-127 EC-02（公式更正为和式，单回边时与旧式逐字相同）；
-    # GOAL-20261217-129 EC-01/EC-04（goto 感知上界 + 实验修复回边）：
-    # 12 + 1×9（review→plan）+ 3×6（report→manuscript）+ 1×9（experiment→plan）= 48。
-    assert result.plan.worst_case_phases == 48
+    # GOAL-20261217-129 EC-01/EC-04（goto 感知上界 + 实验修复回边）：闭式 48；
+    # GOAL-20261218-130 EC-03（W-15）：封顶值改为精确记忆化 DP = 32（闭式 48 为旁证）。
+    assert result.plan.worst_case_phases == 32
 
 
 def test_the_report_phase_declares_the_l2_back_edge() -> None:

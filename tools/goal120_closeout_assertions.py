@@ -316,7 +316,8 @@ def _ec09(toolbox: Any, root: Path) -> list[Any]:
         # ⇒ 最坏相数 48 → 60。断言的是「测试声明了与当前协议一致的最坏相数」。
         # GOAL-20261217-129 EC-01/EC-04：公式再收紧为 goto 感知上界、旗舰加实验修复
         # 回边 ⇒ 39 → 48。
-        toolbox.verdict("ec09-worst-case-matches", "worst_case_phases == 48" in tests),
+        # GOAL-20261218-130 EC-03（W-15）：封顶值改为精确记忆化 DP ⇒ 32（闭式 48 旁证）。
+        toolbox.verdict("ec09-worst-case-matches", "worst_case_phases == 32" in tests),
         toolbox.verdict("ec09-ab-evidence-present", len(ab_files) >= 2, ",".join(ab_files)),
     ]
 

@@ -74,8 +74,8 @@ def _ec01(root: Path, toolbox: Any) -> list[Any]:
         ),
         toolbox.verdict(
             "ec01-flagship-bound-pinned",
-            "worst_case_phases == 48" in flagship_test,
-            "旗舰测试必须钉住新界 48",
+            "worst_case_phases == 32" in flagship_test,
+            "旗舰测试必须钉住精确 DP 32（GOAL-130 EC-03 改封顶口径；闭式 48 为旁证）",
         ),
         toolbox.verdict(
             "ec01-old-product-formula-gone",
@@ -169,9 +169,9 @@ def _ec04(root: Path, toolbox: Any) -> list[Any]:
         ),
         toolbox.verdict(
             "ec04-bound-and-ceiling",
-            "result.plan.worst_case_phases == 48"
+            "result.plan.worst_case_phases == 32"
             in _text(root, "tests/contracts/test_direction_to_manuscript_protocol.py"),
-            "新界 48 必须被判据钉住",
+            "精确 DP 32 必须被判据钉住（GOAL-130 EC-03；闭式 48 为旁证）",
         ),
         toolbox.verdict(
             "ec04-classifier-maps-execution-failure",
