@@ -348,12 +348,35 @@ def record_path_verdicts(root: Path) -> list[Verdict]:
     return [Verdict("records-declare-existing-rechecks", not problems, "; ".join(problems[:4]))]
 
 
+def _witness_in_progress(root: Path, relative: str) -> str | None:
+    """`.in-progress` 标记在场且 pid 存活 ⇒ 返回理由（否则 `None`）。
+
+    自指口径与 `goal119` 的 `ec09-m0-witness-is-sealed` 相同：m0 的 `python/tests` 跑
+    本断言集时，本次见证还没写（场内读到的是上一枚）。标记在场 ⇒ 放行并点名。
+    """
+    marker = tree_path(root, relative.replace(".json", ".in-progress"))
+    if not marker.is_file():
+        return None
+    try:
+        module = load_module(Path(__file__).parent / "witness_marker.py", "goal130_witness")
+        if module is None:
+            return None
+        state, reason = cast("Callable[[Path], tuple[str, str]]", module.marker_state)(marker)
+    except Exception:  # noqa: BLE001 - 读不到标记 ⇒ 不当作「进行中」
+        return None
+    if state == "live":
+        return f"witness run in progress (marker live): {reason or 'ok'}"
+    return None
+
+
 def witness_green_verdict(root: Path, relative: str, green_terminal: str, name: str) -> Verdict:
     """见证绿硬门（GOAL-130 EC-02）：`green is True` 且 `terminal_line` 为全绿行。
 
-    此前见证为红时收口仍可判「达成」；本条把见证绿变成公共收口的必要判词。
-    缺失 / 不可解析 / 红 ⇒ FAIL（点名是哪一项）。
+    缺失 / 不可解析 / 红 ⇒ FAIL（点名是哪一项）；入口正在跑 ⇒ 放行并点名。
     """
+    in_progress = _witness_in_progress(root, relative)
+    if in_progress is not None:
+        return Verdict(name, True, in_progress)
     path = tree_path(root, relative)
     if not path.is_file():
         return Verdict(name, False, f"见证不在树：{relative}")
