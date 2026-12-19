@@ -82,6 +82,10 @@ REVIEW_SCORE
 POLICY_COMPLIANT
 HUMAN_APPROVAL
 CUSTOM_EVALUATOR
+PRIOR_RETRIEVAL_CITED      # GOAL-130 EC-04：有上一轮检索标识符时立题须引至少一条；
+                           # 无上一轮 ⇒ 不适用（判过并点名理由）
+PRIOR_REVIEW_ADDRESSED     # GOAL-130 EC-05：有上一轮可归因判词锚点时立题须引至少一条；
+                           # 无判词 ⇒ 不适用（判过并点名理由）
 ```
 
 结构化参数：`artifact` / `minimum_sources` / `minimum_retrieved_sources` / `metric` /

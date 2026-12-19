@@ -39,6 +39,18 @@ class CriterionInputs:
     review_score: Decimal | None = None
     policy_decision: PolicyDecision | None = None
     human_approved: bool | None = None
+    #: 上一轮检索报告的可引用标识符（`prior_retrieval` 条目；GOAL-20261218-130 EC-04）。
+    #: `None` = 本 run 没有上一轮 / 读不到上一轮 ⇒ `PRIOR_RETRIEVAL_CITED` 判「不适用」
+    #: （判过并点名理由）；`()`（空集合）= 有上一轮但零条目 ⇒ 也按「不适用」带理由。
+    #: 有非空集合时，交付物正文必须含至少一条标识符（逐字、大小写不敏感）。
+    prior_retrieval_identifiers: tuple[str, ...] | None = None
+    #: 上一轮评审判决的可归因锚点（`ReviewOutcomeView` 的评审点编号 `P<n>` /
+    #: `verdict_id` / 分歧或建议判词的实词；GOAL-20261218-130 EC-05）。`None` =
+    #: 本 run 没有上一轮判词 ⇒ `PRIOR_REVIEW_ADDRESSED` 判「不适用」（判过并点名理由）。
+    prior_review_anchors: tuple[str, ...] | None = None
+    #: 「不适用」时写进判词的来源理由（上游读取器的 `reason`；GOAL-20261218-130 EC-04/05）。
+    prior_retrieval_reason: str | None = None
+    prior_review_reason: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -288,6 +300,116 @@ def _evaluate_custom_evaluator(
     )
 
 
+def _deliverable_text(inputs: CriterionInputs, artifact: str | None) -> str | None:
+    """交付物正文（信封 `{name: {content: str}}` 取 content；直形态取对象顶层字符串）。
+
+    只认**显式声明**的 `artifact` 或唯一一个交付物；取不到 ⇒ `None`（调用方 fail-closed）。
+    """
+    name = artifact or (next(iter(inputs.artifacts), None) if len(inputs.artifacts) == 1 else None)
+    if not name:
+        return None
+    value = inputs.artifacts.get(name)
+    if isinstance(value, Mapping):
+        content = value.get("content")
+        if isinstance(content, str):
+            return content
+    structured = inputs.structured_output
+    if isinstance(structured, Mapping):
+        entry = structured.get(name)
+        if isinstance(entry, Mapping) and isinstance(entry.get("content"), str):
+            return str(entry["content"])
+    if isinstance(value, str):
+        return value
+    return None
+
+
+def _contains_anchor(text: str, anchors: tuple[str, ...]) -> tuple[str | None, list[str]]:
+    """正文是否逐字（大小写不敏感）包含至少一条锚点；返回命中的锚点与全部锚点。"""
+    lowered = text.casefold()
+    for anchor in anchors:
+        if anchor and anchor.casefold() in lowered:
+            return anchor, list(anchors)
+    return None, list(anchors)
+
+
+def _evaluate_prior_retrieval_cited(
+    criterion: AcceptanceCriterion, inputs: CriterionInputs, schema_check: SchemaCheck | None
+) -> CriterionEvaluation:
+    """`PRIOR_RETRIEVAL_CITED`（GOAL-20261218-130 EC-04）：验收强制引用上一轮检索。
+
+    口径（写成可判事实，不判文笔）：
+    - `prior_retrieval_identifiers` 为 `None`（没有上一轮 / 读取器未接）或为空 ⇒
+      **不适用**：判过并**点名理由**（`prior_retrieval_reason` 逐字带进判词）；
+    - 有上一轮标识符：交付物正文（`artifact` 声明的交付物；缺省取唯一交付物）必须
+      含至少一条标识符（逐字、大小写不敏感）；零命中 ⇒ **判负并点名**缺了哪些；
+    - 取不到交付物正文 ⇒ fail-closed 判负（不得把「读不到正文」当「没有材料」）。
+    """
+    identifiers = inputs.prior_retrieval_identifiers
+    if not identifiers:
+        reason = inputs.prior_retrieval_reason or "no prior retrieval material in this run"
+        return CriterionEvaluation(
+            criterion.type, True, f"not applicable (no prior retrieval identifiers): {reason}"
+        )
+    text = _deliverable_text(inputs, criterion.artifact)
+    if text is None:
+        return CriterionEvaluation(
+            criterion.type,
+            False,
+            "prior retrieval identifiers exist but the deliverable text is unreadable",
+        )
+    hit, _ = _contains_anchor(text, identifiers)
+    if hit is not None:
+        return CriterionEvaluation(
+            criterion.type, True, f"deliverable cites prior retrieval identifier {hit!r}"
+        )
+    return CriterionEvaluation(
+        criterion.type,
+        False,
+        "deliverable cites none of the prior retrieval identifiers "
+        f"({', '.join(repr(item) for item in identifiers[:5])})",
+    )
+
+
+def _evaluate_prior_review_addressed(
+    criterion: AcceptanceCriterion, inputs: CriterionInputs, schema_check: SchemaCheck | None
+) -> CriterionEvaluation:
+    """`PRIOR_REVIEW_ADDRESSED`（GOAL-20261218-130 EC-05）：判词改写下一轮立题。
+
+    锚点取一的可判口径（写进本 docstring）：上一轮判词的可归因锚点 = 评审点编号
+    `P<n>`（`author_response` 的点表）/ `verdict_id` / 分歧或建议判词的实词
+    （`ReviewOutcomeView.dissent[*].detail` 的词元与 `advisory`），由编排层从
+    `review_outcome` 视图取出并注入 `prior_review_anchors`。
+
+    - `prior_review_anchors` 为 `None` 或空 ⇒ **不适用**：判过并点名理由
+      （`prior_review_reason` 逐字带进判词，区分「没有上一轮」与「读取器摘掉了」）；
+    - 有锚点：交付物正文必须含至少一条锚点（逐字、大小写不敏感）；零命中 ⇒ 判负并点名。
+    """
+    anchors = inputs.prior_review_anchors
+    if not anchors:
+        reason = inputs.prior_review_reason or "no attributable prior review verdicts in this run"
+        return CriterionEvaluation(
+            criterion.type, True, f"not applicable (no prior review anchors): {reason}"
+        )
+    text = _deliverable_text(inputs, criterion.artifact)
+    if text is None:
+        return CriterionEvaluation(
+            criterion.type,
+            False,
+            "prior review anchors exist but the deliverable text is unreadable",
+        )
+    hit, _ = _contains_anchor(text, anchors)
+    if hit is not None:
+        return CriterionEvaluation(
+            criterion.type, True, f"deliverable addresses prior review anchor {hit!r}"
+        )
+    return CriterionEvaluation(
+        criterion.type,
+        False,
+        "deliverable addresses none of the prior review anchors "
+        f"({', '.join(repr(item) for item in anchors[:5])})",
+    )
+
+
 _EVALUATORS: dict[AcceptanceCriterionType, Evaluator] = {
     AcceptanceCriterionType.SCHEMA_VALID: _evaluate_schema_valid,
     AcceptanceCriterionType.ARTIFACT_EXISTS: _evaluate_artifact_exists,
@@ -298,4 +420,6 @@ _EVALUATORS: dict[AcceptanceCriterionType, Evaluator] = {
     AcceptanceCriterionType.POLICY_COMPLIANT: _evaluate_policy_compliant,
     AcceptanceCriterionType.HUMAN_APPROVAL: _evaluate_human_approval,
     AcceptanceCriterionType.CUSTOM_EVALUATOR: _evaluate_custom_evaluator,
+    AcceptanceCriterionType.PRIOR_RETRIEVAL_CITED: _evaluate_prior_retrieval_cited,
+    AcceptanceCriterionType.PRIOR_REVIEW_ADDRESSED: _evaluate_prior_review_addressed,
 }

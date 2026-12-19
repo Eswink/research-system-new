@@ -206,7 +206,9 @@
             "REVIEW_SCORE",
             "POLICY_COMPLIANT",
             "HUMAN_APPROVAL",
-            "CUSTOM_EVALUATOR"
+            "CUSTOM_EVALUATOR",
+            "PRIOR_RETRIEVAL_CITED",
+            "PRIOR_REVIEW_ADDRESSED"
           ]
         },
         "description": {

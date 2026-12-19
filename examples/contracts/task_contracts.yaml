@@ -1123,6 +1123,14 @@ task_contracts:
     acceptance_criteria:
       - type: ARTIFACT_EXISTS
         artifact: research_question
+      # GOAL-20261218-130 EC-04：有上一轮检索材料时必须引用至少一条标识符；
+      # 无上一轮 ⇒ 不适用（判过并点名理由，不空真、不误杀）。
+      - type: PRIOR_RETRIEVAL_CITED
+        artifact: research_question
+      # GOAL-20261218-130 EC-05：有可归因上一轮判词时必须引用至少一条锚点
+      # （P<n> / verdict_id / 判词实词）；无判词 ⇒ 不适用（判过并点名理由）。
+      - type: PRIOR_REVIEW_ADDRESSED
+        artifact: research_question
     timeout_seconds: 120
     retry_policy:
       max_attempts: 1

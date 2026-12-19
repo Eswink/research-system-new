@@ -152,12 +152,37 @@ def evaluate_gate(
             # 的落库结论**先算好求值器结论（域层不执行外部求值器 —— 那是它的设计）；
             # 没有该声明 / 没有前序面 ⇒ 不算（域层既有判词逐字保留或按 fail-closed 点名）。
             consumption=consumption_inputs(deps, tctx, session_result),
+            **_prior_round_facts(tctx),
             **_experiment_facts(deps, experiment),
         ),
         reviewer=f"gate:{tctx.spec_context.agent.id}",
         reviewer_model=reviewer_model_of(tctx.spec_context),
     )
     return cast(GateOutcome, with_novelty(deps, tctx, gate))
+
+
+def _prior_round_facts(tctx: Any) -> dict[str, Any]:
+    """GOAL-20261218-130 EC-04/EC-05：上一轮检索标识符 + 上一轮评审锚点。
+
+    从 `spec_context.prior_retrieval` / `.review_outcome` 视图取出（已由装配链装好）；
+    缺席 ⇒ `None`（新判据判「不适用」并点名理由，不把「没有上一轮」当判负）。
+    """
+    from packages.application.run_orchestration.prior_round_anchors import (
+        prior_retrieval_identifiers,
+        prior_retrieval_reason,
+        prior_review_anchors,
+        prior_review_reason,
+    )
+
+    spec = tctx.spec_context
+    retrieval = getattr(spec, "prior_retrieval", None)
+    outcome = getattr(spec, "review_outcome", None)
+    return {
+        "prior_retrieval_identifiers": prior_retrieval_identifiers(retrieval),
+        "prior_retrieval_reason": prior_retrieval_reason(retrieval),
+        "prior_review_anchors": prior_review_anchors(outcome),
+        "prior_review_reason": prior_review_reason(outcome),
+    }
 
 
 def _output_schema_check(deps: Any, contract: TaskContract) -> Any:

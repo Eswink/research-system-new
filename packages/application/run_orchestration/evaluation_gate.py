@@ -66,6 +66,13 @@ class EvaluationInputs:
     #: 由装配方在**求值点之前**算好（域层不执行外部求值器 —— 那是它的设计与既有判据）；
     #: 未注入 ⇒ 维持域层的既有判词「must be executed by the orchestration layer」。
     consumption: Mapping[int, Any] = field(default_factory=dict)
+    #: GOAL-20261218-130 EC-04/EC-05：上一轮检索标识符与上一轮评审锚点（由编排从
+    #: `spec_context.prior_retrieval` / `.review_outcome` 取出；缺席 ⇒ `None` ⇒ 新判据
+    #: 判「不适用」并点名理由）。`None` 与空元组都不触发判负。
+    prior_retrieval_identifiers: tuple[str, ...] | None = None
+    prior_review_anchors: tuple[str, ...] | None = None
+    prior_retrieval_reason: str | None = None
+    prior_review_reason: str | None = None
 
     def to_criterion_inputs(self) -> CriterionInputs:
         return CriterionInputs(
@@ -79,6 +86,10 @@ class EvaluationInputs:
             review_score=self.review_score,
             policy_decision=self.policy_decision,
             human_approved=self.human_approved,
+            prior_retrieval_identifiers=self.prior_retrieval_identifiers,
+            prior_review_anchors=self.prior_review_anchors,
+            prior_retrieval_reason=self.prior_retrieval_reason,
+            prior_review_reason=self.prior_review_reason,
         )
 
 
