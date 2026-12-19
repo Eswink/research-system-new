@@ -49,11 +49,14 @@ def experiment_task_for(  # noqa: PLR0913 - 装配面：Port 就这几件（齐�
     design_source: str | None = None,
     authored_profile: str | None = None,
     authored_acceptance: Any | None = None,
+    runs_store: Any | None = None,
 ) -> Any:
     """实验缝：契约声明了 `experiment` 的任务由**既有**沙箱执行链跑（惰性后端）。
 
     `design_source` 缺省 `None` ⇒ 臂来自装配面（逐字沿用既有语义）；`"plan"` ⇒ 臂从
     **本 run 的计划产物内容**读出。组合根**不猜**：由调用方（`ApiSettings`）声明。
+    `runs_store`（GOAL-130 EC-07）供跨 run `data_artifact` 校验 program 归属；缺省 `None`
+    ⇒ 跨 run 声明点名拒绝（既有本 run 路径不受影响）。
     """
     from services.api.experiment_factories import lazy_docker_experiment_assembly
     from services.api.experiment_support import sandbox_experiment_runner
@@ -70,6 +73,7 @@ def experiment_task_for(  # noqa: PLR0913 - 装配面：Port 就这几件（齐�
             authored_profile=authored_profile,
             # GOAL-20261215-126 EC-02：per-run acceptance 从持久冻结记录读回。
             authored_acceptance=authored_acceptance,
+            runs=runs_store,
         )
     )
 
@@ -133,6 +137,7 @@ def sqlite_executor_seams(faces: Any, ports: Any, providers: dict[str, Any]) -> 
             design_source=faces.settings.experiment_design_source,
             authored_profile=faces.settings.authored_safety_profile,
             authored_acceptance=acceptance_reader(ports.events),
+            runs_store=ports.runs_store,
         ),
         "report_task": report_task_for(
             artifacts=ports.artifacts,
@@ -173,6 +178,7 @@ def pg_executor_seams(  # noqa: PLR0913 - 装配面：三个输入对象
             design_source=config.effective.experiment_design_source,
             authored_profile=config.effective.authored_safety_profile,
             authored_acceptance=acceptance_reader(components["events"]),
+            runs_store=components["runs_store"],
         ),
         "report_task": report_task_for(
             artifacts=components["artifacts"],

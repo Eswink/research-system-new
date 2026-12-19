@@ -78,6 +78,88 @@ def _meta_or_none(artifacts: ArtifactStore, artifact_id: str) -> Any | None:
         return None
 
 
+def _cross_run_target(declared: str, runs: Any) -> tuple[str, str] | None:
+    """`prior_run_id:artifact_id` 形态的解析（GOAL-20261218-130 EC-07）。
+
+    只有 `runs` 可用（装配面接了 RunStore 读面）且声明首段 = 一个**已知 run id** 时
+    才认作跨 run 引用；否则返回 `None`，走既有本 run 口径（**零回归**：runs 缺席时
+    不会把 `task-id:dataset.csv` 误判成跨 run）。
+    """
+    if runs is None or ":" not in declared:
+        return None
+    head, _, rest = declared.partition(":")
+    head, rest = head.strip(), rest.strip()
+    if not head or not rest:
+        return None
+    try:
+        runs.get_run(head)
+    except Exception:  # noqa: BLE001 - 非 run 前缀 ⇒ 不是跨 run 引用形态
+        return None
+    return head, rest
+
+
+def _cross_run_artifact(
+    artifacts: ArtifactStore,
+    ledger: Any,
+    runs: Any,
+    target: tuple[str, str, str, str],
+) -> ResolvedExperimentData:
+    """同一 program 上一轮 run 的已落库制品（跨 run；他 program 点名拒）。
+
+    `target = (current_run_id, prior_run_id, declared_rest, where)`。
+    """
+    run_id, prior_run_id, declared_rest, where = target
+    if runs is None:
+        raise ExperimentDesignUnreadableError(
+            f"data artifact {declared_rest!r} declared in {where} references prior run "
+            f"{prior_run_id!r} but this assembly has no run store to verify program ownership"
+        )
+    current = runs.get_run(run_id)
+    program_id = getattr(current, "program_id", None)
+    if not program_id:
+        raise ExperimentDesignUnreadableError(
+            f"data artifact {declared_rest!r} declared in {where} references prior run "
+            f"{prior_run_id!r}, but run {run_id!r} belongs to no program (cross-run reading "
+            "needs the same program)"
+        )
+    same_program = [item.id.value for item in runs.for_program(program_id)]
+    if prior_run_id not in same_program or prior_run_id == run_id:
+        raise ExperimentDesignUnreadableError(
+            f"data artifact {declared_rest!r} declared in {where} references run "
+            f"{prior_run_id!r}, which is not an earlier run of program {program_id!r} "
+            "(cross-run data artifacts are limited to the same program's previous run)"
+        )
+    if ledger is None:
+        raise ExperimentDesignUnreadableError(
+            f"data artifact {declared_rest!r} declared in {where} needs an evidence ledger "
+            "to verify ownership of the prior run's artifact (this assembly has none)"
+        )
+    prior_view = _run_artifact_ids(ledger, prior_run_id)
+    if not prior_view:
+        raise ExperimentDesignUnreadableError(
+            f"prior run {prior_run_id!r} has no registered artifacts in the evidence ledger"
+        )
+    artifact_id = _select_from_view(artifacts, prior_view, prior_run_id, declared_rest, where=where)
+    meta = _meta_or_none(artifacts, artifact_id)
+    if meta is None:
+        raise ExperimentDesignUnreadableError(
+            f"data artifact {artifact_id!r} declared in {where} has no artifact record"
+        )
+    content = artifacts.get(artifact_id)
+    recomputed = Digest.of_bytes(content)
+    if str(meta.digest) != str(recomputed):
+        raise ExperimentDesignUnreadableError(
+            f"data artifact {artifact_id!r} declared in {where} failed digest verification: "
+            f"declared {meta.digest}, recomputed {recomputed}"
+        )
+    return ResolvedExperimentData(
+        artifact_id=artifact_id,
+        content=content,
+        digest=str(recomputed),
+        filename=safe_data_filename(artifact_id),
+    )
+
+
 def _select_from_view(
     artifacts: ArtifactStore,
     run_view: set[str],
@@ -108,18 +190,31 @@ def _select_from_view(
     return matches[0]
 
 
-def resolve_experiment_data(
+def resolve_experiment_data(  # noqa: PLR0913 - 既有签名 + 可选 runs（GOAL-130 EC-07）
     artifacts: ArtifactStore,
     ledger: Any,
     *,
     run_id: str,
     design: object,
     where: str,
+    runs: Any | None = None,
 ) -> ResolvedExperimentData | None:
-    """设计块 → 已校验的数据制品（未声明 ⇒ `None`；任何问题 ⇒ 点名拒）。"""
+    """设计块 → 已校验的数据制品（未声明 ⇒ `None`；任何问题 ⇒ 点名拒）。
+
+    GOAL-20261218-130 EC-07：`data_artifact` 也接受 `prior_run_id:artifact_id` 跨 run 形态
+    （同一 program 上一轮 run 的已落库制品；他 program 点名拒；digest 校验照旧）。
+    """
     declared = declared_data_artifact(design, where=where)
     if declared is None:
         return None
+    cross = _cross_run_target(declared, runs)
+    if cross is not None:
+        return _cross_run_artifact(
+            artifacts,
+            ledger,
+            runs,
+            (run_id, cross[0], cross[1], where),
+        )
     if ledger is None:
         raise ExperimentDesignUnreadableError(
             f"data artifact {declared!r} declared in {where} needs an evidence ledger to "
@@ -171,6 +266,7 @@ def plan_data_artifact(assembly: object, task: object) -> ResolvedExperimentData
         run_id=run_id,
         design=design,
         where=artifact_id,
+        runs=getattr(assembly, "runs", None),
     )
 
 

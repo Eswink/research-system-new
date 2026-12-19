@@ -122,6 +122,10 @@ class SandboxExperimentAssembly:
     #: GOAL-20261215-127 EC-06：本 run 计划声明并已校验通过的真数据制品
     #: （`ResolvedExperimentData`；缺省 `None` ⇒ 脚本回落既有确定性数据）。
     data: Any = None
+    #: GOAL-20261218-130 EC-07：run 读面（`RunStore` 子集：`get_run` / `for_program`），
+    #: 用于校验跨 run `data_artifact` 是否属于同一 program 的上一轮。缺省 `None` ⇒
+    #: 跨 run 声明点名拒绝（既有本 run 路径不受影响）。
+    runs: Any = None
 
 
 #: `design_source` 认得的取值（**两个来源**，互斥）。
