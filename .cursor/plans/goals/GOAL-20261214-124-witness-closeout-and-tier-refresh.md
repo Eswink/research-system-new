@@ -228,7 +228,7 @@ EC 表见 frontmatter。前情：GOAL-123 实现了六条 EC（六个提交落�
 | # | 子 PLAN | commits | 本地验证 | CI run/结论 | 修复 | 剩余差距 | 下一轮输入 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | （建档，无子 PLAN） | `e6e0b383`（建档：孤儿标记根因链 + 假修法 + 两枚见证读数 + 子 PLAN + MAINLINE 序 92） | 治理 `validate_bundle.py` 绿；记录面判据绿 | —（未推送；批次收口统一推送） | — | EC-01…06 全 PENDING | cycle 1 = WP-A 孤儿标记（EC-01） |
-| 1 | PLAN-20261214-129（WP-A/WP-E/WP-D/WP-C） | `045c4a61`（共用陈旧判定 + 四臂判据）；`60e76c95`（实查刷新零价集合 + 刷新工具 + 判据）；`50b57629`（五条后端复验 + 证据 JSON）；`eb67fd40`（收口资产 + 记录回写 + 孤儿标记删除）；`d70ff777`（四道门移出 450 行判据 + mypy 显式配置） | `test_witness_marker_is_stale.py` 13 passed；`tests/loaders` 68 passed 1 skipped；live 开关下 17 passed；后端复验五条全 `ok=true`；链判据 9 passed（补记 `e8f62d41` 后） | —（未推送；批次收口统一推送） | **复验实现两次自误**：① 把 `sha256:` 别名当 HTTP 路由（404）⇒ 改走 provider 的 `artifact_read`；② 把工具解析后的 JSON 与 HTTP 原始字节对拍 ⇒ 改为「唯一解析 / 1:N 点名拒绝」两形态。**`beam-free` 已下架** ⇒ 评审 A 与创新点评审改落 `beam-contributor` | EC-01…EC-06 = PASS | 收口批次（记录定稿 → 翻终态 → 全量 m0 + witness → 记录见证 → 一次 push → 回填 run id） |
+| 1 | PLAN-20261214-129（WP-A/WP-E/WP-D/WP-C） | `045c4a61`（共用陈旧判定 + 四臂判据）；`60e76c95`（实查刷新零价集合 + 刷新工具 + 判据）；`50b57629`（五条后端复验 + 证据 JSON）；`eb67fd40`（收口资产 + 记录回写 + 孤儿标记删除）；`d70ff777`（四道门移出 450 行判据 + mypy 显式配置）；`ac7dc7d4`（GOAL-130 伴随：豁免基准 6→8，主题点名 goal124 故入本链） | `test_witness_marker_is_stale.py` 13 passed；`tests/loaders` 68 passed 1 skipped；live 开关下 17 passed；后端复验五条全 `ok=true`；链判据 9 passed（补记 `e8f62d41` 后） | —（未推送；批次收口统一推送） | **复验实现两次自误**：① 把 `sha256:` 别名当 HTTP 路由（404）⇒ 改走 provider 的 `artifact_read`；② 把工具解析后的 JSON 与 HTTP 原始字节对拍 ⇒ 改为「唯一解析 / 1:N 点名拒绝」两形态。**`beam-free` 已下架** ⇒ 评审 A 与创新点评审改落 `beam-contributor` | EC-01…EC-06 = PASS | 收口批次（记录定稿 → 翻终态 → 全量 m0 + witness → 记录见证 → 一次 push → 回填 run id） |
 
 ## 状态历史
 
@@ -329,6 +329,7 @@ EC 表见 frontmatter。前情：GOAL-123 实现了六条 EC（六个提交落�
 | `50b57629` | 同上 | **success** | EC-04 五条后端复验 + 证据 JSON + 射程登记 |
 | `eb67fd40` | 同上 | **success** | 收口资产：`verify_goal124_closeout.py`（54 条，首版缺 `__main__` 守卫 ⇒ 无输出 exit 0 的假绿，已修）+ RECHECK + MAINLINE 进展行 + GOAL/PLAN 回写 + GOAL-123 台账补记 + 三处旧断言按实查更新 + **删除孤儿 `M0-WITNESS.in-progress`**（pid 51148，2026-12-02 起已死） |
 | `d70ff777` | 同上 | **success** | 质量门重构：四道门实现移到 `tests/tooling/tooling_product_gates.py`（判据贴 450 行上限）；mypy 显式传 `--config-file`（按压用例的 `tmp_path` 里没有配置，strict 静默失效 ⇒ 只有该门空转） |
+| `ac7dc7d4` | —（GOAL-130 批次未推送；见 GOAL-130 台账） | —（未推送） | 主题点名 `goal124` 的 GOAL-130 提交：把 GOAL-124 的豁免基准 6→8（EC-01 一次性登记两条 README 提交的伴随修正；归因按主题行，故在本台账登记一行） |
 
 **回填批次（record-only，不列自己）**：后续两条记账提交（台账补读数 + 记录见证重封）
 不带 GOAL 编号、只改 `.cursor/` ⇒ 按 README 的自我指涉边界不欠台账行；
