@@ -1982,7 +1982,7 @@
       },
       {
         "path": ".cursor/plans/goals/GOAL-20261214-124-witness-closeout-and-tier-refresh.md",
-        "sha256": "4f05bb770f4ecd33dfa74bdfde030981b01a7472"
+        "sha256": "5e347975a23932b8bf4be4898f31437e30a8aa42"
       },
       {
         "path": ".cursor/plans/goals/GOAL-20261214-125-frontend-coverage-and-selfhost.md",
@@ -2006,11 +2006,11 @@
       },
       {
         "path": ".cursor/plans/goals/GOAL-20261218-130-witness-truth-and-agent-leap.md",
-        "sha256": "f4dcafc97267031d474ddd6a54fe3b2e697f29d1"
+        "sha256": "a2e5f6b53692f9bb455fd21368c0c482521aa9cb"
       },
       {
         "path": ".cursor/plans/goals/MAINLINE.md",
-        "sha256": "e73fe0d5706d9bc56d496e51cdd55ab73db1e230"
+        "sha256": "753d014dc330dddf50135bb4c73c7b99dc9b6ada"
       },
       {
         "path": ".cursor/plans/goals/README.md",
@@ -3335,6 +3335,22 @@
       {
         "path": ".cursor/plans/goals/evidence/GOAL-20261217-129-verdict-current.txt",
         "sha256": "7644a8ee57558dfa54796be6a5e611bdd7e10aee"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261218-130-commandcode-probe.json",
+        "sha256": "d09e78a56ee3852f54f54bbd544ac902336d199a"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261218-130-live-readings.json",
+        "sha256": "9804bcb64821832107adbdfa50d5406ed79da878"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261218-130-verdict-clean.txt",
+        "sha256": "42c0185a90230020facc8e090593184d8661bae4"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261218-130-verdict-current.txt",
+        "sha256": "42c0185a90230020facc8e090593184d8661bae4"
       },
       {
         "path": ".cursor/plans/m12-r1_remediation_plan_aaca9616.plan.md",
@@ -4939,6 +4955,10 @@
       {
         "path": ".cursor/plans/rechecks/RECHECK-20261217-129-loop-bounds-and-capability-leap.md",
         "sha256": "4d19322db2ed9aab3a3832e7117d029002ba39fa"
+      },
+      {
+        "path": ".cursor/plans/rechecks/RECHECK-20261218-130-witness-truth-and-agent-leap.md",
+        "sha256": "3bb65d9a2b95286c22b4c680027e5ecc7886421d"
       },
       {
         "path": ".cursor/plans/research_console_全站重建_9c821507.plan.md",
@@ -6741,7 +6761,7 @@
         "sha256": "48b212666b37e584a8a84b2f4970c552c3d745b2"
       }
     ],
-    "head": "ac7dc7d40f63448ff5b0b40765454ed430f928d4"
+    "head": "6de9b7c590453556807e4f97d31a0af32a259169"
   },
   "fingerprint_before": {
     "files": [
@@ -8687,7 +8707,7 @@
       },
       {
         "path": ".cursor/plans/goals/GOAL-20261214-124-witness-closeout-and-tier-refresh.md",
-        "sha256": "4f05bb770f4ecd33dfa74bdfde030981b01a7472"
+        "sha256": "5e347975a23932b8bf4be4898f31437e30a8aa42"
       },
       {
         "path": ".cursor/plans/goals/GOAL-20261214-125-frontend-coverage-and-selfhost.md",
@@ -8711,11 +8731,11 @@
       },
       {
         "path": ".cursor/plans/goals/GOAL-20261218-130-witness-truth-and-agent-leap.md",
-        "sha256": "f4dcafc97267031d474ddd6a54fe3b2e697f29d1"
+        "sha256": "a2e5f6b53692f9bb455fd21368c0c482521aa9cb"
       },
       {
         "path": ".cursor/plans/goals/MAINLINE.md",
-        "sha256": "e73fe0d5706d9bc56d496e51cdd55ab73db1e230"
+        "sha256": "753d014dc330dddf50135bb4c73c7b99dc9b6ada"
       },
       {
         "path": ".cursor/plans/goals/README.md",
@@ -10040,6 +10060,22 @@
       {
         "path": ".cursor/plans/goals/evidence/GOAL-20261217-129-verdict-current.txt",
         "sha256": "7644a8ee57558dfa54796be6a5e611bdd7e10aee"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261218-130-commandcode-probe.json",
+        "sha256": "d09e78a56ee3852f54f54bbd544ac902336d199a"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261218-130-live-readings.json",
+        "sha256": "9804bcb64821832107adbdfa50d5406ed79da878"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261218-130-verdict-clean.txt",
+        "sha256": "42c0185a90230020facc8e090593184d8661bae4"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261218-130-verdict-current.txt",
+        "sha256": "42c0185a90230020facc8e090593184d8661bae4"
       },
       {
         "path": ".cursor/plans/m12-r1_remediation_plan_aaca9616.plan.md",
@@ -11644,6 +11680,10 @@
       {
         "path": ".cursor/plans/rechecks/RECHECK-20261217-129-loop-bounds-and-capability-leap.md",
         "sha256": "4d19322db2ed9aab3a3832e7117d029002ba39fa"
+      },
+      {
+        "path": ".cursor/plans/rechecks/RECHECK-20261218-130-witness-truth-and-agent-leap.md",
+        "sha256": "3bb65d9a2b95286c22b4c680027e5ecc7886421d"
       },
       {
         "path": ".cursor/plans/research_console_全站重建_9c821507.plan.md",
@@ -13446,11 +13486,11 @@
         "sha256": "48b212666b37e584a8a84b2f4970c552c3d745b2"
       }
     ],
-    "head": "ac7dc7d40f63448ff5b0b40765454ed430f928d4"
+    "head": "6de9b7c590453556807e4f97d31a0af32a259169"
   },
   "green": true,
   "note": "记录面见证：受判面 = .cursor/（两枚见证自身在自我指涉边界外）。它与 M0-WITNESS.json 互不顶替：产品面改动不该让本见证失效，记录面改动不该让 m0 见证失效。",
-  "ran_at_head": "ac7dc7d40f63448ff5b0b40765454ed430f928d4",
+  "ran_at_head": "6de9b7c590453556807e4f97d31a0af32a259169",
   "terminal_line": "PASS: record-witness; 5 checks",
   "tree_changed_during_the_run": false
 }
