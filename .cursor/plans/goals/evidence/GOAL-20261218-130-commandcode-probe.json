@@ -1,0 +1,36 @@
+{
+  "base_url_kind": "loopback",
+  "credential_env": "COMMANDCODE_API_KEY",
+  "credential_present": true,
+  "credential_value_echoed": false,
+  "models": [
+    {
+      "model": "commandcode-plan/stealth/crux-alpha:free",
+      "reason": "proxy unreachable",
+      "status": "skipped"
+    },
+    {
+      "model": "commandcode-plan/recursive/flint-v1.1:free",
+      "reason": "proxy unreachable",
+      "status": "skipped"
+    },
+    {
+      "model": "commandcode-plan/reflection/beam-contributor:free",
+      "reason": "proxy unreachable",
+      "status": "skipped"
+    },
+    {
+      "model": "commandcode-plan/stealth/glyph-cluster:free",
+      "reason": "proxy unreachable",
+      "status": "skipped"
+    },
+    {
+      "model": "commandcode-plan/subquadratic/subq-savant-1.4:free",
+      "reason": "proxy unreachable",
+      "status": "skipped"
+    }
+  ],
+  "probe_version": "goal130-commandcode-probe-v1",
+  "reachable": false,
+  "reason": "proxy is not reachable (connection refused/timeout); probe skipped"
+}
