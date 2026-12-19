@@ -255,7 +255,7 @@ EC 表见 frontmatter。前情：GOAL-129 把回路界收紧并做了四项能�
 | # | 子 PLAN | commits | 本地验证 | CI run/结论 | 修复 | 剩余差距 | 下一轮输入 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | （建档，无子 PLAN） | 见「CI 台账」 | 治理 `validate_bundle.py` 绿；记录面判据绿 | 见「CI 台账」 | — | EC-01…08 全 PENDING | cycle 1 = WP-A 修红见证（EC-01） |
-| 1 | PLAN-20261218-135（WP-A…I 全部落地） | `1a5ce8c1`（建档）；`8c05036d`（EC-01 豁免 + 防手改判据）；`ac7dc7d4`（goal124 基准 6→8）；`f73b9683`（反证臂指向差异提交）；`42d3e4b6`（EC-02 见证绿硬门）；`97c09fc0`（EC-03 精确 DP 封顶）；`e454ed6b`（EC-04/EC-05 两项验收判据）；`53794f18`（EC-06 能力 probe）；`f309cb26`（EC-07 跨 run data_artifact）；`3501c783`（EC-08 收口资产）；`c6f24888`（规模门修复）；`4eb85b7f`（自指修复）；`7689ed2e`（CI 浅克隆 skip 修复） | 定向套件 + 静态三门 + verify_goal130（见 RECHECK） | —（未推送；批次收口统一推送） | 红见证、W-15、四项能力全落地 | EC-01…08 全 PASS | 收口 |
+| 1 | PLAN-20261218-135（WP-A…I 全部落地） | `1a5ce8c1`（建档）；`8c05036d`（EC-01 豁免 + 防手改判据）；`ac7dc7d4`（goal124 基准 6→8）；`f73b9683`（反证臂指向差异提交）；`42d3e4b6`（EC-02 见证绿硬门）；`97c09fc0`（EC-03 精确 DP 封顶）；`e454ed6b`（EC-04/EC-05 两项验收判据）；`53794f18`（EC-06 能力 probe）；`f309cb26`（EC-07 跨 run data_artifact）；`3501c783`（EC-08 收口资产）；`c6f24888`（规模门修复）；`4eb85b7f`（自指修复）；`7689ed2e`（CI 浅克隆 skip 修复） | 定向套件 + 静态三门 + verify_goal130（见 RECHECK） | M0 `50521663401` 八 job 全 success（tip `560c563f`）；首次 `50514882894` 两 job 红（浅克隆 `not a tree object`，已修） | 红见证、W-15、四项能力全落地 | EC-01…08 全 PASS | 收口 |
 
 ## 状态历史
 
@@ -320,16 +320,19 @@ EC 表见 frontmatter。前情：GOAL-129 把回路界收紧并做了四项能�
 
 | 提交 | run | 结论 | 说明 |
 | --- | --- | --- | --- |
-| `1a5ce8c1` | —（未推送；批次收口统一推送） | —（未推送） | 建档：GOAL-130 + 子 PLAN + MAINLINE 序 98 |
-| `8c05036d` | —（未推送；批次收口统一推送） | —（未推送） | EC-01 两条 README 提交豁免登记 + 防手改判据 |
-| `ac7dc7d4` | —（未推送；批次收口统一推送） | —（未推送） | goal124 豁免基准 6→8（EC-01 伴随） |
-| `f73b9683` | —（未推送；批次收口统一推送） | —（未推送） | 防手改反证臂指向差异提交 |
-| `42d3e4b6` | —（未推送；批次收口统一推送） | —（未推送） | EC-02 见证绿成为收口硬门 |
-| `97c09fc0` | —（未推送；批次收口统一推送） | —（未推送） | EC-03 W-15 精确 DP 封顶 |
-| `e454ed6b` | —（未推送；批次收口统一推送） | —（未推送） | EC-04/EC-05 两项验收判据 |
-| `53794f18` | —（未推送；批次收口统一推送） | —（未推送） | EC-06 Command Code 只读能力 probe |
-| `f309cb26` | —（未推送；批次收口统一推送） | —（未推送） | EC-07 跨 run data_artifact |
-| `3501c783` | —（未推送；批次收口统一推送） | —（未推送） | EC-08 收口资产 + RECHECK + 记录回写 |
-| `c6f24888` | —（未推送；批次收口统一推送） | —（未推送） | 规模门修复（函数 50 行 / 文件 450 行） |
-| `4eb85b7f` | —（未推送；批次收口统一推送） | —（未推送） | 自指修复（见证绿门在运行中放行并点名） |
-| `7689ed2e` | —（未推送；批次收口统一推送） | —（未推送） | 浅克隆 skip 修复（见证指纹判据） |
+| `1a5ce8c1` | 50521663401（covered_by: `560c563f`） | **success**（八 job 全 success，`run_attempt=1`） | 建档：GOAL-130 + 子 PLAN + MAINLINE 序 98 |
+| `8c05036d` | 50521663401（covered_by: `560c563f`） | **success**（八 job 全 success，`run_attempt=1`） | EC-01 两条 README 提交豁免登记 + 防手改判据 |
+| `ac7dc7d4` | 50521663401（covered_by: `560c563f`） | **success**（八 job 全 success，`run_attempt=1`） | goal124 豁免基准 6→8（EC-01 伴随） |
+| `f73b9683` | 50521663401（covered_by: `560c563f`） | **success**（八 job 全 success，`run_attempt=1`） | 防手改反证臂指向差异提交 |
+| `42d3e4b6` | 50521663401（covered_by: `560c563f`） | **success**（八 job 全 success，`run_attempt=1`） | EC-02 见证绿成为收口硬门 |
+| `97c09fc0` | 50521663401（covered_by: `560c563f`） | **success**（八 job 全 success，`run_attempt=1`） | EC-03 W-15 精确 DP 封顶 |
+| `e454ed6b` | 50521663401（covered_by: `560c563f`） | **success**（八 job 全 success，`run_attempt=1`） | EC-04/EC-05 两项验收判据 |
+| `53794f18` | 50521663401（covered_by: `560c563f`） | **success**（八 job 全 success，`run_attempt=1`） | EC-06 Command Code 只读能力 probe |
+| `f309cb26` | 50521663401（covered_by: `560c563f`） | **success**（八 job 全 success，`run_attempt=1`） | EC-07 跨 run data_artifact |
+| `3501c783` | 50521663401（covered_by: `560c563f`） | **success**（八 job 全 success，`run_attempt=1`） | EC-08 收口资产 + RECHECK + 记录回写 |
+| `c6f24888` | 50521663401（covered_by: `560c563f`） | **success**（八 job 全 success，`run_attempt=1`） | 规模门修复（函数 50 行 / 文件 450 行） |
+| `4eb85b7f` | 50521663401（covered_by: `560c563f`） | **success**（八 job 全 success，`run_attempt=1`） | 自指修复（见证绿门在运行中放行并点名） |
+| `7689ed2e` | 50521663401（covered_by: `560c563f`） | **success**（八 job 全 success，`run_attempt=1`） | 浅克隆 skip 修复（见证指纹判据） |
+
+批次读数（2026-12-19 首次推送，tip `9257412a`）：M0 [50514882894](https://github.com/Eswink/research-system-new/actions/runs/50514882894) = **6/8 job success，`quality-windows-latest` / `quality-ubuntu-latest` failure**（各自只红 2 条：`test_witness_fingerprints_match_their_head_tree.py` 两用例在 CI 浅克隆里 `git ls-tree <witness head>` 报 `not a tree object`；已按浅克隆先例改为点名 skip，本地非浅克隆 3 passed）；Push [50514881339](https://github.com/Eswink/research-system-new/actions/runs/50514881339) = success。
+批次读数（2026-12-19 修复后重推，tip `560c563f`）：M0 [50521663401](https://github.com/Eswink/research-system-new/actions/runs/50521663401) = **八 job 全 success**（`run_attempt=1`）；Push [50521663318](https://github.com/Eswink/research-system-new/actions/runs/50521663318) = **3/3 success**。
