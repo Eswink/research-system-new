@@ -2006,7 +2006,7 @@
       },
       {
         "path": ".cursor/plans/goals/GOAL-20261218-130-witness-truth-and-agent-leap.md",
-        "sha256": "dc021ed74ae8e35f330389d002ae9baa32c14fab"
+        "sha256": "766b9121e98200784c319b14cdefd5e8aae0252f"
       },
       {
         "path": ".cursor/plans/goals/MAINLINE.md",
@@ -6761,7 +6761,7 @@
         "sha256": "48b212666b37e584a8a84b2f4970c552c3d745b2"
       }
     ],
-    "head": "6dfd9885aa3adaaf2b364d3369ee3455632e8ef5"
+    "head": "50c49793274c4f715d09d2168328e01a8c89e839"
   },
   "fingerprint_before": {
     "files": [
@@ -8731,7 +8731,7 @@
       },
       {
         "path": ".cursor/plans/goals/GOAL-20261218-130-witness-truth-and-agent-leap.md",
-        "sha256": "dc021ed74ae8e35f330389d002ae9baa32c14fab"
+        "sha256": "766b9121e98200784c319b14cdefd5e8aae0252f"
       },
       {
         "path": ".cursor/plans/goals/MAINLINE.md",
@@ -13486,11 +13486,11 @@
         "sha256": "48b212666b37e584a8a84b2f4970c552c3d745b2"
       }
     ],
-    "head": "6dfd9885aa3adaaf2b364d3369ee3455632e8ef5"
+    "head": "50c49793274c4f715d09d2168328e01a8c89e839"
   },
   "green": true,
   "note": "记录面见证：受判面 = .cursor/（两枚见证自身在自我指涉边界外）。它与 M0-WITNESS.json 互不顶替：产品面改动不该让本见证失效，记录面改动不该让 m0 见证失效。",
-  "ran_at_head": "6dfd9885aa3adaaf2b364d3369ee3455632e8ef5",
+  "ran_at_head": "50c49793274c4f715d09d2168328e01a8c89e839",
   "terminal_line": "PASS: record-witness; 5 checks",
   "tree_changed_during_the_run": false
 }
