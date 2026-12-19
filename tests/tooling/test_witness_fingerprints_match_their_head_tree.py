@@ -137,12 +137,24 @@ def test_a_hand_edited_witness_fingerprint_is_refused() -> None:
     first["sha256"] = "0" * 40
     assert inconsistencies(tool, tampered, tree_rows), "改一个 digest 必须被点名"
 
-    wrong_head = subprocess.run(
-        ("git", "rev-parse", "HEAD"), cwd=ROOT, capture_output=True, text=True, check=False
-    ).stdout.strip()
-    if wrong_head != head:
-        wrong_tree = _head_tree_rows(tool, wrong_head)
-        assert inconsistencies(tool, witness, wrong_tree), "把 head 指向另一提交必须被点名"
+    # 找一个受判树内容与见证不同的提交（最近的提交可能只改工作树外内容/记录面以外的
+    # 等价快照）；把 head 指向它 ⇒ 必须被点名。
+    history = subprocess.run(
+        ("git", "rev-list", "--max-count=40", "HEAD"),
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    ).stdout.split()
+    for candidate in history:
+        if candidate == head:
+            continue
+        candidate_tree = _head_tree_rows(tool, candidate)
+        if candidate_tree != tree_rows:
+            assert inconsistencies(tool, witness, candidate_tree), "把 head 指向另一提交必须被点名"
+            break
+    else:
+        raise AssertionError("找不到受判树内容与见证不同的历史提交 ⇒ 反证臂失去对象")
 
 
 def test_a_pass_terminal_line_implies_green_in_both_witnesses() -> None:
