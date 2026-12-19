@@ -161,6 +161,19 @@ _UNTAGGED_EXEMPT: tuple[tuple[str, str], ...] = (
         "写进 GOAL-123 的台账会触发另一条判据（台账点名不在链里的哈希 = 张冠李戴）——"
         "两条纪律在这里交叉，而修复需重写历史（fix_policy 禁止）。**一次性登记。**",
     ),
+    (
+        "79c0ae32",
+        "GOAL-130 建档实测：2026-12-17 由另一身份（GitHub 网页端）推上 origin/main 的 "
+        "README-only 提交（主题 `Update README.md`），不属任何 GOAL、主题无编号；已推远端"
+        "且修复需重写历史（fix_policy 禁止），按 `1cfb74aa` 先例一次性登记。",
+    ),
+    (
+        "26129fec",
+        "GOAL-130 建档实测：2026-12-17 由另一身份推上 origin/main 的 README-only 提交"
+        "（主题 `Update inference support link format in README`），改的是 `README.md` 链接"
+        "格式、不属任何 GOAL；已推远端且修复需重写历史（fix_policy 禁止），按 `1cfb74aa` "
+        "先例一次性登记。",
+    ),
 )
 
 
