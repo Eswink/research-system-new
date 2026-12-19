@@ -172,6 +172,7 @@ _VERIFIERS: tuple[str, ...] = (
     "tools/verify_goal127_closeout.py",
     "tools/verify_goal128_closeout.py",
     "tools/verify_goal129_closeout.py",
+    "tools/verify_goal130_closeout.py",
 )
 LEGACY_INLINE: tuple[tuple[str, str], ...] = (  # 旧一代内联断言（逐条登记 + 理由非空）
     ("tools/verify_goal015_closeout.py", "旧一代：断言内联，无外部断言集（该形态尚未引入）"),

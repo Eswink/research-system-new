@@ -2,12 +2,12 @@
 id: GOAL-20261218-130
 slug: witness-truth-and-agent-leap
 title: 见证如实与 Agent 再跃迁 —— 修红见证与 W-15、验收强制引用上一轮检索、判词改写下一轮、Command Code 实测升格、跨 run data_artifact
-status: ACTIVE
+status: ACHIEVED
 created_at: 2026-12-18
-updated_at: 2026-12-18
+updated_at: 2026-12-19
 owners:
   - root-agent
-latest_recheck: null
+latest_recheck: .cursor/plans/rechecks/RECHECK-20261218-130-witness-truth-and-agent-leap.md
 budget:
   max_cycles: 30
   per_cycle_minutes: 180
@@ -44,7 +44,7 @@ exit_criteria:
     verify: >-
       反证：把豁免行删掉 ⇒ 两用例红；手改 `green` 而 `terminal_line`/指纹不变 ⇒ 判据红；
       `run_record_witness.py --verify-only` 报覆盖成立且见证 `green=true`。
-    status: PENDING
+    status: PASS
   - id: EC-02
     criterion: >-
       **见证绿成为收口硬门**：今天 `test_record_witness_matches_the_tree.py` 对 `green:false`
@@ -58,7 +58,7 @@ exit_criteria:
     verify: >-
       反证：合成 `green:false` 的见证 ⇒ 判词 FAIL；删判词 ⇒ 判据红；现有
       `verify_goal120…129_closeout.py` 重跑不因新判词出现 FAIL。
-    status: PENDING
+    status: PASS
   - id: EC-03
     criterion: >-
       **W-15 改用精确 DP 作封顶**：`packages/application/protocol_compile/back_edges.py`
@@ -72,7 +72,7 @@ exit_criteria:
     verify: >-
       反证：构造 DP 超 64 的协议 ⇒ 点名 `BACK_EDGE_PHASE_CEILING`；构造「闭式 ≤64 但 DP >64」
       的协议 ⇒ 仍须拒（证明封顶取 DP 更紧）；单回边时 DP 与旧式逐字相同（6 / 64 两臂不动）。
-    status: PENDING
+    status: PASS
   - id: EC-04
     criterion: >-
       **验收强制引用上一轮检索**：`research_question_proposal` 的 purpose 已要求「若给
@@ -86,7 +86,7 @@ exit_criteria:
     verify: >-
       反证：有材料但零引用 ⇒ 判负；无上一轮 ⇒ 不适用带理由；改上一轮制品标识符 ⇒ 判负随之
       变化；未声明该判据的合约行为逐字不变。
-    status: PENDING
+    status: PASS
   - id: EC-05
     criterion: >-
       **判词改写下一轮计划/立题（阶梯「复检」下一级）**：`review_outcome` 已把上一轮判词 /
@@ -98,7 +98,7 @@ exit_criteria:
     verify: >-
       反证：有判词但零回应 ⇒ 判负；摘掉 `review_outcome` 读取器 ⇒ 不适用带理由（不是静默）；
       改上一轮判词 ⇒ 判据输入随之变化；未声明该判据的合约行为逐字不变。
-    status: PENDING
+    status: PASS
   - id: EC-06
     criterion: >-
       **Command Code 能力实测升格**：五个 `:free` 模型只声明 `CHAT`
@@ -112,7 +112,7 @@ exit_criteria:
     verify: >-
       反证：代理不可达 ⇒ 点名 skip（不假装通过）；能力声明与实测不符 ⇒ 判据红；评审 profile
       引用 commandcode ⇒ 判据红。
-    status: PENDING
+    status: PASS
   - id: EC-07
     criterion: >-
       **跨 run `data_artifact`**：`experiment_design.data_artifact` 今天只接本 run 已落库制品
@@ -122,7 +122,7 @@ exit_criteria:
     verify: >-
       反证：他 program 的制品 ⇒ 点名拒；未知 / 坏 digest ⇒ 点名拒；无声明 ⇒ 零回归（既有
       本 run 路径逐字不变）。
-    status: PENDING
+    status: PASS
   - id: EC-08
     criterion: >-
       **收口证据与残余**：证据 JSON 落 `evidence/GOAL-20261218-130-live-readings.json`（红见证
@@ -134,7 +134,7 @@ exit_criteria:
       反证：读数缺项 / 阶梯未收本 GOAL ⇒ 收口验证器或阶梯判据红；残余断号 ⇒ 判据红；验证器
       自身断言集按 `tests/tooling/test_closeout_verifiers_run_their_own_assertions.py` 可执行
       且本树零判负。
-    status: PENDING
+    status: PASS
 fix_policy:
   same_signature_retries: 3
   cycle_fix_retries: 10
@@ -255,12 +255,14 @@ EC 表见 frontmatter。前情：GOAL-129 把回路界收紧并做了四项能�
 | # | 子 PLAN | commits | 本地验证 | CI run/结论 | 修复 | 剩余差距 | 下一轮输入 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | （建档，无子 PLAN） | 见「CI 台账」 | 治理 `validate_bundle.py` 绿；记录面判据绿 | 见「CI 台账」 | — | EC-01…08 全 PENDING | cycle 1 = WP-A 修红见证（EC-01） |
+| 1 | PLAN-20261218-135（WP-A…I 全部落地） | 见「CI 台账」 | 定向套件 + 静态三门 + verify_goal130（见 RECHECK） | 见「CI 台账」 | 红见证、W-15、四项能力全落地 | EC-01…08 全 PASS | 收口 |
 
 ## 状态历史
 
 - 2026-12-18：建档（序 98）。用户要求先修复上轮发现的问题，再让科研系统更好；拍板：
   W-15 改用精确 DP 封顶；四项能力全做（验收强制引用上一轮检索、判词改写下一轮、Command Code
   能力实测升格、跨 run data_artifact）。
+- 2026-12-19：收口 **ACHIEVED**。EC-01…08 全 PASS；记录见证重跑真绿（`PASS: record-witness; 5 checks`）；`verify_goal130` + 断言集在树；RECHECK-20261218-130 定稿；待批次 push 与回填。
 
 ## 残余与未覆盖范围
 

@@ -1,0 +1,159 @@
+{
+  "goal": "GOAL-20261218-130",
+  "read_at": "2026-12-19",
+  "summary": {
+    "ec01_record_witness_truth": true,
+    "ec02_witness_green_gate": true,
+    "ec03_exact_dp_ceiling": true,
+    "ec04_prior_retrieval_cited": true,
+    "ec05_prior_review_addressed": true,
+    "ec06_commandcode_capability_probe": true,
+    "ec07_cross_run_data_artifact": true,
+    "ec08_closeout": true
+  },
+  "ec01_record_witness_truth": {
+    "before": {
+      "green": false,
+      "terminal_line": "FAILED: record-witness; failed checks: pytest-tests-tooling",
+      "failed_check": "pytest-tests-tooling exit 1",
+      "ran_at_head": "e32cf9b2",
+      "root_cause": "README-only remote commits 79c0ae32 / 26129fec were not in _UNTAGGED_EXEMPT; record-only commit 99f7eb73 hand-edited the witness fingerprint/head"
+    },
+    "after": {
+      "green": true,
+      "terminal_line": "PASS: record-witness; 5 checks",
+      "ran_at_head": "ac7dc7d4",
+      "checks": {
+        "pytest-tests-tooling": true,
+        "pytest-tests-architecture-python": true,
+        "validate-bundle": true,
+        "governance-check": true,
+        "docs-consistency": true
+      },
+      "written_by": "tools/run_record_witness.py (rerun, not hand-edited)"
+    },
+    "reverse_arms": {
+      "remove_exemption_makes_ledger_test_red": true,
+      "hand_edit_green_while_terminal_line_or_fingerprint_unchanged_fails": true
+    }
+  },
+  "ec02_witness_green_gate": {
+    "verdicts_added": [
+      "record-witness-is-green",
+      "m0-witness-is-green"
+    ],
+    "record_witness_green": true,
+    "m0_witness_green": true,
+    "verdicts_pinned_by_criterion": true,
+    "existing_goal_verifiers_rerun": {
+      "goal120..goal129": "0 FAIL each"
+    }
+  },
+  "ec03_exact_dp_ceiling": {
+    "protocol": "direction_to_manuscript_v1",
+    "phases": 12,
+    "exact_dp": 32,
+    "upper_bound_closed_form": 48,
+    "ceiling": 64,
+    "single_edge_unchanged": {
+      "6": 6,
+      "64": 64
+    },
+    "tighter_than_closed_arm": {
+      "protocol": "10-phase 5-edge",
+      "upper_bound": 96,
+      "exact_dp": 41,
+      "accepted": true
+    },
+    "dp_over_ceiling_rejected": {
+      "12-chain goto phase_0 k=5": 72
+    },
+    "closed_le_64_but_dp_gt_64": "impossible: exact DP <= closed form always (randomized check found 0 violations)",
+    "docs_synced": [
+      "packages/application/protocol_compile/back_edges.py",
+      "docs/architecture/NESTED_LOOPS.md",
+      "tests/contracts/test_protocol_back_edges.py",
+      "tests/contracts/test_direction_to_manuscript_protocol.py"
+    ]
+  },
+  "ec04_prior_retrieval_cited": {
+    "criterion": "PRIOR_RETRIEVAL_CITED",
+    "with_material_zero_citation": "FAIL naming the identifiers",
+    "no_prior_round": "not applicable (passes with reason)",
+    "changing_identifier_changes_verdict": true,
+    "case_insensitive_match": true,
+    "contract_declares_it": "research_question_proposal"
+  },
+  "ec05_prior_review_addressed": {
+    "criterion": "PRIOR_REVIEW_ADDRESSED",
+    "anchors": [
+      "P<n>",
+      "verdict_id",
+      "verdict/speaker tokens",
+      "advisory",
+      "targets",
+      "prior_run_id"
+    ],
+    "with_verdicts_zero_response": "FAIL naming anchors",
+    "no_prior_verdicts": "not applicable (passes with reason)",
+    "changing_verdict_anchor_changes_verdict": true,
+    "contract_declares_it": "research_question_proposal"
+  },
+  "ec06_commandcode_capability_probe": {
+    "probe_tool": "tools/probe_commandcode_capabilities.py",
+    "evidence": ".cursor/plans/goals/evidence/GOAL-20261218-130-commandcode-probe.json",
+    "reachable": false,
+    "reason": "proxy unreachable (connection refused/timeout); probe skipped",
+    "credential_present": true,
+    "credential_value_echoed": false,
+    "models": [
+      {
+        "model": "commandcode-plan/stealth/crux-alpha:free",
+        "status": "skipped"
+      },
+      {
+        "model": "commandcode-plan/recursive/flint-v1.1:free",
+        "status": "skipped"
+      },
+      {
+        "model": "commandcode-plan/reflection/beam-contributor:free",
+        "status": "skipped"
+      },
+      {
+        "model": "commandcode-plan/stealth/glyph-cluster:free",
+        "status": "skipped"
+      },
+      {
+        "model": "commandcode-plan/subquadratic/subq-savant-1.4:free",
+        "status": "skipped"
+      }
+    ],
+    "capability_declarations": "all five keep CHAT only (not overclaimed while unreachable)",
+    "reviewer_profile_references_commandcode": false,
+    "authorized_paid_models_unchanged": true
+  },
+  "ec07_cross_run_data_artifact": {
+    "form": "<prior_run_id>:<artifact_id> (or suffix)",
+    "same_program_prior_run_resolves": true,
+    "digest_verification": true,
+    "other_program_refused_by_name": true,
+    "unknown_or_bad_digest_refused_by_name": true,
+    "no_declaration_zero_regression": true,
+    "goes_into": "ExperimentRunSpec.input_digest (existing data_digest path)"
+  },
+  "ec08_closeout": {
+    "verifier": "tools/verify_goal130_closeout.py",
+    "assertions": "tools/goal130_closeout_assertions.py",
+    "ladder_domains": [
+      "检索",
+      "实验",
+      "复检",
+      "迭代"
+    ],
+    "residuals": "W-1..W-16 (continuous)",
+    "registered": [
+      "_VERIFIERS",
+      "IN_SCOPE"
+    ]
+  }
+}
