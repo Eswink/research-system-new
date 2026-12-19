@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import ast
 import importlib.util
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -143,3 +144,33 @@ def test_taking_the_assertion_set_away_flips_its_own_verdict(tmp_path: Path) -> 
     assert not away[SELF_VERDICT].ok, (
         f"断言集被抽走却仍判绿 ⇒ 这条判词没有真的在断言：{away[SELF_VERDICT]}"
     )
+
+
+#: GOAL-20261218-130 EC-02：见证绿成为收口硬门的两条判词名（防被悄悄删）。
+WITNESS_GREEN_VERDICTS = ("record-witness-is-green", "m0-witness-is-green")
+
+
+def test_standard_verdicts_pins_both_witness_green_verdicts() -> None:
+    """两枚见证绿判词必须在 `standard_verdicts` 里（GOAL-130 EC-02）。"""
+    module = _load(SCRIPT, "goal130_witness_green_probe")
+    names = {item.name for item in module.standard_verdicts(ROOT)}
+    missing = [name for name in WITNESS_GREEN_VERDICTS if name not in names]
+    assert not missing, f"standard_verdicts 缺少见证绿判词：{missing}"
+
+
+def test_a_synthetic_red_witness_fails_the_green_verdict(tmp_path: Path) -> None:
+    """反证：合成 `green:false` 的见证 ⇒ 对应判词 FAIL（不是静默绿）。"""
+    module = _load(SCRIPT, "goal130_witness_green_red_probe")
+    relative = ".cursor/plans/goals/evidence/RECORD-WITNESS.json"
+    target = tmp_path / relative
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(
+        json.dumps({"green": False, "terminal_line": "FAILED: record-witness"}), encoding="utf-8"
+    )
+    verdict = module.witness_green_verdict(
+        tmp_path,
+        relative,
+        module.RECORD_WITNESS_GREEN,
+        "record-witness-is-green",
+    )
+    assert not verdict.ok, "合成 red 见证却被判绿 ⇒ 见证绿门没有真的在断言"

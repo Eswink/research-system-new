@@ -22,6 +22,7 @@ from __future__ import annotations
 import argparse
 import ast
 import importlib.util
+import json
 import re
 import sys
 from collections.abc import Callable, Iterable, Sequence
@@ -80,6 +81,12 @@ SIX_ITEMS: tuple[str, ...] = (
 
 #: m0 的终态条数契约（`PASS: profile=m0; 23 deterministic checks`）。
 M0_CHECK_COUNT = 23
+
+#: 两枚见证与它们的全绿终态行（GOAL-130 EC-02：见证绿成为收口硬门）。
+RECORD_WITNESS = ".cursor/plans/goals/evidence/RECORD-WITNESS.json"
+M0_WITNESS = ".cursor/plans/goals/evidence/M0-WITNESS.json"
+RECORD_WITNESS_GREEN = "PASS: record-witness; 5 checks"
+M0_WITNESS_GREEN = "PASS: profile=m0; 23 deterministic checks"
 
 #: 结果字段的通过取值。
 PASSING_RESULTS = frozenset({"PASS", "PASS_WITH_WARNINGS"})
@@ -341,6 +348,28 @@ def record_path_verdicts(root: Path) -> list[Verdict]:
     return [Verdict("records-declare-existing-rechecks", not problems, "; ".join(problems[:4]))]
 
 
+def witness_green_verdict(root: Path, relative: str, green_terminal: str, name: str) -> Verdict:
+    """见证绿硬门（GOAL-130 EC-02）：`green is True` 且 `terminal_line` 为全绿行。
+
+    此前见证为红时收口仍可判「达成」；本条把见证绿变成公共收口的必要判词。
+    缺失 / 不可解析 / 红 ⇒ FAIL（点名是哪一项）。
+    """
+    path = tree_path(root, relative)
+    if not path.is_file():
+        return Verdict(name, False, f"见证不在树：{relative}")
+    try:
+        recorded = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        return Verdict(name, False, f"见证不可解析：{error}")
+    if not isinstance(recorded, dict):
+        return Verdict(name, False, "见证不是 JSON 对象")
+    terminal = str(recorded.get("terminal_line", "")).strip()
+    green = recorded.get("green") is True
+    ok = green and terminal == green_terminal
+    detail = "" if ok else f"green={recorded.get('green')!r} terminal_line={terminal!r}"
+    return Verdict(name, ok, detail)
+
+
 def standard_verdicts(root: Path) -> list[Verdict]:
     """公共断言集。收口复检脚本 = 本函数 + 自己特有的断言。"""
     verdicts: list[Verdict] = [
@@ -348,6 +377,10 @@ def standard_verdicts(root: Path) -> list[Verdict]:
         scale_gate_verdict(root),
         *product_roots_verdicts(root),
         m0_count_verdict(root),
+        witness_green_verdict(
+            root, RECORD_WITNESS, RECORD_WITNESS_GREEN, "record-witness-is-green"
+        ),
+        witness_green_verdict(root, M0_WITNESS, M0_WITNESS_GREEN, "m0-witness-is-green"),
         presence_verdict(root, ASSERTIONS, "closeout-assertions-present"),
         presence_verdict(root, ASSERTIONS_JUDGE, "closeout-assertions-judge-present"),
         presence_verdict(root, ENTRY, "two-tree-entry-present"),
