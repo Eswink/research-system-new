@@ -42,6 +42,28 @@ MARKERS: tuple[Path, ...] = (
     EVIDENCE / "M0-WITNESS.in-progress",
 )
 
+#: CI 的 `actions/checkout` 默认 `fetch-depth: 1`（与 `test_goal_commit_chain_reaches_the_ledger`
+#: 同一形态）⇒ 浅克隆里只有 HEAD 一个提交，`git ls-tree <witness head>` 找不到那个对象。
+#: 此时**点名 skip**（可见、带理由），不把「历史取不到」报成「见证被手改」。
+_SHALLOW_REASON = (
+    "shallow checkout: `git ls-tree <witness head>` cannot find the commit, so the "
+    "witness fingerprint cannot be compared against its head tree here (needs full history; "
+    "runs locally and on a non-shallow clone)"
+)
+
+
+def _require_full_history() -> None:
+    """浅克隆无历史 ⇒ 点名 skip（不把「取不到对象」误报成判据红）。"""
+    completed = subprocess.run(
+        ("git", "rev-parse", "--is-shallow-repository"),
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if completed.stdout.strip() == "true":
+        pytest.skip(_SHALLOW_REASON)
+
 
 def _load(name: str, path: Path) -> Any:
     """按路径加载工具模块（`tools/` 没有 `__init__.py`；先写 `sys.modules`）。"""
@@ -116,6 +138,7 @@ def _witnesses() -> list[tuple[str, dict[str, Any]]]:
 
 def test_the_witness_fingerprint_matches_the_head_commit_tree_it_names() -> None:
     """两枚见证的 `fingerprint_after` 必须等于 `fingerprint_after.head` 那棵提交树。"""
+    _require_full_history()
     for (name, tool_name), (_, witness) in zip(TOOLS, _witnesses(), strict=True):
         tool = _load(tool_name.removesuffix(".py"), ROOT / "tools" / tool_name)
         head = str(witness.get("fingerprint_after", {}).get("head", ""))
@@ -126,6 +149,7 @@ def test_the_witness_fingerprint_matches_the_head_commit_tree_it_names() -> None
 
 def test_a_hand_edited_witness_fingerprint_is_refused() -> None:
     """反证：改一个 digest 或把 head 换成另一提交 ⇒ 同一函数判红并点名。"""
+    _require_full_history()
     witness = dict(_witnesses())[TOOLS[0][0]]
     tool = _load("run_record_witness", ROOT / "tools" / "run_record_witness.py")
     head = str(witness["fingerprint_after"]["head"])
