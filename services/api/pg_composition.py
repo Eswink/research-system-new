@@ -168,7 +168,8 @@ def _pg_allocator(effective: Any) -> Any:
 def build_postgres_assembly(config: PgAssemblyConfig) -> PostgresAssembly:
     """Assemble PG stores + workflow + orchestration (composition root calls this)."""
     effective, connection = config.effective, config.connection
-    endpoint_store, model_store, pg_dsn = config.endpoint_store, config.model_store, config.pg_dsn
+    endpoint_store, pg_dsn = config.endpoint_store, config.pg_dsn
+    model_store = config.model_store
     if config.ensure_schema:
         from adapters.postgres.db import migrate as pg_migrate
 

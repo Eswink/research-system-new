@@ -39,13 +39,21 @@ class Capability:
             raise ValueError("capability id must not be empty")
 
 
+#: GOAL-20261220-131 EC-07：skill `instruction` 文本的硬上界（字符数）。
+MAX_SKILL_INSTRUCTION_CHARS = 2000
+
+
 def _skill_content_dict(spec: SkillSpec) -> dict[str, object]:
-    return {
+    payload: dict[str, object] = {
         "id": spec.id,
         "version": spec.version.text,
         "capabilities": sorted(spec.capabilities),
         "description": spec.description,
     }
+    # 未声明 instruction 时不写入 ⇒ 既有 skill 的 digest 跨升级不变（零回归）。
+    if spec.instruction is not None:
+        payload["instruction"] = spec.instruction
+    return payload
 
 
 @dataclass(frozen=True, slots=True)
@@ -56,10 +64,18 @@ class SkillSpec:
     description: str = ""
     status: SkillStatus = SkillStatus.ACTIVE
     digest: Digest | None = None
+    #: GOAL-20261220-131 EC-07：可选的**方法指令文本**（进会话提示词 SKILL 段；有界）。
+    #: 缺省 `None` ⇒ 提示词逐字节不变；skill 仍只声明 capability，不授予权限。
+    instruction: str | None = None
 
     def __post_init__(self) -> None:
         if not self.id:
             raise ValueError("skill id must not be empty")
+        if self.instruction is not None and len(self.instruction) > MAX_SKILL_INSTRUCTION_CHARS:
+            raise ValueError(
+                f"skill instruction must be at most {MAX_SKILL_INSTRUCTION_CHARS} characters, "
+                f"got {len(self.instruction)}"
+            )
 
 
 def skill_content_digest(spec: SkillSpec) -> Digest:
@@ -284,6 +300,7 @@ def _skills_from_document(document: Mapping[str, object]) -> list[SkillSpec]:
             description=str(item.get("description") or ""),
             status=SkillStatus(str(item["status"])) if item.get("status") else SkillStatus.ACTIVE,
             digest=Digest.parse(str(item["digest"])) if item.get("digest") else None,
+            instruction=(str(item["instruction"]) if item.get("instruction") is not None else None),
         )
         for item in _object_list(document, "skills", "manifest")
     ]

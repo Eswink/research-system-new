@@ -125,6 +125,11 @@ def environment_prompt(spec_context: "SessionSpecContext") -> str | None:
     return _render(view) or None
 
 
+def skill_prompt(spec_context: "SessionSpecContext") -> str | None:
+    """GOAL-20261220-131 EC-07：本任务引用 skill 的指令段（缺省 None ⇒ None）。"""
+    return spec_context.skill_prompt or None
+
+
 def phase_rejection_prompt(spec_context: "SessionSpecContext") -> str | None:
     """本相上一次判负的逐字正文 → 提示词那一段（缺省 `None` ⇒ `None`）。"""
     return spec_context.phase_rejection_prompt or None
@@ -141,4 +146,5 @@ __all__ = [
     "review_points_prompt",
     "selection_prompt",
     "environment_prompt",
+    "skill_prompt",
 ]

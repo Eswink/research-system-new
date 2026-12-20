@@ -172,7 +172,15 @@ def _spec_context(  # noqa: PLR0913 - 装配面：context + phase/agent/role/目
         fallback_candidates=candidates,
         fallback_hard_capabilities=capabilities,
         environment=getattr(context, "environment", None),
+        skill_prompt=_skill_prompt_for(context, role, agent),
     )
+
+
+def _skill_prompt_for(context: "RunContext", role: RoleDefinition, agent: AgentSpec) -> str | None:
+    """GOAL-20261220-131 EC-07：本任务引用 skill 的指令段（无 instruction ⇒ None）。"""
+    from packages.application.run_orchestration.skill_prompt import skill_prompt_for
+
+    return skill_prompt_for(role, agent, context.catalog.skills)
 
 
 def resolve_sessions(

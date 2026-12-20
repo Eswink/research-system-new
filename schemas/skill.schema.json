@@ -4,18 +4,52 @@
   "title": "SkillSpec",
   "type": "object",
   "additionalProperties": false,
-  "required": ["id", "version", "capabilities"],
+  "required": [
+    "id",
+    "version",
+    "capabilities"
+  ],
   "properties": {
-    "id": {"type": "string", "minLength": 1},
-    "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
-    "description": {"type": "string", "minLength": 1},
-    "status": {"enum": ["ACTIVE", "DEPRECATED", "RETIRED"]},
-    "digest": {"type": ["string", "null"]},
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "enum": [
+        "ACTIVE",
+        "DEPRECATED",
+        "RETIRED"
+      ]
+    },
+    "digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "capabilities": {
       "type": "array",
       "uniqueItems": true,
       "minItems": 1,
-      "items": {"type": "string", "minLength": 1}
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "instruction": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 2000
     }
   }
 }

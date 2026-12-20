@@ -138,6 +138,7 @@ def load_skills(relative_path: str) -> dict[str, SkillSpec]:
     collection: dict[str, SkillSpec] = {}
     for key, raw in load_flat_collection(relative_path, "skills", "skill.schema.json").items():
         digest_raw = raw.get("digest")
+        raw_instruction = raw.get("instruction")
         collection[key] = SkillSpec(
             id=raw["id"],
             version=Version(raw["version"]),
@@ -145,5 +146,10 @@ def load_skills(relative_path: str) -> dict[str, SkillSpec]:
             description=raw.get("description", ""),
             status=SkillStatus(raw.get("status", SkillStatus.ACTIVE.value)),
             digest=Digest.parse(digest_raw) if digest_raw else None,
+            instruction=(
+                str(raw_instruction)
+                if isinstance(raw_instruction, str) and raw_instruction.strip()
+                else None
+            ),
         )
     return collection

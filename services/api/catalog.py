@@ -51,6 +51,32 @@ def load_policy_definition() -> PolicyDefinition | None:
         return None
 
 
+def _user_skills_dir() -> str | None:
+    """GOAL-20261220-131 EC-07：用户 skill 目录（env 声明优先；默认目录不存在 ⇒ None）。"""
+    import os
+
+    from adapters.contracts.user_skills import DEFAULT_USER_SKILLS_DIR, USER_SKILLS_DIR_ENV
+
+    declared = os.environ.get(USER_SKILLS_DIR_ENV)
+    return declared if declared else DEFAULT_USER_SKILLS_DIR
+
+
+def load_skills_with_user_dir(
+    directory: str | None = None,
+) -> dict[str, Any]:
+    """出厂 skills.yaml + 用户目录（白名单后缀 / frontmatter / digest；问题点名不合并）。"""
+    from adapters.contracts.user_skills import scan_user_skills
+
+    builtin = dict(load_skills(f"{_CONFIG_DIR}/skills.yaml"))
+    scan = scan_user_skills(
+        directory if directory is not None else _user_skills_dir(),
+        builtin_ids=tuple(builtin),
+    )
+    merged = dict(builtin)
+    merged.update(scan.skills)
+    return merged
+
+
 def load_catalog_snapshot() -> CatalogSnapshot:
     """加载完整目录快照（roles/agents/templates/models/profiles/...）。"""
     return CatalogSnapshot(
@@ -64,7 +90,7 @@ def load_catalog_snapshot() -> CatalogSnapshot:
         tool_providers=load_tool_providers(f"{_CONFIG_DIR}/tool_providers.yaml"),
         workspaces=load_workspaces(f"{_CONFIG_DIR}/backends.yaml"),
         budget_policies=load_budget_policies(f"{_CONFIG_DIR}/budgets.yaml"),
-        skills=load_skills(f"{_CONFIG_DIR}/skills.yaml"),
+        skills=load_skills_with_user_dir(),
         policy=load_policy(f"{_CONFIG_DIR}/policy.yaml"),
         # M13-R1: toolpack 契约目录中的已 pin digest 如实接入（与 M12 参考
         # 流程同源逻辑，不新造校验规则）；未被 pin 的 provider 仍由 preflight

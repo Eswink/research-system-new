@@ -57,6 +57,7 @@ def _headline(spec: AgentSessionSpec) -> str:
         review_material=spec.review_material_prompt,
         selection=spec.selection_prompt,
         environment=spec.environment_prompt,
+        skill=spec.skill_prompt,
         correction=spec.correction_prompt,
         phase_rejection=spec.phase_rejection_prompt,
     )

@@ -92,6 +92,20 @@ def prompt_with_review_points(purpose: str, points: Any) -> str:
     )
 
 
+def render_skill_prompt(view: Any) -> str:
+    """`str`（已渲染的 skill 段）→ 原样；其余视图对象 ⇒ 空串（不猜）。"""
+    if isinstance(view, str):
+        return view
+    from packages.application.run_orchestration.skill_prompt import render_skill_prompt as _render
+
+    return _render(view) if view is not None else ""
+
+
+def prompt_with_skill(purpose: str, view: Any) -> str:
+    """合约 purpose + **SKILL 指令**那一段（空 ⇒ 逐字返回 purpose）。"""
+    return _with_section(purpose, _section_of(view, render_skill_prompt))
+
+
 __all__ = [
     "REVIEW_POINTS_SECTION_TITLE",
     "prompt_with_environment",
@@ -100,4 +114,6 @@ __all__ = [
     "render_environment_prompt",
     "render_review_points_prompt",
     "render_selection_prompt",
+    "render_skill_prompt",
+    "prompt_with_skill",
 ]

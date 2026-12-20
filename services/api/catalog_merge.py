@@ -16,7 +16,7 @@ from __future__ import annotations
 import re
 from collections.abc import Callable, Mapping
 from dataclasses import replace
-from typing import Protocol, TypeVar
+from typing import Any, Protocol, TypeVar
 
 from adapters.contracts.roles_loaders import role_from_mapping, team_template_from_mapping
 from packages.application.ports import CatalogSnapshot, ProjectSettings
@@ -100,7 +100,35 @@ def merged_catalog_snapshot(deps: ApiDeps) -> CatalogSnapshot:
         team_templates=team_templates,
         tool_providers=tool_providers,
         tool_pack_digests=tool_pack_digests,
+        skills=_merged_skills(base),
     )
+
+
+def _merged_skills(base: CatalogSnapshot) -> dict[str, Any]:
+    """GOAL-20261220-131 EC-07：出厂 skill + 用户 skill 目录（白名单后缀 / digest）。
+
+    用户目录来自 env（`RESEARCHOS_USER_SKILLS_DIR`）或默认 `data/user-skills`；
+    `base.skills` 已含出厂条（`load_catalog_snapshot` 同源于 `load_skills_with_user_dir`）
+    ⇒ 再扫一次取 env 声明目录（测试/运维可换目录）。缺目录 ⇒ 原样返回。
+    """
+    from adapters.contracts.user_skills import scan_user_skills
+
+    directory = _user_skills_directory()
+    if directory is None:
+        return dict(base.skills)
+    scan = scan_user_skills(directory, builtin_ids=tuple(base.skills))
+    merged = dict(base.skills)
+    merged.update(scan.skills)
+    return merged
+
+
+def _user_skills_directory() -> str | None:
+    import os
+
+    from adapters.contracts.user_skills import DEFAULT_USER_SKILLS_DIR, USER_SKILLS_DIR_ENV
+
+    declared = os.environ.get(USER_SKILLS_DIR_ENV)
+    return declared if declared else DEFAULT_USER_SKILLS_DIR
 
 
 def _merge_registered_providers(

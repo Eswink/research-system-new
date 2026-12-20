@@ -2,6 +2,7 @@ skills:
   literature_scouting:
     version: 1.0.0
     description: Systematic literature search and source screening.
+    instruction: "Search systematically, screen titles and abstracts against the question, and record every kept identifier with its source."
     capabilities:
       - literature.search
       - literature.read
@@ -9,6 +10,7 @@ skills:
   citation_audit:
     version: 1.0.0
     description: Verify citations and inspect citation graphs.
+    instruction: "Check every in-body citation against the reference list in both directions; report uncited entries and unresolved identifiers explicitly."
     capabilities:
       - citation.inspect
       - citation.validate
@@ -16,6 +18,7 @@ skills:
   evidence_modeling:
     version: 1.0.0
     description: Structure evidence and propose source-backed claims.
+    instruction: "State each claim so that it names the evidence that supports it; never write a claim without a retrievable source or experiment record."
     capabilities:
       - evidence.read
       - evidence.propose
@@ -23,6 +26,7 @@ skills:
   experiment_engineering:
     version: 1.0.0
     description: Plan and execute reproducible experiments in isolated workspaces.
+    instruction: "Make runs reproducible: pin inputs, record commands and seeds, and write the result as structured JSON metrics."
     capabilities:
       - workspace.read
       - workspace.write.code
@@ -31,6 +35,7 @@ skills:
   scientific_review:
     version: 1.0.0
     description: Read-only critical review of claims, methods and evidence.
+    instruction: "Judge claims, methods and evidence independently of the author; give concrete, numbered fixes instead of general praise."
     capabilities:
       - research_state.read
       - evidence.read
@@ -39,6 +44,7 @@ skills:
   scholarly_writing:
     version: 1.0.0
     description: Draft and edit research deliverables from verified evidence.
+    instruction: "Draft from verified evidence only, cite sources by their numbered reference, and mark gaps instead of filling them with guesses."
     capabilities:
       - claim.read
       - evidence.read

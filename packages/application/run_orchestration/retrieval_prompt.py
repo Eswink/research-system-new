@@ -36,9 +36,11 @@ from packages.application.run_orchestration.extra_prompt_sections import (
     prompt_with_environment,
     prompt_with_review_points,
     prompt_with_selection,
+    prompt_with_skill,
     render_environment_prompt,
     render_review_points_prompt,
     render_selection_prompt,
+    render_skill_prompt,
 )
 from packages.application.run_orchestration.phase_rejection_prompt import (  # noqa: F401
     MAX_PHASE_REJECTION_CHARS,
@@ -49,6 +51,7 @@ from packages.application.run_orchestration.prior_retrieval_prompt import (
     prompt_with_prior_retrieval,
     render_prior_retrieval_prompt,
 )
+from packages.application.run_orchestration.skill_prompt import SKILL_SECTION_TITLE
 
 #: 提示词里那一段的标题（**逐字**；判据按它定位）。
 #: GOAL-20261029-100 EC-01 改字面（`cite these by number`）：编号现在**随行给到**，
@@ -319,13 +322,14 @@ def _assert_unique_sections(text: str) -> str:
             raise InvalidInputError(
                 f"prompt section title appears {count} times (must be at most once): {title!r}"
             )
-    # GOAL-20261220-131 EC-03：`SELECTION_SECTION_TITLE` 是第八个段标题（深度分析相），
-    # 不在既有七标题投影里（该投影被 GOAL-122 判据逐字钉住）——守卫同样覆盖它。
-    if text.count(SELECTION_SECTION_TITLE) > 1:
-        raise InvalidInputError(
-            f"prompt section title appears {text.count(SELECTION_SECTION_TITLE)} times "
-            f"(must be at most once): {SELECTION_SECTION_TITLE!r}"
-        )
+    # GOAL-20261220-131 EC-03/EC-07：选中的假设段与 skill 指令段也是并列段标题，
+    # 不在既有七标题投影里（该投影被 GOAL-122 判据逐字钉住）——守卫同样覆盖它们。
+    for extra in (SELECTION_SECTION_TITLE, SKILL_SECTION_TITLE):
+        if text.count(extra) > 1:
+            raise InvalidInputError(
+                f"prompt section title appears {text.count(extra)} times "
+                f"(must be at most once): {extra!r}"
+            )
     return text
 
 
@@ -341,13 +345,12 @@ def compose_prompt(  # noqa: PLR0913 - 提示词多段并列：少一个形参�
     review_points: Any = None,
     selection: Any = None,
     environment: Any = None,
+    skill: Any = None,
     correction: str | None = None,
     phase_rejection: Any = None,
 ) -> str:
-    """合约 purpose + 并列各段（顺序：方向 → 前序知识 → 上一轮检索 → 检索摘录 → 上一轮评审
-    → 本次评审点表 → 选中假设 → 环境自检 → 被评对象）。全缺 ⇒ 逐字返回 purpose；
-    出口守卫：每个段标题至多一次，重复 ⇒ 点名拒绝。
-    """
+    """合约 purpose + 并列各段（方向 → 前序知识 → 上轮检索 → 检索 → 上轮评审 → 评审点表
+    → 选中假设 → 环境自检 → skill 指令 → 被评对象）。全缺 ⇒ 逐字返回 purpose。"""
     text = prompt_with_direction(purpose, direction)
     sections = (
         (prior_knowledge, prompt_with_prior_knowledge),
@@ -357,6 +360,7 @@ def compose_prompt(  # noqa: PLR0913 - 提示词多段并列：少一个形参�
         (review_points, prompt_with_review_points),
         (selection, prompt_with_selection),
         (environment, prompt_with_environment),
+        (skill, prompt_with_skill),
         (review_material, prompt_with_review_material),
     )
     for view, render in sections:
@@ -419,4 +423,6 @@ __all__ = [
     "render_review_points_prompt",
     "render_selection_prompt",
     "render_environment_prompt",
+    "render_skill_prompt",
+    "SKILL_SECTION_TITLE",
 ]
