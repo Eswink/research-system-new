@@ -166,10 +166,15 @@ models:
       STREAMING: *user_declared_supported
       USAGE_REPORTING: *user_declared_supported
 
-  # --- Command Code 本地代理目录（GOAL-20261217-128 EC-02）------------------
-  # 仅目录面：绑定 `commandcode` 端点，不绑任何 agent / model_profile / fallback 候选；
-  # 闭集恰五个 `:free` 模型（`test_free_model_only_policy.py` 逐条判）。
-  # 能力按实测声明口径：只声明 CHAT（未实测工具/结构化面，不声称）。
+  # --- Command Code 本地代理目录（GOAL-20261217-128 EC-02；GOAL-20261220-131 EC-01 升格）---
+  # 绑定 `commandcode` 端点，闭集恰五个 `:free` 模型
+  # （`test_free_model_only_policy.py` 逐条判）；不绑 agent / 评审 profile。
+  # 能力按只读 probe 实测声明
+  # （`.cursor/plans/goals/evidence/GOAL-20261220-131-commandcode-probe.json`）：
+  # 2026-12-20 本机代理可达；`crux-alpha` / `flint-v1.1` / `beam-contributor` /
+  # `glyph-cluster` 四项实测通过 `tool_calls` 与 `response_format: json_schema` ⇒
+  # 声明 `TOOL_CALLING_NATIVE` + `STRUCTURED_OUTPUT_NATIVE`；
+  # `subq-savant-1.4` 不在本次 `GET /models` 列表（probe `skipped`）⇒ 保持只声明 `CHAT`。
   commandcode_flint_v1_1:
     endpoint: commandcode
     display_name: Command Code Flint V1.1 (local proxy)
@@ -177,6 +182,8 @@ models:
     context_window_tokens: 262144
     capabilities:
       CHAT: *user_declared_supported
+      TOOL_CALLING_NATIVE: *user_declared_supported
+      STRUCTURED_OUTPUT_NATIVE: *user_declared_supported
 
   commandcode_beam_contributor:
     endpoint: commandcode
@@ -185,6 +192,8 @@ models:
     context_window_tokens: 1048576
     capabilities:
       CHAT: *user_declared_supported
+      TOOL_CALLING_NATIVE: *user_declared_supported
+      STRUCTURED_OUTPUT_NATIVE: *user_declared_supported
 
   commandcode_glyph_cluster:
     endpoint: commandcode
@@ -193,6 +202,8 @@ models:
     context_window_tokens: 256000
     capabilities:
       CHAT: *user_declared_supported
+      TOOL_CALLING_NATIVE: *user_declared_supported
+      STRUCTURED_OUTPUT_NATIVE: *user_declared_supported
 
   commandcode_crux_alpha:
     endpoint: commandcode
@@ -201,11 +212,15 @@ models:
     context_window_tokens: 1048576
     capabilities:
       CHAT: *user_declared_supported
+      TOOL_CALLING_NATIVE: *user_declared_supported
+      STRUCTURED_OUTPUT_NATIVE: *user_declared_supported
 
   commandcode_subq_savant_1_4:
     endpoint: commandcode
     display_name: Command Code Subq Savant 1.4 (local proxy)
     model_name: commandcode-plan/subquadratic/subq-savant-1.4:free
     context_window_tokens: 4194304
+    # 2026-12-20 probe：该模型不在本地代理 `GET /models` 列表里 ⇒ 未实测工具/结构化面，
+    # 按实测口径保持只声明 `CHAT`（不声称未通过的能力）。
     capabilities:
       CHAT: *user_declared_supported

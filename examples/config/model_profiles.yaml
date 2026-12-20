@@ -11,13 +11,18 @@ model_profiles:
     fallback:
       - coding_beta
 
-  # GOAL-20261217-129 EC-06：与 `research_fast` 的 primary / 既有 fallback **逐字相同**，
-  # 但**不含** Command Code 回退池。给要求 `TOOL_CALLING_NATIVE` 的角色用（Command Code
-  # 五个模型只声明 CHAT，未实测工具面 ⇒ 不进它们的默认链；`validate_bundle` 逐角色判这条）。
+  # GOAL-20261217-129 EC-06：给要求 `TOOL_CALLING_NATIVE` 的角色用（`validate_bundle`
+  # 逐角色判这条）。GOAL-20261220-131 EC-01 升格：2026-12-20 probe 实测通过工具调用的
+  # 四个 Command Code 模型（crux / flint / beam / glyph）允许进入本工具类 profile 候选，
+  # 追加在既有候选之后；`subq-savant-1.4` 不在本次 `/models` 列表（未实测）⇒ 不加入。
   research_fast_tools:
     primary: coding_beta
     fallback:
       - research_alpha
+      - commandcode_crux_alpha
+      - commandcode_flint_v1_1
+      - commandcode_beam_contributor
+      - commandcode_glyph_cluster
 
   research_fast:
     primary: coding_beta
@@ -31,9 +36,9 @@ model_profiles:
       - commandcode_glyph_cluster
       - commandcode_subq_savant_1_4
 
-  # Command Code 本地代理（GOAL-20261217-129 EC-06）：只做**回退池**，不承担研究关键
-  # 角色。理由：本地代理的工具调用 / 结构化输出**未实测**（五个模型只声明了 CHAT），
-  # 因此不作主目标；评审 profile 一律不引用它（保持评审独立性）。
+  # Command Code 本地代理（GOAL-20261217-129 EC-06；GOAL-20261220-131 EC-01 升格）：
+  # 仍只做**非评审回退池**，不承担研究关键主目标（`research_fast_tools` 已按实测加入
+  # 通过工具调用的四个模型；评审 profile 一律不引用它，保持评审独立性）。
   # 凭据只走 `commandcode` 端点的 `credential_ref`（`COMMANDCODE_API_KEY`，值只在
   # gitignored `.env`），本文件不出现任何凭据值。
   commandcode_free:

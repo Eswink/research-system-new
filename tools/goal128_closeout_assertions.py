@@ -103,7 +103,12 @@ def _dict(value: object) -> dict[str, Any]:
 
 
 def _commandcode_profiles_are_the_fallback_pool_only(root: Path) -> bool:
-    """`commandcode` 只出现在非评审回退池（GOAL-129 EC-06 收紧后的边界）。"""
+    """`commandcode` 只出现在非评审回退池（GOAL-129 EC-06；GOAL-131 EC-01 加工具类池）。
+
+    GOAL-131 EC-01（2026-12-20 probe 实测通过工具调用）把通过实测的 commandcode 模型
+    加入工具类 profile `research_fast_tools`；断言强度不变：其余任何 profile（尤其评审）
+    引用 commandcode 仍不通过。
+    """
     raw = _text(root, "examples/config/model_profiles.yaml")
     try:
         profiles = yaml.safe_load(raw) or {} if raw else {}
@@ -115,7 +120,7 @@ def _commandcode_profiles_are_the_fallback_pool_only(root: Path) -> bool:
     return all(
         "commandcode" not in json.dumps(profile, ensure_ascii=False)
         for profile_id, profile in block.items()
-        if profile_id not in ("commandcode_free", "research_fast")
+        if profile_id not in ("commandcode_free", "research_fast", "research_fast_tools")
     )
 
 

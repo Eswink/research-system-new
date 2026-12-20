@@ -380,6 +380,12 @@ class TestTheCommandCodeLocalProxyEndpoint:
         与 `research_fast.fallback`（非评审）⇒ 本条保留两条边界事实：agents.yaml 不引用；
         除 `commandcode_free` / `research_fast` 之外的 profile 不引用。评审角色链的
         逐条判据在 `tests/loaders/test_commandcode_fallback_pool.py`。
+
+        **GOAL-20261220-131 EC-01 射程扩大（带理由）**：2026-12-20 只读 probe 实测
+        `crux-alpha` / `flint-v1.1` / `beam-contributor` / `glyph-cluster` 通过工具调用，
+        按 EC-01 把通过实测的模型加入**工具类** profile `research_fast_tools` 候选。
+        断言强度不变：除三个非评审池 profile（`commandcode_free` / `research_fast` /
+        `research_fast_tools`）之外任何 profile（尤其评审）引用 commandcode 仍判红。
         """
         agents_text = (_ROOT / "examples" / "config" / "agents.yaml").read_text(encoding="utf-8")
         assert "commandcode" not in agents_text, agents_text
@@ -388,13 +394,24 @@ class TestTheCommandCodeLocalProxyEndpoint:
         )
         profiles = (yaml.safe_load(profiles_text) or {}).get("model_profiles") or {}
         assert "commandcode_free" in profiles, sorted(profiles)
+        allowed_pool_profiles = ("commandcode_free", "research_fast", "research_fast_tools")
         leaking = sorted(
             profile_id
             for profile_id, profile in profiles.items()
-            if profile_id not in ("commandcode_free", "research_fast")
+            if profile_id not in allowed_pool_profiles
             and "commandcode" in json.dumps(profile, ensure_ascii=False)
         )
         assert not leaking, f"这些 profile 仍引用 commandcode（只允许非评审回退池）：{leaking}"
+        # 反证臂：评审 profile 合成带 commandcode 候选 ⇒ 同一判法必点名。
+        injected = dict(profiles)
+        injected["critic_independent"] = {"primary": "commandcode_crux_alpha"}
+        offenders = sorted(
+            profile_id
+            for profile_id, profile in injected.items()
+            if profile_id not in allowed_pool_profiles
+            and "commandcode" in json.dumps(profile, ensure_ascii=False)
+        )
+        assert offenders == ["critic_independent"], offenders
 
     def test_the_default_url_policy_still_denies_localhost(self) -> None:
         """本地代理不改默认姿态：默认 `EndpointUrlPolicy` 仍拒 `http://127.0.0.1:3425/v1`。"""

@@ -61,9 +61,9 @@ roles:
   literature_scout:
     role_type: LiteratureScout
     category: discovery
-    # GOAL-20261217-129 EC-06：本角色要求 TOOL_CALLING_NATIVE，而 Command Code 模型只
-    # 声明 CHAT（未实测工具面，不声称）⇒ 默认链用 `research_fast_tools`（与 research_fast
-    # 的 primary / 既有 fallback 逐字相同，不含 Command Code 回退池）。
+    # GOAL-20261217-129 EC-06：本角色要求 TOOL_CALLING_NATIVE ⇒ 默认链用
+    # `research_fast_tools`；GOAL-20261220-131 EC-01 按 probe 实测把通过工具调用的四个
+    # Command Code 模型加入该工具类 profile 候选（`subq-savant-1.4` 未实测不加入）。
     default_model_profile: research_fast_tools
     activation_default: REQUIRED_BY_PROTOCOL
     requested_capabilities:

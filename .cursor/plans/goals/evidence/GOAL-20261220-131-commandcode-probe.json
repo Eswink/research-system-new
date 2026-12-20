@@ -1,0 +1,77 @@
+{
+  "base_url_kind": "loopback",
+  "credential_env": "COMMANDCODE_API_KEY",
+  "credential_present": true,
+  "credential_value_echoed": false,
+  "models": [
+    {
+      "json_schema": {
+        "error": null,
+        "status_code": 200,
+        "supported": true
+      },
+      "model": "commandcode-plan/stealth/crux-alpha:free",
+      "status": "probed",
+      "tool_calls": {
+        "error": null,
+        "status_code": 200,
+        "supported": true,
+        "tool_call_count": 1
+      }
+    },
+    {
+      "json_schema": {
+        "error": null,
+        "status_code": 200,
+        "supported": true
+      },
+      "model": "commandcode-plan/recursive/flint-v1.1:free",
+      "status": "probed",
+      "tool_calls": {
+        "error": null,
+        "status_code": 200,
+        "supported": true,
+        "tool_call_count": 1
+      }
+    },
+    {
+      "json_schema": {
+        "error": null,
+        "status_code": 200,
+        "supported": true
+      },
+      "model": "commandcode-plan/reflection/beam-contributor:free",
+      "status": "probed",
+      "tool_calls": {
+        "error": null,
+        "status_code": 200,
+        "supported": true,
+        "tool_call_count": 1
+      }
+    },
+    {
+      "json_schema": {
+        "error": null,
+        "status_code": 200,
+        "supported": true
+      },
+      "model": "commandcode-plan/stealth/glyph-cluster:free",
+      "status": "probed",
+      "tool_calls": {
+        "error": null,
+        "status_code": 200,
+        "supported": true,
+        "tool_call_count": 1
+      }
+    },
+    {
+      "json_schema": null,
+      "model": "commandcode-plan/subquadratic/subq-savant-1.4:free",
+      "reason": "model is not listed by GET /models",
+      "status": "skipped",
+      "tool_calls": null
+    }
+  ],
+  "probe_version": "goal130-commandcode-probe-v1",
+  "reachable": true
+}

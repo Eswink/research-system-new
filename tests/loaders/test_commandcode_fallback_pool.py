@@ -18,8 +18,10 @@
 
 from __future__ import annotations
 
+import json
 import os
 from collections.abc import Mapping
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -131,6 +133,48 @@ def test_research_fast_keeps_its_primary_and_appends_the_pool() -> None:
     assert profile.primary == "coding_beta"
     assert profile.fallback[0] == "research_alpha"
     assert tuple(profile.fallback[1:]) == _EXPECTED_POOL
+
+
+def test_research_fast_tools_carries_only_measured_passing_commandcode_candidates() -> None:
+    """GOAL-131 EC-01：工具类 profile 候选 ⊆ 通过工具调用实测的模型（`subq` 未实测不在列）。"""
+    evidence = json.loads(
+        (
+            Path(__file__).resolve().parents[2]
+            / ".cursor"
+            / "plans"
+            / "goals"
+            / "evidence"
+            / "GOAL-20261220-131-commandcode-probe.json"
+        ).read_text(encoding="utf-8")
+    )
+    by_model = {
+        str(item["model"]): item for item in evidence.get("models", []) if isinstance(item, dict)
+    }
+    profile = _profiles()["research_fast_tools"]
+    models = _models()
+    assert profile.primary == "coding_beta"
+    assert profile.fallback[:1] == ["research_alpha"]
+    candidates = [
+        model_id
+        for model_id in profile.fallback[1:]
+        if models[model_id].endpoint_id == "commandcode"
+    ]
+    assert candidates, "research_fast_tools 里没有任何 commandcode 候选 ⇒ 受判面消失"
+    problems: list[str] = []
+    for model_id in candidates:
+        model_name = models[model_id].model_name
+        entry = by_model.get(model_name, {})
+        if not (entry.get("tool_calls") or {}).get("supported"):
+            problems.append(f"{model_id} ({model_name}) has no measured tool_calls")
+    assert problems == [], "; ".join(problems)
+    # 未实测（skipped）的 subq-savant-1.4 不得出现在工具类候选里。
+    assert "commandcode_subq_savant_1_4" not in profile.fallback, profile.fallback
+    skipped = sorted(
+        name
+        for name, entry in by_model.items()
+        if not (entry.get("tool_calls") or {}).get("supported")
+    )
+    assert skipped, "证据里应有 skipped 模型（subq-savant-1.4 不在 /models）"
 
 
 def test_no_reviewer_role_chain_reaches_commandcode() -> None:
