@@ -75,6 +75,7 @@ def failure_step(  # noqa: PLR0913 - 失败分叉的完整事实（容忍/回边
     audit_incomplete: bool = False,
     review_unavailable: bool = False,
     review_rejected: bool = False,
+    target_not_met: bool = False,
 ) -> PhaseStep:
     """一个任务失败该怎么落地——**唯一的失败分叉点**（EC-03 / GOAL-118 EC-02）。
 
@@ -98,6 +99,7 @@ def failure_step(  # noqa: PLR0913 - 失败分叉的完整事实（容忍/回边
         audit_incomplete=audit_incomplete,
         review_unavailable=review_unavailable,
         review_rejected=review_rejected,
+        target_not_met=target_not_met,
     )
     if rejection is not None:
         return PhaseStep(rejected=rejection, verdict=verdict)
@@ -131,6 +133,7 @@ def _rejection_for(  # noqa: PLR0913 - 失败事实逐项来自调用方（与 f
     audit_incomplete: bool,
     review_unavailable: bool,
     review_rejected: bool,
+    target_not_met: bool = False,
 ) -> Any:
     """`failure_step` 的回边判定（单列守函数长度门；语义逐字不变）。"""
     return rejection_for(
@@ -146,6 +149,7 @@ def _rejection_for(  # noqa: PLR0913 - 失败事实逐项来自调用方（与 f
         audit_incomplete=audit_incomplete,
         review_unavailable=review_unavailable,
         review_rejected=review_rejected,
+        target_not_met=target_not_met,
     )
 
 

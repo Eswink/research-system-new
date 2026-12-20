@@ -416,6 +416,10 @@ def register_and_gate_report(deps: Any, tctx: Any, execution: Any) -> PhaseStep:
     gate = evaluate_gate(deps, tctx, registration, report_session_result(admission))
     record_acceptance_evaluation(deps, tctx, gate)
     if not gate.passed:
+        from packages.application.run_orchestration.task_phase_helpers import (
+            metric_target_not_met,
+        )
+
         return failure_step(
             deps,
             tctx,
@@ -423,6 +427,7 @@ def register_and_gate_report(deps: Any, tctx: Any, execution: Any) -> PhaseStep:
             f"({gate_rejection_reason(gate)})",
             False,
             gate_rejected=True,
+            target_not_met=metric_target_not_met(gate),
         )
     return finish_task_step(
         deps,

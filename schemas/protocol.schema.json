@@ -4,24 +4,45 @@
   "title": "ProtocolDefinition",
   "type": "object",
   "additionalProperties": false,
-  "required": ["id", "version", "phases"],
+  "required": [
+    "id",
+    "version",
+    "phases"
+  ],
   "properties": {
-    "id": {"type": "string", "pattern": "^[a-z0-9]+(?:_[a-z0-9]+)*_v[0-9]+_[0-9]+_[0-9]+$"},
-    "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:_[a-z0-9]+)*_v[0-9]+_[0-9]+_[0-9]+$"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
     "phases": {
       "type": "array",
       "minItems": 1,
-      "items": {"$ref": "#/$defs/phase"}
+      "items": {
+        "$ref": "#/$defs/phase"
+      }
     }
   },
   "$defs": {
     "phase": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "strategy"],
+      "required": [
+        "id",
+        "strategy"
+      ],
       "properties": {
-        "id": {"type": "string", "minLength": 1},
-        "name": {"type": "string", "minLength": 1},
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
         "strategy": {
           "enum": [
             "deterministic",
@@ -35,35 +56,63 @@
         "depends_on": {
           "type": "array",
           "uniqueItems": true,
-          "items": {"type": "string", "minLength": 1}
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
         },
         "inputs": {
           "type": "array",
           "uniqueItems": true,
-          "items": {"type": "string", "minLength": 1}
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
         },
         "outputs": {
           "type": "array",
           "uniqueItems": true,
-          "items": {"type": "string", "minLength": 1}
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
         },
         "required_roles": {
           "type": "array",
-          "items": {"$ref": "#/$defs/roleRequirement"}
+          "items": {
+            "$ref": "#/$defs/roleRequirement"
+          }
         },
         "required_capabilities": {
           "type": "array",
           "uniqueItems": true,
-          "items": {"type": "string", "minLength": 1}
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
         },
-        "capability_execution": {"enum": ["session", "run_chain"]},
-        "task_contract": {"type": "string", "minLength": 1},
+        "capability_execution": {
+          "enum": [
+            "session",
+            "run_chain"
+          ]
+        },
+        "task_contract": {
+          "type": "string",
+          "minLength": 1
+        },
         "task_contracts": {
           "type": "array",
           "uniqueItems": true,
-          "items": {"type": "string", "minLength": 1}
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
         },
-        "timeout_seconds": {"type": "integer", "minimum": 1},
+        "timeout_seconds": {
+          "type": "integer",
+          "minimum": 1
+        },
         "gate": {
           "enum": [
             "POLICY_GATE",
@@ -78,14 +127,21 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "max_iterations": {"type": "integer", "minimum": 1},
-            "budget_exhausted": {"type": "boolean"}
+            "max_iterations": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "budget_exhausted": {
+              "type": "boolean"
+            }
           }
         },
         "session_tool_bindings": {
           "type": "array",
           "uniqueItems": true,
-          "items": {"$ref": "#/$defs/sessionToolBinding"}
+          "items": {
+            "$ref": "#/$defs/sessionToolBinding"
+          }
         },
         "run_chain_arguments": {
           "type": "object",
@@ -101,14 +157,20 @@
         "on_result": {
           "type": "array",
           "description": "GOAL-20261129-118 EC-01: L2 back edges. Each entry declares that when this phase ends rejected (closed trigger set), execution jumps back to an upstream phase and re-runs it, at most max_iterations times. The compiler refuses unknown/non-upstream targets, missing or non-positive max_iterations, a worst-case phase count above MAX_PHASES, and coexistence with an assembly-face RoundLoop that covers the same phases.",
-          "items": {"$ref": "#/$defs/phaseBackEdge"}
+          "items": {
+            "$ref": "#/$defs/phaseBackEdge"
+          }
         }
       }
     },
     "phaseBackEdge": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["when", "goto", "max_iterations"],
+      "required": [
+        "when",
+        "goto",
+        "max_iterations"
+      ],
       "properties": {
         "when": {
           "enum": [
@@ -116,31 +178,60 @@
             "audit_incomplete",
             "review_unavailable",
             "review_rejected",
-            "experiment_failed"
+            "experiment_failed",
+            "target_not_met"
           ],
           "description": "Closed trigger set. One failure hits exactly one when: a phase may not declare the same when twice. experiment_failed covers sandbox experiment execution failures only (non-zero exit / timeout / missing experiment_result.json); docker configuration/workspace/GPU faults and metrics validation failures do not map to it."
         },
-        "goto": {"type": "string", "minLength": 1},
-        "max_iterations": {"type": "integer", "minimum": 1}
+        "goto": {
+          "type": "string",
+          "minLength": 1
+        },
+        "max_iterations": {
+          "type": "integer",
+          "minimum": 1
+        }
       }
     },
     "sessionToolBinding": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["provider_id", "tool_name"],
+      "required": [
+        "provider_id",
+        "tool_name"
+      ],
       "properties": {
-        "provider_id": {"type": "string", "minLength": 1},
-        "tool_name": {"type": "string", "minLength": 1}
+        "provider_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tool_name": {
+          "type": "string",
+          "minLength": 1
+        }
       }
     },
     "roleRequirement": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["role", "min_instances", "max_instances"],
+      "required": [
+        "role",
+        "min_instances",
+        "max_instances"
+      ],
       "properties": {
-        "role": {"type": "string", "minLength": 1},
-        "min_instances": {"type": "integer", "minimum": 0},
-        "max_instances": {"type": "integer", "minimum": 0}
+        "role": {
+          "type": "string",
+          "minLength": 1
+        },
+        "min_instances": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_instances": {
+          "type": "integer",
+          "minimum": 0
+        }
       }
     }
   }

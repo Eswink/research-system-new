@@ -208,6 +208,16 @@ def _experiment_facts(deps: Any, experiment: Any | None) -> dict[str, Any]:
     }
 
 
+def metric_target_not_met(gate: Any) -> bool:
+    """GOAL-131 EC-05：门里是否有 `METRIC_TARGET_MET` 判据判负（target_not_met 生产者）。"""
+    from packages.domain.enums import AcceptanceCriterionType
+
+    return any(
+        item.criterion_type is AcceptanceCriterionType.METRIC_TARGET_MET and not item.passed
+        for item in getattr(gate, "evaluations", ())
+    )
+
+
 def gate_rejection_reason(gate: Any) -> str:
     """被拒时落进失败消息的**逐条判词**（点名判据与它的数，不写泛泛的「被拒」）。"""
     failed = [item for item in gate.evaluations if not item.passed]
@@ -278,6 +288,7 @@ def register_and_gate(
             False,
             verdict=gate.verdict,
             gate_rejected=True,
+            target_not_met=metric_target_not_met(gate),
         )
     step = finish_task_step(
         deps,
@@ -313,6 +324,7 @@ def register_and_gate_experiment(
             False,
             verdict=gate.verdict,
             gate_rejected=True,
+            target_not_met=metric_target_not_met(gate),
         )
     kind = (
         MemoryType.NEGATIVE_RESULT

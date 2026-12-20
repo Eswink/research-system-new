@@ -212,6 +212,9 @@ class BackEdgeWhen(StrEnum):
     #: `WORKSPACE_FAILURE` / GPU 异常与 `metrics` 校验失败**不**映射到这里（后者走
     #: `gate_rejected`）。没有声明该 `when` 的相不会因此被回边。
     EXPERIMENT_FAILED = "experiment_failed"
+    #: 目标指标不达标（GOAL-20261220-131 EC-05）：`METRIC_TARGET_MET` 判据判负时产生，
+    #: 回边到上游相改一版（有界 max_iterations）。
+    TARGET_NOT_MET = "target_not_met"
 
 
 @dataclass(frozen=True, slots=True)

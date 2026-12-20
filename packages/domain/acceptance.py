@@ -414,6 +414,29 @@ def _evaluate_prior_review_addressed(
     )
 
 
+def _evaluate_metric_target_met(
+    criterion: AcceptanceCriterion, inputs: CriterionInputs, schema_check: SchemaCheck | None
+) -> CriterionEvaluation:
+    """`METRIC_TARGET_MET`（GOAL-20261220-131 EC-05）：目标指标是否达标。
+
+    结构化字段：`metric` / `operator` / `threshold`（与 `METRIC_THRESHOLD` 同形但**不复用**
+    `REVIEW_SCORE`）。口径：
+    - 缺 `metric` / `operator` / `threshold` ⇒ fail-closed 判负（点名缺项）；
+    - `metrics` 里缺该指标 ⇒ 判负（`metric <name> missing`）；
+    - 否则按 `operator`/`threshold` 比较，判词逐字带 `metric=value operator threshold`。
+    """
+    if not criterion.metric:
+        return CriterionEvaluation(criterion.type, False, "metric name not configured")
+    if criterion.operator is None or criterion.threshold is None:
+        return CriterionEvaluation(criterion.type, False, "operator/threshold not configured")
+    value = inputs.metrics.get(criterion.metric)
+    if value is None:
+        return CriterionEvaluation(criterion.type, False, f"metric {criterion.metric} missing")
+    passed = _compare(value, criterion.operator, criterion.threshold)
+    reason = f"{criterion.metric}={value} {criterion.operator.value} {criterion.threshold}"
+    return CriterionEvaluation(criterion.type, passed, reason)
+
+
 _EVALUATORS: dict[AcceptanceCriterionType, Evaluator] = {
     AcceptanceCriterionType.SCHEMA_VALID: _evaluate_schema_valid,
     AcceptanceCriterionType.ARTIFACT_EXISTS: _evaluate_artifact_exists,
@@ -426,4 +449,5 @@ _EVALUATORS: dict[AcceptanceCriterionType, Evaluator] = {
     AcceptanceCriterionType.CUSTOM_EVALUATOR: _evaluate_custom_evaluator,
     AcceptanceCriterionType.PRIOR_RETRIEVAL_CITED: _evaluate_prior_retrieval_cited,
     AcceptanceCriterionType.PRIOR_REVIEW_ADDRESSED: _evaluate_prior_review_addressed,
+    AcceptanceCriterionType.METRIC_TARGET_MET: _evaluate_metric_target_met,
 }

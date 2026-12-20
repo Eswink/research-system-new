@@ -399,6 +399,8 @@ class AcceptanceCriterionType(StrEnum):
     CUSTOM_EVALUATOR = "CUSTOM_EVALUATOR"
     PRIOR_RETRIEVAL_CITED = "PRIOR_RETRIEVAL_CITED"
     PRIOR_REVIEW_ADDRESSED = "PRIOR_REVIEW_ADDRESSED"
+    #: GOAL-20261220-131 EC-05：目标指标是否达标（metric + operator + threshold；不复用 REVIEW_SCORE）。
+    METRIC_TARGET_MET = "METRIC_TARGET_MET"
 
 
 class ModelBindingMode(StrEnum):
