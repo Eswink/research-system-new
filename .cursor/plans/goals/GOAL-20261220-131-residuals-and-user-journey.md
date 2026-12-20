@@ -62,7 +62,7 @@ exit_criteria:
     verify: >-
       反证：更早轮次（非上一轮）的材料 / 判词现在可见；改更早制品 / 判词 ⇒ 判据判定变化；跨 program
       仍读不到；无更早轮次不适用且理由非空；未声明判据的合约逐字不变。
-    status: PENDING
+    status: PASS
   - id: EC-03
     criterion: >-
       **用户旅程 · 多候选 idea 选择门（人选题）**：`hypothesis_ideation_v1`（ideate→score→select）与
@@ -311,6 +311,7 @@ W-1/W-3/W-9/W-11 等承接口径），且用户旅程（多候选 idea 选择、
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | （建档，无子 PLAN） | 见「CI 台账」 | 治理 `validate_bundle.py` 绿；记录面判据绿 | 见「CI 台账」 | — | EC-01…10 全 PENDING | cycle 1 = WP-A Command Code probe 重跑升格（EC-01） |
 | 1 | WP-A（EC-01） | `工具重跑`（本地提交） | probe 可达（`reachable:true`）：crux/flint/beam/glyph 实测通过 `tool_calls` + `json_schema`（`subq-savant-1.4` 不在 `/models` ⇒ skipped）；`models.yaml` 四项补 `TOOL_CALLING_NATIVE`/`STRUCTURED_OUTPUT_NATIVE`；`research_fast_tools` 追加四个通过模型；`test_commandcode_capability_probe.py` / `test_commandcode_fallback_pool.py` / `test_free_model_only_policy.py` 三向反证臂；loaders 69 passed / 2 skipped | 见「CI 台账」 | — | EC-02…10 PENDING | cycle 2 = WP-B W-14 更早轮次口径扩大（EC-02） |
+| 2 | WP-B（EC-02） | `prior_rounds`（本地提交） | `prior_rounds.resolve_earlier_runs` 取同 program `program_index < current` 全部更早 run（升序/去重）；`prior_retrieval` 跨轮聚合去重有界（`prior_run_ids`）；`review_outcome` 跨轮判词聚合；跨 program 仍读不到；无更早带理由；新判据 `test_prior_rounds_scope.py` 8 passed；run_orchestration 605 passed；goal093 断言集回归绿 | 见「CI 台账」 | — | EC-03…10 PENDING | cycle 3 = WP-C 多候选 idea 选择门（EC-03） |
 
 ## 状态历史
 
