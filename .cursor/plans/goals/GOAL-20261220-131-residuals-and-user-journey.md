@@ -155,7 +155,7 @@ exit_criteria:
     verify: >-
       反证：provider 声明 ↔ 实现判据绿；新域名不在白名单 ⇒ 零请求；离线 mock 下 failover 顺序可判；
       不可达 ⇒ 点名 skip 不伪装。
-    status: PENDING
+    status: PASS
   - id: EC-09
     criterion: >-
       **工具补齐 · allowlist 网页搜索 / 抓取 + 插图与论文管线**：① 新增 `web.search` / `web.fetch`
@@ -317,6 +317,7 @@ W-1/W-3/W-9/W-11 等承接口径），且用户旅程（多候选 idea 选择、
 | 5 | WP-E（EC-05） | `metric_target_loop`（本地提交） | `METRIC_TARGET_MET` 枚举+schema+求值器（metric/operator/threshold，fail-closed）；`BackEdgeWhen.TARGET_NOT_MET` 枚举+schema+`classify_rejection`/`rejection_for` 生产者；`metric_target_not_met(gate)` 生产标记并接到 agent/experiment/report 三门；`test_metric_target_loop.py` 11 passed；contracts+architecture+domain 1497 passed / 72 skipped | 见「CI 台账」 | — | EC-06…10 PENDING | cycle 6 = WP-F 程序级 goal target（EC-06） |
 | 6 | WP-F（EC-06） | `program_goal_target`（本地提交 `95646bc0`） | `ResearchGoalTarget`（metric/operator/threshold/max_rounds，Decimal）+ `goal_target_met`；`ResearchProgram.goal_target` 缺省 None 零回归；内联 `continue_rule_json` 键（SQLite + PG 同口径，零 migration）；`goal_target_decision`（达标 STOP_RULE / 未达标 CONTINUE / 超 max_rounds STOP_GUARDRAIL；缺读数 `metric <name>=missing` 点名不伪装）；`goal_reading_for(deps)` 从 `experiment_result.json` metrics 读；`POST /projects/{id}/programs` 接受 `goal_target` + 读面回显；`test_program_goal_target.py` 10 + e2e `test_program_goal_target_on_the_run_path.py` 4 passed；规模门 19 处违规清零（拆 `extra_prompt_sections` / `selection_gate_decision` / `record_environment_probe`，1632 passed）；regression 719 passed / 7 skipped；OpenAPI 重生成 | 见「CI 台账」 | — | EC-07…10 PENDING | cycle 7 = WP-G 用户自定义 skill（EC-07） |
 | 7 | WP-G（EC-07） | `skill_prompt` / `user_skills`（本地提交 `3be2eca5`） | `SkillSpec.instruction`（`MAX_SKILL_INSTRUCTION_CHARS=2000`，digest 随 instruction 变、缺省 None 旧口径逐字不变）；`schemas/skill.schema.json` + loader + `examples/config/skills.yaml` 六条内置指令；用户目录 `adapters/contracts/user_skills.py`（白名单 `*.md` frontmatter / `*.yaml`、带 digest、冲突/格式错/重复点名、缺目录空）；`skill_prompt` 渲染（`MAX_SKILL_PROMPT_CHARS=4000` 截断标注 `[truncated]`、缺 instruction 空串）→ `compose_prompt(skill=...)` SKILL 段 + 唯一标题守卫；`session_prompts.skill_prompt` → `run_session` → `AgentSessionSpec.skill_prompt` → `session_builder`；`_spec_context` 按 role/agent 引用 skill 装配；catalog/merge 合并用户目录；`test_user_skill_prompt.py` 18 passed；越权 capability 仍 `AGENT_PERMISSION_DENIED`；规模门 1635 passed；contracts+architecture+preflight+orchestration 1768 passed / 72 skipped | 见「CI 台账」 | — | EC-08…10 PENDING | cycle 8 = WP-H 学术源 arXiv + OpenAlex/Crossref（EC-08） |
+| 8 | WP-H（EC-08） | `arxiv` / `openalex`（本地提交 `c9458732`） | `adapters/research_tools/arxiv.py` + `arxiv_parsing.py`（Atom search/read；digest 防篡改；触网前共享 egress 白名单；429/5xx transient、超时 PortTimeout、畸形 XML permanent）；`openalex.py` + `openalex_parsing.py`（`citation.inspect` 元数据+引用图计数、`literature.search`）；`ToolProviderSpec.session_exposed`（缺省 true；运行链专用源 false——会话相 compile 过滤、run-chain 相保留）；`tool_providers.yaml` 两条目 + `toolpack_arxiv/openalex.yaml` pin；`retrieval_wiring` 扩到 4 减值、failover `(ncbi_eutils, arxiv)`；pin 源/精确集合判据同轮扩表（写理由）；`test_arxiv_and_openalex_providers.py` 26 passed + `academic_providers_support.py`；contracts+architecture 1002 passed / 72 skipped；api 836 passed；loaders/preflight/coverage 158 passed | 见「CI 台账」 | — | EC-09…10 PENDING | cycle 9 = WP-I allowlist 网页搜索/抓取 + 插图与导出（EC-09） |
 
 ## 状态历史
 
