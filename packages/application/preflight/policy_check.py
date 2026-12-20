@@ -63,6 +63,9 @@ _CAPABILITY_SCOPE: dict[str, str] = {
     # scope 与同级读能力对齐 = project）。并集相等由既有 `test_m2_audit` 判据锁死。
     "memory.read": "project",
     "network.academic": "approved_domains",
+    # GOAL-20261220-131 EC-09: allowlist web search / fetch (same scope).
+    "web.search": "approved_domains",
+    "web.fetch": "approved_domains",
 }
 
 

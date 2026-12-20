@@ -127,6 +127,8 @@ _OUT_OF_SCOPE_REASONS: dict[str, str] = {
         "策略面 allow（approved_domains）；无独立 provider 承接"
         "（出网由各 provider 的 network_domains 表达）"
     ),
+    "web.search": "已承接（web_allowlist，GOAL-131 EC-09 allowlist 网页搜索）",
+    "web.fetch": "已承接（web_allowlist，GOAL-131 EC-09 allowlist 网页抓取）",
     "evidence.write": "已承接（m12_artifact）—— 写面，属既有射程",
 }
 
@@ -154,6 +156,8 @@ _DECLARED_WITHOUT_IMPLEMENTATION: dict[str, str] = {
     "literature.search": "由 ncbi_eutils / europe_pmc 的 REST adapter 承担（GOAL-027 射程）",
     "literature.read": "由 ncbi_eutils / europe_pmc 的 REST adapter 承担（GOAL-027 射程）",
     "citation.inspect": "由 ncbi_eutils 的 REST adapter 承担（GOAL-027 射程）",
+    "web.search": "由 web_allowlist 的 REST adapter 承担（GOAL-131 EC-09；运行链专用）",
+    "web.fetch": "由 web_allowlist 的 REST adapter 承担（GOAL-131 EC-09；运行链专用）",
     "citation.validate": (
         "由 ncbi_citation 的 REST adapter 承担（GOAL-20261006-031 EC-02 承接；"
         "取数复用 ncbi_eutils 的 elink 面，三态判定在其之上）"
@@ -296,7 +300,7 @@ def test_every_capability_is_classified() -> None:
     """
     words = vocabulary()
     # GOAL-20261215-127 EC-08：词表 47 → 48（`workspace.read.code` 同轮登记在案）。
-    assert len(words) == 48, ("能力词表条数变了，本判据的分类需同轮复核", len(words))
+    assert len(words) == 50, ("能力词表条数变了，本判据的分类需同轮复核", len(words))
     unclassified = sorted(
         name for name in words if name not in _IN_SCOPE and name not in _OUT_OF_SCOPE_REASONS
     )

@@ -288,8 +288,8 @@ def _no_op(_: Path) -> None:
 
 TEXT_ARMS: tuple[TextArm, ...] = (
     TextArm("C-CONSOLE", "prd", "14 full / 18 partial / 1 gap", "15 full / 18 partial / 1 gap"),
-    TextArm("C-OPENAPI", "prd", "110 paths / 135 operations", "109 paths / 134 operations"),
-    TextArm("C-CAPS", "prd", "48 条声明", "47 条声明"),
+    TextArm("C-OPENAPI", "prd", "111 paths / 136 operations", "110 paths / 135 operations"),
+    TextArm("C-CAPS", "prd", "50 条声明", "49 条声明"),
     # GOAL-20261125-117 EC-03：旗舰链由十一相扩到十二相 ⇒ 臂改成把现值改错一格
     # （臂的方向永远相反：文档写对的值 → 改成错的值，判据必须点名 C-PHASES）。
     TextArm("C-PHASES", "prd", "12 相", "11 相"),

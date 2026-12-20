@@ -292,16 +292,22 @@ class TestProductWiringDeclaresBothSourcesAndFailover:
     def test_retrieval_providers_builds_both_instances(self) -> None:
         from adapters.research_tools.arxiv import ArxivProvider
         from adapters.research_tools.openalex import OpenAlexProvider
+        from adapters.research_tools.web_allowlist import WebAllowlistProvider
         from services.api.retrieval_wiring import retrieval_providers
 
         providers = retrieval_providers(artifacts=_store(), credentials=None)
-        assert set(providers) == {"europe_pmc", "ncbi_eutils", "arxiv", "openalex"}, sorted(
-            providers
-        )
+        assert set(providers) == {
+            "europe_pmc",
+            "ncbi_eutils",
+            "arxiv",
+            "openalex",
+            "web_allowlist",
+        }, sorted(providers)
         assert isinstance(providers["europe_pmc"], EuropePmcProvider)
         assert isinstance(providers["ncbi_eutils"], NcbiEutilsProvider)
         assert isinstance(providers["arxiv"], ArxivProvider)
         assert isinstance(providers["openalex"], OpenAlexProvider)
+        assert isinstance(providers["web_allowlist"], WebAllowlistProvider)
 
     def test_retrieval_calls_declare_the_second_source_as_failover(self) -> None:
         from services.api.retrieval_wiring import retrieval_calls

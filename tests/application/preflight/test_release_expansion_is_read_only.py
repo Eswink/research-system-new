@@ -83,10 +83,12 @@ _RELEASED: tuple[str, ...] = (
     # **纯加法登记**：登记表 +1 条，谓词（只读后缀 / 等值断言）与其余条目一字未改。
     "memory.read",
     "research_state.read",
+    "web.search",
+    "web.fetch",
 )
 
 #: 只读后缀（与差集口径同一组）。
-_READ_SUFFIXES = ("read", "inspect", "validate")
+_READ_SUFFIXES = ("read", "inspect", "validate", "search", "fetch")
 
 #: 建档基线（GOAL-20261006-031「事实层结论」第 7 条）：`require_approval` 段起始到文件末的
 #: **LF 归一化正文** `sha256`。任何对该两段（含注释）的字节级改动都会改变它。
@@ -280,6 +282,8 @@ class TestTheExpansionIsReadOnly:
             "research_state.read": "project",
             # GOAL-20261009-042 EC-02：与同级读能力对齐 = `project`（纯加法登记）。
             "memory.read": "project",
+            "web.search": "approved_domains",
+            "web.fetch": "approved_domains",
         }
         scopes: dict[str, set[str]] = {}
         for rule in policy_body().get("allow") or []:
@@ -366,7 +370,7 @@ class TestBothRefutationDirectionsBite:
         """反向一：非只读能力代入只读面 ⇒ **同一个谓词**必须点名报出。"""
         violations = release_rule_violations((*_RELEASED, "workspace.delete"))
         assert violations == [
-            "workspace.delete: 末段不是只读后缀 ('read', 'inspect', 'validate')"
+            "workspace.delete: 末段不是只读后缀 ('read', 'inspect', 'validate', 'search', 'fetch')"
         ], violations
         # 与正控制对照：不含它的声明集必须报空（否则本谓词是恒真断言）
         assert release_rule_violations(_RELEASED) == []
@@ -388,7 +392,7 @@ class TestBothRefutationDirectionsBite:
         assert actual == {*_RELEASED, "workspace.delete"}, sorted(actual)
         violations = release_rule_violations(tuple(sorted(actual)))
         assert violations == [
-            "workspace.delete: 末段不是只读后缀 ('read', 'inspect', 'validate')"
+            "workspace.delete: 末段不是只读后缀 ('read', 'inspect', 'validate', 'search', 'fetch')"
         ], violations
         # 反面对照：未注入的真实文件必须报空（本条判据在真树上不空转）
         assert release_rule_violations(tuple(sorted(expansion_set(body)))) == []

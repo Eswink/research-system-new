@@ -183,6 +183,22 @@ tool_providers:
     health_check: true
     session_exposed: false
 
+  # GOAL-20261220-131 EC-09: allowlist web search / fetch provider.
+  web_allowlist:
+    kind: REST
+    trust_level: VERIFIED
+    transport: rest
+    protocol_version: web-allowlist-v1
+    capabilities:
+      - web.search
+      - web.fetch
+    effect_class: READ_ONLY
+    network_domains:
+      - html.duckduckgo.com
+      - example.org
+    health_check: true
+    session_exposed: false
+
   # 参考形态（未启用）：需要凭据才能工作的 provider 才写 credential_ref。
   # MCP streamable_http 就是这种——适配器构造期即要求 credential_ref，
   # 只是那条要求此前进不了 spec（注册面/读面看不见）。取消注释即生效：

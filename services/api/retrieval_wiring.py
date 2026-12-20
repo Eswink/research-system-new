@@ -35,6 +35,8 @@ NCBI_ID = "ncbi_eutils"
 ARXIV_ID = "arxiv"
 #: GOAL-20261220-131 EC-08：OpenAlex 元数据 / 引用图源（运行链专用）。
 OPENALEX_ID = "openalex"
+#: GOAL-20261220-131 EC-09：allowlist 网页搜索 / 抓取（运行链专用）。
+WEB_ALLOWLIST_ID = "web_allowlist"
 
 #: provider 侧的 tool id（**不是**能力名：能力名 `literature.search` 是策略名空间）。
 EUROPE_PMC_SEARCH_TOOL = "literature_search"
@@ -170,16 +172,12 @@ def retrieval_providers(
     credentials: Any,
     environment: Any = None,
 ) -> dict[str, Any]:
-    """出厂检索 provider 实例（**构造期零出网**；健康探测才触网）。
-
-    GOAL-20261215-127 EC-05：**同时造两实例** —— `europe_pmc`（主源）与 `ncbi_eutils`
-    （第二源）。主源超时 / 不可用 ⇒ 运行链按 `failover_provider_ids` 顺序回退到第二源；
-    两源都不可用 ⇒ 点名 `RETRIEVAL_UNAVAILABLE`（不是无消息超时）。
-    """
+    """出厂检索 provider 实例（**构造期零出网**；健康探测才触网；failover 链见 `retrieval_calls`）。"""
     from adapters.research_tools.arxiv import ArxivConfig, ArxivProvider
     from adapters.research_tools.europe_pmc import EuropePmcProvider
     from adapters.research_tools.ncbi import NcbiEutilsProvider
     from adapters.research_tools.openalex import OpenAlexConfig, OpenAlexProvider
+    from adapters.research_tools.web_allowlist import WebAllowlistConfig, WebAllowlistProvider
 
     return {
         EUROPE_PMC_ID: EuropePmcProvider(
@@ -193,9 +191,7 @@ def retrieval_providers(
             credentials=credentials,
             spill_threshold_bytes=1,
         ),
-        # GOAL-20261220-131 EC-08：arXiv 作为可用后备学术源（构造期零出网；host 白名单
-        # 由 provider 自己的 `network_domains` 声明约束）。间隔 0：出厂装配跟随外部源
-        # 自身限流重试，不在本机人为加 3s 睡。
+        # GOAL-20261220-131 EC-08: arXiv backup academic source (run-chain only).
         ARXIV_ID: ArxivProvider(
             artifacts,
             config=ArxivConfig(min_request_interval_seconds=0.0),
@@ -205,6 +201,12 @@ def retrieval_providers(
         OPENALEX_ID: OpenAlexProvider(
             artifacts,
             config=OpenAlexConfig(min_request_interval_seconds=0.0),
+            spill_threshold_bytes=1,
+        ),
+        # GOAL-20261220-131 EC-09：allowlist 网页搜索 / 抓取（运行链专用）。
+        WEB_ALLOWLIST_ID: WebAllowlistProvider(
+            artifacts,
+            config=WebAllowlistConfig(min_request_interval_seconds=0.0),
             spill_threshold_bytes=1,
         ),
     }
@@ -307,6 +309,7 @@ __all__ = [
     "DEFAULT_RETMAX",
     "EUROPE_PMC_ID",
     "OPENALEX_ID",
+    "WEB_ALLOWLIST_ID",
     "MAX_RETMAX",
     "NCBI_ID",
     "QUERY_PATH",

@@ -54,6 +54,7 @@ _PROVIDERS = (
     # GOAL-20261220-131 EC-08：运行链专用学术源（纯追加；整表替换的 pin 源必须同轮扩表）
     "arxiv",
     "openalex",
+    "web_allowlist",
 )
 
 

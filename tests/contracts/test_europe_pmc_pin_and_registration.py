@@ -185,6 +185,7 @@ class TestRegistration:
             # GOAL-20261220-131 EC-08：新增两个运行链专用学术源（纯追加；REST）。
             "arxiv",
             "openalex",
+            "web_allowlist",
         }
         ncbi = catalog["ncbi_eutils"]
         assert ncbi.capabilities == ["literature.search", "literature.read", "citation.inspect"]

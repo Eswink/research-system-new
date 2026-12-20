@@ -1,0 +1,23 @@
+id: web_allowlist_v1
+version: 1.0.0
+source: https://html.duckduckgo.com/html/
+resolved_revision: "2026-12-21-web-allowlist-v1"
+digest: sha256:7777777777777777777777777777777777777777777777777777777777777777
+signature: null
+license: SEE-ARTICLE
+tools:
+  - web.search
+  - web.fetch
+skills: []
+requested_capabilities:
+  - web.search
+  - web.fetch
+network_domains:
+  - html.duckduckgo.com
+  - example.org
+credentials: []
+compatibility:
+  research_os: 0.4.0
+  mcp_protocol: null
+  python: null
+  node: null

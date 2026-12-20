@@ -49,3 +49,6 @@ capabilities:
   - deliverable.edit
   - external.publish
   - gpu.use
+  # GOAL-20261220-131 EC-09: allowlist web search / fetch (network.public stays deny).
+  - web.search
+  - web.fetch
