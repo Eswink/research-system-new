@@ -102,6 +102,8 @@ class PhaseRunnerDeps:
     budget_policy: Any | None = None
     #: GOAL-20261220-131 EC-03：假设集存储（选择门任务落库 + 深度分析相读选中的候选）。
     hypothesis_store: Any | None = None
+    #: GOAL-20261220-131 EC-04：环境自检视图（`environment_check.EnvironmentView`；None ⇒ 无该段）。
+    environment_probe: Any | None = None
     #: GOAL-20261215-126 EC-06：本 run **尚未收口**的重入事实（有先写记录、无审计）。
     #: 非 None ⇒ 本遍是 resume 续回同一后缀；结束时写**恰一份** `iteration_audit`。
     pending_reentry: Any | None = None

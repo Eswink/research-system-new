@@ -113,6 +113,18 @@ def selection_prompt(spec_context: "SessionSpecContext") -> str | None:
     return selection_gate_deep_analysis_view(selected) or None
 
 
+def environment_prompt(spec_context: "SessionSpecContext") -> str | None:
+    """GOAL-20261220-131 EC-04：本 run 环境自检 → 提示词那一段（缺省 None ⇒ 不加那一段）。"""
+    view = getattr(spec_context, "environment", None)
+    if view is None:
+        return None
+    from packages.application.run_orchestration.environment_check import (
+        environment_prompt as _render,
+    )
+
+    return _render(view) or None
+
+
 def phase_rejection_prompt(spec_context: "SessionSpecContext") -> str | None:
     """本相上一次判负的逐字正文 → 提示词那一段（缺省 `None` ⇒ `None`）。"""
     return spec_context.phase_rejection_prompt or None
@@ -128,4 +140,5 @@ __all__ = [
     "review_outcome_prompt",
     "review_points_prompt",
     "selection_prompt",
+    "environment_prompt",
 ]

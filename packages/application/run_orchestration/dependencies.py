@@ -92,6 +92,10 @@ class OrchestrationDependencies:
     #: GOAL-20261220-131 EC-03：假设集存储（选择门确定性任务落库 + 深度分析相读选中候选）。
     #: 缺省 `None` ⇒ 声明了 `hypothesis_selection` 的任务点名拒绝（不伪造）。
     hypothesis_store: Any | None = None
+    #: GOAL-20261220-131 EC-04：环境自检读口（`() -> dict`；缺省 None ⇒ 不探测、不写制品）。
+    environment_reader: Any | None = None
+    #: GOAL-20261220-131 EC-04：可选镜像源声明（`{source_name: base_url}`；缺省空）。
+    environment_mirrors: Any = ()
     # GOAL-20261008-038 EC-04：**本 run 的前序结论**读取器（`(run_id) -> (结论, run_id)`）。
     # None（缺省）= 装配不提供前序面 ⇒ 声明了 `cross_run_consumption` 的合约按 fail-closed
     # 点名「没有前序结论」（**不**当作判过）。

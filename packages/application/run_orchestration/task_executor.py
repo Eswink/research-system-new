@@ -176,6 +176,8 @@ class SessionSpecContext:
     review_points: Any | None = None
     #: GOAL-20261220-131 EC-03：选择门选中的假设集（深度分析相读它；缺省 None ⇒ 不变）。
     selected_hypothesis: Any | None = None
+    #: GOAL-20261220-131 EC-04：本 run 环境自检视图（缺省 None ⇒ 提示词逐字不变）。
+    environment: Any | None = None
     #: GOAL-105 EC-03：本相的**运行链调用参数**（源头是协议 phase 的 `run_chain_arguments`，
     #: 编译期原样透传）。`None` = 未声明 ⇒ 施加点回落到项目声明 / env / 默认。
     #: 本层只搬运；键的解释在 `phase_capabilities` 的施加点。

@@ -297,6 +297,22 @@ def prompt_with_selection(purpose: str, view: Any) -> str:
     return _with_section(purpose, _section_of(view, render_selection_prompt))
 
 
+def render_environment_prompt(view: Any) -> str:
+    """`EnvironmentView`（或已渲染 `str`）→ **环境自检**那一段（空 ⇒ 空串）。"""
+    if isinstance(view, str):
+        return view
+    from packages.application.run_orchestration.environment_check import (
+        environment_prompt as _render,
+    )
+
+    return str(_render(view) or "")
+
+
+def prompt_with_environment(purpose: str, view: Any) -> str:
+    """合约 purpose + **环境自检**那一段（空 ⇒ 逐字返回 purpose）。"""
+    return _with_section(purpose, _section_of(view, render_environment_prompt))
+
+
 def render_review_points_prompt(points: Any) -> str:
     """本 run 的**评审点表** → 提示词那一段（**空 ⇒ 空串**）。
 
@@ -388,6 +404,7 @@ def compose_prompt(  # noqa: PLR0913 - 提示词多段并列：少一个形参�
     review_outcome: Any = None,
     review_points: Any = None,
     selection: Any = None,
+    environment: Any = None,
     correction: str | None = None,
     phase_rejection: Any = None,
 ) -> str:
@@ -415,6 +432,7 @@ def compose_prompt(  # noqa: PLR0913 - 提示词多段并列：少一个形参�
         (review_outcome, prompt_with_review_outcome),
         (review_points, prompt_with_review_points),
         (selection, prompt_with_selection),
+        (environment, prompt_with_environment),
         (review_material, prompt_with_review_material),
     ):
         if view is not None:
@@ -465,6 +483,7 @@ __all__ = [
     "prompt_with_review_outcome",
     "prompt_with_review_points",
     "prompt_with_selection",
+    "prompt_with_environment",
     "prompt_section_titles",
     "render_direction_prompt",
     "render_prior_knowledge_prompt",
@@ -474,4 +493,5 @@ __all__ = [
     "render_review_outcome_prompt",
     "render_review_points_prompt",
     "render_selection_prompt",
+    "render_environment_prompt",
 ]

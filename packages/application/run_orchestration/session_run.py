@@ -84,6 +84,8 @@ def run_session(
         review_points_prompt=session_prompts.review_points_prompt(spec_context),
         # GOAL-20261220-131 EC-03：深度分析相的选中假设段（缺省 None ⇒ 逐字不变）。
         selection_prompt=session_prompts.selection_prompt(spec_context),
+        # GOAL-20261220-131 EC-04：本 run 环境自检段（缺省 None ⇒ 逐字不变）。
+        environment_prompt=session_prompts.environment_prompt(spec_context),
         # GOAL-20261129-118 EC-05：**上一版被判负的逐字正文**（L2 重入时才挂）。
         phase_rejection_prompt=session_prompts.phase_rejection_prompt(spec_context),
         # GOAL-20261019-089 EC-02：**研究方向那一段**（缺省 None ⇒ 提示词逐字不变）。

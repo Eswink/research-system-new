@@ -77,6 +77,7 @@ def runner_deps(  # noqa: PLR0913 - 装配面：Port 聚合 + 现场面（齐了
         telemetry=deps.telemetry,
         approvals=deps.approvals,
         hypothesis_store=deps.hypothesis_store,
+        environment_probe=getattr(context, "environment", None),
         # GOAL-20261019-089 EC-01：运行链要解析跨相输入的真实制品 id（身份面 = 本装配的
         # workflow 引擎；不声明跨相输入的 phase 逐字节不变）。
         capabilities=_capabilities_for(deps, context),
@@ -198,7 +199,20 @@ def run_context(  # noqa: PLR0913 - 与拆出前的 `_start_run_impl` 同一组�
         preflight=preflight_context,
         trace_id=command.trace_id,
         direction=project_direction(deps, project.project_id),
+        environment=_environment_view(deps),
     )
+
+
+def _environment_view(deps: "OrchestrationDependencies") -> Any | None:
+    """GOAL-20261220-131 EC-04：本 run 的一次性环境自检视图（读口未接 ⇒ None 逐字不变）。"""
+    reader = getattr(deps, "environment_reader", None)
+    if reader is None:
+        return None
+    from packages.application.run_orchestration.environment_check import (
+        build_environment_snapshot,
+    )
+
+    return build_environment_snapshot(reader)
 
 
 def project_direction(deps: "OrchestrationDependencies", project_id: str) -> str | None:

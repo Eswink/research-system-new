@@ -281,6 +281,13 @@ def _sqlite_store_parts(  # noqa: PLR0913 - 装配面：四件输入
     )
 
 
+def _environment_reader() -> Any:
+    """GOAL-20261220-131 EC-04：环境自检读口（adapter `read_environment`；零依赖）。"""
+    from adapters.execution.environment_probe import read_environment
+
+    return read_environment
+
+
 def _sqlite_orchestration(
     faces: _ControlFaces, ports: _SqliteStoreParts, telemetry: TelemetrySink, allocator: Any = None
 ) -> RunOrchestrationService:
@@ -319,6 +326,7 @@ def _sqlite_orchestration(
                 artifacts=ports.artifacts, ledger=ports.ledger
             ),
             prior_knowledge=prior_knowledge_builder(memory_store=ports.memory_store),
+            environment_reader=_environment_reader(),
             review_material=review_material_builder(ports),  # 被评对象（只挂 REVIEWER）
             review_outcome=review_outcome_builder(ports),  # GOAL-093：判词 → 下一轮
             project_direction=project_direction_builder(project_store=ports.project_store),

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Any
 
 from packages.application.ports.resource_catalog import (
     CatalogSnapshot,
@@ -33,6 +34,9 @@ class RunContext:
     #: `ProjectDefinition.direction`，由组合根在执行前解析）。缺省 `None` = 未声明
     #: ⇒ 会话提示词里**没有**那一段（既有形态逐字节不变）。
     direction: str | None = None
+    #: GOAL-20261220-131 EC-04：本 run 的一次性环境自检视图（`environment_check.EnvironmentView`）。
+    #: 由 `runner_wiring.run_context` 在冻结后经注入的读口构造；缺省 `None` ⇒ 不写制品、提示词不变。
+    environment: Any | None = None
 
     @property
     def frozen_manifest_digest(self) -> str:

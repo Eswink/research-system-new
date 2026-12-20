@@ -171,6 +171,7 @@ def _spec_context(  # noqa: PLR0913 - 装配面：context + phase/agent/role/目
         workspace_lease_required=_lease_required(context, phase.id),
         fallback_candidates=candidates,
         fallback_hard_capabilities=capabilities,
+        environment=getattr(context, "environment", None),
     )
 
 

@@ -268,6 +268,13 @@ def _pg_runtime(
     )
 
 
+def _pg_environment_reader() -> Any:
+    """GOAL-20261220-131 EC-04：环境自检读口（与 SQLite 根同一份 adapter；零依赖）。"""
+    from adapters.execution.environment_probe import read_environment
+
+    return read_environment
+
+
 def _build_pg_orchestration(
     c: dict[str, Any],
     config: PgAssemblyConfig,
@@ -308,6 +315,7 @@ def _build_pg_orchestration(
             review_material=review_material_builder(c),
             # GOAL-20261022-093：上一轮评审结论 → 下一轮提示词（与 SQLite 根同侧）。
             review_outcome=review_outcome_builder(c),
+            environment_reader=_pg_environment_reader(),
             project_direction=project_direction_builder(project_store=c["project_store"]),
             telemetry=config.telemetry,
             pricing=_load_pricing(),

@@ -87,6 +87,8 @@ class AgentSessionSpec:
     review_outcome_prompt: str | None = None
     #: GOAL-20261220-131 EC-03：**选中的假设**那一段（深度分析相读它；缺省 None ⇒ 不变）。
     selection_prompt: str | None = None
+    #: GOAL-20261220-131 EC-04：**本 run 环境自检**那一段（缺省 None ⇒ 提示词逐字不变）。
+    environment_prompt: str | None = None
     #: GOAL-20261029-100 EC-03：**本次评审的逐条点表那一段**（`P1…Pn` + 严重性 + 原文）。
     #: 与 `review_outcome_prompt` **并列**且**不同**：那一段是「上一轮被判成什么」，
     #: 这一段是「这一轮的评审提出了哪几条」—— 应答相要逐条回应就必须看到编号。
