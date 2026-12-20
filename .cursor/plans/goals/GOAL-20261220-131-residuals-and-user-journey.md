@@ -124,7 +124,7 @@ exit_criteria:
     verify: >-
       反证：不达标 2 轮 ⇒ 第 3 轮起（若 `max_runs=3` 则停 guardrail 带理由）；达标即停；未声明目标 ⇒
       行为逐字不变；不新增域实体 / migration。
-    status: PENDING
+    status: PASS
   - id: EC-07
     criterion: >-
       **用户旅程 · 用户自定义 skill（skills.yaml 指令 + 用户目录）**：`SkillSpec` 今天只有
@@ -315,6 +315,7 @@ W-1/W-3/W-9/W-11 等承接口径），且用户旅程（多候选 idea 选择、
 | 3 | WP-C（EC-03） | `hypothesis_gate` / `hypothesis_selection`（本地提交） | 确定装配 `assemble_hypothesis_set`（三簇制品 → `HypothesisSet`：N≥8、排序排列、恰一 selected、`evidence:` 链接）；`HypothesisStore` 落库；选择门审批 `hypothesis-select:`（context=候选 JSON）；`approval` decide 加 `selected_candidate`（未知 id 422，缺省二值语义不变）；`GET /runs/{id}/hypotheses` 读面（无 store 503 点名）；`deep_analysis` 相（选中候选段）；`loaders` / `run_orchestration` 614 passed；`domain/adapters` 1188 passed；OpenAPI 快照重生成 | 见「CI 台账」 | — | EC-04…10 PENDING | cycle 4 = WP-D 环境自检 + 镜像回退（EC-04） |
 | 4 | WP-D（EC-04） | `environment_probe` / `environment_check`（本地提交） | adapter 读口 `read_environment`（真实内存/磁盘/CPU/GPU/主机）；`EnvironmentView` 快照 + `environment_prompt` 槽位（缺省零回归）；`_record_environment_probe` 一次性写 `{run_id}:environment_probe` 制品；镜像回退 `mirror_decision` 三态 + `mirror_base_url_for`（声明镜像按可达性回退，白名单仍约束）；两组合根注入 `environment_reader`；`test_environment_probe.py` 10 passed；run_orchestration+architecture+contracts 1627 passed / 72 skipped | 见「CI 台账」 | — | EC-05…10 PENDING | cycle 5 = WP-E 协议级目标循环（EC-05） |
 | 5 | WP-E（EC-05） | `metric_target_loop`（本地提交） | `METRIC_TARGET_MET` 枚举+schema+求值器（metric/operator/threshold，fail-closed）；`BackEdgeWhen.TARGET_NOT_MET` 枚举+schema+`classify_rejection`/`rejection_for` 生产者；`metric_target_not_met(gate)` 生产标记并接到 agent/experiment/report 三门；`test_metric_target_loop.py` 11 passed；contracts+architecture+domain 1497 passed / 72 skipped | 见「CI 台账」 | — | EC-06…10 PENDING | cycle 6 = WP-F 程序级 goal target（EC-06） |
+| 6 | WP-F（EC-06） | `program_goal_target`（本地提交 `95646bc0`） | `ResearchGoalTarget`（metric/operator/threshold/max_rounds，Decimal）+ `goal_target_met`；`ResearchProgram.goal_target` 缺省 None 零回归；内联 `continue_rule_json` 键（SQLite + PG 同口径，零 migration）；`goal_target_decision`（达标 STOP_RULE / 未达标 CONTINUE / 超 max_rounds STOP_GUARDRAIL；缺读数 `metric <name>=missing` 点名不伪装）；`goal_reading_for(deps)` 从 `experiment_result.json` metrics 读；`POST /projects/{id}/programs` 接受 `goal_target` + 读面回显；`test_program_goal_target.py` 10 + e2e `test_program_goal_target_on_the_run_path.py` 4 passed；规模门 19 处违规清零（拆 `extra_prompt_sections` / `selection_gate_decision` / `record_environment_probe`，1632 passed）；regression 719 passed / 7 skipped；OpenAPI 重生成 | 见「CI 台账」 | — | EC-07…10 PENDING | cycle 7 = WP-G 用户自定义 skill（EC-07） |
 
 ## 状态历史
 
