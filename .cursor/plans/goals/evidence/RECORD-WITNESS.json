@@ -1454,7 +1454,7 @@
       },
       {
         "path": ".cursor/plans/ALL_PLAN.md",
-        "sha256": "56400b8dbe31a35c304159c5a81b9e16f9182cc6"
+        "sha256": "3a404b4db3c0a7e3a0c6a1415ebd95bd2b03b14b"
       },
       {
         "path": ".cursor/plans/archive/PLAN-20260810-001-cursor-governance-bootstrap.md",
@@ -2009,8 +2009,12 @@
         "sha256": "766b9121e98200784c319b14cdefd5e8aae0252f"
       },
       {
+        "path": ".cursor/plans/goals/GOAL-20261220-131-residuals-and-user-journey.md",
+        "sha256": "e3a7994efecdc2734caf18b3bff6a9c960f310a0"
+      },
+      {
         "path": ".cursor/plans/goals/MAINLINE.md",
-        "sha256": "753d014dc330dddf50135bb4c73c7b99dc9b6ada"
+        "sha256": "53e6726de75fcd12a6013684c2bd6a57429419f5"
       },
       {
         "path": ".cursor/plans/goals/README.md",
@@ -6501,6 +6505,10 @@
         "sha256": "f2292e13ad9ec5bf32179b983caaf0dc7314a84b"
       },
       {
+        "path": ".cursor/plans/tasks/PLAN-20261220-136-residuals-and-user-journey.md",
+        "sha256": "bad4fc2a24e5801b027ed903a5b16e09d1291e16"
+      },
+      {
         "path": ".cursor/plans/控制台高保真重建_9be64bbc.plan.md",
         "sha256": "6e8c5c37a700f6a659d5844060ab0ccb10138101"
       },
@@ -6761,7 +6769,7 @@
         "sha256": "48b212666b37e584a8a84b2f4970c552c3d745b2"
       }
     ],
-    "head": "50c49793274c4f715d09d2168328e01a8c89e839"
+    "head": "b826b3b64756a0c47ce6f79b4ed496be7a1eb197"
   },
   "fingerprint_before": {
     "files": [
@@ -8179,7 +8187,7 @@
       },
       {
         "path": ".cursor/plans/ALL_PLAN.md",
-        "sha256": "56400b8dbe31a35c304159c5a81b9e16f9182cc6"
+        "sha256": "3a404b4db3c0a7e3a0c6a1415ebd95bd2b03b14b"
       },
       {
         "path": ".cursor/plans/archive/PLAN-20260810-001-cursor-governance-bootstrap.md",
@@ -8734,8 +8742,12 @@
         "sha256": "766b9121e98200784c319b14cdefd5e8aae0252f"
       },
       {
+        "path": ".cursor/plans/goals/GOAL-20261220-131-residuals-and-user-journey.md",
+        "sha256": "e3a7994efecdc2734caf18b3bff6a9c960f310a0"
+      },
+      {
         "path": ".cursor/plans/goals/MAINLINE.md",
-        "sha256": "753d014dc330dddf50135bb4c73c7b99dc9b6ada"
+        "sha256": "53e6726de75fcd12a6013684c2bd6a57429419f5"
       },
       {
         "path": ".cursor/plans/goals/README.md",
@@ -13226,6 +13238,10 @@
         "sha256": "f2292e13ad9ec5bf32179b983caaf0dc7314a84b"
       },
       {
+        "path": ".cursor/plans/tasks/PLAN-20261220-136-residuals-and-user-journey.md",
+        "sha256": "bad4fc2a24e5801b027ed903a5b16e09d1291e16"
+      },
+      {
         "path": ".cursor/plans/控制台高保真重建_9be64bbc.plan.md",
         "sha256": "6e8c5c37a700f6a659d5844060ab0ccb10138101"
       },
@@ -13486,11 +13502,11 @@
         "sha256": "48b212666b37e584a8a84b2f4970c552c3d745b2"
       }
     ],
-    "head": "50c49793274c4f715d09d2168328e01a8c89e839"
+    "head": "b826b3b64756a0c47ce6f79b4ed496be7a1eb197"
   },
   "green": true,
   "note": "记录面见证：受判面 = .cursor/（两枚见证自身在自我指涉边界外）。它与 M0-WITNESS.json 互不顶替：产品面改动不该让本见证失效，记录面改动不该让 m0 见证失效。",
-  "ran_at_head": "50c49793274c4f715d09d2168328e01a8c89e839",
+  "ran_at_head": "b826b3b64756a0c47ce6f79b4ed496be7a1eb197",
   "terminal_line": "PASS: record-witness; 5 checks",
   "tree_changed_during_the_run": false
 }
