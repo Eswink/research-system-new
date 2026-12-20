@@ -232,8 +232,11 @@ def _run_ready_sqlite_stores(connection: sqlite3.Connection) -> dict[str, Any]:
     from services.api.schedule_support import build_registry
 
     schedule_store = SqliteScheduleStore(connection=connection)
+    from adapters.sqlite.hypothesis_store import SqliteHypothesisStore
+
     return {
         "agent_store": SqliteAgentStore(connection=connection),
+        "hypothesis_store": SqliteHypothesisStore(connection=connection),
         "project_settings_store": SqliteProjectSettingsStore(connection=connection),
         "project_store": SqliteProjectStore(connection=connection),
         "library_store": SqliteLibraryStore(connection=connection),
@@ -298,6 +301,7 @@ def _build_orchestration(
     from sqlite3 import Connection
 
     from adapters.fakes.workspace_backend import FakeWorkspaceBackend
+    from adapters.sqlite.hypothesis_store import SqliteHypothesisStore
     from adapters.sqlite.run_store import SqliteRunStore
     from packages.application.ports import EventPublisher
     from packages.application.run_orchestration.declared_consumption import (
@@ -327,6 +331,7 @@ def _build_orchestration(
             pricing_store=pricing_store,
             approvals=shared.registry,
             review_findings=shared.review_findings,
+            hypothesis_store=SqliteHypothesisStore(connection=connection),
             # GOAL-20261008-038 EC-04：前序结论读取器（与两个生产组合根同侧）。
             # run 行落在共享连接上 ⇒ 这里另建的 SqliteRunStore 读的是**同一份 canonical**。
             prior_conclusion=prior_conclusion_reader(

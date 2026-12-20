@@ -19,7 +19,15 @@ class ApprovalDto(BaseModel):
 
 
 class ApprovalDecideDto(StrictRequestDto):
+    """审批裁决：`approve` / `deny` 二值，加上选择门的可选 `selected_candidate`。
+
+    GOAL-20261220-131 EC-03：选择门（`action` 以 `hypothesis-select:` 开头）的候选
+    列表附在审批 `context` 里；用户在 `approve` 时可指定 `selected_candidate`
+    （`Hypothesis` 的 id）。缺省不指定 ⇒ 既有 `approve`/`deny` 二值语义逐字不变。
+    """
+
     decision: str = Field(pattern="^(approve|deny)$")
+    selected_candidate: str | None = Field(default=None, min_length=1, max_length=200)
 
 
 class BudgetAdjustLineDto(BaseModel):

@@ -76,6 +76,7 @@ def runner_deps(  # noqa: PLR0913 - 装配面：Port 聚合 + 现场面（齐了
         degrade_run=faces.degrade_run,
         telemetry=deps.telemetry,
         approvals=deps.approvals,
+        hypothesis_store=deps.hypothesis_store,
         # GOAL-20261019-089 EC-01：运行链要解析跨相输入的真实制品 id（身份面 = 本装配的
         # workflow 引擎；不声明跨相输入的 phase 逐字节不变）。
         capabilities=_capabilities_for(deps, context),

@@ -119,6 +119,8 @@ async def decide(approval_id: str, payload: ApprovalDecideDto, request: Request)
     approval = _approval_or_404(deps, approval_id)
     run_id = approval.run_id
     run = _require_run(deps, run_id)
+    # GOAL-20261220-131 EC-03：选择门（`hypothesis-select:`）——用户可指定候选；未知 ⇒ 422。
+    _apply_selected_candidate(deps, payload, approval)
     _require_resumable(deps, payload, run, approval)
     decided = decide_approval(
         registry=registry,
@@ -151,6 +153,43 @@ async def decide(approval_id: str, payload: ApprovalDecideDto, request: Request)
     return _approval_dto(decided)
 
 
+def _apply_selected_candidate(
+    deps: ApiDeps, payload: ApprovalDecideDto, approval: ApprovalRecord
+) -> None:
+    """选择门裁决：`approve` + 可选 `selected_candidate`（缺省不指定 ⇒ 二值语义逐字不变）。
+
+    - 未知候选 id ⇒ 422 点名；
+    - 无 hypothesis store ⇒ 503 点名（不伪装保存成功）。
+    """
+    from packages.application.run_orchestration.hypothesis_gate import (
+        SELECTION_GATE_PREFIX,
+        candidate_ids,
+        reset_selection,
+        selected_hypothesis_of_run,
+    )
+
+    if not approval.action.startswith(SELECTION_GATE_PREFIX):
+        return
+    if payload.decision != "approve" or payload.selected_candidate is None:
+        return
+    chosen = payload.selected_candidate
+    known = candidate_ids(approval.context)
+    if known and chosen not in known:
+        raise ApiError(
+            422,
+            "Unknown Candidate",
+            f"selected_candidate {chosen!r} is not among the gate candidates "
+            f"({', '.join(known[:8])})",
+        )
+    store = getattr(deps, "hypothesis_store", None)
+    if store is None:
+        raise ApiError(503, "Hypothesis Store Unavailable", "hypothesis store not configured")
+    current = selected_hypothesis_of_run(store, approval.run_id)
+    if current is None:
+        raise ApiError(409, "No Hypothesis Set", "no hypothesis set is recorded for this run")
+    store.save(reset_selection(current, chosen))
+
+
 def _approval_or_404(deps: ApiDeps, approval_id: str) -> ApprovalRecord:
     approval = deps.approvals.get(approval_id) if deps.approvals is not None else None
     if approval is None:
@@ -165,7 +204,7 @@ def _require_resumable(
     非 orchestration 审批（action 无 human-gate 前缀）只记录裁决、无续跑语义。"""
     if payload.decision != "approve" or deps.runs is None:
         return
-    if not approval.action.startswith("human-gate:"):
+    if not approval.action.startswith(("human-gate:", "hypothesis-select:")):
         return
     if run.state == ResearchRunState.State.WAITING_FOR_APPROVAL and not (
         deps.runs.has_waiting_context(run.id.value)

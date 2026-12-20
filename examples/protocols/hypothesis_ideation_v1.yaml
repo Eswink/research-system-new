@@ -54,3 +54,16 @@ phases:
     task_contract: hypothesis_selection
     outputs: [hypothesis_selection]
     timeout_seconds: 120
+
+  - id: deep_analysis
+    name: Deepen The Selected Hypothesis
+    strategy: single_agent
+    depends_on: [select]
+    required_roles:
+      - {role: research_director, min_instances: 1, max_instances: 1}
+    required_capabilities:
+      - artifact.read
+    inputs: [select:hypothesis_selection]
+    task_contract: hypothesis_deep_analysis
+    outputs: [deep_analysis]
+    timeout_seconds: 180

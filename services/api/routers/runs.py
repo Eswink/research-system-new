@@ -19,6 +19,10 @@ from packages.domain.run_state import ResearchRunState
 from packages.domain.state_base import InvalidTransitionError
 from services.api.composition import ApiDeps
 from services.api.deps import get_deps
+from services.api.dto.hypotheses import (
+    HypothesisCandidateDto,
+    HypothesisSetDto,
+)
 from services.api.dto.runs import (
     DispatchOwnershipDto,
     RunDetailDto,
@@ -239,6 +243,44 @@ async def cancel_run(run_id: str, request: Request) -> RunDetailDto:
     except ValueError as exc:
         raise ApiError(409, "Invalid Transition", str(exc)) from exc
     return _run_state_dto(deps, run_id)
+
+
+@router.get("/{run_id}/hypotheses", response_model=list[HypothesisSetDto])
+async def list_run_hypotheses(run_id: str, request: Request) -> list[HypothesisSetDto]:
+    """假设集读面（GOAL-131 EC-03）：`HypothesisStore.for_run` 的只读投影。
+
+    - 无 hypothesis store ⇒ **503 点名**（不伪装成空列表）；
+    - 未知 run / 无假设集 ⇒ 空列表（run 校验仍走既有 404）。
+    """
+    deps: ApiDeps = get_deps(request)
+    get_run_or_error(deps, run_id)
+    store = getattr(deps, "hypothesis_store", None)
+    if store is None:
+        raise ApiError(503, "Hypothesis Store Unavailable", "hypothesis store not configured")
+    return [_hypothesis_set_dto(item) for item in store.for_run(run_id)]
+
+
+def _hypothesis_set_dto(item: Any) -> HypothesisSetDto:
+    """域实体 → 读面 DTO（排序口径与 `HypothesisSet.ranked` 同源；投影在 router 侧）。"""
+    return HypothesisSetDto(
+        id=item.id,
+        run_id=item.run_id,
+        project_id=item.project_id,
+        selection_rationale=item.selection_rationale,
+        digest=str(item.digest) if item.digest else None,
+        created_at=item.created_at.value.isoformat(),
+        candidates=[
+            HypothesisCandidateDto(
+                id=candidate.id,
+                statement=candidate.statement,
+                evidence_refs=list(candidate.evidence_refs),
+                rank=candidate.rank,
+                selected=candidate.selected,
+                rationale=candidate.rationale,
+            )
+            for candidate in item.ranked
+        ],
+    )
 
 
 @router.get("/{run_id}/tasks", response_model=list[TaskDto])

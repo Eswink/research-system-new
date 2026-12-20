@@ -320,6 +320,12 @@ def register_and_gate_assembly(deps: Any, tctx: Any, execution: Any) -> Any:
 
     if execution.audit_outcome is not None:
         return register_and_gate_audit(deps, tctx, execution)
+    if execution.hypothesis_outcome is not None:
+        from packages.application.run_orchestration.hypothesis_selection import (
+            register_and_gate_hypothesis,
+        )
+
+        return register_and_gate_hypothesis(deps, tctx, execution)
     return register_and_gate_report(deps, tctx, execution)
 
 

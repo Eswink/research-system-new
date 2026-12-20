@@ -536,11 +536,25 @@
       },
       "ApprovalDecideDto": {
         "additionalProperties": false,
+        "description": "审批裁决：`approve` / `deny` 二值，加上选择门的可选 `selected_candidate`。\n\nGOAL-20261220-131 EC-03：选择门（`action` 以 `hypothesis-select:` 开头）的候选\n列表附在审批 `context` 里；用户在 `approve` 时可指定 `selected_candidate`\n（`Hypothesis` 的 id）。缺省不指定 ⇒ 既有 `approve`/`deny` 二值语义逐字不变。",
         "properties": {
           "decision": {
             "pattern": "^(approve|deny)$",
             "title": "Decision",
             "type": "string"
+          },
+          "selected_candidate": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Selected Candidate"
           }
         },
         "required": [
@@ -2933,6 +2947,99 @@
           "on_verdicts"
         ],
         "title": "HybridGateDto",
+        "type": "object"
+      },
+      "HypothesisCandidateDto": {
+        "additionalProperties": false,
+        "properties": {
+          "evidence_refs": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Evidence Refs",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "rank": {
+            "title": "Rank",
+            "type": "integer"
+          },
+          "rationale": {
+            "default": "",
+            "title": "Rationale",
+            "type": "string"
+          },
+          "selected": {
+            "default": false,
+            "title": "Selected",
+            "type": "boolean"
+          },
+          "statement": {
+            "title": "Statement",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "statement",
+          "rank"
+        ],
+        "title": "HypothesisCandidateDto",
+        "type": "object"
+      },
+      "HypothesisSetDto": {
+        "additionalProperties": false,
+        "properties": {
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/HypothesisCandidateDto"
+            },
+            "title": "Candidates",
+            "type": "array"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "digest": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Digest"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "project_id": {
+            "title": "Project Id",
+            "type": "string"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "selection_rationale": {
+            "default": "",
+            "title": "Selection Rationale",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "run_id",
+          "project_id",
+          "created_at"
+        ],
+        "title": "HypothesisSetDto",
         "type": "object"
       },
       "IncidentAssignDto": {
@@ -14410,6 +14517,53 @@
         "summary": "Run Export",
         "tags": [
           "inspection"
+        ]
+      }
+    },
+    "/runs/{run_id}/hypotheses": {
+      "get": {
+        "description": "假设集读面（GOAL-131 EC-03）：`HypothesisStore.for_run` 的只读投影。\n\n- 无 hypothesis store ⇒ **503 点名**（不伪装成空列表）；\n- 未知 run / 无假设集 ⇒ 空列表（run 校验仍走既有 404）。",
+        "operationId": "list_run_hypotheses_runs__run_id__hypotheses_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/HypothesisSetDto"
+                  },
+                  "title": "Response List Run Hypotheses Runs  Run Id  Hypotheses Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Run Hypotheses",
+        "tags": [
+          "runs"
         ]
       }
     },

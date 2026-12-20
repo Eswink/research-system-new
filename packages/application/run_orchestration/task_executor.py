@@ -65,6 +65,9 @@ class TaskExecutionResult:
     #: 这里装它的产物（`audit_task.AuditAdmission`；注解取 `Any` 避免 application
     #: 层两模块互相 import 成环）。缺省 `None` ⇒ 该任务不是审计。
     audit_outcome: Any | None = None
+    #: GOAL-20261220-131 EC-03：契约声明 `hypothesis_selection` 时，本任务由确定性选择门
+    #: 装配面执行 ⇒ 这里装它的产物（`hypothesis_selection.HypothesisSelectionAdmission`）。
+    hypothesis_outcome: Any | None = None
     attempts: int = 1
     failure_category: FailureCategory | None = None
     message: str = ""
@@ -171,6 +174,8 @@ class SessionSpecContext:
     review_outcome: Any | None = None
     #: GOAL-20261029-100 EC-03：本次评审的逐条点表（缺省 None ⇒ 逐字不变）。
     review_points: Any | None = None
+    #: GOAL-20261220-131 EC-03：选择门选中的假设集（深度分析相读它；缺省 None ⇒ 不变）。
+    selected_hypothesis: Any | None = None
     #: GOAL-105 EC-03：本相的**运行链调用参数**（源头是协议 phase 的 `run_chain_arguments`，
     #: 编译期原样透传）。`None` = 未声明 ⇒ 施加点回落到项目声明 / env / 默认。
     #: 本层只搬运；键的解释在 `phase_capabilities` 的施加点。

@@ -45,6 +45,9 @@ class PhaseStep:
     # GOAL-20261129-118 EC-02：这次判负**命中回边**（有界、有声明）⇒ 交回执行循环
     # 重入上游相；非 None 时 `failure` 必为 None（run **没有**被判失败）。
     rejected: Any | None = None
+    #: GOAL-20261220-131 EC-03：选择门任务完成后的等待标记（审批 context 的 JSON 文本）。
+    #: 非 None ⇒ 执行循环在此停车等待用户裁决（与 human gate 同形）。
+    awaiting_selection: str | None = None
 
 
 def tolerated_outcome(task: ResearchTask, message: str) -> TaskOutcome:

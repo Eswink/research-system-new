@@ -22,6 +22,7 @@ from adapters.sqlite.eval_report_store import SqliteEvalReportStore
 from adapters.sqlite.event_publisher import SqliteOutboxEventPublisher
 from adapters.sqlite.evidence_ledger import SqliteEvidenceLedger
 from adapters.sqlite.experiment_store import SqliteExperimentStore
+from adapters.sqlite.hypothesis_store import SqliteHypothesisStore
 from adapters.sqlite.idempotency_store import SqliteIdempotencyStore
 from adapters.sqlite.memory_store import SqliteMemoryStore
 from adapters.sqlite.model_store import SqliteModelStore
@@ -175,6 +176,8 @@ class ApiDeps:
     review_findings: Any | None = field(default=None, repr=False)
     # GOAL-20261008-037 EC-01：研究程序的声明与推进决策（canonical；两组成同侧）。
     program_store: Any | None = field(default=None, repr=False)
+    # GOAL-20261220-131 EC-03：假设集（HypothesisStore；只读面 + 选择门读它；缺省读取 503 点名）。
+    hypothesis_store: Any | None = field(default=None, repr=False)
     # GOAL-20261012-059 EC-03：**超期信号的出口**（进程内 seam，与 `telemetry` 同形）。
     # 缺省 `NullNudgeSink` ⇒ 未注入时静默（既有行为逐字不变）；**不**做真实外发。
     nudges: NudgeSink = field(default_factory=NullNudgeSink, repr=False)
@@ -231,6 +234,7 @@ class _SqliteStoreParts:
     runs_store: Any  # GOAL-030：run.read 的来源（与 ApiDeps.runs_store 同一实例）
     review_findings: Any  # GOAL-035：验收门结论的写面与读面同一实例
     program_store: Any  # GOAL-037：研究程序声明 + 推进决策（canonical）
+    hypothesis_store: Any  # GOAL-131 EC-03：假设集（选择门 / 读面）
     memory_store: Any  # GOAL-042：`memory.read` 的来源（与 ApiDeps.memory 同一实例）
     project_store: Any  # GOAL-089：方向提示词的来源（与 ApiDeps 同一实例）
     #: GOAL-097：出厂检索实例（只给运行链执行面；预检探测面仍为空）。
@@ -270,6 +274,7 @@ def _sqlite_store_parts(  # noqa: PLR0913 - 装配面：四件输入
         runs_store=SqliteRunStore(connection=connection),
         review_findings=SqliteReviewFindingStore(connection=connection),
         program_store=SqliteProgramStore(connection=connection),
+        hypothesis_store=SqliteHypothesisStore(connection=connection),
         memory_store=SqliteMemoryStore(connection=connection),
         project_store=SqliteProjectStore(connection=connection),
         tool_providers=retrieval_providers(artifacts=artifacts, credentials=None),
@@ -305,6 +310,7 @@ def _sqlite_orchestration(
             budget=ports.budget,
             ledger=ports.ledger,
             review_findings=ports.review_findings,
+            hypothesis_store=ports.hypothesis_store,
             run_store=ports.runs_store,
             **sqlite_executor_seams(faces, ports, dict(ports.tool_providers)),
             prior_conclusion=prior_conclusion_reader(ports.runs_store, ports.review_findings),
@@ -399,6 +405,7 @@ def _sqlite_apideps(  # noqa: PLR0913 - composition root 装配参数
         ledger=parts.ledger,
         review_findings=parts.review_findings,
         program_store=parts.program_store,
+        hypothesis_store=parts.hypothesis_store,
         budget=parts.budget,
         **config_store_parts(connection),
         protocol_draft_service=build_sqlite_draft_service(connection),

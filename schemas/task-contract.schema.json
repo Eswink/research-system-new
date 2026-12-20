@@ -117,6 +117,9 @@
     },
     "reask": {
       "$ref": "#/$defs/reaskSpec"
+    },
+    "hypothesis_selection": {
+      "$ref": "#/$defs/hypothesisSelection"
     }
   },
   "$defs": {
@@ -324,6 +327,17 @@
       "additionalProperties": false,
       "properties": {
         "max_retries": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "hypothesisSelection": {
+      "description": "GOAL-131 EC-03: the task runs the deterministic hypothesis selection assembler, which hydrates the run HypothesisSet from the three artifacts and registers the user selection gate. Absent = session semantics. Mutually exclusive with experiment, report and audit.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "timeout_seconds": {
           "type": "integer",
           "minimum": 1
         }

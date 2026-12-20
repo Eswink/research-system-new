@@ -101,6 +101,18 @@ def review_points_prompt(spec_context: "SessionSpecContext") -> str | None:
     return render_review_points_prompt(points) or None
 
 
+def selection_prompt(spec_context: "SessionSpecContext") -> str | None:
+    """深度分析相：选中假设那段（缺省 None ⇒ 不加那一段）。"""
+    selected = getattr(spec_context, "selected_hypothesis", None)
+    if selected is None:
+        return None
+    from packages.application.run_orchestration.hypothesis_selection import (
+        selection_gate_deep_analysis_view,
+    )
+
+    return selection_gate_deep_analysis_view(selected) or None
+
+
 def phase_rejection_prompt(spec_context: "SessionSpecContext") -> str | None:
     """本相上一次判负的逐字正文 → 提示词那一段（缺省 `None` ⇒ `None`）。"""
     return spec_context.phase_rejection_prompt or None
@@ -115,4 +127,5 @@ __all__ = [
     "review_material_prompt",
     "review_outcome_prompt",
     "review_points_prompt",
+    "selection_prompt",
 ]

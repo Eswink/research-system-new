@@ -121,6 +121,33 @@ def park_for_retry(
     )
 
 
+def pause_for_selection(
+    deps: Any,
+    ctx: Any,
+    group: "tuple[SessionSpec, ...]",
+    position: int,
+    run: Any,
+) -> RunOutcome:
+    """选择门任务完成后的停车（GOAL-20261220-131 EC-03）。
+
+    与 human gate 同形：剩余 specs（含当前组之后）经 `on_pause` 交回 service 暂存
+    WAITING_FOR_APPROVAL；审批记录已由确定性选择门任务注册（`hypothesis-select:`），
+    用户裁决指定 `selected_id` 后由既有 approve 路径续跑（进入深度分析相）。
+    """
+    if deps.on_pause is not None:
+        deps.on_pause(tuple(group[position:]) + tuple(spec for chunk in run.tail for spec in chunk))
+    return RunOutcome(
+        run_id=ctx.run_id,
+        state=ResearchRunState.State.WAITING_FOR_APPROVAL,
+        message=(
+            "hypothesis selection gate is pending: choose a candidate (approval context carries "
+            "the candidate list; approve with selected_candidate or accept the default)"
+        ),
+        tasks=tuple(run.outcomes),
+        manifest_digest=ctx.frozen_manifest_digest,
+    )
+
+
 def stop_or_edge_refusal(
     deps: Any,
     state: Any,
@@ -163,6 +190,7 @@ def _stop_condition_refusal(
 __all__ = [
     "park_for_retry",
     "pause_for_human_gate",
+    "pause_for_selection",
     "pause_if_requested",
     "stop_or_edge_refusal",
 ]

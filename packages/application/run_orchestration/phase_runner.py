@@ -31,6 +31,7 @@ from packages.application.run_orchestration.back_edges_runtime import (
 from packages.application.run_orchestration.fallback_audit_events import (
     publish_fallback_audits,
 )
+from packages.application.run_orchestration.hypothesis_gate import with_selected_hypothesis
 from packages.application.run_orchestration.outcomes import (
     RunOutcome,
     TaskOutcome,
@@ -54,6 +55,7 @@ from packages.application.run_orchestration.phase_failures import (
 from packages.application.run_orchestration.phase_pause import (
     park_for_retry,
     pause_for_human_gate,
+    pause_for_selection,
     pause_if_requested,
 )
 from packages.application.run_orchestration.phase_pause import (
@@ -342,6 +344,7 @@ _SPEC_HELPERS: tuple[Any, ...] = (
     ("with_review_material", with_review_material),
     ("with_review_outcome", with_review_outcome),
     ("with_review_points", with_review_points),
+    ("with_selected_hypothesis", with_selected_hypothesis),
 )
 
 
@@ -376,6 +379,8 @@ def _run_group_task(
             deps,
             TaskContext(task=task, contract=contract, spec_context=spec_context, ctx=ctx),
         )
+    if step.awaiting_selection is not None:
+        return pause_for_selection(deps, ctx, group, position, run)
     if step.retry_deferred:
         return park_for_retry(deps, ctx, group, position, run)
     if step.tolerated_failure is not None:
@@ -417,7 +422,11 @@ def _execute_one_task(deps: PhaseRunnerDeps, tctx: TaskContext) -> PhaseStep:
         return failure_or_deferred(deps, tctx, execution)
     if execution.experiment_outcome is not None:
         return register_and_gate_experiment(deps, tctx, execution)
-    if execution.report_outcome is not None or execution.audit_outcome is not None:
+    if (
+        execution.report_outcome is not None
+        or execution.audit_outcome is not None
+        or execution.hypothesis_outcome is not None
+    ):
         step: PhaseStep = register_and_gate_assembly(deps, tctx, execution)
         return step
     assert execution.session_result is not None

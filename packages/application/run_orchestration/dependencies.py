@@ -89,6 +89,9 @@ class OrchestrationDependencies:
     # None（缺省）= 该装配**不记录**验收结论（读面因此读不到它）——生产组合根总是接上；
     # 与 `ledger` 同层的可选装配面。注解取 Any：本模块不因此导入 ports 的实现类型。
     review_findings: Any | None = None
+    #: GOAL-20261220-131 EC-03：假设集存储（选择门确定性任务落库 + 深度分析相读选中候选）。
+    #: 缺省 `None` ⇒ 声明了 `hypothesis_selection` 的任务点名拒绝（不伪造）。
+    hypothesis_store: Any | None = None
     # GOAL-20261008-038 EC-04：**本 run 的前序结论**读取器（`(run_id) -> (结论, run_id)`）。
     # None（缺省）= 装配不提供前序面 ⇒ 声明了 `cross_run_consumption` 的合约按 fail-closed
     # 点名「没有前序结论」（**不**当作判过）。

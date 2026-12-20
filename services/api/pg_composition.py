@@ -56,6 +56,7 @@ class PostgresAssembly:
     review_findings_store: Any = None
     # GOAL-20261008-037 EC-01：研究程序的声明与推进决策（canonical）。
     program_store: Any = None
+    hypothesis_store: Any = None
     gateway_override: Any = None
     credentials_override: Any = None
     preflight_override: Any = None
@@ -101,6 +102,7 @@ def _pg_components(
     from adapters.postgres.eval_report_store import PostgresEvalReportStore
     from adapters.postgres.evidence_ledger import PostgresEvidenceLedger
     from adapters.postgres.experiment_store import PostgresExperimentStore
+    from adapters.postgres.hypothesis_store import PostgresHypothesisStore
     from adapters.postgres.memory_store import PostgresMemoryStore
     from adapters.postgres.pricing_snapshot_store import PostgresPricingSnapshotStore
     from adapters.postgres.program_store import PostgresProgramStore
@@ -135,6 +137,7 @@ def _pg_components(
         "review_findings": PostgresReviewFindingStore(connection=pg_conn),
         # GOAL-037 EC-01：程序声明 + 推进决策（canonical）
         "program_store": PostgresProgramStore(connection=pg_conn),
+        "hypothesis_store": PostgresHypothesisStore(connection=pg_conn),
         "project_store": SqliteProjectStore(connection=connection),  # GOAL-089 EC-02
     }
 
@@ -207,6 +210,7 @@ def build_postgres_assembly(config: PgAssemblyConfig) -> PostgresAssembly:
         worker_registry=c["worker_registry"],
         review_findings_store=c["review_findings"],
         program_store=c["program_store"],
+        hypothesis_store=c["hypothesis_store"],
         gateway_override=getattr(config, "gateway_override", None),
         credentials_override=getattr(config, "credentials_override", None),
         preflight_override=getattr(config, "preflight_override", None),
@@ -289,6 +293,7 @@ def _build_pg_orchestration(
             budget=c["budget"],
             ledger=c["ledger"],
             review_findings=c["review_findings"],
+            hypothesis_store=c["hypothesis_store"],
             run_store=c["runs_store"],
             **pg_executor_seams(c, inputs, config, providers),
             # GOAL-20261008-038 EC-04：前序结论读取器（与 SQLite 根同侧，同一实现）。
@@ -420,6 +425,7 @@ def _pg_apideps_stores(assembly: PostgresAssembly) -> dict[str, Any]:
     return {
         "idempotency": SqliteIdempotencyStore(connection=assembly.connection),
         "runs_store": assembly.runs_store_pg or SqliteRunStore(connection=assembly.connection),
+        "hypothesis_store": assembly.hypothesis_store,
     }
 
 

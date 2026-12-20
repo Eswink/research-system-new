@@ -198,6 +198,28 @@ class ReportAssemblySpec:
 
 
 @dataclass(frozen=True, slots=True)
+class HypothesisSelectionSpec:
+    """契约声明：本任务把本 run 的假设集**落库**并把候选挂到**选择门**（GOAL-131 EC-03）。
+
+    与 `report` / `audit` 同形同层（任务级「谁执行」）：`hypothesis_selection` 选中那一步
+    由**确定性装配面**记录 `HypothesisSet`（读本 run 的 `hypothesis_candidates` /
+    `hypothesis_scores` / `hypothesis_selection` 三块制品 → `HypothesisStore.save`），
+    并把它登记为选择门（审批上下文列出候选；用户裁决可指定 `selected_id`）。
+    """
+
+    declared: bool = True
+    timeout_seconds: int | None = None
+    #: 本任务被**显式声明为选择门相位**（协议/合约面读它）；缺省 `True` 与 declared 同义。
+    requires_user_selection: bool = True
+
+    def __post_init__(self) -> None:
+        if not self.declared:
+            raise ValueError("hypothesis_selection declaration must not be empty")
+        if self.timeout_seconds is not None and self.timeout_seconds < 1:
+            raise ValueError("hypothesis_selection timeout_seconds must be >= 1")
+
+
+@dataclass(frozen=True, slots=True)
 class MemoryExportSpec:
     """契约声明：本任务的产出**可晋升进治理记忆档**（GOAL-20261114-113 EC-02）。
 
@@ -276,6 +298,9 @@ class TaskContract:
     memory_export: MemoryExportSpec | None = None
     #: GOAL-20261129-118 EC-06：交付物形状违约的有界重问（缺省 `None` ⇒ 既有的一次）。
     reask: ReaskSpec | None = None
+    #: GOAL-20261220-131 EC-03：非空 ⇒ 本任务由**假设选择门装配面**执行（把选中的
+    #: `HypothesisSet` 落库并登记选择门审批）；缺省 `None` ⇒ 会话语义（既有行为逐字不变）。
+    hypothesis_selection: HypothesisSelectionSpec | None = None
 
     @property
     def runs_a_session(self) -> bool:
@@ -285,7 +310,12 @@ class TaskContract:
         实验 / 审计任一在场都由对应执行体接管，会话只是缺省。预检读它来回答「这个相
         真的会建会话吗」—— 不真的建会话的相，其会话工具面不构成运行期风险面。
         """
-        return self.report is None and self.experiment is None and self.audit is None
+        return (
+            self.report is None
+            and self.experiment is None
+            and self.audit is None
+            and self.hypothesis_selection is None
+        )
 
     def failure_policy_view(self) -> FailurePolicyView:
         """这份契约声明的失败策略**实际被消费**的部分（GOAL-004 cycle 3 = EC-03）。
@@ -374,6 +404,7 @@ class TaskContract:
                 ("experiment", self.experiment is not None),
                 ("report", self.report is not None),
                 ("audit", self.audit is not None),
+                ("hypothesis_selection", self.hypothesis_selection is not None),
             )
             if present
         ]

@@ -24,6 +24,7 @@ from packages.domain.tasks import (
     AcceptanceCriterion,
     AuditSpec,
     ExperimentExecutionSpec,
+    HypothesisSelectionSpec,
     HandoffBundle,
     MemoryExportSpec,
     ReaskSpec,
@@ -122,6 +123,7 @@ def load_task_contracts(relative_path: str) -> dict[str, TaskContract]:
             audit=_load_audit(raw.get("audit")),
             memory_export=_load_memory_export(raw.get("memory_export")),
             reask=_load_reask(raw.get("reask")),
+            hypothesis_selection=_load_hypothesis_selection(raw.get("hypothesis_selection")),
         )
     return collection
 
@@ -181,6 +183,22 @@ def _load_audit(raw: object) -> AuditSpec | None:
     if unknown:
         raise ContractLoadError(f"unsupported audit keys: {', '.join(unknown)}")
     return AuditSpec(
+        timeout_seconds=(
+            int(raw["timeout_seconds"]) if raw.get("timeout_seconds") is not None else None
+        )
+    )
+
+
+def _load_hypothesis_selection(raw: object) -> HypothesisSelectionSpec | None:
+    """GOAL-20261220-131 EC-03：`hypothesis_selection` 声明（缺省 `None` = 会话语义）。"""
+    if raw is None:
+        return None
+    if not isinstance(raw, dict):
+        raise ContractLoadError(f"hypothesis_selection must be a mapping, got {raw!r}")
+    unknown = sorted(set(raw) - {"timeout_seconds"})
+    if unknown:
+        raise ContractLoadError(f"unsupported hypothesis_selection keys: {', '.join(unknown)}")
+    return HypothesisSelectionSpec(
         timeout_seconds=(
             int(raw["timeout_seconds"]) if raw.get("timeout_seconds") is not None else None
         )

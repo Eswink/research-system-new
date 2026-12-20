@@ -46,6 +46,15 @@ def dispatch_task_execution(deps: "PhaseRunnerDeps", tctx: "TaskContext") -> Tas
         return dispatch_experiment(deps, tctx)
     if tctx.contract.audit is not None:
         return dispatch_audit(deps, tctx)
+    if tctx.contract.hypothesis_selection is not None:
+        from packages.application.run_orchestration.hypothesis_selection import (
+            execute_hypothesis_selection,
+        )
+
+        result: TaskExecutionResult = execute_hypothesis_selection(
+            deps, tctx.task, tctx.contract, tctx.spec_context
+        )
+        return result
     return execute_task(
         # budget 必须接进来:失败/重试路径的 attempt 记账在
         # `record_attempt_usage` 里以 `budget is None` 提前返回,原先这里

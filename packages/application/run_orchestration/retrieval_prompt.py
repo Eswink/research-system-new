@@ -60,6 +60,9 @@ REVIEW_MATERIAL_SECTION_TITLE = "UNDER REVIEW (the artifact you are asked to jud
 #: 判成什么**送达下一轮的会话**，模型据此决定这一轮改什么。
 REVIEW_OUTCOME_SECTION_TITLE = "PRIOR REVIEW (how the last round was judged; revise against it)"
 
+#: GOAL-20261220-131 EC-03：**选中的假设**那一段的标题（深度分析相读它；与另段**并列**）。
+SELECTION_SECTION_TITLE = "SELECTED HYPOTHESIS (the user's pick from the selection gate)"
+
 #: GOAL-20261029-100 EC-03：**本次评审的逐条点表**那一段的标题（与另五段**并列**）。
 #:
 #: 与 `REVIEW_OUTCOME_SECTION_TITLE` 是两件事（刻意分开）：那一段是「**上一轮**被判成
@@ -278,6 +281,22 @@ def render_review_outcome_prompt(view: Any) -> str:
     return render(view)
 
 
+def render_selection_prompt(view: Any) -> str:
+    """`HypothesisSet`（或已渲染 `str`）→ **选中的假设**那一段（空 ⇒ 空串）。"""
+    if isinstance(view, str):
+        return view
+    from packages.application.run_orchestration.hypothesis_selection import (
+        selection_gate_deep_analysis_view,
+    )
+
+    return str(selection_gate_deep_analysis_view(view))
+
+
+def prompt_with_selection(purpose: str, view: Any) -> str:
+    """合约 purpose + **选中的假设**那一段（空 ⇒ 逐字返回 purpose）。"""
+    return _with_section(purpose, _section_of(view, render_selection_prompt))
+
+
 def render_review_points_prompt(points: Any) -> str:
     """本 run 的**评审点表** → 提示词那一段（**空 ⇒ 空串**）。
 
@@ -348,6 +367,13 @@ def _assert_unique_sections(text: str) -> str:
             raise InvalidInputError(
                 f"prompt section title appears {count} times (must be at most once): {title!r}"
             )
+    # GOAL-20261220-131 EC-03：`SELECTION_SECTION_TITLE` 是第八个段标题（深度分析相），
+    # 不在既有七标题投影里（该投影被 GOAL-122 判据逐字钉住）——守卫同样覆盖它。
+    if text.count(SELECTION_SECTION_TITLE) > 1:
+        raise InvalidInputError(
+            f"prompt section title appears {text.count(SELECTION_SECTION_TITLE)} times "
+            f"(must be at most once): {SELECTION_SECTION_TITLE!r}"
+        )
     return text
 
 
@@ -361,11 +387,12 @@ def compose_prompt(  # noqa: PLR0913 - 提示词多段并列：少一个形参�
     review_material: Any = None,
     review_outcome: Any = None,
     review_points: Any = None,
+    selection: Any = None,
     correction: str | None = None,
     phase_rejection: Any = None,
 ) -> str:
     """合约 purpose + [方向] + [前序知识] + [上一轮检索] + [检索摘录] + [上一轮评审]
-    + [评审点表] + [被评对象]。
+    + [评审点表] + [选中假设] + [被评对象]。
 
     **顺序 = 先方向、再前序、再上一轮检索、再检索、再上一轮评审、再本次评审点表、最后被评对象**：
     模型先知道**被要求研究什么**，再知道自己**已经**知道什么（起点），再看到这一轮新取回的材料
@@ -387,6 +414,7 @@ def compose_prompt(  # noqa: PLR0913 - 提示词多段并列：少一个形参�
         (retrieval, prompt_with_retrieval),
         (review_outcome, prompt_with_review_outcome),
         (review_points, prompt_with_review_points),
+        (selection, prompt_with_selection),
         (review_material, prompt_with_review_material),
     ):
         if view is not None:
@@ -425,6 +453,7 @@ __all__ = [
     "REVIEW_MATERIAL_SECTION_TITLE",
     "REVIEW_OUTCOME_SECTION_TITLE",
     "REVIEW_POINTS_SECTION_TITLE",
+    "SELECTION_SECTION_TITLE",
     "TRUNCATED_MARK",
     "compose_prompt",
     "prompt_with_correction",
@@ -435,6 +464,7 @@ __all__ = [
     "prompt_with_review_material",
     "prompt_with_review_outcome",
     "prompt_with_review_points",
+    "prompt_with_selection",
     "prompt_section_titles",
     "render_direction_prompt",
     "render_prior_knowledge_prompt",
@@ -443,4 +473,5 @@ __all__ = [
     "render_review_material_prompt",
     "render_review_outcome_prompt",
     "render_review_points_prompt",
+    "render_selection_prompt",
 ]

@@ -31,6 +31,8 @@ CONTRACTS = {
     "score": ("hypothesis_scoring", "hypothesis_scores"),
     "select": ("hypothesis_selection", "hypothesis_selection"),
 }
+#: GOAL-20261220-131 EC-03：GOAL-131 增补的 `deep_analysis` 相（读选中候选做深化）。
+DEEP_ANALYSIS = ("hypothesis_deep_analysis", "deep_analysis")
 
 
 def _raw() -> dict[str, Any]:
@@ -38,12 +40,20 @@ def _raw() -> dict[str, Any]:
 
 
 def test_the_protocol_declares_three_phases_in_order() -> None:
-    """正向：三相、顺序即执行序，各相点名自己的合约与产物。"""
+    """正向：三相、顺序即执行序，各相点名自己的合约与产物。
+
+    GOAL-131 EC-03 增补：`deep_analysis` 相接在 `select` 之后（读选中候选做深化）。
+    """
     phases = {str(phase["id"]): phase for phase in _raw()["phases"]}
-    assert tuple(phases) == PHASES
+    assert tuple(phases)[:3] == PHASES, tuple(phases)
+    assert tuple(phases)[3:] == ("deep_analysis",), tuple(phases)
     for phase_id, (contract, artifact) in CONTRACTS.items():
         assert phases[phase_id]["task_contract"] == contract, phases[phase_id]
         assert artifact in phases[phase_id]["outputs"], phases[phase_id]
+    contract, artifact = DEEP_ANALYSIS
+    assert phases["deep_analysis"]["task_contract"] == contract
+    assert artifact in phases["deep_analysis"]["outputs"]
+    assert "select" in phases["deep_analysis"]["depends_on"]
 
 
 def test_scoring_and_selection_stand_on_the_earlier_phases() -> None:
@@ -68,6 +78,9 @@ def test_the_contracts_ask_for_the_three_machine_readable_blocks() -> None:
     # 发散格的合约必须说出最小候选数，否则「≥ 8」只存在于域层、模型不知道。
     ideation = str(contracts["task_contracts"]["hypothesis_ideation"]["purpose"])
     assert "eight" in ideation, ideation
+    # 深度分析合约必须点名它要的那一块（读选中候选深化）。
+    deep = str(contracts["task_contracts"]["hypothesis_deep_analysis"]["purpose"])
+    assert "deep_analysis" in deep, deep
 
 
 def test_the_protocol_compiles_with_zero_errors() -> None:
