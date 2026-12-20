@@ -5,6 +5,7 @@
 ## Active
 
 |  | Plan | Status |
+| [ ] | [PLAN-20261220-136](tasks/PLAN-20261220-136-residuals-and-user-journey.md) | IN_PROGRESS |
 | [ ] | [PLAN-20261218-135](tasks/PLAN-20261218-135-witness-truth-and-agent-leap.md) | IN_PROGRESS |
 | [ ] | [PLAN-20261217-134](tasks/PLAN-20261217-134-loop-bounds-and-capability-leap.md) | IN_PROGRESS |
 | [x] | [PLAN-20261217-133](tasks/PLAN-20261217-133-model-pool-and-concurrency-hardening.md) | DONE |
