@@ -114,16 +114,15 @@ def assemble_manuscript(  # noqa: PLR0913
     `created_by` 由调用方给出**真实的**执行者标识（报告相知道 agent id）——
     本模块不发明归属。
     """
-    from packages.application.run_orchestration.report_facts import evidence_of_run
+    from packages.application.run_orchestration import figure_pipeline, report_facts
 
-    block = manuscript_narrative_of_run(artifacts, evidence_of_run(ledger, run_id))
+    block = manuscript_narrative_of_run(artifacts, report_facts.evidence_of_run(ledger, run_id))
     if block is None:
         return None
     facts = manuscript_facts(artifacts, ledger, reviews, run, run_id)
     sections = {key: str(block.get(key) or "") for key in MANUSCRIPT_KEYS}
     validate_manuscript(sections, facts.references)
-    # **品质三条**（GOAL-20261030-101 EC-01）：装配面是唯一入口 ⇒ 产品路径一定经过品质
-    # 判据；`ManuscriptQualityError` 与「装不起来」分开点名。
+    # **品质三条**（GOAL-101 EC-01）：装配面是唯一入口 ⇒ 产品路径必经品质判据。
     validate_manuscript_quality(sections, facts.references)
     admission = ManuscriptAdmission(
         author=f"{ASSEMBLED_CREATOR_PREFIX}{created_by}",
@@ -131,7 +130,8 @@ def assemble_manuscript(  # noqa: PLR0913
         digest=manuscript_digest(sections),
         sections=sections,
     )
-    markdown = build_manuscript(facts.inputs, admission, facts.references)
+    figures = figure_pipeline.assemble_figures(artifacts, ledger, run_id)
+    markdown = build_manuscript(facts.inputs, admission, facts.references, figures=figures)
     artifact = _put_manuscript(artifacts, run_id, markdown, admission)
     _register(ledger, run_id, artifact, facts.inputs, admission)
     return ManuscriptAdmissionResult(

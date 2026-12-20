@@ -218,8 +218,13 @@ def build_manuscript(
     inputs: ReportInputs,
     admission: ManuscriptAdmission,
     table: ReferenceTable,
+    figures: tuple[Any, ...] = (),
 ) -> str:
-    """数据表 + References（汇编器）+ 正文（模型）→ 一份手稿（同输入同叙述 ⇒ 逐字节相同）。"""
+    """数据表 + References（汇编器）+ 正文（模型）→ 一份手稿（同输入同叙述 ⇒ 逐字节相同）。
+
+    `figures`（GOAL-20261220-131 EC-09）：本 run 的 canonical 图制品（`FigureRef` 元组）。
+    缺省空 ⇒ 输出与既有版本**逐字节相同**；非空 ⇒ Results 数据表之后追加 Figures 段。
+    """
     if not inputs.run_id.strip():
         raise ManuscriptError("manuscript requires a non-empty run_id")
     validate_manuscript(admission.sections, table)
@@ -229,9 +234,18 @@ def build_manuscript(
         lines += [heading, "", admission.sections[key].strip(), ""]
         if key == "results":
             lines += [DATA_TABLE_HEADING, "", fact_table_markdown(rows), ""]
+            if figures:
+                lines += _figures_lines(figures)
     lines += render_references(table).splitlines()
     lines += ["", *_footnote_lines(table, rows, admission)]
     return "\n".join(lines).rstrip("\n") + "\n"
+
+
+def _figures_lines(figures: tuple[Any, ...]) -> list[str]:
+    """图段（Results 之后）：每条一个指向 canonical 制品的 markdown 链接（确定性顺序）。"""
+    from packages.application.run_orchestration.figure_pipeline import figures_markdown
+
+    return figures_markdown(figures).splitlines() + [""]
 
 
 def _header_lines(inputs: ReportInputs, admission: ManuscriptAdmission) -> list[str]:

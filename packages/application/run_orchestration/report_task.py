@@ -10,14 +10,11 @@
 
 **判定两条、各自点名**（承「点名失败而非静默降级」）：
 
-- **缺装配**（缺 RunStore / ledger / 评审存储）⇒ 失败并点名缺哪一个 —— 不产出一份
-  「读不到事实但看起来像报告」的制品；
-- **缺事实**（某节没有内容）⇒ **不是**失败：汇编器把该节写成「无 + 原因」（EC-01 (c)），
-  报告如实说明它为什么空。
+- 缺装配（RunStore / ledger / 评审存储）⇒ 失败并点名缺哪一个（不产出「看起来像报告」的制品）；
+- 缺事实（某节没有内容）⇒ 不是失败：汇编器写成「无 + 原因」（EC-01 (c)）。
 
-**制品落点**：`{run_id}:research_report.md`（**run 级**交付物，不是某一 phase 的中间产物；
-`text/markdown` ⇒ 命中 `services/api/routers/artifacts.py` 既有的内联预览白名单，
-不需要改任何路由）。内容寻址：digest 由报告字节**重算**。
+**制品落点**：`{run_id}:research_report.md`（**run 级**交付物；`text/markdown` ⇒ 命中
+`services/api/routers/artifacts.py` 既有的内联预览白名单）。内容寻址：digest 由报告字节**重算**。
 """
 
 from __future__ import annotations
@@ -119,9 +116,12 @@ class ReportTaskDeps:
     narrator: Any | None = None
     #: GOAL-20261028-099：**同时汇编投稿形状的手稿**（`manuscript.md`）。
     #: 缺省 `False` ⇒ 既有报告路径**逐字节不变**（不读、不写、不登记任何手稿面）。
-    #: 开它也不保证产出：本 run 没有 `manuscript_narrative` 制品 ⇒ 返回 `None`
-    #: （这次 run 没走手稿相 ⇒ 无手稿是**正确**读数，不是失败）。
+    #: 没有 `manuscript_narrative` 制品 ⇒ 返回 `None`（正确读数，不是失败）。
     manuscript: bool = False
+    #: GOAL-131 EC-09: injected host TeX ports + export switch (default on).
+    tex_detect: Any | None = None
+    tex_compile: Any | None = None
+    tex_export: bool = True
 
 
 @dataclass(frozen=True, slots=True)

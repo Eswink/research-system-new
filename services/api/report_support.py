@@ -36,13 +36,16 @@ from packages.application.run_orchestration.task_executor import (
 from packages.domain.tasks import ResearchTask, TaskContract
 
 
-def report_task_runner(
+def report_task_runner(  # noqa: PLR0913 - wiring seam: three ports + narrator + manuscript switch + two TeX ports
     *,
     artifacts: Any,
     ledger: Any,
     review_findings: Any,
     narrator: Any | None = None,
     manuscript: bool = False,
+    tex_detect: Any | None = None,
+    tex_compile: Any | None = None,
+    tex_export: bool = True,
 ) -> Callable[[ResearchTask, TaskContract, SessionSpecContext, str], TaskExecutionResult]:
     """构造可直接放进 `PhaseRunnerDeps.report_task` 的派发器。
 
@@ -63,6 +66,9 @@ def report_task_runner(
         reviews=review_findings,
         narrator=narrator,
         manuscript=manuscript,
+        tex_detect=tex_detect,
+        tex_compile=tex_compile,
+        tex_export=tex_export,
     )
 
     def run(

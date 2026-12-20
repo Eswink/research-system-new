@@ -24,5 +24,6 @@ source_modules =
     adapters.fakes
     adapters.worker
     adapters.network
+    adapters.export
 forbidden_modules =
     opentelemetry

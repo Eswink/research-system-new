@@ -97,6 +97,7 @@ def report_task_for(
     装配面返回 `None`，`research_report.md` 与它的元数据**逐字节不变**（出厂七份协议
     全都不产出该制品 ⇒ 对它们零影响）。开成显式参数是为了让这份决策在装配面可读、可关。
     """
+    from adapters.export.tex_toolchain import compile_pdf, detect_tex_engine
     from services.api.report_support import report_task_runner
 
     return report_task_runner(
@@ -104,6 +105,8 @@ def report_task_for(
         ledger=ledger,
         review_findings=review_findings,
         manuscript=manuscript,
+        tex_detect=detect_tex_engine,
+        tex_compile=compile_pdf,
     )
 
 

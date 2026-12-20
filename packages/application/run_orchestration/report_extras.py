@@ -34,6 +34,9 @@ def assemble_report_extras(deps: Any, spec_context: Any, run_id: str, result: An
     from packages.application.run_orchestration.manuscript_assembly import (
         maybe_assemble_response_letter,
     )
+    from packages.application.run_orchestration.manuscript_export_assembly import (
+        maybe_export_manuscript_tex,
+    )
     from packages.application.run_orchestration.revision_assembly import revision_closure_step
     from packages.application.run_orchestration.submission_assembly import (
         maybe_assemble_submission,
@@ -49,6 +52,14 @@ def assemble_report_extras(deps: Any, spec_context: Any, run_id: str, result: An
     )
     maybe_assemble_submission(deps.artifacts, deps.ledger, spec_context.run, run_id)
     maybe_assemble_response_letter(deps.artifacts, deps.ledger, deps.reviews, run_id)
+    maybe_export_manuscript_tex(
+        deps.artifacts,
+        deps.ledger,
+        run_id,
+        detect_engine=getattr(deps, "tex_detect", None),
+        compile_port=getattr(deps, "tex_compile", None),
+        compile_enabled=getattr(deps, "tex_export", True),
+    )
     return result
 
 
