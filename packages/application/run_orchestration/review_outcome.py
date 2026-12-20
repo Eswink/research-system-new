@@ -19,8 +19,9 @@
 
 1. **只读 canonical、零出网**：来源只有 `RunStore.for_program` + `ReviewFindingStore.for_run`
    —— 不建会话、不发请求、不读进程时钟；
-2. **只收「同一程序内的前序 run」**：`prior_conclusion_reader` 同一入口（run → 程序归属 →
-   序号最大者）。本 run 不属于任何程序 ⇒ **点名**（不猜、不跨程序读）；
+2. **只收「同一程序内的全部更早轮次」**（GOAL-131 EC-02 / W-14 口径扩大）：按
+   `program_index < current` 升序聚合、去重（此前只取序号最大的一条）。本 run 不属于任何
+   程序 ⇒ **点名**（不猜、不跨程序读）；
 3. **只认可归因的判词**：复用 `aggregate_panel` 的 `_eligible` 口径 —— 没有
    `reviewer_model` 的 finding **不进结论**，但**逐条点名**（不折算、不静默丢弃）；
 4. **分歧优先于结论**：面板有**分歧**时那段必须**逐条列出双方 verdict**（「分歧可读」
@@ -50,6 +51,11 @@ from typing import Any
 
 from packages.application.evaluation.panel_verdict import PanelVerdict, aggregate_panel
 from packages.application.ports.review_finding_store import ScopedReviewFinding
+from packages.application.run_orchestration.prior_rounds import (
+    MISSING,
+    NO_EARLIER,
+    resolve_earlier_runs,
+)
 
 #: 进提示词的**分歧条数**上限（§10 有界；超限时逐条截断并**标注**）。
 DEFAULT_MAX_DISSENT = 8
@@ -88,7 +94,7 @@ class ReviewOutcomeEntry:
 class ReviewOutcomeView:
     """一次装配的结果：哪一轮、判成什么、分歧是什么。"""
 
-    #: 判词来自哪个前序 run（`None` = 没有前序）。
+    #: 判词来自哪个更早轮次 run（贡献判词的最近一个；`None` = 没有更早轮次）。
     prior_run_id: str | None
     #: 面板的建议性结论（`None` = 平票 / 无票 / 单评审 —— 与 `aggregate_panel` 同口径）。
     advisory: str | None
@@ -106,6 +112,8 @@ class ReviewOutcomeView:
     targets: tuple[str, ...]
     #: 这一段的**可读理由**（第一轮 / 读不到可归因判词 / 正常搬运）。
     reason: str
+    #: 全部贡献判词的更早轮次 run（`program_index` 升序，GOAL-131 EC-02）。
+    prior_run_ids: tuple[str, ...] = ()
 
     @property
     def empty(self) -> bool:
@@ -215,12 +223,48 @@ def build_review_outcome(
         # （`NO_FINDINGS`，fail-closed）严格区分 —— 前者是「这个 run 本来就没有前序面板」，
         # 后者是「应该有却读不到」。两者判词不同，读面能分开，且都不让链子停住。
         return _empty(f"{NO_PROGRAM} (run {run_id})")
-    prior = [item for item in runs.for_program(program_id) if item.id.value != run_id]
-    if not prior:
+    # 读取入口是 program_id（属性守卫在上面做）：同 program 全部更早轮次由它展开。
+    program_runs = tuple(runs.for_program(program_id))
+    status, earlier = resolve_earlier_runs(runs, run_id, program_runs=program_runs)
+    if status in (MISSING, NO_EARLIER):
         return _empty(NO_PRIOR_RUN)
-    last = prior[-1]  # `for_program` 按 program_index 升序 ⇒ 末位是序号最大者。
-    records: tuple[ScopedReviewFinding, ...] = findings.for_run(last.id.value)
-    return view_of(last.id.value, records, max_chars=max_chars, max_dissent=max_dissent)
+    return _aggregate_earlier(earlier, findings, max_chars=max_chars, max_dissent=max_dissent)
+
+
+def _aggregate_earlier(
+    earlier: tuple[Any, ...],
+    findings: Any,
+    *,
+    max_chars: int,
+    max_dissent: int,
+) -> ReviewOutcomeView:
+    """全部更早轮次的判词：升序聚合、去重；据此判面板 / 单评审 / 缺项。"""
+    merged: list[ScopedReviewFinding] = []
+    contributing: list[str] = []
+    seen: set[tuple[str, str]] = set()
+    for item in earlier:
+        prior_id = item.id.value
+        records = tuple(findings.for_run(prior_id))
+        if not records:
+            continue
+        contributing.append(prior_id)
+        for record in records:
+            finding_id = str(getattr(getattr(record, "finding", record), "id", ""))
+            key = (prior_id, finding_id)
+            if key in seen:
+                continue
+            seen.add(key)
+            merged.append(record)
+    anchor = contributing[-1] if contributing else earlier[-1].id.value
+    view = view_of(anchor, tuple(merged), max_chars=max_chars, max_dissent=max_dissent)
+    return _with_prior_runs(view, tuple(contributing))
+
+
+def _with_prior_runs(view: ReviewOutcomeView, prior_run_ids: tuple[str, ...]) -> ReviewOutcomeView:
+    """附上全部贡献判词的更早轮次 run（不改其它字段）。"""
+    from dataclasses import replace
+
+    return replace(view, prior_run_ids=prior_run_ids)
 
 
 def view_of(

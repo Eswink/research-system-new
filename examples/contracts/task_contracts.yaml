@@ -1095,10 +1095,11 @@ task_contracts:
       DIRECTION". If that section is absent, say so explicitly in one line and stop:
       do **not** invent a direction.
 
-      If the previous round's retrieval material is given to you under "PRIOR
-      RETRIEVAL", build on it: cite at least one of its identifiers (exactly as
-      listed) in the question or the rationale, so the next question is visibly
-      derived from what the last round actually read.
+      If earlier rounds' retrieval material is given to you under "PRIOR
+      RETRIEVAL" (the same program's earlier rounds, not only the immediately
+      previous one), build on it: cite at least one of its identifiers (exactly
+      as listed) in the question or the rationale, so the next question is
+      visibly derived from what earlier rounds actually read.
 
       Your reply must contain, in this order:
 

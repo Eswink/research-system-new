@@ -39,14 +39,17 @@ class CriterionInputs:
     review_score: Decimal | None = None
     policy_decision: PolicyDecision | None = None
     human_approved: bool | None = None
-    #: 上一轮检索报告的可引用标识符（`prior_retrieval` 条目；GOAL-20261218-130 EC-04）。
-    #: `None` = 本 run 没有上一轮 / 读不到上一轮 ⇒ `PRIOR_RETRIEVAL_CITED` 判「不适用」
-    #: （判过并点名理由）；`()`（空集合）= 有上一轮但零条目 ⇒ 也按「不适用」带理由。
+    #: 更早轮次检索报告的可引用标识符（`prior_retrieval` 条目；GOAL-20261218-130 EC-04）。
+    #: `None` = 本 run 没有更早轮次 / 读不到 ⇒ `PRIOR_RETRIEVAL_CITED` 判「不适用」
+    #: （判过并点名理由）；`()`（空集合）= 有更早轮次但零条目 ⇒ 也按「不适用」带理由。
     #: 有非空集合时，交付物正文必须含至少一条标识符（逐字、大小写不敏感）。
+    #: GOAL-20261220-131 EC-02（W-14）：口径从「同一 program 上一轮」扩到「同一 program
+    #: 全部更早轮次」（`program_index < current`，升序聚合、去重、有界）。
     prior_retrieval_identifiers: tuple[str, ...] | None = None
-    #: 上一轮评审判决的可归因锚点（`ReviewOutcomeView` 的评审点编号 `P<n>` /
+    #: 更早轮次评审判决的可归因锚点（`ReviewOutcomeView` 的评审点编号 `P<n>` /
     #: `verdict_id` / 分歧或建议判词的实词；GOAL-20261218-130 EC-05）。`None` =
-    #: 本 run 没有上一轮判词 ⇒ `PRIOR_REVIEW_ADDRESSED` 判「不适用」（判过并点名理由）。
+    #: 本 run 没有更早轮次判词 ⇒ `PRIOR_REVIEW_ADDRESSED` 判「不适用」（判过并点名理由）。
+    #: GOAL-20261220-131 EC-02（W-14）：口径同扩到同 program 全部更早轮次。
     prior_review_anchors: tuple[str, ...] | None = None
     #: 「不适用」时写进判词的来源理由（上游读取器的 `reason`；GOAL-20261218-130 EC-04/05）。
     prior_retrieval_reason: str | None = None
@@ -335,13 +338,14 @@ def _contains_anchor(text: str, anchors: tuple[str, ...]) -> tuple[str | None, l
 def _evaluate_prior_retrieval_cited(
     criterion: AcceptanceCriterion, inputs: CriterionInputs, schema_check: SchemaCheck | None
 ) -> CriterionEvaluation:
-    """`PRIOR_RETRIEVAL_CITED`（GOAL-20261218-130 EC-04）：验收强制引用上一轮检索。
+    """`PRIOR_RETRIEVAL_CITED`（GOAL-130 EC-04；GOAL-131 EC-02 扩口径）：强制引用更早轮次检索。
 
     口径（写成可判事实，不判文笔）：
-    - `prior_retrieval_identifiers` 为 `None`（没有上一轮 / 读取器未接）或为空 ⇒
+    - `prior_retrieval_identifiers` 为 `None`（没有更早轮次 / 读取器未接）或为空 ⇒
       **不适用**：判过并**点名理由**（`prior_retrieval_reason` 逐字带进判词）；
-    - 有上一轮标识符：交付物正文（`artifact` 声明的交付物；缺省取唯一交付物）必须
-      含至少一条标识符（逐字、大小写不敏感）；零命中 ⇒ **判负并点名**缺了哪些；
+    - 有更早轮次标识符（同 program 全部更早轮次，升序聚合、去重）：交付物正文
+      （`artifact` 声明的交付物；缺省取唯一交付物）必须含至少一条标识符（逐字、
+      大小写不敏感）；零命中 ⇒ **判负并点名**缺了哪些；
     - 取不到交付物正文 ⇒ fail-closed 判负（不得把「读不到正文」当「没有材料」）。
     """
     identifiers = inputs.prior_retrieval_identifiers
@@ -373,15 +377,15 @@ def _evaluate_prior_retrieval_cited(
 def _evaluate_prior_review_addressed(
     criterion: AcceptanceCriterion, inputs: CriterionInputs, schema_check: SchemaCheck | None
 ) -> CriterionEvaluation:
-    """`PRIOR_REVIEW_ADDRESSED`（GOAL-20261218-130 EC-05）：判词改写下一轮立题。
+    """`PRIOR_REVIEW_ADDRESSED`（GOAL-130 EC-05；GOAL-131 EC-02 扩口径）：判词改写下一轮立题。
 
-    锚点取一的可判口径（写进本 docstring）：上一轮判词的可归因锚点 = 评审点编号
+    锚点取一的可判口径（写进本 docstring）：更早轮次判词的可归因锚点 = 评审点编号
     `P<n>`（`author_response` 的点表）/ `verdict_id` / 分歧或建议判词的实词
     （`ReviewOutcomeView.dissent[*].detail` 的词元与 `advisory`），由编排层从
-    `review_outcome` 视图取出并注入 `prior_review_anchors`。
+    `review_outcome` 视图（同 program 全部更早轮次聚合）取出并注入 `prior_review_anchors`。
 
     - `prior_review_anchors` 为 `None` 或空 ⇒ **不适用**：判过并点名理由
-      （`prior_review_reason` 逐字带进判词，区分「没有上一轮」与「读取器摘掉了」）；
+      （`prior_review_reason` 逐字带进判词，区分「没有更早轮次」与「读取器摘掉了」）；
     - 有锚点：交付物正文必须含至少一条锚点（逐字、大小写不敏感）；零命中 ⇒ 判负并点名。
     """
     anchors = inputs.prior_review_anchors

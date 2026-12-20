@@ -14,12 +14,12 @@ from typing import Any
 
 #: 那一段的标题（**唯一声明点**；`retrieval_prompt` 从本模块导入后进标题投影）。
 PRIOR_RETRIEVAL_SECTION_TITLE = (
-    "PRIOR RETRIEVAL (the previous round's retrieval report; cite at least one identifier)"
+    "PRIOR RETRIEVAL (earlier rounds' retrieval reports; cite at least one identifier)"
 )
 
 
 def render_prior_retrieval_prompt(view: Any) -> str:
-    """`PriorRetrievalView` → **上一轮检索报告**那一段（**空集合 ⇒ 空串**）。
+    """`PriorRetrievalView` → **更早轮次检索报告**那一段（**空集合 ⇒ 空串**）。
 
     逐条给 **标识符（逐字）+ 摘录**：标识符是下一轮立题要引用的锚点，摘录是被有界
     截断过的材料（截断逐条标注）。
