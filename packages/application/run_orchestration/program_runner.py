@@ -12,11 +12,8 @@
 5. **幂等**：若上一条 `CONTINUE` 已认领序号 N+1（决策里记着 run id）而该 run **没落库**
    （崩溃窗口）⇒ `DEDUP`：**不产生第二个 run**，点名人工/重试（at-least-once + dedup 的口径）。
 
-**启动面是注入的**：`start_run(index) -> run_id` 由组合根提供（应用层不 import `services/api`）。
-缺省 `None` ⇒ 需要启动时**点名**「本装配未提供启动面」，绝不静默当作已启动。
-
-**决策的 `cited_facts` 是原文**：判词逐字、状态逐字 —— 读面据此回答「为何继续 / 为何停」。
-"""
+**启动面是注入的**：`start_run(index) -> run_id` 由组合根提供；缺省 `None` ⇒ 点名「未提供启动面」。
+**决策的 `cited_facts` 是原文**：判词逐字、状态逐字 —— 读面据此回答「为何继续 / 为何停」。"""
 
 from __future__ import annotations
 
@@ -31,6 +28,7 @@ from packages.application.ports.run_store import RunStore
 from packages.application.run_orchestration.program_gate_evaluation import (
     gate_outcome,
 )
+from packages.application.run_orchestration.program_goal_target import goal_target_decision
 from packages.application.run_orchestration.program_retry import (
     claimed_but_missing,
     retry_face_state,
@@ -134,14 +132,12 @@ def _evaluate(  # noqa: PLR0913 - 与 `advance_program` 同一组只读输入（
     approvals: ApprovalReader | None,
     clock: GateClock | None = None,
     nudges: NudgeSink | None = None,
+    goal_reading: Any | None = None,
 ) -> _Evaluation:
     """读落库事实并判定（**先结论后护栏**；返回的 `start_index` 非 None 才需要起 run）。"""
     if not existing:
-        return _Evaluation(
-            kind=ProgramDecisionKind.START,
-            reason=f"程序内还没有 run ⇒ 起第 1 轮（max_runs={program.max_runs}）",
-            start_index=1,
-        )
+        reason = f"程序内还没有 run ⇒ 起第 1 轮（max_runs={program.max_runs}）"
+        return _Evaluation(kind=ProgramDecisionKind.START, reason=reason, start_index=1)
 
     last = existing[-1]
     last_index = last.program_index or 0
@@ -160,6 +156,9 @@ def _evaluate(  # noqa: PLR0913 - 与 `advance_program` 同一组只读输入（
     # （只有 `SUCCEEDED` 的轮才有「结论」可言；把「没有结论」读成「结论说停」是范畴错误）。
     if str(last.state) != ResearchRunState.State.SUCCEEDED:
         return _non_success_terminal(program, existing, last, programs)
+
+    if program.goal_target is not None:  # EC-06
+        return goal_target_decision(program, last, goal_reading)
 
     hit = [item for item in verdicts if item in program.continue_rule.verdict_in]
     if not hit:
@@ -350,15 +349,17 @@ def advance_program(  # noqa: PLR0913 - 推进面的读入就这几件（run/决
     start_run: StartRun | None = None,
     clock: GateClock | None = None,
     nudges: NudgeSink | None = None,
+    goal_reading: Any | None = None,
 ) -> ProgramAdvance:
     """推进一次：读事实 → 判定 → 落决策 →（必要时）起下一轮 run。
 
-    `clock`（GOAL-20261011-056，**可选**）= 「现在几点 + 何时开始等」的一对时点；
-    **缺省 `None` ⇒ 判词里不出现任何时长**（既有行为**逐字不变**）。
+    `clock`（GOAL-20261011-056，**可选**）= 一对时点；缺省 `None` ⇒ 判词无时长（逐字不变）。
     **调用方给**而不是本函数读挂钟：推进面的判词必须**可复现**（同一输入 ⇒ 同一判词）。
     """
     existing = runs.for_program(program.id)
-    evaluation = _evaluate(program, existing, findings, programs, approvals, clock, nudges)
+    evaluation = _evaluate(
+        program, existing, findings, programs, approvals, clock, nudges, goal_reading
+    )
     after_index = (existing[-1].program_index or 0) if existing else 0
     if evaluation.start_index is not None:
         return _start(

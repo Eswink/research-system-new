@@ -66,25 +66,16 @@ def run_session(
         run_chain_tool_ids=spec_context.run_chain_tool_ids,
         session_tool_bindings=spec_context.session_tool_bindings,
         manifest_ref=spec_context.frozen_manifest_digest,
-        # GOAL-20261201-120 EC-01：**租约事实**随 spec 进会话装配（此前从未被填充）。
-        # 声明了租约能力却没有租约 ⇒ 在这里就拒绝（不等工具调用）。
         workspace_lease=_workspace_lease(spec_context),
-        # GOAL-20261014-078 EC-01：检索内容进会话上下文（缺省 None ⇒ 逐字节不变）。
         context_snapshot=_context_snapshot(spec_context),
-        # GOAL-20261016-081 EC-01：同一份摘录**进提示词**（缺省 None ⇒ 提示词逐字不变）。
         retrieval_prompt=session_prompts.retrieval_prompt(spec_context),
-        # GOAL-20261018-082 EC-01：**前序知识那一段**（缺省 None ⇒ 提示词逐字不变）。
         prior_knowledge_prompt=session_prompts.prior_knowledge_prompt(spec_context),
         prior_retrieval_prompt=session_prompts.prior_retrieval_prompt(spec_context),
-        # GOAL-20261020-091 EC-02：**被评对象**那一段（缺省 None ⇒ 提示词逐字不变）。
         review_material_prompt=session_prompts.review_material_prompt(spec_context),
-        # GOAL-20261022-093：**上一轮评审结论**那一段（缺省 None ⇒ 提示词逐字不变）。
         review_outcome_prompt=session_prompts.review_outcome_prompt(spec_context),
-        # GOAL-20261029-100 EC-03：**本次评审的逐条点表**那一段（缺省 None ⇒ 逐字不变）。
         review_points_prompt=session_prompts.review_points_prompt(spec_context),
         # GOAL-20261220-131 EC-03：深度分析相的选中假设段（缺省 None ⇒ 逐字不变）。
         selection_prompt=session_prompts.selection_prompt(spec_context),
-        # GOAL-20261220-131 EC-04：本 run 环境自检段（缺省 None ⇒ 逐字不变）。
         environment_prompt=session_prompts.environment_prompt(spec_context),
         # GOAL-20261129-118 EC-05：**上一版被判负的逐字正文**（L2 重入时才挂）。
         phase_rejection_prompt=session_prompts.phase_rejection_prompt(spec_context),

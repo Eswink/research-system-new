@@ -29,27 +29,18 @@ class CriterionInputs:
     tests: Mapping[str, bool] = field(default_factory=dict)
     metrics: Mapping[str, Decimal] = field(default_factory=dict)
     evidence_source_count: int | None = None
-    #: 其中的**检索来源**数（`TrustLabel.RETRIEVED`，GOAL-011 EC-02）。它是**性质分类下的
-    #: 计数**，由编排从 canonical 的 SourceRecord 判出来，不是由证据条数推的。
+    #: 其中的**检索来源**数（`TrustLabel.RETRIEVED`，GOAL-011 EC-02；由编排从 canonical 判出）。
     retrieved_source_count: int | None = None
     #: 本任务**自己的**工具证据条数（`Evidence.tool_refs` 非空，GOAL-20261020-090）。
-    #: 与 `retrieved_source_count` 判的是**不同的面**：后者是「来源的性质」（可由跨相输入的
-    #: 产出方声明推出），本项是「本任务真的调用过工具」。两者都不彼此顶替。
     tool_evidence_count: int | None = None
     review_score: Decimal | None = None
     policy_decision: PolicyDecision | None = None
     human_approved: bool | None = None
     #: 更早轮次检索报告的可引用标识符（`prior_retrieval` 条目；GOAL-20261218-130 EC-04）。
-    #: `None` = 本 run 没有更早轮次 / 读不到 ⇒ `PRIOR_RETRIEVAL_CITED` 判「不适用」
-    #: （判过并点名理由）；`()`（空集合）= 有更早轮次但零条目 ⇒ 也按「不适用」带理由。
-    #: 有非空集合时，交付物正文必须含至少一条标识符（逐字、大小写不敏感）。
-    #: GOAL-20261220-131 EC-02（W-14）：口径从「同一 program 上一轮」扩到「同一 program
-    #: 全部更早轮次」（`program_index < current`，升序聚合、去重、有界）。
+    #: `None`/`()` ⇒ `PRIOR_RETRIEVAL_CITED` 判「不适用」带理由；非空 ⇒ 正文须含至少一条。
+    #: GOAL-131 EC-02（W-14）：口径扩到同 program 全部更早轮次（`program_index < current`）。
     prior_retrieval_identifiers: tuple[str, ...] | None = None
-    #: 更早轮次评审判决的可归因锚点（`ReviewOutcomeView` 的评审点编号 `P<n>` /
-    #: `verdict_id` / 分歧或建议判词的实词；GOAL-20261218-130 EC-05）。`None` =
-    #: 本 run 没有更早轮次判词 ⇒ `PRIOR_REVIEW_ADDRESSED` 判「不适用」（判过并点名理由）。
-    #: GOAL-20261220-131 EC-02（W-14）：口径同扩到同 program 全部更早轮次。
+    #: 更早轮次评审判决的可归因锚点（GOAL-20261218-130 EC-05；EC-02 同扩到全部更早轮次）。
     prior_review_anchors: tuple[str, ...] | None = None
     #: 「不适用」时写进判词的来源理由（上游读取器的 `reason`；GOAL-20261218-130 EC-04/05）。
     prior_retrieval_reason: str | None = None

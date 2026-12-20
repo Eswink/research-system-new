@@ -31,6 +31,15 @@ from typing import Any
 
 from packages.application.deliverable.references import numbered_records
 from packages.application.ports.errors import InvalidInputError
+from packages.application.run_orchestration.extra_prompt_sections import (
+    REVIEW_POINTS_SECTION_TITLE,
+    prompt_with_environment,
+    prompt_with_review_points,
+    prompt_with_selection,
+    render_environment_prompt,
+    render_review_points_prompt,
+    render_selection_prompt,
+)
 from packages.application.run_orchestration.phase_rejection_prompt import (  # noqa: F401
     MAX_PHASE_REJECTION_CHARS,
     prompt_with_phase_rejection,
@@ -63,13 +72,6 @@ REVIEW_OUTCOME_SECTION_TITLE = "PRIOR REVIEW (how the last round was judged; rev
 #: GOAL-20261220-131 EC-03：**选中的假设**那一段的标题（深度分析相读它；与另段**并列**）。
 SELECTION_SECTION_TITLE = "SELECTED HYPOTHESIS (the user's pick from the selection gate)"
 
-#: GOAL-20261029-100 EC-03：**本次评审的逐条点表**那一段的标题（与另五段**并列**）。
-#:
-#: 与 `REVIEW_OUTCOME_SECTION_TITLE` 是两件事（刻意分开）：那一段是「**上一轮**被判成
-#: 什么」（跨 run 搬运），这一段是「**这一轮的评审**提出了哪几条、编号是什么」（本 run 内）。
-#: 应答相要逐条回应，就必须看到编号 —— 否则它得自己数「这是第几条」，
-#: 与 GOAL-099 `W-1` 的引用编号是同一类缺陷。
-REVIEW_POINTS_SECTION_TITLE = "REVIEW POINTS (answer every id below, one entry each)"
 
 #: 被截断条目的标注（**逐字**；判据按它判「截断可见」）。
 TRUNCATED_MARK = "[truncated]"
@@ -281,72 +283,6 @@ def render_review_outcome_prompt(view: Any) -> str:
     return render(view)
 
 
-def render_selection_prompt(view: Any) -> str:
-    """`HypothesisSet`（或已渲染 `str`）→ **选中的假设**那一段（空 ⇒ 空串）。"""
-    if isinstance(view, str):
-        return view
-    from packages.application.run_orchestration.hypothesis_selection import (
-        selection_gate_deep_analysis_view,
-    )
-
-    return str(selection_gate_deep_analysis_view(view))
-
-
-def prompt_with_selection(purpose: str, view: Any) -> str:
-    """合约 purpose + **选中的假设**那一段（空 ⇒ 逐字返回 purpose）。"""
-    return _with_section(purpose, _section_of(view, render_selection_prompt))
-
-
-def render_environment_prompt(view: Any) -> str:
-    """`EnvironmentView`（或已渲染 `str`）→ **环境自检**那一段（空 ⇒ 空串）。"""
-    if isinstance(view, str):
-        return view
-    from packages.application.run_orchestration.environment_check import (
-        environment_prompt as _render,
-    )
-
-    return str(_render(view) or "")
-
-
-def prompt_with_environment(purpose: str, view: Any) -> str:
-    """合约 purpose + **环境自检**那一段（空 ⇒ 逐字返回 purpose）。"""
-    return _with_section(purpose, _section_of(view, render_environment_prompt))
-
-
-def render_review_points_prompt(points: Any) -> str:
-    """本 run 的**评审点表** → 提示词那一段（**空 ⇒ 空串**）。
-
-    逐条 `- P1 (must_fix): <text>`：编号在前、严重性在括号里、原文在后 —— 读者（与判据）
-    都能一眼核对「这条意见是第几条、有多要紧」。编号由 `author_response.points_of` 给出
-    （**唯一**构造点），本渲染器不再造第二套编号。
-    """
-    items = tuple(points or ())
-    if not items:
-        return ""
-    lines = [REVIEW_POINTS_SECTION_TITLE, ""]
-    for point in items:
-        point_id = str(getattr(point, "point_id", "") or "")
-        severity = str(getattr(point, "severity", "") or "")
-        text = str(getattr(point, "text", "") or "")
-        lines.append(f"- {point_id} ({severity}): {text}")
-    lines.append("")
-    return "\n".join(lines)
-
-
-def prompt_with_review_points(purpose: str, points: Any) -> str:
-    """合约 purpose + **评审点表**那一段（**无点 ⇒ 逐字返回 purpose**）。
-
-    已渲染的 `str` 原样用（与 `_section_of` 同一条缝、同一个理由）：会话创建点把
-    `session_prompts.review_points_prompt(...)` 的**返回值**（已是那段文本）放进
-    `AgentSessionSpec`，`compose_prompt` 又把它交回本函数 —— 若这里只按点对象渲染，
-    `render_review_points_prompt("<一段文本>")` 会去迭代字符串的**每个字符**、拿不到
-    `point_id` ⇒ 那一段变成 `-  (): ` 的空白行（本轮实测到的形态：19 行空点）。
-    """
-    return _with_section(
-        purpose, points if isinstance(points, str) else render_review_points_prompt(points)
-    )
-
-
 def prompt_with_review_outcome(purpose: str, view: Any) -> str:
     """合约 purpose + **上一轮评审结论**那一段（**无可搬运内容 ⇒ 逐字返回 purpose**）。"""
     return _with_section(purpose, _section_of(view, render_review_outcome_prompt))
@@ -408,24 +344,12 @@ def compose_prompt(  # noqa: PLR0913 - 提示词多段并列：少一个形参�
     correction: str | None = None,
     phase_rejection: Any = None,
 ) -> str:
-    """合约 purpose + [方向] + [前序知识] + [上一轮检索] + [检索摘录] + [上一轮评审]
-    + [评审点表] + [选中假设] + [被评对象]。
-
-    **顺序 = 先方向、再前序、再上一轮检索、再检索、再上一轮评审、再本次评审点表、最后被评对象**：
-    模型先知道**被要求研究什么**，再知道自己**已经**知道什么（起点），再看到这一轮新取回的材料
-    （对起点的更新），再看到**上一轮被判成什么**（要改什么），再看到**这一轮评审提出了哪几条**
-    （要逐条回应什么），最后看到**它这一轮要判的那件东西**（`GOAL-20261020-091 EC-02`）。
-
-    **上一轮评审排在检索之后、被评对象之前**（`GOAL-20261022-093`）：它是「这一轮该改什么」
-    的依据，而它依据的是**上一轮**的被评对象 —— 与本轮要判的东西是两件事，故先读结论。
-    **本次评审点表排在它之后**（`GOAL-20261029-100 EC-03`）：这一轮要逐条回应什么，紧跟着
-    「上一轮被改判成什么」读（同一条返修线上的两个时点）。
-
-    **全缺 ⇒ 逐字返回 purpose**（各段零回归口径在本函数里合成一条）。
-    **出口守卫**（GOAL-122 EC-02）：每个段标题至多一次，重复 ⇒ 点名拒绝。
+    """合约 purpose + 并列各段（顺序：方向 → 前序知识 → 上一轮检索 → 检索摘录 → 上一轮评审
+    → 本次评审点表 → 选中假设 → 环境自检 → 被评对象）。全缺 ⇒ 逐字返回 purpose；
+    出口守卫：每个段标题至多一次，重复 ⇒ 点名拒绝。
     """
     text = prompt_with_direction(purpose, direction)
-    for view, render in (
+    sections = (
         (prior_knowledge, prompt_with_prior_knowledge),
         (prior_retrieval, prompt_with_prior_retrieval),
         (retrieval, prompt_with_retrieval),
@@ -434,7 +358,8 @@ def compose_prompt(  # noqa: PLR0913 - 提示词多段并列：少一个形参�
         (selection, prompt_with_selection),
         (environment, prompt_with_environment),
         (review_material, prompt_with_review_material),
-    ):
+    )
+    for view, render in sections:
         if view is not None:
             text = render(text, view)
     # 修正段**永远最后**（GOAL-20261125-117 EC-02 / W-6）：它是「上一版为什么被拒」，

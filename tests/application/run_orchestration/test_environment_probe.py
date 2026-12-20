@@ -204,9 +204,11 @@ def test_network_public_stays_denied_in_the_shipped_policy() -> None:
 def test_the_service_writes_environment_probe_once_from_the_view() -> None:
     """② `_record_environment_probe`：写一次 `{run_id}:environment_probe`，真实读数可读。"""
     from adapters.fakes.artifact_store import FakeArtifactStore
-    from packages.application.run_orchestration.service import (
+    from packages.application.run_orchestration.environment_check import (
         _ENVIRONMENT_PROBE_WRITTEN,
-        _record_environment_probe,
+    )
+    from packages.application.run_orchestration.environment_check import (
+        record_environment_probe as _record_environment_probe,
     )
 
     view = build_environment_snapshot(_offline_reader, hosts=("arxiv.org",))

@@ -102,54 +102,38 @@ def read_disk_bytes(path: str | None = None) -> tuple[int | None, int | None]:
         return None, None
 
 
+def _gpu_abs(reason: str) -> dict[str, Any]:
+    return {
+        "status": GPU_NOT_APPLICABLE,
+        "reason": reason,
+        "model": None,
+        "memory_total_bytes": None,
+    }
+
+
 def probe_gpu() -> dict[str, Any]:
     """GPU 型号 / 显存：`nvidia-smi` 可得才报；不可得 ⇒ `NOT_APPLICABLE` 带理由。"""
     executable = shutil.which("nvidia-smi")
     if executable is None:
-        return {
-            "status": GPU_NOT_APPLICABLE,
-            "reason": "nvidia-smi is not on PATH (no NVIDIA driver / no GPU)",
-            "model": None,
-            "memory_total_bytes": None,
-        }
+        return _gpu_abs("nvidia-smi is not on PATH (no NVIDIA driver / no GPU)")
     try:
         completed = subprocess.run(
-            [
-                executable,
-                "--query-gpu=name,memory.total",
-                "--format=csv,noheader,nounits",
-            ],
+            [executable, "--query-gpu=name,memory.total", "--format=csv,noheader,nounits"],
             capture_output=True,
             text=True,
             timeout=GPU_COMMAND_TIMEOUT,
             check=False,
         )
     except (OSError, subprocess.TimeoutExpired) as error:
-        return {
-            "status": GPU_NOT_APPLICABLE,
-            "reason": f"nvidia-smi failed: {type(error).__name__}",
-            "model": None,
-            "memory_total_bytes": None,
-        }
+        return _gpu_abs(f"nvidia-smi failed: {type(error).__name__}")
     if completed.returncode != 0:
-        return {
-            "status": GPU_NOT_APPLICABLE,
-            "reason": f"nvidia-smi exited {completed.returncode}",
-            "model": None,
-            "memory_total_bytes": None,
-        }
+        return _gpu_abs(f"nvidia-smi exited {completed.returncode}")
     rows = [line.strip() for line in completed.stdout.splitlines() if line.strip()]
     if not rows:
-        return {
-            "status": GPU_NOT_APPLICABLE,
-            "reason": "nvidia-smi listed no GPU",
-            "model": None,
-            "memory_total_bytes": None,
-        }
+        return _gpu_abs("nvidia-smi listed no GPU")
     model, _, memory = rows[0].partition(",")
-    memory_mib: int | None = None
     try:
-        memory_mib = int(memory.strip())
+        memory_mib: int | None = int(memory.strip())
     except ValueError:
         memory_mib = None
     return {

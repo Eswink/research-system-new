@@ -135,70 +135,50 @@ def mirror_base_url_for(
     return decision
 
 
+def _epmc_config(environment: Any) -> Any:
+    """Europe PMC 配置：全文开关 + 镜像回退（GOAL-20261220-131 EC-04）。
+
+    外网不可达 + 声明镜像 ⇒ 基址按声明回退（并标注来源）；可达 / 未声明 ⇒ 沿用默认基址
+    （零回归）。`environment=None`（读口未接线）⇒ 用声明镜像直接回退（声明本身即
+    「不可达时使用」的运维承诺；可达性仍由调用方给视图）。
+    """
+    from dataclasses import replace
+
+    from adapters.research_tools.europe_pmc import EuropePmcConfig
+
+    config = EuropePmcConfig(
+        min_request_interval_seconds=0.0,
+        # GOAL-20261125-117 EC-07：**PMC OA 全文开关**（缺省关；开了才多取一次）。
+        include_full_text=full_text_enabled(),
+    )
+    if environment is None:
+        declared = mirror_base_url()
+        return replace(config, base_url=declared) if declared else config
+    decision = mirror_base_url_for(environment)
+    if decision.get("status") == "mirror" and decision.get("base_url"):
+        return replace(config, base_url=str(decision["base_url"]))
+    return config
+
+
 def retrieval_providers(
     *,
     artifacts: Any,
     credentials: Any,
     environment: Any = None,
 ) -> dict[str, Any]:
-    from adapters.research_tools.europe_pmc import EuropePmcConfig, EuropePmcProvider
-    from adapters.research_tools.ncbi import NcbiEutilsProvider
-
-    epmc_config = EuropePmcConfig(
-        min_request_interval_seconds=0.0,
-        # GOAL-20261125-117 EC-07：**PMC OA 全文开关**（缺省关；开了才多取一次）。
-        include_full_text=full_text_enabled(),
-    )
-    # GOAL-20261220-131 EC-04：外网不可达 + 声明镜像 ⇒ 基址按声明回退（并标注来源）；
-    # 可达 / 未声明 ⇒ 沿用默认基址（零回归）。`environment=None`（读口未接线）⇒ 用声明
-    # 镜像直接回退（声明本身即「不可达时使用」的运维承诺；可达性仍由调用方给视图）。
-    if environment is None:
-        declared = mirror_base_url()
-        if declared:
-            from dataclasses import replace
-
-            epmc_config = replace(epmc_config, base_url=declared)
-    else:
-        decision = mirror_base_url_for(environment)
-        if decision.get("status") == "mirror" and decision.get("base_url"):
-            from dataclasses import replace
-
-            epmc_config = replace(epmc_config, base_url=str(decision["base_url"]))
-    return {
-        EUROPE_PMC_ID: EuropePmcProvider(
-            artifacts,
-            config=epmc_config,
-            # 运行链证据的准入会重算 digest ⇒ 任何大小的结果都必须落盘。
-            spill_threshold_bytes=1,
-        ),
-        NCBI_ID: NcbiEutilsProvider(
-            artifacts,
-            credentials=credentials,
-            spill_threshold_bytes=1,
-        ),
-    }
-
     """出厂检索 provider 实例（**构造期零出网**；健康探测才触网）。
 
     GOAL-20261215-127 EC-05：**同时造两实例** —— `europe_pmc`（主源）与 `ncbi_eutils`
     （第二源）。主源超时 / 不可用 ⇒ 运行链按 `failover_provider_ids` 顺序回退到第二源；
     两源都不可用 ⇒ 点名 `RETRIEVAL_UNAVAILABLE`（不是无消息超时）。
-
-    为什么不再只造 `europe_pmc`（GOAL-097 的旧取舍）：当时 `ncbi_eutils` 在国内网络常
-    不可达、两个都造会让预检反复探测。EC-05 的产品要求就是「有第二源可回退」；两者都是
-    目录里声明了 `network_domains` 的 REST provider，构造期零请求。
     """
-    from adapters.research_tools.europe_pmc import EuropePmcConfig, EuropePmcProvider
+    from adapters.research_tools.europe_pmc import EuropePmcProvider
     from adapters.research_tools.ncbi import NcbiEutilsProvider
 
     return {
         EUROPE_PMC_ID: EuropePmcProvider(
             artifacts,
-            config=EuropePmcConfig(
-                min_request_interval_seconds=0.0,
-                # GOAL-20261125-117 EC-07：**PMC OA 全文开关**（缺省关；开了才多取一次）。
-                include_full_text=full_text_enabled(),
-            ),
+            config=_epmc_config(environment),
             # 运行链证据的准入会重算 digest ⇒ 任何大小的结果都必须落盘。
             spill_threshold_bytes=1,
         ),
@@ -223,16 +203,11 @@ def retrieval_calls(
 ) -> tuple[Any, ...]:
     """出厂检索的两步链：检索（query 来自上游问题）→ 读取（ids 来自上一步结果）。
 
-    与 `tests/e2e/literature_chain_support.europepmc_calls()` **同形**（那是判据侧对同一
-    机制的第二份取证；两份都由各自的判据钉住 —— 本函数是**产品**声明，那一份是**判据**
-    声明，不许一边改了另一边静默跟随）。
+    与 `tests/e2e/literature_chain_support.europepmc_calls()` **同形**（产品声明与判据声明
+    各由自己的判据钉住，不许一边改了另一边静默跟随）。
 
-    `retmax`（GOAL-20261029-100 EC-04）：**缺省 `None` ⇒ 读配置面**（未设环境变量时仍是
-    `DEFAULT_RETMAX` = 3，与改动前的字面量 `{"retmax": 3}` 逐字段相同）。显式传值优先于
-    配置面 —— 判据据此按压「改配置 ⇒ 调用参数变」。
-
-    `project_retmax`（GOAL-20261101-103 EC-05）：项目级声明。四级回落见
-    `configured_retmax`；**显式 `retmax` 仍然最高**（判据与运维通道不因项目声明而失效）。
+    `retmax`（`GOAL-20261029-100` EC-04）：缺省 `None` ⇒ 读配置面；显式传值优先。
+    `project_retmax`（`GOAL-20261101-103` EC-05）：项目级声明；四级回落见 `configured_retmax`。
     """
     from packages.application.run_orchestration.phase_capabilities import RunChainCall
 

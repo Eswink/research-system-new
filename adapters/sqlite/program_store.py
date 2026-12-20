@@ -65,13 +65,45 @@ CREATE TABLE IF NOT EXISTS program_decisions (
 """
 
 
-def _encode_rule(rule: ProgramContinueRule) -> str:
-    return json.dumps({"verdict_in": list(rule.verdict_in)}, ensure_ascii=False, sort_keys=True)
+def _encode_rule(rule: ProgramContinueRule, goal_target: Any = None) -> str:
+    payload: dict[str, Any] = {"verdict_in": list(rule.verdict_in)}
+    if goal_target is not None:
+        payload["goal_target"] = {
+            "metric": goal_target.metric,
+            "operator": goal_target.operator,
+            "threshold": str(goal_target.threshold),
+            "max_rounds": goal_target.max_rounds,
+        }
+    return json.dumps(payload, ensure_ascii=False, sort_keys=True)
 
 
 def _decode_rule(raw: object) -> ProgramContinueRule:
     payload = json.loads(str(raw))
     return ProgramContinueRule(verdict_in=tuple(str(item) for item in payload["verdict_in"]))
+
+
+def _decode_goal_target(raw: object) -> Any:
+    """GOAL-131 EC-06：goal target 复用 `continue_rule_json` 的可选内联键（零 migration）。"""
+    from decimal import Decimal
+
+    from packages.domain.program import ResearchGoalTarget
+
+    payload = json.loads(str(raw))
+    block = payload.get("goal_target") if isinstance(payload, dict) else None
+    if not isinstance(block, dict):
+        return None
+    threshold = block.get("threshold")
+    if threshold is None:
+        return None
+    try:
+        return ResearchGoalTarget(
+            metric=str(block.get("metric") or ""),
+            operator=str(block.get("operator") or ""),
+            threshold=Decimal(str(threshold)),
+            max_rounds=(int(block["max_rounds"]) if block.get("max_rounds") is not None else None),
+        )
+    except (ValueError, TypeError):
+        return None
 
 
 def _encode_index_list(indexes: tuple[int, ...] | None) -> str | None:
@@ -145,7 +177,7 @@ def _encode_program(program: ResearchProgram) -> tuple[object, ...]:
         _encode_gate_conditions(
             program.human_gate_hybrid.on_verdicts if program.human_gate_hybrid else None
         ),
-        _encode_rule(program.continue_rule),
+        _encode_rule(program.continue_rule, program.goal_target),
         program.created_at.value.isoformat(),
         program.updated_at.value.isoformat(),
     )
@@ -184,6 +216,7 @@ def _decode_program(row: sqlite3.Row | tuple[object, ...]) -> ResearchProgram:
         # GOAL-20261012-060 EC-02：两列成对（一列为 NULL ⇒ 未声明 —— 域层保证不会只落一半）。
         human_gate_hybrid=_decode_hybrid_gate(hybrid_indexes, hybrid_verdicts),
         continue_rule=_decode_rule(rule),
+        goal_target=_decode_goal_target(rule),
         created_at=Timestamp(datetime.fromisoformat(str(created_at))),
         updated_at=Timestamp(datetime.fromisoformat(str(updated_at))),
     )

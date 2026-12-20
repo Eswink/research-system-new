@@ -131,35 +131,12 @@ def _land(
     )
 
 
-def _register_evidence(
-    deps: Any,
-    task: ResearchTask,
-    artifact: Artifact,
-    run_id: str,
-    admission: HypothesisAdmission,
+def _record_claim(
+    ledger: Any, task: ResearchTask, evidence: Any, run_id: str, admission: HypothesisAdmission
 ) -> None:
-    ledger = getattr(deps, "ledger", None)
-    if ledger is None:
-        return
-    from packages.domain.enums import TrustLabel
-    from packages.domain.evidence import (
-        Claim,
-        ClaimStatus,
-        Evidence,
-        EvidenceRelation,
-        EvidenceRelationType,
-        SourceRecord,
-    )
+    """把一个 claim + SUPPORTS 关系挂到已有证据上（与 `_register_evidence` 同一口径）。"""
+    from packages.domain.evidence import Claim, ClaimStatus, EvidenceRelation, EvidenceRelationType
 
-    evidence = Evidence(
-        id=f"evidence:{artifact.id}",
-        source_ref=f"hypothesis-set:{run_id}:{admission.hypothesis_set.id}",
-        content_digest=str(artifact.digest),
-        extracted_by="system:hypothesis-selector",
-        captured_at=Timestamp.now(),
-        artifact_id=artifact.id,
-        run_id=run_id,
-    )
     claim = Claim(
         id=f"claim:{task.id.value}:hypothesis",
         statement=(
@@ -171,6 +148,38 @@ def _register_evidence(
         author="system:hypothesis-selector",
         evidence_relations=[(evidence.id, EvidenceRelationType.SUPPORTS)],
     )
+    ledger.register_claim(claim)
+    ledger.attach_relation(
+        EvidenceRelation(
+            claim_id=claim.id,
+            evidence_id=evidence.id,
+            relation=EvidenceRelationType.SUPPORTS,
+        )
+    )
+
+
+def _register_evidence(
+    deps: Any,
+    task: ResearchTask,
+    artifact: Artifact,
+    run_id: str,
+    admission: HypothesisAdmission,
+) -> None:
+    ledger = getattr(deps, "ledger", None)
+    if ledger is None:
+        return
+    from packages.domain.enums import TrustLabel
+    from packages.domain.evidence import Evidence, SourceRecord
+
+    evidence = Evidence(
+        id=f"evidence:{artifact.id}",
+        source_ref=f"hypothesis-set:{run_id}:{admission.hypothesis_set.id}",
+        content_digest=str(artifact.digest),
+        extracted_by="system:hypothesis-selector",
+        captured_at=Timestamp.now(),
+        artifact_id=artifact.id,
+        run_id=run_id,
+    )
     ledger.register_source(
         SourceRecord(
             origin=evidence.source_ref,
@@ -181,14 +190,7 @@ def _register_evidence(
         )
     )
     ledger.register_evidence(evidence)
-    ledger.register_claim(claim)
-    ledger.attach_relation(
-        EvidenceRelation(
-            claim_id=claim.id,
-            evidence_id=evidence.id,
-            relation=EvidenceRelationType.SUPPORTS,
-        )
-    )
+    _record_claim(ledger, task, evidence, run_id, admission)
 
 
 def _failed(task: ResearchTask, message: str, category: Any = None) -> Any:

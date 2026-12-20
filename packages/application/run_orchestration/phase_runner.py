@@ -360,10 +360,7 @@ def _run_group_task(
     """
     deps, ctx, phase_id = frame.deps, frame.ctx, frame.phase_id
     task, contract, spec_context = group[position]
-    # GOAL-20261111-108 R-1：**装配面的异常边界**。下面五步全在任务级 try 之外，而本文件
-    # 与 `service.py` 都没有 try/except ⇒ 任一步抛错会穿透整条栈，run 既不失败也不报错
-    # （GOAL-106 `F-17` 的静默停住）。包一层后，抛错走**既有的唯一分叉** `deps.fail(...)`，
-    # 「静默停住」变成一条点名的 `run.failed`。无异常时 `prepared` 与原来**同一个对象**。
+    # GOAL-20261111-108 R-1：装配面异常边界（抛错走既有的 `deps.fail(...)`，不再静默停住）。
     prepared, assembly_error = assemble_spec(deps, task, spec_context, _SPEC_HELPERS)
     if assembly_error is not None:
         return fail_on_assembly_error(deps, ctx, task, assembly_error)

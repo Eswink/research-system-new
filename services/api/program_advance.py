@@ -131,7 +131,34 @@ def advance_for(deps: ApiDeps, program_id: str) -> ProgramAdvance:
         clock=advance_clock(runs, program.id),
         # GOAL-20261012-059 EC-03：超期信号的出口（缺省 NullNudgeSink ⇒ 静默）。
         nudges=deps.nudges,
+        # GOAL-131 EC-06：程序级 goal target 的落库读数闭包（`experiment_result.json` metrics）。
+        goal_reading=goal_reading_for(deps),
     )
+
+
+def goal_reading_for(deps: ApiDeps) -> Any:
+    """`(run_id, metric_name) -> str | None`：本 run 落库读数里的某个指标（只读 canonical）。
+
+    来源 = 实验证据指向的 `experiment_result.json` 的 `metrics`（与 `GET /runs/{id}/experiments`
+    同源）；无实验/无该指标 ⇒ `None`（调用方视为未达标并点名）。
+    """
+    ledger = getattr(deps, "ledger", None)
+    artifacts = getattr(deps, "artifacts", None)
+    if ledger is None or artifacts is None:
+        return None
+    from packages.application.run_orchestration.report_facts import evidence_of_run, metrics_of
+
+    def read(run_id: str, metric: str) -> str | None:
+        try:
+            rows = metrics_of(artifacts, evidence_of_run(ledger, run_id))
+        except Exception:  # noqa: BLE001 - 读不到 ⇒ None（调用方点名 missing）
+            return None
+        for row in rows:
+            if str(row.get("name")) == metric:
+                return str(row.get("value"))
+        return None
+
+    return read
 
 
 __all__ = [

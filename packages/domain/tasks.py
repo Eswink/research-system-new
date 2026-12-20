@@ -114,28 +114,18 @@ class AcceptanceCriterion:
 
 @dataclass(frozen=True, slots=True)
 class ExperimentExecutionSpec:
-    """契约声明：本任务的工作**不是一次会话**，而是由**既有沙箱实验后端**跑一次实验。
+    """契约声明：本任务由**既有沙箱实验后端**跑一次实验（GOAL-011 EC-03）。
 
-    GOAL-011 EC-03。与 phase 级的 `CapabilityExecution`（「能力由谁执行」）同形，这里声明的
-    是**任务级**的同一个问题：「这件工作由谁执行」。**声明缺席 = 会话**（既有语义逐字保持）。
-
-    声明是**承诺**，不是提示：派发方读到它就**不得**把该任务交给模型会话；装配方没把实验
-    执行链接进来时，该任务以**点名拒绝**收敛（fail-closed），**不**静默回退到会话——
-    否则「声明了实验」与「真的做了实验」会分叉。
-
-    字段只放**装配方无法自行决定**的量（跑哪个脚本、用哪个已 pin 的镜像）；工作区、会话
-    id、种子属于装配上下文，不进契约。`script` / `image` 允许为空：**非空的声明本身就是**
-    「本任务由沙箱实验后端执行」这条事实，具体脚本可由装配上下文给出——但给了就**必须**照用
-    （装配方不得覆盖契约 pin 的量）。
+    声明是**承诺**：派发方读到它就**不得**把该任务交给模型会话；装配方没接实验执行链时
+    以**点名拒绝**收敛（fail-closed）。字段只放装配方无法自行决定的量。
     """
 
     script: str = ""
     image: str = ""
     command: str = "python experiment.py"
     timeout_seconds: int = 180
-    #: GOAL-20261201-120 EC-04：本合约**接受计划撰写的脚本**（`script_source: authored`）。
-    #: 这是**冻结前的门**：声明了它而本 run 没有显式 acceptance ⇒ 拒冻（`freeze_manifest`）。
-    #: 缺省 `False` ⇒ 既有契约逐字不变。
+    #: GOAL-20261201-120 EC-04：本合约**接受计划撰写的脚本**（`script_source: authored`；
+    #: 冻结前的门）。缺省 `False` ⇒ 既有契约逐字不变。
     authored: bool = False
 
     def __post_init__(self) -> None:
@@ -147,17 +137,10 @@ class ExperimentExecutionSpec:
 
 @dataclass(frozen=True, slots=True)
 class AuditSpec:
-    """契约声明：本任务的工作**不是一次会话**，而是由**复现性审计器**按持久事实产出审计。
+    """契约声明：本任务由**复现性审计器**按持久事实产出审计（GOAL-20261125-117 EC-03）。
 
-    GOAL-20261125-117 EC-03。与 `ReportAssemblySpec` **同形同层**（都是任务级的「这件工作
-    由谁执行」），但**另立一个类型**：报告汇编说的是「把本 run 的事实装成报告」，审计说的是
-    「为本 run 出一份**可复检**的复现性凭证（manifest digest / 证据 id / 复检命令 / 指纹
-    状态）」。两者产出不同、判定不同，共用类型会让读面分不清拿到了哪一种。
-
-    本类型刻意**不带输入字段**：审计的输入是本 run 已落库的事实，装配方无从在契约里写死。
-
-    声明是**承诺**：派发方读到它就**不得**把该任务交给模型会话；装配方没把审计器接进来时
-    该任务以**点名拒绝**收敛（fail-closed），不静默回退到会话。
+    与 `ReportAssemblySpec` 同形同层、另立类型（审计产出可复检凭证）；不带输入字段；
+    声明是承诺：装配方没接审计器时以**点名拒绝**收敛（fail-closed）。
     """
 
     declared: bool = True
@@ -172,17 +155,10 @@ class AuditSpec:
 
 @dataclass(frozen=True, slots=True)
 class ReportAssemblySpec:
-    """契约声明：本任务的工作**不是一次会话**，而是由**报告汇编器**按持久事实汇出报告。
+    """契约声明：本任务由**报告汇编器**按持久事实汇出报告（GOAL-20261014-077 EC-02）。
 
-    GOAL-20261014-077 EC-02。与 `ExperimentExecutionSpec` **同形同层**（都是任务级的
-    「这件工作由谁执行」），但**另立一个类型**而不是复用它：那个类型的字段名（`script` /
-    `image` / `command`）说的是**沙箱实验**，拿它来声明「汇编一份报告」是语义错配 ——
-    读者会以为跑了容器。本类型刻意**不带任何字段**：报告的输入是**本 run 已落库的事实**
-    （来源 / 指标 / 判词），全部经既有读面取得，装配方**无从**在契约里写死它们。
-
-    声明是**承诺**，不是提示：派发方读到它就**不得**把该任务交给模型会话；装配方没把
-    汇编器接进来时，该任务以**点名拒绝**收敛（fail-closed），**不**静默回退到会话 ——
-    否则「声明了汇编」与「真的汇编了」会分叉，而 run 仍会显示成功（与实验侧同一条纪律）。
+    与 `ExperimentExecutionSpec` 同形同层但另立类型（语义不同）；不带输入字段（输入是
+    本 run 已落库事实）；声明是承诺：装配方没接汇编器时以**点名拒绝**收敛（fail-closed）。
     """
 
     #: 本类型**不承载报告输入**是刻意的：见 docstring。只留一个**已声明**哨兵
@@ -199,17 +175,15 @@ class ReportAssemblySpec:
 
 @dataclass(frozen=True, slots=True)
 class HypothesisSelectionSpec:
-    """契约声明：本任务把本 run 的假设集**落库**并把候选挂到**选择门**（GOAL-131 EC-03）。
+    """契约声明：本任务把本 run 的假设集**落库**并挂到**选择门**（GOAL-131 EC-03）。
 
-    与 `report` / `audit` 同形同层（任务级「谁执行」）：`hypothesis_selection` 选中那一步
-    由**确定性装配面**记录 `HypothesisSet`（读本 run 的 `hypothesis_candidates` /
-    `hypothesis_scores` / `hypothesis_selection` 三块制品 → `HypothesisStore.save`），
-    并把它登记为选择门（审批上下文列出候选；用户裁决可指定 `selected_id`）。
+    与 `report` / `audit` 同形同层：由确定性装配面记录 `HypothesisSet`（读本 run 的
+    `hypothesis_candidates` / `hypothesis_scores` / `hypothesis_selection` 三块制品），
+    并登记为选择门（审批上下文列出候选；用户裁决可指定 `selected_id`）。
     """
 
     declared: bool = True
     timeout_seconds: int | None = None
-    #: 本任务被**显式声明为选择门相位**（协议/合约面读它）；缺省 `True` 与 declared 同义。
     requires_user_selection: bool = True
 
     def __post_init__(self) -> None:

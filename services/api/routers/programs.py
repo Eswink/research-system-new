@@ -22,6 +22,7 @@
 
 from __future__ import annotations
 
+from decimal import Decimal
 from typing import Any, cast
 
 from fastapi import APIRouter, Request
@@ -31,11 +32,13 @@ from packages.domain.program import (
     HybridGateDeclaration,
     ProgramContinueRule,
     ProgramDecision,
+    ResearchGoalTarget,
     ResearchProgram,
 )
 from services.api.composition import ApiDeps
 from services.api.deps import get_deps
 from services.api.dto.programs import (
+    GoalTargetDto,
     HybridGateDto,
     ProgramAdvanceDto,
     ProgramCreateDto,
@@ -133,6 +136,16 @@ async def create_program(
         human_gate_at_indexes=cast(tuple[int, ...] | None, decl["human_gate_at_indexes"]),
         gate_nudge_after_seconds=cast(int | None, decl["gate_nudge_after_seconds"]),
         human_gate_hybrid=cast(HybridGateDeclaration | None, decl["human_gate_hybrid"]),
+        goal_target=(
+            ResearchGoalTarget(
+                metric=payload.goal_target.metric,
+                operator=payload.goal_target.operator,
+                threshold=Decimal(str(payload.goal_target.threshold)),
+                max_rounds=payload.goal_target.max_rounds,
+            )
+            if payload.goal_target is not None
+            else None
+        ),
     )
     del protocol  # 只用其可解析性做校验；声明面存的是路径（canonical 里的协议标识）
     store.create(program)
@@ -164,30 +177,42 @@ def _detail_dto(deps: ApiDeps, store: Any, program_id: str) -> ProgramDetailDto:
             if program.human_gate_at_indexes is not None
             else None
         ),
-        # GOAL-20261012-059 EC-02：超期界的声明（缺省 None = 未声明）。
         gate_nudge_after_seconds=program.gate_nudge_after_seconds,
-        # GOAL-20261012-060 EC-02：混合式闸门的声明（缺省 None = 未声明）。
-        human_gate_hybrid=(
-            HybridGateDto(
-                at_indexes=list(program.human_gate_hybrid.at_indexes),
-                on_verdicts=list(program.human_gate_hybrid.on_verdicts),
-            )
-            if program.human_gate_hybrid is not None
-            else None
-        ),
+        human_gate_hybrid=_hybrid_dto(program),
+        goal_target=_goal_target_dto(program),
         created_at=program.created_at.value.isoformat(),
         updated_at=program.updated_at.value.isoformat(),
-        runs=[
-            ProgramRunDto(
-                run_id=run.id.value,
-                program_index=run.program_index or 0,
-                state=run.state,
-                manifest_digest=str(run.manifest_digest) if run.manifest_digest else None,
-            )
-            for run in runs
-        ],
+        runs=[_run_dto(run) for run in runs],
         decisions=[_decision_dto(item) for item in store.decisions_of(program_id)],
         run_count=len(runs),
+    )
+
+
+def _hybrid_dto(program: ResearchProgram) -> HybridGateDto | None:
+    hybrid = program.human_gate_hybrid
+    if hybrid is None:
+        return None
+    return HybridGateDto(at_indexes=list(hybrid.at_indexes), on_verdicts=list(hybrid.on_verdicts))
+
+
+def _goal_target_dto(program: ResearchProgram) -> GoalTargetDto | None:
+    target = program.goal_target
+    if target is None:
+        return None
+    return GoalTargetDto(
+        metric=target.metric,
+        operator=target.operator,
+        threshold=float(target.threshold),
+        max_rounds=target.max_rounds,
+    )
+
+
+def _run_dto(run: Any) -> ProgramRunDto:
+    return ProgramRunDto(
+        run_id=run.id.value,
+        program_index=run.program_index or 0,
+        state=run.state,
+        manifest_digest=str(run.manifest_digest) if run.manifest_digest else None,
     )
 
 

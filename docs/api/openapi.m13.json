@@ -2909,6 +2909,45 @@
         "title": "GateCapabilityViewDto",
         "type": "object"
       },
+      "GoalTargetDto": {
+        "additionalProperties": false,
+        "description": "程序级 goal target 声明：指标 + 运算符 + 阈值 + 最大轮数（可选）。",
+        "properties": {
+          "max_rounds": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Rounds"
+          },
+          "metric": {
+            "minLength": 1,
+            "title": "Metric",
+            "type": "string"
+          },
+          "operator": {
+            "pattern": "^(GT|GTE|EQ|LTE|LT)$",
+            "title": "Operator",
+            "type": "string"
+          },
+          "threshold": {
+            "title": "Threshold",
+            "type": "number"
+          }
+        },
+        "required": [
+          "metric",
+          "operator",
+          "threshold"
+        ],
+        "title": "GoalTargetDto",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "additionalProperties": false,
         "properties": {
@@ -5474,6 +5513,16 @@
             ],
             "title": "Gate Nudge After Seconds"
           },
+          "goal_target": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GoalTargetDto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "human_gate_at_index": {
             "anyOf": [
               {
@@ -5630,6 +5679,16 @@
               }
             ],
             "title": "Gate Nudge After Seconds"
+          },
+          "goal_target": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GoalTargetDto"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "human_gate_at_index": {
             "anyOf": [

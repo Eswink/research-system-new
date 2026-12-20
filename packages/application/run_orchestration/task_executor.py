@@ -71,8 +71,7 @@ class TaskExecutionResult:
     attempts: int = 1
     failure_category: FailureCategory | None = None
     message: str = ""
-    #: 被拒文档（`manuscript` / `revision`；GOAL-119 EC-04）：判词「说谁就点谁」，
-    #: 回边拒绝把这同一个值带进 `iteration_audit.document`。缺省 `None` ⇒ 无文档归属。
+    #: 被拒文档（`manuscript` / `revision`；GOAL-119 EC-04；缺省 None ⇒ 无文档归属）。
     document: str | None = None
     # 这次失败**不是终局**：durable 侧已经是 RETRY_SCHEDULED，下一次尝试要等
     # deadline，由派发方（run 级：resume / 控制面；worker 级：claim）再来取。
@@ -131,23 +130,17 @@ class SessionSpecContext:
     #: 注入；缺省 None ⇒ 提示词逐字节不变）。与 `correction_prompt` 不同：那是同一任务
     #: 的 L1 重问，这是相判负后重入上游相的 L2 判词。
     phase_rejection_prompt: str | None = None
-    #: GOAL-20261129-118 EC-02/EC-05：本任务重入时**上一版任务的 owner id**。
-    #: 非空 ⇒ 本任务产出的会话制品把 `supersedes` 指向上一次的同名制品（同一文档的新版），
-    #: 报告相因此能沿链取到最新正文，而不是把两条制品判成「无法裁决」。
-    #: 缺省 `None` ⇒ 既有语义（无父指针）。
+    #: GOAL-20261129-118 EC-02/EC-05：重入时上一版任务的 owner id（缺省 None ⇒ 无父指针）。
     reentry_previous_owner: str | None = None
-    #: GOAL-20261129-118 EC-05：本次会话的**检索上下文条数上限**（缺省 `None` ⇒ 装配器
-    #: 的默认上限，§10 逐字不变）。L2 重入时由执行循环设为
-    #: `retrieval_context.WIDE_RETRIEVAL_ITEMS` —— 判词点名了首跑窗口中看不到的条目。
+    #: GOAL-20261129-118 EC-05：本次会话检索上下文条数上限（缺省 None ⇒ 装配器默认上限）。
     retrieval_max_items: int | None = None
     # GOAL-20261016-081 EC-04：跨相输入 `(产出方, 产物名, 性质)`；性质由产出方决定。
     cross_phase_inputs: tuple[tuple[str, str, TrustLabel], ...] = field(default_factory=tuple)
-    # GOAL-011 EC-01：run-chain 能力所属 provider id（不进会话工具列表；缺省空 = 不变）。
+    #: GOAL-011 EC-01：run-chain 能力所属 provider id（缺省空 = 不变）。
     run_chain_tool_ids: tuple[str, ...] = field(default_factory=tuple)
     # GOAL-028 EC-01：会话工具绑定 `(provider_id, tool_name)`；缺省空 = 未声明。
     session_tool_bindings: tuple[tuple[str, str], ...] = field(default_factory=tuple)
-    # GOAL-20261008-034 EC-01：**本轮**的运行链调用声明（多轮循环按轮替换；空 = 沿用
-    # 装配面那一批，既有语义逐字节不变）。
+    #: GOAL-20261008-034 EC-01：本轮运行链调用声明（空 = 沿用装配面那一批）。
     round_calls: tuple[Any, ...] = field(default_factory=tuple)
     #: **上一轮**任务的制品前缀（`artifact_from_previous_round` 的收窄条件；执行期才知道）。
     previous_round_task_prefixes: tuple[str, ...] = field(default_factory=tuple)

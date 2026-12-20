@@ -291,11 +291,7 @@ def _environment_reader() -> Any:
 def _sqlite_orchestration(
     faces: _ControlFaces, ports: _SqliteStoreParts, telemetry: TelemetrySink, allocator: Any = None
 ) -> RunOrchestrationService:
-    """编排服务装配：runtime 经选择面（EC-01），其余 Port 显式注入。
-
-    PLAN-107 / GOAL-029：runtime 经 `build_agent_runtime(...)`；GOAL-097：三道缝由
-    `sqlite_executor_seams` 给。GOAL-113 EC-07：会话终态读数落同一 sink。
-    GOAL-120 EC-01：会话租约分配面同时交给 runtime / 编排 / 会话工具注册面。"""
+    """编排服务装配：runtime 经选择面（EC-01），其余 Port 显式注入。"""
     runtime = build_agent_runtime(
         faces.settings,
         selection=faces.selection,

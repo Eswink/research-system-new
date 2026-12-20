@@ -127,6 +127,7 @@ def create_program(  # noqa: PLR0913 - 建程序声明面即字段；参数对�
     human_gate_on_verdicts: list[str] | None = None,
     gate_nudge_after_seconds: int | None = None,
     human_gate_hybrid: dict[str, object] | None = None,
+    goal_target: dict[str, object] | None = None,
 ) -> dict[str, Any]:
     """建程序（经既有 HTTP 面；协议按启动 run 的同一校验解析）。
 
@@ -152,6 +153,8 @@ def create_program(  # noqa: PLR0913 - 建程序声明面即字段；参数对�
         payload["gate_nudge_after_seconds"] = gate_nudge_after_seconds
     if human_gate_hybrid is not None:
         payload["human_gate_hybrid"] = human_gate_hybrid
+    if goal_target is not None:
+        payload["goal_target"] = goal_target
     response = client.post(
         f"/projects/{PROJECT}/programs",
         json=payload,
@@ -159,6 +162,84 @@ def create_program(  # noqa: PLR0913 - 建程序声明面即字段；参数对�
     )
     assert response.status_code == 201, response.text
     return dict(response.json())
+
+
+def _seed_experiment_evidence(
+    deps: Any, *, run_id: str, experiment_run_id: str, artifact_id: str, digest: str
+) -> None:
+    from packages.domain.enums import TrustLabel
+    from packages.domain.evidence import (
+        Claim,
+        ClaimStatus,
+        Evidence,
+        EvidenceRelation,
+        EvidenceRelationType,
+        SourceRecord,
+    )
+
+    ledger = deps.ledger
+    origin = f"experiment://{experiment_run_id}"
+    ledger.register_source(
+        SourceRecord(origin=origin, content_digest=digest, trust_label=TrustLabel.GENERATED)
+    )
+    ledger.register_evidence(
+        Evidence(
+            id=f"ev-{experiment_run_id}",
+            source_ref=origin,
+            content_digest=digest,
+            run_id=run_id,
+            experiment_run_id=experiment_run_id,
+            artifact_id=artifact_id,
+        )
+    )
+    claim = Claim(
+        id=f"claim-{experiment_run_id}",
+        statement="experiment reading",
+        status=ClaimStatus.PROPOSED,
+    )
+    ledger.register_claim(claim)
+    ledger.attach_relation(
+        EvidenceRelation(
+            claim_id=claim.id,
+            evidence_id=f"ev-{experiment_run_id}",
+            relation=EvidenceRelationType.SUPPORTS,
+        )
+    )
+
+
+def seed_metric_reading(deps: Any, *, run_id: str, metric: str, value: str) -> None:
+    """给某一轮的落库读数种一份 `experiment_result.json`（证据链 → 指标读面同源）。
+
+    形态与 `tests/api/test_arm_read_face_and_authored_plan_option.py` 的证据链同口径：
+    制品 `{experiment_run_id}:experiment_result.json` + 证据（`experiment_run_id` 在场、
+    `artifact_id` 以 `experiment_result.json` 结尾）→ claim → SUPPORTS 关系。
+    """
+    import json as _json
+
+    from packages.domain.artifacts import Artifact
+    from packages.domain.core import Digest
+
+    experiment_run_id = f"exp-{run_id}"
+    payload = {"experiment_run_id": experiment_run_id, "metrics": {metric: value}}
+    content = _json.dumps(payload).encode("utf-8")
+    artifact_id = f"{experiment_run_id}:experiment_result.json"
+    deps.artifacts.put(
+        Artifact(
+            id=artifact_id,
+            digest=Digest.of_bytes(content),
+            size_bytes=len(content),
+            media_type="application/json",
+            created_by="sandbox-experiment",
+        ),
+        content,
+    )
+    _seed_experiment_evidence(
+        deps,
+        run_id=run_id,
+        experiment_run_id=experiment_run_id,
+        artifact_id=artifact_id,
+        digest=str(Digest.of_bytes(content)),
+    )
 
 
 def advance(client: Any, program_id: str) -> dict[str, Any]:

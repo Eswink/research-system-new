@@ -85,17 +85,13 @@ def runner_deps(  # noqa: PLR0913 - 装配面：Port 聚合 + 现场面（齐了
         # GOAL-2026-077 EC-02 报告汇编缝 / GOAL-117 EC-03 审计缝（缺省 None ⇒ 点名拒绝）。
         report_task=deps.report_task,
         audit_task=deps.audit_task,  # GOAL-117 EC-03
-        # GOAL-20261014-078 EC-01：检索内容 → 会话上下文装配器（缺省 None ⇒ 切换语义不变）。
+        # 四个上下文装配器（检索 / 前序 / 被评 / 上轮结论；缺省 None ⇒ 各自零回归）。
         retrieval_context=deps.retrieval_context,
-        # GOAL-20261018-082 EC-01：前序知识（缺省 None ⇒ 提示词逐字不变）。
         prior_knowledge=deps.prior_knowledge,
-        # GOAL-20261020-091 EC-02：被评对象（缺省 None ⇒ 提示词逐字不变）。
         review_material=deps.review_material,
-        # GOAL-20261022-093：上一轮评审结论（缺省 None ⇒ 提示词逐字不变）。
         review_outcome=deps.review_outcome,
         output_schema_validator=deps.output_schema_validator,
-        # GOAL-20261114-113 EC-01：记忆晋升装配面（None ⇒ 不晋升；晋升还须合约声明）。
-        memory_gate=deps.memory_gate,
+        memory_gate=deps.memory_gate,  # GOAL-113 EC-01：None ⇒ 不晋升
         human_gated=pending_human_gates(deps.approvals, context.plan, run_id),
         on_pause=paused.append,
         on_observation=None if collector is None else collector.observe,

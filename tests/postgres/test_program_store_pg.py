@@ -245,3 +245,46 @@ def test_the_hybrid_gate_round_trips_on_pg() -> None:
     assert back.human_gate_hybrid.on_verdicts == ("REJECT",)
     assert store.get(undeclared).human_gate_hybrid is None
     store.close()
+
+
+def test_goal_target_round_trips_on_pg() -> None:
+    """GOAL-20261220-131 EC-06：PG 侧 goal target 内联在 `continue_rule_json`（零 migration）。"""
+    from decimal import Decimal
+
+    from packages.domain.program import ResearchGoalTarget
+
+    _clean()
+    store = PostgresProgramStore(dsn=_dsn())
+    declared = f"prog-goal-{uuid.uuid4().hex[:8]}"
+    undeclared = f"prog-nogoal-{uuid.uuid4().hex[:8]}"
+    store.create(
+        ResearchProgram(
+            id=declared,
+            project_id="p1",
+            protocol_id="proto",
+            max_runs=3,
+            continue_rule=ProgramContinueRule(verdict_in=("ACCEPT",)),
+            goal_target=ResearchGoalTarget(
+                metric="accuracy", operator="GTE", threshold=Decimal("0.8"), max_rounds=2
+            ),
+        )
+    )
+    store.create(
+        ResearchProgram(
+            id=undeclared,
+            project_id="p1",
+            protocol_id="proto",
+            max_runs=3,
+            continue_rule=ProgramContinueRule(verdict_in=("ACCEPT",)),
+        )
+    )
+    back = store.get(declared).goal_target
+    assert back is not None
+    assert (back.metric, back.operator, back.threshold, back.max_rounds) == (
+        "accuracy",
+        "GTE",
+        Decimal("0.8"),
+        2,
+    )
+    assert store.get(undeclared).goal_target is None
+    store.close()

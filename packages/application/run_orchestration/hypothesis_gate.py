@@ -146,6 +146,49 @@ def _score_map(scores_text: str | None) -> dict[str, int]:
     return result
 
 
+def _load_blocks(artifacts: Any, run_id: str) -> tuple[list[Any], dict[str, int], dict[str, Any]]:
+    """三块制品（缺候选块 ⇒ 点名；分块返回原始列表 / 分数文本 / 选择块）。"""
+    candidates_text = _read_artifact_text(artifacts, run_id, CANDIDATES_ARTIFACT)
+    scores_text = _read_artifact_text(artifacts, run_id, SCORES_ARTIFACT)
+    selection_text = _read_artifact_text(artifacts, run_id, SELECTION_ARTIFACT)
+    if candidates_text is None:
+        raise HypothesisAssemblyError(
+            f"run {run_id} has no {CANDIDATES_ARTIFACT} artifact (cannot build a HypothesisSet)"
+        )
+    raw_candidates = _block(candidates_text, CANDIDATES_ARTIFACT)
+    if not isinstance(raw_candidates, list):
+        raise HypothesisAssemblyError(f"{CANDIDATES_ARTIFACT} carries no candidate list")
+    raw_selection = _block(selection_text, SELECTION_ARTIFACT) if selection_text else None
+    selection = raw_selection if isinstance(raw_selection, dict) else {}
+    return raw_candidates, _score_map(scores_text), selection
+
+
+def _rank_candidates(
+    parsed: Any, scores: dict[str, int], selection: dict[str, Any]
+) -> tuple[list[str], str]:
+    """排序后的候选 id + 选中的 id（声明的 `selected_id` 在场且合法则用它，否则 rank-1）。"""
+    ranked_order = sorted(
+        parsed.order, key=lambda cid: (scores.get(cid, 10**6), parsed.order.index(cid))
+    )
+    declared_id = str(selection.get("selected_id") or "").strip()
+    selected_id = declared_id if declared_id in parsed.statements else ranked_order[0]
+    return ranked_order, selected_id
+
+
+def _build_hypotheses(parsed: Any, ranked_order: list[str], selected_id: str) -> tuple[Any, ...]:
+    return tuple(
+        Hypothesis(
+            id=cid,
+            statement=parsed.statements[cid],
+            evidence_refs=parsed.refs[cid],
+            rank=position + 1,
+            selected=(cid == selected_id),
+            rationale=parsed.rationales.get(cid, ""),
+        )
+        for position, cid in enumerate(ranked_order)
+    )
+
+
 def assemble_hypothesis_set(
     artifacts: Any,
     ledger: Any,
@@ -159,47 +202,20 @@ def assemble_hypothesis_set(
     缺任意一块 / 候选不足 8 条 / 无法给出选中项 ⇒ `HypothesisAssemblyError` 点名。
     """
     run_id = str(task.run_id.value)
-    candidates_text = _read_artifact_text(artifacts, run_id, CANDIDATES_ARTIFACT)
-    scores_text = _read_artifact_text(artifacts, run_id, SCORES_ARTIFACT)
-    selection_text = _read_artifact_text(artifacts, run_id, SELECTION_ARTIFACT)
-    if candidates_text is None:
-        raise HypothesisAssemblyError(
-            f"run {run_id} has no {CANDIDATES_ARTIFACT} artifact (cannot build a HypothesisSet)"
-        )
+    raw_candidates, scores, selection = _load_blocks(artifacts, run_id)
     allowed = _evidence_ids(ledger, run_id)
-    raw_candidates = _block(candidates_text, CANDIDATES_ARTIFACT)
-    if not isinstance(raw_candidates, list):
-        raise HypothesisAssemblyError(f"{CANDIDATES_ARTIFACT} carries no candidate list")
     parsed = _parse_candidates(raw_candidates, allowed)
     if len(parsed.order) < MIN_CANDIDATES:
         raise HypothesisAssemblyError(
             f"{CANDIDATES_ARTIFACT} yielded {len(parsed.order)} usable candidates "
             f"(need at least {MIN_CANDIDATES})"
         )
-    scores = _score_map(scores_text)
-    raw_selection = _block(selection_text, SELECTION_ARTIFACT) if selection_text else None
-    selection = raw_selection if isinstance(raw_selection, dict) else {}
-    ranked_order = sorted(
-        parsed.order, key=lambda cid: (scores.get(cid, 10**6), parsed.order.index(cid))
-    )
-    declared_id = str(selection.get("selected_id") or "").strip()
-    selected_id = declared_id if declared_id in parsed.statements else ranked_order[0]
-    hypotheses = tuple(
-        Hypothesis(
-            id=cid,
-            statement=parsed.statements[cid],
-            evidence_refs=parsed.refs[cid],
-            rank=position + 1,
-            selected=(cid == selected_id),
-            rationale=parsed.rationales.get(cid, ""),
-        )
-        for position, cid in enumerate(ranked_order)
-    )
+    ranked_order, selected_id = _rank_candidates(parsed, scores, selection)
     hypothesis_set = HypothesisSet(
         id=f"{run_id}:hypothesis_set",
         run_id=run_id,
         project_id=project_id,
-        candidates=hypotheses,
+        candidates=_build_hypotheses(parsed, ranked_order, selected_id),
         created_at=created_at or Timestamp.now(),
         selection_rationale=str(selection.get("rationale") or ""),
     ).with_digest()

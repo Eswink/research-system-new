@@ -176,11 +176,56 @@ def mirror_decision(
     }
 
 
+#: 已写 `environment_probe` 的 run（进程内一次性；同 run 重入不重复覆盖）。
+_ENVIRONMENT_PROBE_WRITTEN: set[str] = set()
+
+
+def record_environment_probe(deps: Any, context: Any) -> None:
+    """把本次环境自检作为制品冻结进 canonical（只写一次；缺省 `None` ⇒ 不写）。
+
+    读数来自 `context.environment`；缺省 `None` ⇒ 既有行为逐字节不变。制品 id
+    `{run_id}:environment_probe`，写失败不阻断既有链（读面缺项可点名）。
+    """
+    view = getattr(context, "environment", None)
+    artifacts = getattr(deps, "artifacts", None)
+    run_id = context.run.id.value
+    if view is None or artifacts is None or run_id in _ENVIRONMENT_PROBE_WRITTEN:
+        return
+    import json as _json
+
+    from packages.domain.artifacts import Artifact
+    from packages.domain.core import Digest, Timestamp
+    from packages.domain.enums import ArtifactState
+
+    payload = view.payload()
+    payload["run_id"] = run_id
+    payload["captured_at"] = payload.get("captured_at") or Timestamp.now().value.isoformat()
+    content = _json.dumps(payload, ensure_ascii=False, sort_keys=True, indent=2).encode("utf-8")
+    artifact = Artifact(
+        id=f"{run_id}:environment_probe",
+        digest=Digest.of_bytes(content),
+        size_bytes=len(content),
+        media_type="application/json",
+        storage_uri=None,
+        created_by="system:environment-probe",
+        source_refs=[f"run:{run_id}"],
+        classification="environment_probe",
+    )
+    try:
+        artifacts.put(artifact, content)
+        artifacts.mark(artifact.id, ArtifactState.VERIFIED)
+    except Exception:  # noqa: BLE001 - 写失败不阻断既有链（读面缺项可点名）
+        return
+    _ENVIRONMENT_PROBE_WRITTEN.add(run_id)
+
+
 __all__ = [
+    "_ENVIRONMENT_PROBE_WRITTEN",
     "DEFAULT_PROBE_HOSTS",
     "ENVIRONMENT_SECTION_TITLE",
     "EnvironmentView",
     "build_environment_snapshot",
     "environment_prompt",
     "mirror_decision",
+    "record_environment_probe",
 ]

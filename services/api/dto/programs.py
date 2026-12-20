@@ -28,6 +28,15 @@ class HybridGateDto(BaseModel):
     on_verdicts: list[str]
 
 
+class GoalTargetDto(BaseModel):
+    """程序级 goal target 声明：指标 + 运算符 + 阈值 + 最大轮数（可选）。"""
+
+    metric: str = Field(min_length=1)
+    operator: str = Field(pattern="^(GT|GTE|EQ|LTE|LT)$")
+    threshold: float
+    max_rounds: int | None = Field(default=None, ge=1)
+
+
 class ProgramCreateDto(StrictRequestDto):
     """建程序的输入（协议按 `examples/protocols/` 内路径解析，与启动 run 同一校验）。"""
 
@@ -55,6 +64,8 @@ class ProgramCreateDto(StrictRequestDto):
     #: 任一维命中即停下等人。缺省 `None` = 不设（既有行为逐字不变）；
     #: 与另外三条声明**互斥**（域层点名拒绝）。
     human_gate_hybrid: HybridGateDto | None = None
+    #: GOAL-20261220-131 EC-06：程序级 goal target（可选声明；缺省 None ⇒ 行为逐字不变）。
+    goal_target: GoalTargetDto | None = None
 
 
 class ProgramDecisionDto(BaseModel):
@@ -98,6 +109,8 @@ class ProgramDetailDto(BaseModel):
     gate_nudge_after_seconds: int | None = None
     #: GOAL-20261012-060 EC-02：混合式闸门的声明（缺省 `None` = 未声明）。
     human_gate_hybrid: HybridGateDto | None = None
+    #: GOAL-20261220-131 EC-06：程序级 goal target（缺省 `None` = 未声明）。
+    goal_target: GoalTargetDto | None = None
     created_at: str
     updated_at: str
     runs: list[ProgramRunDto]

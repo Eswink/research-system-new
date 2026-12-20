@@ -21,6 +21,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from decimal import Decimal
 from enum import StrEnum
 
 from packages.domain.core import Timestamp
@@ -120,6 +121,48 @@ class HybridGateDeclaration:
 
 
 @dataclass(frozen=True, slots=True)
+class ResearchGoalTarget:
+    """程序级目标声明（GOAL-20261220-131 EC-06）：指标 + 阈值 + 最大轮数。
+
+    结构化声明：`metric`（指标名，来自本 run 落库读数）/ `operator`（GT/GTE/EQ/LTE/LT）/
+    `threshold`（数值，Decimal，canonical JSON 友好）/ `max_rounds`（最大轮数，可选：
+    缺省 `None` = 用程序的 `max_runs` 作上界）。缺省 `None`（程序未声明 goal target）
+    ⇒ 行为逐字不变（既有 `continue_rule` 语义）。
+    """
+
+    metric: str
+    operator: str
+    threshold: Decimal
+    max_rounds: int | None = None
+
+    def __post_init__(self) -> None:
+        if not self.metric:
+            raise ValueError("goal target metric must not be empty")
+        if self.operator not in ("GT", "GTE", "EQ", "LTE", "LT"):
+            raise ValueError(
+                f"goal target operator must be one of GT/GTE/EQ/LTE/LT, got {self.operator!r}"
+            )
+        if self.max_rounds is not None and self.max_rounds < 1:
+            raise ValueError("goal target max_rounds must be >= 1")
+
+
+def goal_target_met(target: ResearchGoalTarget, value: Decimal) -> bool:
+    """目标指标是否达标（确定性比较；与 `acceptance._compare` 同口径）。"""
+    op = target.operator
+    if op == "GT":
+        return value > target.threshold
+    if op == "GTE":
+        return value >= target.threshold
+    if op == "EQ":
+        return value == target.threshold
+    if op == "LTE":
+        return value <= target.threshold
+    if op == "LT":
+        return value < target.threshold
+    return False
+
+
+@dataclass(frozen=True, slots=True)
 class ResearchProgram:
     """一次「研究程序」的声明（项目内、按协议推进的多轮 run 编排单位）。"""
 
@@ -169,6 +212,8 @@ class ResearchProgram:
     # 分开点名 ⇒ 「为什么停」仍读得出。
     # 与另外三条声明**互斥**（同时声明 ⇒ 点名拒绝，理由同上）。
     human_gate_hybrid: HybridGateDeclaration | None = None
+    #: GOAL-20261220-131 EC-06：程序级 goal target（可选；缺省 `None` ⇒ 逐字不变）。
+    goal_target: ResearchGoalTarget | None = None
     created_at: Timestamp = field(default_factory=Timestamp.now)
     updated_at: Timestamp = field(default_factory=Timestamp.now)
 

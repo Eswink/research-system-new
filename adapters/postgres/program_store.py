@@ -71,14 +71,44 @@ def _insert_values(program: ResearchProgram) -> tuple[Any, ...]:
         program.gate_nudge_after_seconds,
         _json_or_none(hybrid.at_indexes if hybrid is not None else None),
         _json_or_none(hybrid.on_verdicts if hybrid is not None else None),
-        json.dumps(
-            {"verdict_in": list(program.continue_rule.verdict_in)},
-            ensure_ascii=False,
-            sort_keys=True,
-        ),
+        _encode_rule(program),
         program.created_at.value,
         program.updated_at.value,
     )
+
+
+def _encode_rule(program: ResearchProgram) -> str:
+    """`continue_rule_json`：verdict_in + 可选 `goal_target` 内联键（零 migration）。"""
+    payload: dict[str, Any] = {"verdict_in": list(program.continue_rule.verdict_in)}
+    target = program.goal_target
+    if target is not None:
+        payload["goal_target"] = {
+            "metric": target.metric,
+            "operator": target.operator,
+            "threshold": str(target.threshold),
+            "max_rounds": target.max_rounds,
+        }
+    return json.dumps(payload, ensure_ascii=False, sort_keys=True)
+
+
+def _decode_goal_target(payload: Any) -> Any:
+    """与 SQLite 侧 `_decode_goal_target` 同口径（内联键 ⇒ `ResearchGoalTarget | None`）。"""
+    from decimal import Decimal
+
+    from packages.domain.program import ResearchGoalTarget
+
+    block = payload.get("goal_target") if isinstance(payload, dict) else None
+    if not isinstance(block, dict) or block.get("threshold") is None:
+        return None
+    try:
+        return ResearchGoalTarget(
+            metric=str(block.get("metric") or ""),
+            operator=str(block.get("operator") or ""),
+            threshold=Decimal(str(block["threshold"])),
+            max_rounds=(int(block["max_rounds"]) if block.get("max_rounds") is not None else None),
+        )
+    except (ValueError, TypeError):
+        return None
 
 
 def _json_object(value: Any) -> Any:
@@ -159,6 +189,7 @@ def _decode_program(row: Any) -> ResearchProgram:
         continue_rule=ProgramContinueRule(
             verdict_in=tuple(str(item) for item in payload["verdict_in"])
         ),
+        goal_target=_decode_goal_target(payload),
         created_at=Timestamp(_as_datetime(row["created_at"])),
         updated_at=Timestamp(_as_datetime(row["updated_at"])),
     )

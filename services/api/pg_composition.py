@@ -20,7 +20,7 @@ from packages.application.run_orchestration.service import (
     RunOrchestrationService,
 )
 from services.api.assembly import _endpoint_url_policy, _load_pricing, policy_bindings
-from services.api.composition import ApiDeps
+from services.api.composition import ApiDeps, _environment_reader
 from services.api.demo import seed_declared_inputs
 from services.api.memory_gate_support import pg_memory_gate
 from services.api.prior_knowledge_support import prior_knowledge_builder
@@ -133,9 +133,7 @@ def _pg_components(
         "eval_store": PostgresEvalReportStore(connection=pg_conn),
         "pricing_store": PostgresPricingSnapshotStore(connection=pg_conn),
         "worker_registry": PostgresWorkerRegistry(connection=pg_conn),
-        # GOAL-035 EC-01：验收门结论（写面=编排、读面=API，同一实例）
         "review_findings": PostgresReviewFindingStore(connection=pg_conn),
-        # GOAL-037 EC-01：程序声明 + 推进决策（canonical）
         "program_store": PostgresProgramStore(connection=pg_conn),
         "hypothesis_store": PostgresHypothesisStore(connection=pg_conn),
         "project_store": SqliteProjectStore(connection=connection),  # GOAL-089 EC-02
@@ -169,16 +167,12 @@ def _pg_allocator(effective: Any) -> Any:
 
 def build_postgres_assembly(config: PgAssemblyConfig) -> PostgresAssembly:
     """Assemble PG stores + workflow + orchestration (composition root calls this)."""
-    effective = config.effective
-    connection = config.connection
-    endpoint_store = config.endpoint_store
-    model_store = config.model_store
-    pg_dsn = config.pg_dsn
+    effective, connection = config.effective, config.connection
+    endpoint_store, model_store, pg_dsn = config.endpoint_store, config.model_store, config.pg_dsn
     if config.ensure_schema:
         from adapters.postgres.db import migrate as pg_migrate
 
         pg_migrate(pg_dsn)
-
     c = _pg_components(pg_dsn, connection, config.events_sink, config.artifact_blob_dir)
     seed_declared_inputs(c["artifacts"])  # GOAL-010 EC-02：声明输入必须在库（同 SQLite 根）。
     runtime_inputs = _pg_runtime_inputs(config)
@@ -268,13 +262,6 @@ def _pg_runtime(
     )
 
 
-def _pg_environment_reader() -> Any:
-    """GOAL-20261220-131 EC-04：环境自检读口（与 SQLite 根同一份 adapter；零依赖）。"""
-    from adapters.execution.environment_probe import read_environment
-
-    return read_environment
-
-
 def _build_pg_orchestration(
     c: dict[str, Any],
     config: PgAssemblyConfig,
@@ -282,15 +269,7 @@ def _build_pg_orchestration(
     providers: dict[str, Any],
     allocator: Any = None,
 ) -> RunOrchestrationService:
-    """PG 编排服务装配；与 ApiDeps 共享同一 approvals 实例（decide 读、执行循环写）。
-
-    PLAN-20260919-107（EC-01）：runtime 不再在此硬编码——与 SQLite 根同侧，经
-    选择面 `build_agent_runtime(...)` 装配；凭据/policy 面经 `inputs` 与 ApiDeps 共用
-    （见 `PostgresAssembly.runtime_inputs`）。
-
-    GOAL-20261004-029 EC-01(b)：**会话工具实现注册面**与 SQLite 根同侧（同一份
-    `session_tool_support` 装配决策，只差 Port 实例）—— 收 GOAL-028 `W-1` 装配缺口。
-    """
+    """PG 编排服务装配；与 ApiDeps 共享同一 approvals 实例（与 SQLite 根同侧，只差 Port）。"""
     return RunOrchestrationService(
         OrchestrationDependencies(
             runtime=_pg_runtime(c, config, inputs, allocator),
@@ -315,7 +294,7 @@ def _build_pg_orchestration(
             review_material=review_material_builder(c),
             # GOAL-20261022-093：上一轮评审结论 → 下一轮提示词（与 SQLite 根同侧）。
             review_outcome=review_outcome_builder(c),
-            environment_reader=_pg_environment_reader(),
+            environment_reader=_environment_reader(),
             project_direction=project_direction_builder(project_store=c["project_store"]),
             telemetry=config.telemetry,
             pricing=_load_pricing(),
