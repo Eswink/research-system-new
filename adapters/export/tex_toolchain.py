@@ -23,8 +23,9 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-#: TeX engines looked up on PATH, in preference order.
-TEX_ENGINES: tuple[str, ...] = ("pdflatex", "xelatex", "lualatex")
+#: TeX engines looked up on PATH, in preference order. `xelatex` first because the
+#: manuscript template uses `ctex` (CJK tables are in Chinese in `manuscript.md`).
+TEX_ENGINES: tuple[str, ...] = ("xelatex", "lualatex", "pdflatex")
 #: Compile timeout (seconds).
 TEX_COMPILE_TIMEOUT = 120
 
@@ -54,9 +55,13 @@ def compile_pdf(
             content = images.get(str(ref.artifact_id))
             if content is not None:
                 (root / f"figure_{ref.index}.png").write_bytes(content)
+        command = [engine, "-interaction=nonstopmode", "-halt-on-error"]
+        if Path(engine).name.lower().startswith(("pdflatex", "miktex")):
+            command.append("--disable-installer")
+        command.append("manuscript.tex")
         try:
             completed = subprocess.run(
-                [engine, "-interaction=nonstopmode", "-halt-on-error", "manuscript.tex"],
+                command,
                 cwd=root,
                 capture_output=True,
                 timeout=timeout_seconds,

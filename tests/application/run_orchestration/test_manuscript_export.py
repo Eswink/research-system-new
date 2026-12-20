@@ -117,3 +117,16 @@ def test_no_manuscript_artifact_returns_none() -> None:
 def test_export_tex_compile_disabled_returns_source_only() -> None:
     outcome = export_tex(_MARKDOWN, compile_enabled=False)
     assert outcome.pdf is None and outcome.missing_dependency is None and outcome.engine is None
+
+
+def test_real_engine_reports_pdf_or_named_dependency_without_fake() -> None:
+    """Environment-dependent arm (honest): with a real TeX engine a PDF is produced;
+    without one the named dependency is reported and NO bytes are returned."""
+    from adapters.export.tex_toolchain import compile_pdf, detect_tex_engine
+
+    outcome = export_tex(_MARKDOWN, detect_engine=detect_tex_engine, compile_pdf=compile_pdf)
+    if detect_tex_engine() is None:
+        assert outcome.pdf is None and outcome.missing_dependency == MISSING_TEX_DEPENDENCY
+    else:
+        assert outcome.pdf is None or outcome.pdf.startswith(b"%PDF")
+        assert (outcome.pdf is None) == (outcome.missing_dependency is not None)

@@ -128,9 +128,7 @@ def _tex_body(markdown: str, figures: tuple[Any, ...]) -> str:
 def _preamble(title: str) -> str:
     return (
         "\\documentclass{article}\n"
-        "\\usepackage[utf8]{inputenc}\n"
-        "\\usepackage[T1]{fontenc}\n"
-        "\\usepackage{textcomp}\n"
+        "\\usepackage{ctex}\n"
         "\\usepackage{graphicx}\n"
         "\\usepackage{booktabs}\n"
         "\\usepackage{hyperref}\n"
