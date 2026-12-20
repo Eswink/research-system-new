@@ -34,6 +34,10 @@
       "uniqueItems": true,
       "items": {"type": "string", "minLength": 1}
     },
-    "health_check": {"type": "boolean"}
+    "health_check": {"type": "boolean"},
+    "session_exposed": {
+      "type": "boolean",
+      "description": "是否可作为会话工具暴露；false 表示仅运行链/执行面使用（不进会话工具面）。缺省 true（既有语义）。"
+    }
   }
 }

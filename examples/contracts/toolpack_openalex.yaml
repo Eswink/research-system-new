@@ -1,0 +1,22 @@
+id: openalex_v1
+version: 1.0.0
+source: https://docs.openalex.org/
+resolved_revision: "2026-12-21-openalex-api"
+# GOAL-20261220-131 EC-08：pin 的**声明值**（非内容寻址；全仓只有 catalog._load_tool_pack_digests 读它，
+# preflight 只做 Digest.parse 形状校验——与 toolpack_europe_pmc.yaml 同一口径）。
+digest: sha256:6666666666666666666666666666666666666666666666666666666666666666
+signature: null
+license: CC0-1.0
+tools:
+  - citation.inspect
+skills: []
+requested_capabilities:
+  - citation.inspect
+network_domains:
+  - api.openalex.org
+credentials: []
+compatibility:
+  research_os: 0.4.0
+  mcp_protocol: null
+  python: null
+  node: null

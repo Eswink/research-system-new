@@ -31,6 +31,10 @@ from typing import Any
 #: 出厂检索 provider 的 id（与 `examples/config/tool_providers.yaml` 逐字一致）。
 EUROPE_PMC_ID = "europe_pmc"
 NCBI_ID = "ncbi_eutils"
+#: GOAL-20261220-131 EC-08：arXiv 学术源（运行链专用 failover 后备源）。
+ARXIV_ID = "arxiv"
+#: GOAL-20261220-131 EC-08：OpenAlex 元数据 / 引用图源（运行链专用）。
+OPENALEX_ID = "openalex"
 
 #: provider 侧的 tool id（**不是**能力名：能力名 `literature.search` 是策略名空间）。
 EUROPE_PMC_SEARCH_TOOL = "literature_search"
@@ -172,8 +176,10 @@ def retrieval_providers(
     （第二源）。主源超时 / 不可用 ⇒ 运行链按 `failover_provider_ids` 顺序回退到第二源；
     两源都不可用 ⇒ 点名 `RETRIEVAL_UNAVAILABLE`（不是无消息超时）。
     """
+    from adapters.research_tools.arxiv import ArxivConfig, ArxivProvider
     from adapters.research_tools.europe_pmc import EuropePmcProvider
     from adapters.research_tools.ncbi import NcbiEutilsProvider
+    from adapters.research_tools.openalex import OpenAlexConfig, OpenAlexProvider
 
     return {
         EUROPE_PMC_ID: EuropePmcProvider(
@@ -185,6 +191,20 @@ def retrieval_providers(
         NCBI_ID: NcbiEutilsProvider(
             artifacts,
             credentials=credentials,
+            spill_threshold_bytes=1,
+        ),
+        # GOAL-20261220-131 EC-08：arXiv 作为可用后备学术源（构造期零出网；host 白名单
+        # 由 provider 自己的 `network_domains` 声明约束）。间隔 0：出厂装配跟随外部源
+        # 自身限流重试，不在本机人为加 3s 睡。
+        ARXIV_ID: ArxivProvider(
+            artifacts,
+            config=ArxivConfig(min_request_interval_seconds=0.0),
+            spill_threshold_bytes=1,
+        ),
+        # GOAL-20261220-131 EC-08：OpenAlex 元数据 / 引用图（运行链专用）。
+        OPENALEX_ID: OpenAlexProvider(
+            artifacts,
+            config=OpenAlexConfig(min_request_interval_seconds=0.0),
             spill_threshold_bytes=1,
         ),
     }
@@ -227,7 +247,8 @@ def retrieval_calls(
             # 上游产物还不存在时就去取 `research_question.query`，run 在检索前就失败。
             phase_id=RETRIEVAL_PHASE,
             # GOAL-20261215-127 EC-05：主源超时 / 不可用 ⇒ 回退第二检索源（按 provider 顺序）。
-            failover_provider_ids=(NCBI_ID,),
+            # GOAL-20261220-131 EC-08：arXiv 作为第三后备源（failover 链末端）。
+            failover_provider_ids=(NCBI_ID, ARXIV_ID),
             # GOAL-20261217-128 EC-06：同一 run 内连续失败达阈值 ⇒ 主源熔断（零请求跳过）。
             circuit_failure_threshold=RETRIEVAL_CIRCUIT_FAILURE_THRESHOLD,
         ),
@@ -237,7 +258,7 @@ def retrieval_calls(
             capability="literature.read",
             ids_from_previous="ids",
             phase_id=RETRIEVAL_PHASE,
-            failover_provider_ids=(NCBI_ID,),
+            failover_provider_ids=(NCBI_ID, ARXIV_ID),
             circuit_failure_threshold=RETRIEVAL_CIRCUIT_FAILURE_THRESHOLD,
         ),
     )
@@ -261,7 +282,7 @@ def round_loop_calls(
         "capability": "literature.search",
         "arguments_from_input": ("retrieval.query",),
         "fixed_arguments": {"retmax": hits},
-        "failover_provider_ids": (NCBI_ID,),
+        "failover_provider_ids": (NCBI_ID, ARXIV_ID),
         "circuit_failure_threshold": RETRIEVAL_CIRCUIT_FAILURE_THRESHOLD,
     }
     artifact = {"capability": "artifact.read", "artifact_from_previous": "literature_search"}
@@ -269,7 +290,7 @@ def round_loop_calls(
         "capability": "literature.read",
         "ids_from_previous": "content.ids",
         "requires_previous_ids": False,
-        "failover_provider_ids": (NCBI_ID,),
+        "failover_provider_ids": (NCBI_ID, ARXIV_ID),
         "circuit_failure_threshold": RETRIEVAL_CIRCUIT_FAILURE_THRESHOLD,
     }
     return (
@@ -282,8 +303,10 @@ def round_loop_calls(
 
 
 __all__ = [
+    "ARXIV_ID",
     "DEFAULT_RETMAX",
     "EUROPE_PMC_ID",
+    "OPENALEX_ID",
     "MAX_RETMAX",
     "NCBI_ID",
     "QUERY_PATH",

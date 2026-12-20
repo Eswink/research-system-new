@@ -127,6 +127,10 @@ class ToolProviderSpec:
     network_domains: list[str] = field(default_factory=list)
     protocol_version: str | None = None
     health_check: bool = False
+    #: GOAL-20261220-131 EC-08：是否可**作为会话工具**暴露（缺省 True = 既有语义）。
+    #: `False` 的运行链专用源（如 arXiv / OpenAlex）只承接运行链/执行面调用，
+    #: 不进入会话工具面（否则共享能力名会让每个会话相多出一个无绑定的 provider）。
+    session_exposed: bool = True
 
     def __post_init__(self) -> None:
         if not self.id:

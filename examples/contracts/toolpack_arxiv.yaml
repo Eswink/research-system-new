@@ -1,0 +1,25 @@
+id: arxiv_v1
+version: 1.0.0
+source: https://info.arxiv.org/help/api/user-manual.html
+resolved_revision: "2026-12-21-arxiv-atom-api"
+# GOAL-20261220-131 EC-08：pin 的**声明值**（非内容寻址；全仓只有 catalog._load_tool_pack_digests 读它，
+# preflight 只做 Digest.parse 形状校验——与 toolpack_europe_pmc.yaml 同一口径）。
+digest: sha256:5555555555555555555555555555555555555555555555555555555555555555
+signature: null
+license: ARXIV-API-TERMS
+tools:
+  - literature.search
+  - literature.read
+skills: []
+requested_capabilities:
+  - literature.search
+  - literature.read
+network_domains:
+  - export.arxiv.org
+  - arxiv.org
+credentials: []
+compatibility:
+  research_os: 0.4.0
+  mcp_protocol: null
+  python: null
+  node: null

@@ -8,6 +8,7 @@ from __future__ import annotations
 from packages.application.ports import CatalogSnapshot, ProjectSettings
 from packages.domain.budget import BudgetReservation, ResourceType
 from packages.domain.protocols import (
+    CapabilityExecution,
     CompileFindingCode,
     FindingSeverity,
     PreflightFinding,
@@ -110,9 +111,10 @@ def tool_requirements(
     for phase in protocol.phases:
         # 非会话相只取**相级**声明：契约的能力是给会话的（`experiment` / `report` / `audit`
         # 契约把 `workspace.write.code` 等写给「实验后端」，不应把 provider 拉进冻结集）。
+        builds_session = _builds_a_session(phase, catalog)
         capabilities = (
             phase_capabilities(phase, catalog)
-            if _builds_a_session(phase, catalog)
+            if builds_session
             else set(phase.required_capabilities)
         )
         for capability in sorted(capabilities):
@@ -121,6 +123,15 @@ def tool_requirements(
                     provider.id
                     for provider in catalog.tool_providers.values()
                     if capability in provider.capabilities
+                    # GOAL-20261220-131 EC-08：运行链专用源（session_exposed=False）
+                    # 不进**会话相**的 provider 集（否则共享能力名会给会话面多出一个无
+                    # 绑定的 provider）；run-chain 相仍保留它（冻结集/failover 要用，
+                    # 会话面由 run_chain 排除仍为空）。
+                    and (
+                        not builds_session
+                        or provider.session_exposed
+                        or phase.capability_execution is CapabilityExecution.RUN_CHAIN
+                    )
                 )
             )
             requirements.append(ToolRequirement(phase.id, capability, providers))

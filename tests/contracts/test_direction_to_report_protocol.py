@@ -133,11 +133,15 @@ def test_the_run_chain_phases_have_an_empty_session_face() -> None:
 
     plan = _compiled()
     frozen = flatten_tool_providers(plan)
+    # GOAL-20261220-131 EC-08：`arxiv` 是运行链专用学术源（`session_exposed: false`）
+    # —— 它只在 **run-chain 相**进冻结集（failover 要用），不进任何会话相的工具面。
+    # 断言强度不变：仍逐字列出精确集合。
     assert set(frozen) == {
         "m12_artifact",
         "openhands_workspace",
         "ncbi_eutils",
         "europe_pmc",
+        "arxiv",
     }, frozen
     for phase_id in ("question", "retrieval", "plan"):
         assert session_tool_ids(frozen, run_chain_tool_ids(plan, phase_id)) == (), phase_id

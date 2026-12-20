@@ -150,6 +150,39 @@ tool_providers:
       - www.ebi.ac.uk
     health_check: true
 
+  # GOAL-20261220-131 EC-08：arXiv 真实学术源（Atom query API；检索无需凭据）。
+  # 复用既有能力名 literature.search / literature.read ⇒ 能力词表与 policy 面零改动。
+  # `network_domains` 是运行时出口白名单权威声明（触网前经共享 egress guard 判定）。
+  arxiv:
+    kind: REST
+    trust_level: VERIFIED
+    transport: rest
+    protocol_version: arxiv-api-2026-12-21
+    capabilities:
+      - literature.search
+      - literature.read
+    effect_class: READ_ONLY
+    network_domains:
+      - export.arxiv.org
+      - arxiv.org
+    health_check: true
+    session_exposed: false
+
+  # GOAL-20261220-131 EC-08：OpenAlex 元数据 / 引用图（citation.inspect；无需凭据）。
+  # 复用既有能力名 citation.inspect ⇒ 能力词表与 policy 面零改动。
+  openalex:
+    kind: REST
+    trust_level: VERIFIED
+    transport: rest
+    protocol_version: openalex-api-2026-12-21
+    capabilities:
+      - citation.inspect
+    effect_class: READ_ONLY
+    network_domains:
+      - api.openalex.org
+    health_check: true
+    session_exposed: false
+
   # 参考形态（未启用）：需要凭据才能工作的 provider 才写 credential_ref。
   # MCP streamable_http 就是这种——适配器构造期即要求 credential_ref，
   # 只是那条要求此前进不了 spec（注册面/读面看不见）。取消注释即生效：

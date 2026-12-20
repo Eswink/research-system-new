@@ -182,6 +182,9 @@ class TestRegistration:
             "code_exec",
             # GOAL-20261215-127 EC-08：新增会话读代码面 provider（纯追加；NATIVE）。
             "workspace_code_read",
+            # GOAL-20261220-131 EC-08：新增两个运行链专用学术源（纯追加；REST）。
+            "arxiv",
+            "openalex",
         }
         ncbi = catalog["ncbi_eutils"]
         assert ncbi.capabilities == ["literature.search", "literature.read", "citation.inspect"]

@@ -145,6 +145,7 @@ def load_tool_providers(relative_path: str) -> dict[str, ToolProviderSpec]:
             network_domains=list(raw.get("network_domains", [])),
             protocol_version=raw.get("protocol_version"),
             health_check=bool(raw.get("health_check", False)),
+            session_exposed=bool(raw.get("session_exposed", True)),
         )
     return providers
 

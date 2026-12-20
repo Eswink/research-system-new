@@ -285,20 +285,30 @@ class TestPrimaryTimeoutFallsBackToTheSecondSource:
 
 
 class TestProductWiringDeclaresBothSourcesAndFailover:
+    #: GOAL-20261220-131 EC-08（判据同轮扩表，理由）：出场检索面新增两个**运行链专用**
+    #: 学术源 `arxiv` / `openalex`（`session_exposed: false`）；failover 链从
+    #: `(ncbi_eutils,)` 扩为 `(ncbi_eutils, arxiv)`（NCBI 为第二源、arXiv 为第三后备）。
+    #: 断言强度不降：仍逐字断出精确集合与精确 failover 顺序（不是子集判定）。
     def test_retrieval_providers_builds_both_instances(self) -> None:
+        from adapters.research_tools.arxiv import ArxivProvider
+        from adapters.research_tools.openalex import OpenAlexProvider
         from services.api.retrieval_wiring import retrieval_providers
 
         providers = retrieval_providers(artifacts=_store(), credentials=None)
-        assert set(providers) == {"europe_pmc", "ncbi_eutils"}, sorted(providers)
+        assert set(providers) == {"europe_pmc", "ncbi_eutils", "arxiv", "openalex"}, sorted(
+            providers
+        )
         assert isinstance(providers["europe_pmc"], EuropePmcProvider)
         assert isinstance(providers["ncbi_eutils"], NcbiEutilsProvider)
+        assert isinstance(providers["arxiv"], ArxivProvider)
+        assert isinstance(providers["openalex"], OpenAlexProvider)
 
     def test_retrieval_calls_declare_the_second_source_as_failover(self) -> None:
         from services.api.retrieval_wiring import retrieval_calls
 
         calls = retrieval_calls()
         assert calls, "出厂检索调用表不能为空"
-        assert all(call.failover_provider_ids == ("ncbi_eutils",) for call in calls), [
+        assert all(call.failover_provider_ids == ("ncbi_eutils", "arxiv") for call in calls), [
             call.failover_provider_ids for call in calls
         ]
 
