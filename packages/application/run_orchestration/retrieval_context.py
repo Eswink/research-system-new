@@ -276,12 +276,10 @@ def _records_of(payload: Mapping[str, Any]) -> tuple[tuple[str, str, bool], ...]
 
 
 def _identifier_of(article: Mapping[str, Any]) -> str:
-    """单条记录的主标识（PMID 优先、退化到 DOI；都缺 ⇒ 空串）。"""
-    for key in ("pmid", "doi"):
-        value = article.get(key)
-        if value:
-            return str(value)
-    return ""
+    """单条记录的主标识（委托 `references.identifier_of`：PMID → DOI → arXiv id）。"""
+    from packages.application.deliverable.references import identifier_of
+
+    return identifier_of(article)
 
 
 def _clip(text: str, max_chars: int) -> tuple[str, bool]:

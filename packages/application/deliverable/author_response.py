@@ -76,6 +76,15 @@ class ReviewerRemark:
 WEAKEST_LINK_FIELD = "weakest_link"
 #: 评审判词格（`PASS` / `REJECT`）不构成「要点」——但**判负**的那一位说出的弱点更重。
 REJECT_VERDICT = "REJECT"
+#: `weakest_link` 的**占位值闭集**（GOAL-20261222-132 EC-03）：模型常写 `-` / `n/a`
+#: 表示"没有弱点"；把它做成评审点会产生一个不可比较的 `P*`（`content_words` 为空 ⇒
+#: 改稿的引用检查永远拒）。只过滤这个闭集（大小写/空白归一），不猜语义。
+PLACEHOLDER_WEAKEST_LINKS: tuple[str, ...] = ("-", "—", "n/a", "none", "null", "tbd")
+
+
+def _is_placeholder(text: str) -> bool:
+    """`weakest_link` 是否只是占位（闭集；空串亦是）。"""
+    return text.strip().lower() in PLACEHOLDER_WEAKEST_LINKS or not text.strip()
 
 
 def remarks_of(decision_payloads: Iterable[tuple[str, Any]]) -> tuple[ReviewerRemark, ...]:
@@ -102,7 +111,7 @@ def remarks_of(decision_payloads: Iterable[tuple[str, Any]]) -> tuple[ReviewerRe
             else "should_fix"
         )
         weakest = str(block.get(WEAKEST_LINK_FIELD) or "").strip()
-        if weakest:
+        if weakest and not _is_placeholder(weakest):
             remarks.append(ReviewerRemark(reviewer=reviewer, text=weakest, severity=severity))
         for raw in block.get("findings") or ():
             text = str(raw or "").strip()

@@ -157,7 +157,7 @@ def controlled_plan_output(*, cited_memory_id: str | None = None) -> dict[str, o
     """
     lines = [
         "This study asks whether duplicate-detection cost grows with corpus size.",
-        "It rests on the retrieved records listed above.",
+        "It rests on the retrieved record PMID 39284801 listed above.",
     ]
     if cited_memory_id:
         lines.append(f"It builds on {cited_memory_id} (a stored PROJECT memory).")

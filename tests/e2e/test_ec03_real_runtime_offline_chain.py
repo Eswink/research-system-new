@@ -69,6 +69,24 @@ _RETRIEVAL_PROTOCOL = "real_retrieval_research_v1.yaml"
 _TWO_PROVIDER_PROTOCOL = "sort_analysis_v1.yaml"
 
 
+def _mock_content(prompt: str) -> str:
+    """mock 模板回复：W-14（GOAL-132 EC-04）要求计划引用本 run 真实检索标识。
+
+    `research_report_plan` 的合约指纹出现时回一份含真实 PMID 的计划正文（离线语料里的
+    39284801）；其它合约仍是既有 `Done.`（逐字不变）。
+    """
+    if "write the research plan for this study" in prompt:
+        body = (
+            '{"research_plan": {"question": "does retrieval augment planning",'
+            ' "hypothesis": "grounded plans execute"}}'
+        )
+        return (
+            "This plan stands on the retrieved record PMID 39284801 listed above."
+            "\n\n```json\n" + body + "\n```"
+        )
+    return "Done."
+
+
 class _MockRelayHandler(BaseHTTPRequestHandler):
     """最小 OpenAI-compatible 端点：`GET /models` + `POST /v1/chat/completions`。"""
 
@@ -86,6 +104,7 @@ class _MockRelayHandler(BaseHTTPRequestHandler):
         length = int(self.headers.get("Content-Length", "0"))
         body = json.loads(self.rfile.read(length) or b"{}")
         _MockRelayHandler.requests.append(body)
+        prompt = json.dumps(body.get("messages", []), ensure_ascii=False)
         response = {
             "id": "chatcmpl-mock-1",
             "object": "chat.completion",
@@ -94,7 +113,7 @@ class _MockRelayHandler(BaseHTTPRequestHandler):
             "choices": [
                 {
                     "index": 0,
-                    "message": {"role": "assistant", "content": "Done."},
+                    "message": {"role": "assistant", "content": _mock_content(prompt)},
                     "finish_reason": "stop",
                 }
             ],

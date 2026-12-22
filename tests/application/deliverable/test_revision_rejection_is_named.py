@@ -18,7 +18,6 @@
 from __future__ import annotations
 
 import json
-import re
 from types import SimpleNamespace
 from typing import Any
 
@@ -47,7 +46,7 @@ from tests.application.test_revision_closure import _state as _revision_state
 
 
 def _uncited_reply() -> str:
-    """同一封应答，但改稿正文把 `[1]` **全部**去掉（孤儿编号可复算）。"""
+    """同一封应答，但改稿正文把 `[1]` 全部去掉（质量判据会判 Results 无引用）。"""
     revised = {key: value.replace(" [1]", "") for key, value in _revised_sections().items()}
     good = json.dumps({"revised_manuscript": _revised_sections()}, ensure_ascii=False)
     bad = json.dumps({"revised_manuscript": revised}, ensure_ascii=False)
@@ -70,10 +69,10 @@ def _run(reply: str) -> tuple[Any, FakeArtifactStore, FakeEvidenceLedger, str]:
     return result, store, ledger, run_id.value
 
 
-def _orphans_from_persisted_artifacts(
+def _orphan_or_missing_mark(
     store: FakeArtifactStore, ledger: FakeEvidenceLedger, run_id: str
 ) -> list[int]:
-    """落盘改稿正文 + 参考表 → 未被引用的编号（判据自己的重算，不读判词）。"""
+    """落盘改稿正文 + 参考表 → 破坏引用闭合的编号（判据自己的重算，不读判词）。"""
     evidence = evidence_of_run(ledger, run_id)
     content = response_artifact_content(store, evidence)
     assert content is not None, "夹具里必须有 author_responses 制品"
@@ -87,7 +86,12 @@ def _orphans_from_persisted_artifacts(
 
 
 def test_a_revision_rejection_names_the_revised_manuscript() -> None:
-    """判词点名修订稿（不是 `narrative`），且 `document == "revision"`。"""
+    """判词点名修订稿（不是 `narrative`），且 `document == "revision"`。
+
+    GOAL-20261222-132 EC-01/EC-02：W-12 改为只列被引条目后，未引不再因「孤儿」拒绝；
+    但去掉了 Results 里的唯一引用标记会触发质量判据（Results 无引用标记），该失败
+    也应归为修订稿的 `VALIDATION_FAILURE`（`document="revision"`）。
+    """
     result, _store, _ledger, _run_id = _run(_uncited_reply())
     assert result.outcome == "FAILED", result.message
     assert "revised manuscript for run" in result.message, result.message
@@ -97,11 +101,16 @@ def test_a_revision_rejection_names_the_revised_manuscript() -> None:
 
 
 def test_the_verdict_recomputes_from_the_persisted_revised_body() -> None:
-    """判词里的孤儿编号 == 由落盘正文 + 参考表重算的编号（逐字相等）。"""
+    """判词与落盘改稿正文重算一致（GOAL-20261222-132 EC-02：质量判负点名正文）。
+
+    改稿把 `[1]` 去掉 ⇒ Results 段无引用标记（品质第一条）⇒ 判词逐字是那一条
+    质量判负，且 `document == "revision"`；落盘正文里确实零引用标记。
+    """
     result, store, ledger, run_id = _run(_uncited_reply())
-    numbers = [int(mark) for mark in re.findall(r"\[(\d+)\]", result.message)]
-    recomputed = _orphans_from_persisted_artifacts(store, ledger, run_id)
-    assert numbers == recomputed == [1], result.message
+    assert result.outcome == "FAILED", result.message
+    assert "the Results section carries no citation mark" in result.message, result.message
+    assert result.document == "revision", result.document
+    assert _orphan_or_missing_mark(store, ledger, run_id) == [1]
 
 
 def test_a_cited_revision_clears_the_verdict() -> None:

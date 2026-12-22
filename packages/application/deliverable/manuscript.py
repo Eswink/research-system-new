@@ -135,16 +135,32 @@ def citation_marks(text: str) -> tuple[int, ...]:
     return tuple(int(match.group(1)) for match in CITATION_PATTERN.finditer(text))
 
 
+def uncited_reference_indices(
+    sections: Mapping[str, str], table: ReferenceTable
+) -> tuple[int, ...]:
+    """正文未引用的参考表编号（升序；`table` 为空或全部被引 ⇒ 空元组）。
+
+    GOAL-20261222-132 EC-01（W-12）：未引用的检索记录**不再判负**；它们不进
+    `## References`，由脚注的 uncited reading 如实登记。
+    """
+    cited = {index for key in MANUSCRIPT_KEYS for index in citation_marks(str(sections[key]))}
+    return tuple(index for index in range(1, len(table.entries) + 1) if index not in cited)
+
+
 def validate_manuscript(sections: Mapping[str, str], table: ReferenceTable) -> None:
-    """八键齐备、正文不含数字（引用标记除外）、引用**双向闭合**；违反即点名拒绝。
+    """八键齐备、正文不含数字（引用标记除外）、引用**不越界**；违反即点名拒绝。
 
     三件事各自点名（不合并成一句「手稿不合法」：判词要能指出**哪一节**、**哪个编号**）。
 
-    **射程（有意只到结构面）**：本函数判「谁写的 / 数字在哪 / 编号是否闭合」三件**结构
-    事实**，**不**判叙述质量 —— 那是 `manuscript_quality.validate_quality` 的事，挂在
-    **装配面**（`manuscript_assembly.assemble_manuscript`）而不是这里。分开的理由：把品质
-    判据塞进结构入口，会让「编号越界」这类**结构**用例因为夹具正文写得短而红 —— 判词
-    指向错误的面（本 GOAL 实测到 5 处这样的连带红）。
+    **结构事实（GOAL-20261222-132 EC-01，W-12）**：`References` 只列正文实际引用的
+    条目并保留原编号（`[1]` 仍指表中第 1 条）；未引用的检索记录**不再判负**，由脚注
+    uncited reading 如实登记。越界引用（`> total`）与 `< 1`（含 `[0]`）仍点名拒绝。
+
+    **射程（有意只到结构面）**：本函数判「谁写的 / 数字在哪 / 引用编号不越界」三件
+    **结构事实**，**不**判叙述质量 —— 那是 `manuscript_quality.validate_quality` 的事，
+    挂在**装配面**（`manuscript_assembly.assemble_manuscript`）而不是这里。分开的理由：
+    把品质判据塞进结构入口，会让「编号越界」这类**结构**用例因为夹具正文写得短而红 ——
+    判词指向错误的面（本 GOAL 实测到 5 处这样的连带红）。
     """
     missing = [key for key in MANUSCRIPT_KEYS if not str(sections.get(key) or "").strip()]
     if missing:
@@ -159,18 +175,12 @@ def validate_manuscript(sections: Mapping[str, str], table: ReferenceTable) -> N
             )
     cited = {index for key in MANUSCRIPT_KEYS for index in citation_marks(str(sections[key]))}
     total = len(table.entries)
-    out_of_range = sorted(index for index in cited if index > total)
+    out_of_range = sorted(index for index in cited if index < 1 or index > total)
     if out_of_range:
         raise ManuscriptError(
             f"the body cites {out_of_range} but this run's reference list has {total} "
             f"entr{'y' if total == 1 else 'ies'}: a citation that resolves to nothing is a "
             "dangling reference"
-        )
-    orphans = sorted(set(range(1, total + 1)) - cited)
-    if orphans:
-        raise ManuscriptError(
-            f"reference {orphans} is never cited in the body: every listed work must be a "
-            "work the manuscript actually cites"
         )
 
 
@@ -229,6 +239,10 @@ def build_manuscript(
         raise ManuscriptError("manuscript requires a non-empty run_id")
     validate_manuscript(admission.sections, table)
     rows = fact_ledger(inputs)
+    cited = {
+        index for key in MANUSCRIPT_KEYS for index in citation_marks(str(admission.sections[key]))
+    }
+    uncited = uncited_reference_indices(admission.sections, table)
     lines = _header_lines(inputs, admission)
     for heading, key in zip(SECTION_HEADINGS, SECTION_KEYS, strict=True):
         lines += [heading, "", admission.sections[key].strip(), ""]
@@ -236,8 +250,8 @@ def build_manuscript(
             lines += [DATA_TABLE_HEADING, "", fact_table_markdown(rows), ""]
             if figures:
                 lines += _figures_lines(figures)
-    lines += render_references(table).splitlines()
-    lines += ["", *_footnote_lines(table, rows, admission)]
+    lines += render_references(table, cited=sorted(cited)).splitlines()
+    lines += ["", *_footnote_lines(table, rows, admission, uncited)]
     return "\n".join(lines).rstrip("\n") + "\n"
 
 
@@ -272,7 +286,10 @@ def _header_lines(inputs: ReportInputs, admission: ManuscriptAdmission) -> list[
 
 
 def _footnote_lines(
-    table: ReferenceTable, rows: tuple[dict[str, str], ...], admission: ManuscriptAdmission
+    table: ReferenceTable,
+    rows: tuple[dict[str, str], ...],
+    admission: ManuscriptAdmission,
+    uncited: tuple[int, ...] = (),
 ) -> list[str]:
     """文末的**如实登记**（谁写了哪块面、缺什么、引用分布的可读读数）。
 
@@ -302,6 +319,13 @@ def _footnote_lines(
         lines.append(
             f"- **{len(table.problems)} record(s) have incomplete metadata** and are named under "
             "References (not filled in with placeholders)."
+        )
+    if uncited:
+        listing = ", ".join(f"[{index}]" for index in uncited)
+        lines.append(
+            f"- **Uncited retrieved records (reading, not a judgement)**: {listing} "
+            f"({len(uncited)} of {len(table.entries)}) were retrieved but not cited in the "
+            "body; they are not listed under References and are recorded here instead."
         )
     lines.append(_citation_readings_line(admission.sections))
     return lines
@@ -342,5 +366,6 @@ __all__ = [
     "citation_marks",
     "manuscript_digest",
     "parse_manuscript",
+    "uncited_reference_indices",
     "validate_manuscript",
 ]

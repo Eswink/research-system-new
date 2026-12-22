@@ -155,13 +155,25 @@ def test_the_model_face_does_not_write_the_references_section() -> None:
 
 
 def test_the_body_citations_map_onto_the_reference_list() -> None:
-    """(3) 正文 `[n]` 与 References **逐条**映射：每条都被引、每个标记都解得开。"""
+    """(3) 正文 `[n]` 与 References **逐条**映射：每条被引条目都各自在表中，编号一致。"""
     text = _manuscript()
     body = text.split(REFERENCES_HEADING, 1)[0]
     marks = {int(item) for item in re.findall(r"\[(\d+)\]", body)}
     assert marks == {1, 2}, marks
     numbered = re.findall(r"^(\d+)\. ", text.split(REFERENCES_HEADING, 1)[1], re.MULTILINE)
     assert numbered == ["1", "2"], numbered
+
+
+def test_partial_citations_keep_original_reference_numbers() -> None:
+    """(3) GOAL-20261222-132 EC-01：只引 `[2]` 时 References 只列 `2.`（不重排成 `1.`）。"""
+    sections = dict(_SECTIONS)
+    sections["related_work"] = sections["related_work"].replace("[1][2]", "[2]")
+    sections["results"] = sections["results"].replace("[1]", "[2]")
+    body = build_manuscript(_inputs(), _admission(sections), _table())
+    references = body.split(REFERENCES_HEADING, 1)[1]
+    numbered = re.findall(r"^(\d+)\. ", references, re.MULTILINE)
+    assert numbered == ["2"], numbered
+    assert "Uncited retrieved records (reading, not a judgement)**: [1]" in body
 
 
 def test_an_out_of_range_citation_is_refused_by_name() -> None:
@@ -174,8 +186,12 @@ def test_an_out_of_range_citation_is_refused_by_name() -> None:
     assert "[3]" in message and "2" in message, message
 
 
-def test_an_orphan_reference_is_refused_by_name() -> None:
-    """(3) 反证臂：第三条文献列了却从不被引用 ⇒ 点名拒绝（两向闭合的另一半）。"""
+def test_an_uncited_reference_is_listed_only_as_a_footnote_reading() -> None:
+    """(3) GOAL-20261222-132 EC-01（W-12）：未引用的参考表条目**不再判负**。
+
+    References 只列正文实际引用的条目并**保留原编号**；未引用条目写进脚注的
+    uncited reading（编号清单）。越界引用仍由既有判据拒绝。
+    """
     bad = dict(_SECTIONS)
     extended = _ENTRIES + (
         ReferenceEntry(
@@ -186,10 +202,25 @@ def test_an_orphan_reference_is_refused_by_name() -> None:
             year="2020",
         ),
     )
+    table = _table(extended)
+    validate_manuscript(bad, table)  # 不再抛
+    text = build_manuscript(_inputs(), _admission(bad), table)
+    references = text.split(REFERENCES_HEADING, 1)[1]
+    numbered = re.findall(r"^(\d+)\. ", references, re.MULTILINE)
+    assert numbered == ["1", "2"], numbered
+    assert "99999999" not in references and "A work nobody cites" not in references
+    assert "Uncited retrieved records (reading, not a judgement)**: [3]" in text, text[-800:]
+    assert "1 of 3" in text
+
+
+def test_a_zero_citation_is_refused_by_name() -> None:
+    """(3) GOAL-20261222-132 EC-01：`[0]` 是越界引用（dangling），点名拒绝。"""
+    bad = dict(_SECTIONS)
+    bad["results"] = bad["results"] + " A zeroth mark [0] is not valid."
     with pytest.raises(ManuscriptError) as raised:
-        validate_manuscript(bad, _table(extended))
+        validate_manuscript(bad, _table())
     message = str(raised.value)
-    assert "[3]" in message or "3" in message, message
+    assert "[0]" in message and "2" in message, message
 
 
 # --- 4. 数字只在汇编器写的地方 ------------------------------------------------

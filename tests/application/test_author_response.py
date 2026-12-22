@@ -286,6 +286,15 @@ class TestTheReviewArtifactYieldsThePoints:
     def test_an_empty_weakest_link_adds_nothing(self) -> None:
         assert remarks_of((("gate:a", {"verdict": "ACCEPT", "weakest_link": "  "}),)) == ()
 
+    def test_placeholder_weakest_links_add_nothing(self) -> None:
+        """GOAL-20261222-132 EC-03：占位值（`-` / `n/a` 等闭集）不变成评审点。"""
+        for value in ("-", "—", "n/a", "N/A", "none", "null", "tbd", "  -  "):
+            assert remarks_of((("gate:a", {"verdict": "ACCEPT", "weakest_link": value}),)) == ()
+        findings = remarks_of((
+            ("gate:a", {"verdict": "ACCEPT", "weakest_link": "-", "findings": ["real point"]}),
+        ))
+        assert [item.text for item in findings] == ["real point"]
+
     def test_two_reviewers_keep_their_own_points(self) -> None:
         """两位评审者各自的意见**都**进点表 —— 不合并（编辑按人核对返修）。"""
         points = points_of(

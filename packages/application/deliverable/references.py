@@ -110,8 +110,13 @@ class ReferenceTable:
             for index in range(1, len(self.entries) + 1)
         )
 
-    def markdown(self) -> str:
+    def markdown(self, cited: Sequence[int] | None = None) -> str:
         """`## References` 那一节（编号从 1 起，与 `marks()` **同一编号**）。
+
+        `cited is None` ⇒ 全表（旧行为）；给了正文引用编号集合 ⇒ **只列被引条目**，
+        但**保留原编号**（不重排：只引 `[1]`/`[3]` 时渲染 `1.` 与 `3.`，中间不补
+        `2.`）。未被引用的检索记录不进 References（它们由手稿脚注的 uncited reading
+        如实登记）—— GOAL-20261222-132 EC-01（W-12）。
 
         空表也写出表头 + 一行说明（**不省略该节**：节的存在本身是契约的一部分）。
         """
@@ -121,9 +126,18 @@ class ReferenceTable:
                 "_No citable record: this run's tool results carry no bibliographic entry._"
             )
             return "\n".join(lines)
-        lines += [
-            f"{index}. {entry.vancouver()}" for index, entry in enumerate(self.entries, start=1)
+        listed = [
+            (index, entry)
+            for index, entry in enumerate(self.entries, start=1)
+            if cited is None or index in cited
         ]
+        if not listed:
+            lines.append(
+                "_No listed record is cited in the body; uncited retrieved records are "
+                "reported in the footnote and are not listed here._"
+            )
+            return "\n".join(lines)
+        lines += [f"{index}. {entry.vancouver()}" for index, entry in listed]
         return "\n".join(lines)
 
 
@@ -180,13 +194,22 @@ def _articles(artifacts: Any, artifact_id: str) -> tuple[Mapping[str, Any], ...]
     return tuple(item for item in articles if isinstance(item, Mapping))
 
 
-def _identifier_of(article: Mapping[str, Any]) -> str:
-    """单条记录的主标识（PMID 优先、退化到 DOI；都缺 ⇒ 空串）。"""
-    for key in ("pmid", "doi"):
+def identifier_of(article: Mapping[str, Any]) -> str:
+    """单条记录的主标识（PMID → DOI → arXiv id；都缺 ⇒ 空串）。
+
+    GOAL-20261222-132 EC-05：arXiv 记录没有 pmid/doi，只有 `arxiv_id`；与
+    `retrieval_context` / `report_facts` 共用本函数，避免三处各写一套顺序。
+    """
+    for key in ("pmid", "doi", "arxiv_id"):
         value = article.get(key)
         if value:
             return str(value)
     return ""
+
+
+def _identifier_of(article: Mapping[str, Any]) -> str:
+    """单条记录的主标识（委托 `identifier_of`，保持既有私有名兼容）。"""
+    return identifier_of(article)
 
 
 def _text(article: Mapping[str, Any], key: str) -> str:
@@ -212,6 +235,9 @@ def _authors(article: Mapping[str, Any]) -> tuple[str, ...]:
         names = tuple(str(item).strip() for item in listed if str(item).strip())
         if names:
             return names
+    if isinstance(listed, str) and listed.strip():
+        # arXiv 形态：`authors` 是逗号连接的字符串（见 `arxiv_parsing.py`）。
+        return tuple(part.strip() for part in listed.split(",") if part.strip())
     text = _text(article, "author_string")
     if not text:
         return ()
@@ -227,11 +253,18 @@ def _entry_of(
     判据的两向臂（完整 / 缺失）判的是**同一条渲染路径**，若缺失即抛，第二臂就只能判
     「抛了」，判不到「表里少了什么、点名说了什么」。
     """
+    year = _text(article, "year")
+    if not year:
+        published = _text(article, "published")
+        year = published[:4] if len(published) >= 4 and published[:4].isdigit() else ""
+    journal = _text(article, "journal")
+    if not journal:
+        journal = _text(article, "journal_ref")
     fields = {
         "authors": _authors(article),
         "title": _text(article, "title"),
-        "journal": _text(article, "journal"),
-        "year": _text(article, "year"),
+        "journal": journal,
+        "year": year,
     }
     missing = tuple(name for name in REQUIRED_FIELDS if not fields[name])
     entry = ReferenceEntry(
@@ -246,16 +279,25 @@ def _entry_of(
     return entry, missing
 
 
-def render_references(table: ReferenceTable) -> str:
+def render_references(table: ReferenceTable, cited: Sequence[int] | None = None) -> str:
     """参考文献表的 markdown（`## References` + 逐条编号）。
 
-    缺失**逐条点名**写在表后（判据据此判「不静默填」）：一条完整表里出现那段
-    说明就是 bug，一条缺失表里**没有**那段说明也是 bug。
+    `cited=None` ⇒ 全表（旧行为）；给了正文引用编号集合 ⇒ 只渲染被引条目并保留原编号
+    （GOAL-20261222-132 EC-01）。缺失逐条点名写在表后：`cited=None` 时列全部；过滤时
+    只列被引条目的问题（未列条目的缺失由脚注 uncited reading 覆盖）。一条完整表里出现
+    那段说明就是 bug，一条缺失表里**没有**那段说明也是 bug。
     """
-    text = table.markdown()
-    if table.problems:
+    text = table.markdown(cited)
+    if cited is None:
+        ids = {entry.identifier for entry in table.entries}
+    else:
+        ids = {
+            entry.identifier for index, entry in enumerate(table.entries, start=1) if index in cited
+        }
+    problems = tuple(item for item in table.problems if item.split(":", 1)[0] in ids)
+    if problems:
         text += "\n\n_Records with incomplete metadata (named, not filled in):_\n"
-        text += "\n".join(f"- {item}" for item in table.problems)
+        text += "\n".join(f"- {item}" for item in problems)
     if table.skipped:
         text += f"\n\n_{table.skipped} record(s) carried no identifier and are not citable._"
     return text
@@ -307,6 +349,7 @@ __all__ = [
     "ReferenceError",
     "ReferenceTable",
     "citation_mark",
+    "identifier_of",
     "numbered_records",
     "reference_table",
     "render_references",

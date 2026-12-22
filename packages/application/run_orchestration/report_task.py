@@ -23,7 +23,7 @@ import json
 from dataclasses import dataclass
 from typing import Any
 
-from packages.application.deliverable.manuscript import ManuscriptError
+from packages.application.deliverable.manuscript_quality import ManuscriptQualityError
 from packages.application.deliverable.report_narrative import NarrativeError
 from packages.application.deliverable.research_report import (
     REPORT_ARTIFACT_NAME,
@@ -54,10 +54,10 @@ from packages.application.run_orchestration.report_facts import (
     report_inputs,
     tool_evidence,
 )
-from packages.application.run_orchestration.report_failure import (
-    document_label as _document_label,
-)
 from packages.application.run_orchestration.report_failure import failed as _failed
+from packages.application.run_orchestration.report_failure import (
+    manuscript_failure as _manuscript_failure,
+)
 from packages.application.run_orchestration.report_failure import missing_faces as _missing_faces
 from packages.application.run_orchestration.report_narrative_task import narrate
 from packages.application.run_orchestration.result_handler import (
@@ -185,19 +185,12 @@ def execute_report_task(
         admission = _admit(deps, task, inputs, report, narrative)
         manuscript = maybe_assemble_manuscript(deps, task, spec_context)
     except NarrativeError as error:
-        # 手稿 / 修订稿的点名拒绝（缺键 / 正文含数字 / 引用不闭合）是对**产物**的校验
-        # 失败；其余叙述错误仍是执行失败。分类让 L2 回边能按事实匹配（GOAL-118 EC-05）。
-        # `document` 让判词与审计**说谁就点谁**（GOAL-119 EC-04：改稿被拒不再写成
-        # `narrative ... is unusable`；同一个值进 `iteration_audit.document`）。
-        document = getattr(error, "document", None)
-        return _failed(
-            task,
-            f"{_document_label(document)} for run {task.run_id.value} is unusable: {error}",
-            FailureCategory.VALIDATION_FAILURE
-            if isinstance(error, ManuscriptError)
-            else FailureCategory.EXECUTION_FAILURE,
-            document=document,
-        )
+        # 手稿 / 修订稿的点名拒绝（缺键 / 正文含数字 / 不越界）是对**产物**的校验。
+        # `document` 让判词与审计**说谁就点谁**（GOAL-119 EC-04；GOAL-132 EC-02）。
+        return _manuscript_failure(task, error)
+    except ManuscriptQualityError as error:
+        # GOAL-20261222-132 EC-02：品质三条失败同归 VALIDATION_FAILURE + manuscript。
+        return _manuscript_failure(task, error, quality=True)
     except (ReportBuildError, ValueError, KeyError) as error:
         return _failed(
             task,

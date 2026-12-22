@@ -37,6 +37,31 @@ def document_label(document: str | None) -> str:
     return labels.get(document or "", "narrative")
 
 
+def manuscript_failure(
+    task: ResearchTask, error: Exception, *, quality: bool = False
+) -> TaskExecutionResult:
+    """手稿 / 修订稿被拒 → 失败结果（GOAL-20261222-132 EC-02 收口）。
+
+    `quality=True` 指 `ManuscriptQualityError`（品质三条）：走 `manuscript` 文档归属 +
+    `VALIDATION_FAILURE`；`document="revision"` 的改稿路径已在 `_assemble_v2` 包成
+    `RevisionError`，它的结构判词仍按 `document` 标签命名。
+    """
+    if quality:
+        return failed(
+            task,
+            f"manuscript for run {task.run_id.value} is unusable: {error}",
+            FailureCategory.VALIDATION_FAILURE,
+            document="manuscript",
+        )
+    document = getattr(error, "document", None)
+    return failed(
+        task,
+        f"{document_label(document)} for run {task.run_id.value} is unusable: {error}",
+        FailureCategory.VALIDATION_FAILURE,
+        document=document,
+    )
+
+
 def missing_faces(deps: Any) -> str | None:
     """缺哪件装配（点名到**字段名**；齐了返回 `None`）。"""
     for name in ("ledger", "reviews"):
@@ -45,4 +70,4 @@ def missing_faces(deps: Any) -> str | None:
     return None
 
 
-__all__ = ["document_label", "failed", "missing_faces"]
+__all__ = ["document_label", "failed", "manuscript_failure", "missing_faces"]

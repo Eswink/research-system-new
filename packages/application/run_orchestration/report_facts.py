@@ -139,12 +139,10 @@ def _identifiers(artifacts: ArtifactStore, artifact_id: str) -> tuple[tuple[str,
 
 
 def _identifier_of(article: Mapping[str, Any]) -> str:
-    """单条记录的主标识（PMID 优先、退化到 DOI；都缺 ⇒ 空串）。"""
-    for key in ("pmid", "doi"):
-        value = article.get(key)
-        if value:
-            return str(value)
-    return ""
+    """单条记录的主标识（委托 `references.identifier_of`：PMID → DOI → arXiv id）。"""
+    from packages.application.deliverable.references import identifier_of
+
+    return identifier_of(article)
 
 
 def _json_object(artifacts: ArtifactStore, artifact_id: str) -> Mapping[str, Any] | None:

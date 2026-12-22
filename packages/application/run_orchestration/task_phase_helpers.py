@@ -131,6 +131,9 @@ def evaluate_gate(
     一起送进门（GOAL-014 EC-02 / F-11）。会话路径不传 ⇒ 维持既有 fail-closed 判词。
     GOAL-097 EC-04(a)：创新点合约另过一道判据（`novelty_claim_step`）；其余合约逐字不变。
     """
+    from packages.application.run_orchestration.citation_requirement_step import (
+        with_citation_requirement,
+    )
     from packages.application.run_orchestration.novelty_claim_step import with_novelty
 
     gate = evaluate_task_gate(
@@ -158,7 +161,8 @@ def evaluate_gate(
         reviewer=f"gate:{tctx.spec_context.agent.id}",
         reviewer_model=reviewer_model_of(tctx.spec_context),
     )
-    return cast(GateOutcome, with_novelty(deps, tctx, gate))
+    gate = cast(GateOutcome, with_novelty(deps, tctx, gate))
+    return cast(GateOutcome, with_citation_requirement(deps, tctx, gate))
 
 
 def _prior_round_facts(tctx: Any) -> dict[str, Any]:

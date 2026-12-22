@@ -388,14 +388,12 @@ def test_the_manuscript_keeps_every_key_the_contract_requires() -> None:
         assert _SECTIONS[key].split(".")[0] in markdown or key == "title", (key, markdown[:400])
 
 
-def test_an_uncited_reference_is_a_validation_failure_not_an_execution_crash() -> None:
-    """GOAL-20261129-118 EC-05：两向闭合拒绝归 `VALIDATION_FAILURE`（L2 回边按此触发）。
+def test_an_uncited_reference_is_listed_only_as_a_footnote_reading() -> None:
+    """GOAL-20261222-132 EC-01（W-12）：未引用条目不再判负。
 
-    判的是**分类事实**：手稿只引了 19 条里的 12 条 ⇒ 汇编器点名拒绝 ⇒ 报告任务以
-    `VALIDATION_FAILURE` 失败（不是 `EXECUTION_FAILURE`），失败正文逐字带未被引用的编号。
+    报告任务正常产出 `manuscript.md`；References 只列正文引用的条目（保留原编号），
+    未引用记录写进脚注 uncited reading；不再出现 `is never cited in the body` 失败。
     """
-    from packages.domain.enums import FailureCategory
-
     run_id = ID.generate()
     store, ledger = _assets(run_id.value)
     second = _put(
@@ -434,7 +432,9 @@ def test_an_uncited_reference_is_a_validation_failure_not_an_execution_crash() -
 
     result = execute_report_task(deps, task, contract, _context(run_id), "trace-1")
 
-    assert result.outcome == "FAILED"
-    assert result.failure_category is FailureCategory.VALIDATION_FAILURE
-    assert "is never cited in the body" in result.message
-    assert "2" in result.message, result.message
+    assert result.outcome == "SUCCEEDED", result.message
+    assert "is never cited in the body" not in result.message
+    manuscript = store.get(f"{run_id.value}:{MANUSCRIPT_ARTIFACT_NAME}").decode("utf-8")
+    references = manuscript.split("## References", 1)[1]
+    assert "1. " in references and "2. " not in references, references
+    assert "Uncited retrieved records (reading, not a judgement)**: [2]" in manuscript

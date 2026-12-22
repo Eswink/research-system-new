@@ -273,6 +273,7 @@ def _assemble_v2(  # noqa: PLR0913 - 装配面：五个 Port + 正文 + 归属�
         MANUSCRIPT_KEYS,
         validate_manuscript_quality,
     )
+    from packages.application.deliverable.manuscript_quality import ManuscriptQualityError
     from packages.application.run_orchestration.manuscript_facts import manuscript_facts
 
     facts = manuscript_facts(artifacts, ledger, reviews, run, run_id)
@@ -280,9 +281,10 @@ def _assemble_v2(  # noqa: PLR0913 - 装配面：五个 Port + 正文 + 归属�
     try:
         validate_manuscript(sections, facts.references)
         validate_manuscript_quality(sections, facts.references)
-    except ManuscriptError as error:
+    except (ManuscriptError, ManuscriptQualityError) as error:
         # GOAL-119 EC-04：**被拒的是修订稿**，不是报告叙述。原样把原因带上去，由报告任务
         # 用 `RevisionError.document` 点名「revised manuscript」—— 不再被写成 `narrative`。
+        # GOAL-20261222-132 EC-02：品质判负（`ManuscriptQualityError`）也归到这里。
         raise RevisionError(str(error)) from error
     admission = ManuscriptAdmission(
         author=f"{ASSEMBLED_CREATOR_PREFIX}{created_by}",
