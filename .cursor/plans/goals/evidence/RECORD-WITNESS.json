@@ -1454,7 +1454,7 @@
       },
       {
         "path": ".cursor/plans/ALL_PLAN.md",
-        "sha256": "3a404b4db3c0a7e3a0c6a1415ebd95bd2b03b14b"
+        "sha256": "5271966e9729b8ae4831bffbf376e5090ed29dc0"
       },
       {
         "path": ".cursor/plans/archive/PLAN-20260810-001-cursor-governance-bootstrap.md",
@@ -2010,11 +2010,11 @@
       },
       {
         "path": ".cursor/plans/goals/GOAL-20261220-131-residuals-and-user-journey.md",
-        "sha256": "e3a7994efecdc2734caf18b3bff6a9c960f310a0"
+        "sha256": "77e8649349cca7174c81d62fcc9ead7b409cef93"
       },
       {
         "path": ".cursor/plans/goals/MAINLINE.md",
-        "sha256": "53e6726de75fcd12a6013684c2bd6a57429419f5"
+        "sha256": "cdb28d8d31e3c3ace9db54811c4926e3c6778895"
       },
       {
         "path": ".cursor/plans/goals/README.md",
@@ -3355,6 +3355,22 @@
       {
         "path": ".cursor/plans/goals/evidence/GOAL-20261218-130-verdict-current.txt",
         "sha256": "42c0185a90230020facc8e090593184d8661bae4"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261220-131-commandcode-probe.json",
+        "sha256": "46c1e2c4ed64b479ded1fc0bb0453c9c6c6536e3"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261220-131-live-readings.json",
+        "sha256": "2dd7fe3191a3c7c7b42a0daf393e2fdbeef26f50"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261220-131-verdict-clean.txt",
+        "sha256": "565b2f988ebea4f197210c2a5b834b0133bc43f7"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261220-131-verdict-current.txt",
+        "sha256": "565b2f988ebea4f197210c2a5b834b0133bc43f7"
       },
       {
         "path": ".cursor/plans/m12-r1_remediation_plan_aaca9616.plan.md",
@@ -4965,6 +4981,10 @@
         "sha256": "3bb65d9a2b95286c22b4c680027e5ecc7886421d"
       },
       {
+        "path": ".cursor/plans/rechecks/RECHECK-20261220-131-residuals-and-user-journey.md",
+        "sha256": "896dd59b34f540c918ae0e5345c68377b4de69f4"
+      },
+      {
         "path": ".cursor/plans/research_console_全站重建_9c821507.plan.md",
         "sha256": "19ad4a08c9b0062e24bf71781b2edd7591062bd7"
       },
@@ -6506,7 +6526,7 @@
       },
       {
         "path": ".cursor/plans/tasks/PLAN-20261220-136-residuals-and-user-journey.md",
-        "sha256": "bad4fc2a24e5801b027ed903a5b16e09d1291e16"
+        "sha256": "e9ffa7cd54434a7ef97117777bfdaa4658118d9a"
       },
       {
         "path": ".cursor/plans/控制台高保真重建_9be64bbc.plan.md",
@@ -6769,7 +6789,7 @@
         "sha256": "48b212666b37e584a8a84b2f4970c552c3d745b2"
       }
     ],
-    "head": "b826b3b64756a0c47ce6f79b4ed496be7a1eb197"
+    "head": "f7a02b0a61a5148a34caa0efa57b8b8f4bc5c7e4"
   },
   "fingerprint_before": {
     "files": [
@@ -8187,7 +8207,7 @@
       },
       {
         "path": ".cursor/plans/ALL_PLAN.md",
-        "sha256": "3a404b4db3c0a7e3a0c6a1415ebd95bd2b03b14b"
+        "sha256": "5271966e9729b8ae4831bffbf376e5090ed29dc0"
       },
       {
         "path": ".cursor/plans/archive/PLAN-20260810-001-cursor-governance-bootstrap.md",
@@ -8743,11 +8763,11 @@
       },
       {
         "path": ".cursor/plans/goals/GOAL-20261220-131-residuals-and-user-journey.md",
-        "sha256": "e3a7994efecdc2734caf18b3bff6a9c960f310a0"
+        "sha256": "77e8649349cca7174c81d62fcc9ead7b409cef93"
       },
       {
         "path": ".cursor/plans/goals/MAINLINE.md",
-        "sha256": "53e6726de75fcd12a6013684c2bd6a57429419f5"
+        "sha256": "cdb28d8d31e3c3ace9db54811c4926e3c6778895"
       },
       {
         "path": ".cursor/plans/goals/README.md",
@@ -10088,6 +10108,22 @@
       {
         "path": ".cursor/plans/goals/evidence/GOAL-20261218-130-verdict-current.txt",
         "sha256": "42c0185a90230020facc8e090593184d8661bae4"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261220-131-commandcode-probe.json",
+        "sha256": "46c1e2c4ed64b479ded1fc0bb0453c9c6c6536e3"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261220-131-live-readings.json",
+        "sha256": "2dd7fe3191a3c7c7b42a0daf393e2fdbeef26f50"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261220-131-verdict-clean.txt",
+        "sha256": "565b2f988ebea4f197210c2a5b834b0133bc43f7"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261220-131-verdict-current.txt",
+        "sha256": "565b2f988ebea4f197210c2a5b834b0133bc43f7"
       },
       {
         "path": ".cursor/plans/m12-r1_remediation_plan_aaca9616.plan.md",
@@ -11698,6 +11734,10 @@
         "sha256": "3bb65d9a2b95286c22b4c680027e5ecc7886421d"
       },
       {
+        "path": ".cursor/plans/rechecks/RECHECK-20261220-131-residuals-and-user-journey.md",
+        "sha256": "896dd59b34f540c918ae0e5345c68377b4de69f4"
+      },
+      {
         "path": ".cursor/plans/research_console_全站重建_9c821507.plan.md",
         "sha256": "19ad4a08c9b0062e24bf71781b2edd7591062bd7"
       },
@@ -13239,7 +13279,7 @@
       },
       {
         "path": ".cursor/plans/tasks/PLAN-20261220-136-residuals-and-user-journey.md",
-        "sha256": "bad4fc2a24e5801b027ed903a5b16e09d1291e16"
+        "sha256": "e9ffa7cd54434a7ef97117777bfdaa4658118d9a"
       },
       {
         "path": ".cursor/plans/控制台高保真重建_9be64bbc.plan.md",
@@ -13502,11 +13542,11 @@
         "sha256": "48b212666b37e584a8a84b2f4970c552c3d745b2"
       }
     ],
-    "head": "b826b3b64756a0c47ce6f79b4ed496be7a1eb197"
+    "head": "f7a02b0a61a5148a34caa0efa57b8b8f4bc5c7e4"
   },
   "green": true,
   "note": "记录面见证：受判面 = .cursor/（两枚见证自身在自我指涉边界外）。它与 M0-WITNESS.json 互不顶替：产品面改动不该让本见证失效，记录面改动不该让 m0 见证失效。",
-  "ran_at_head": "b826b3b64756a0c47ce6f79b4ed496be7a1eb197",
+  "ran_at_head": "f7a02b0a61a5148a34caa0efa57b8b8f4bc5c7e4",
   "terminal_line": "PASS: record-witness; 5 checks",
   "tree_changed_during_the_run": false
 }
