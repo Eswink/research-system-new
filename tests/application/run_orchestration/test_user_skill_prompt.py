@@ -369,7 +369,7 @@ def test_spec_context_assembles_the_skill_prompt_from_the_catalog() -> None:
     context = _catalog_context({"custom_method": _skill()})
     phase = CompiledPhase(id="plan", strategy=PhaseStrategy.SINGLE_AGENT)
     spec_ctx = _spec_context(
-        context,  # type: ignore[arg-type]
+        context,
         phase=phase,
         agent=agent,
         role=role,

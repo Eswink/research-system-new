@@ -172,18 +172,19 @@ def test_retrieval_wiring_consumes_the_mirror_decision(monkeypatch: pytest.Monke
         "online"
     )
     # 镜像 host 不在白名单（network_domains）时，provider 的 URL 策略仍拒（不放松白名单）。
+    from adapters.fakes.artifact_store import FakeArtifactStore
     from adapters.research_tools.europe_pmc import EuropePmcConfig, EuropePmcProvider
+    from adapters.research_tools.europe_pmc_runtime import assert_url_allowed
     from packages.application.model_relay.endpoint_policy import EndpointUrlPolicy
 
     provider = EuropePmcProvider(
-        None,
+        FakeArtifactStore(),
         config=EuropePmcConfig(base_url="https://evil.example/epmc"),
         url_policy=EndpointUrlPolicy(),
         spill_threshold_bytes=1,
     )
     del provider
     # 默认策略仍拒非白名单外的镜像域名（由 assert_url_allowed 在触网前判）
-    from adapters.research_tools.europe_pmc import assert_url_allowed
 
     spec = type("Spec", (), {"network_domains": ["www.ebi.ac.uk"], "id": "europe_pmc"})()
     with pytest.raises(Exception):

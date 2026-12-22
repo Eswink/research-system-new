@@ -172,7 +172,7 @@ def retrieval_providers(
     credentials: Any,
     environment: Any = None,
 ) -> dict[str, Any]:
-    """出厂检索 provider 实例（**构造期零出网**；健康探测才触网；failover 链见 `retrieval_calls`）。"""
+    """出厂检索 provider 实例（构造期零出网；健康探测才触网；failover 见 `retrieval_calls`）。"""
     from adapters.research_tools.arxiv import ArxivConfig, ArxivProvider
     from adapters.research_tools.europe_pmc import EuropePmcProvider
     from adapters.research_tools.ncbi import NcbiEutilsProvider

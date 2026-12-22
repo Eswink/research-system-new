@@ -83,12 +83,16 @@ def _make_run(deps: ApiDeps, run_id: str) -> None:
 def _stub_resume(deps: ApiDeps) -> None:
     """让选择门 approve 能在单测里续跑（不建真实编排上下文）。"""
     assert deps.runs is not None
-    from types import SimpleNamespace
+    from packages.application.run_orchestration.outcomes import RunOutcome
 
-    deps.runs.has_waiting_context = lambda _run_id: True  # type: ignore[method-assign]
-    deps.runs.resume_after_approval = (  # type: ignore[method-assign]
-        lambda _run_id: SimpleNamespace(state="RUNNING", tasks=())
-    )
+    def _has_waiting(_run_id: str) -> bool:
+        return True
+
+    def _resume(run_id: str) -> RunOutcome:
+        return RunOutcome(run_id=run_id, state="RUNNING")
+
+    setattr(deps.runs, "has_waiting_context", _has_waiting)
+    setattr(deps.runs, "resume_after_approval", _resume)
 
 
 def _decide(client: TestClient, approval_id: str, decision: str, version: str, **extra: Any) -> Any:

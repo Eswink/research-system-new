@@ -29,6 +29,7 @@ from packages.application.run_orchestration.back_edges_runtime import (
 )
 from packages.application.run_orchestration.task_phase_helpers import metric_target_not_met
 from packages.domain.acceptance import CriterionInputs, evaluate_criterion
+from packages.domain.core import Version
 from packages.domain.enums import AcceptanceCriterionType, ComparisonOperator
 from packages.domain.protocols import (
     BackEdgeWhen,
@@ -75,7 +76,8 @@ def test_metric_target_met_is_fail_closed_when_the_metric_is_missing() -> None:
 
 
 def test_metric_target_met_is_its_own_criterion_type() -> None:
-    assert AcceptanceCriterionType.METRIC_TARGET_MET is not AcceptanceCriterionType.REVIEW_SCORE
+    names = {item.name for item in AcceptanceCriterionType}
+    assert "METRIC_TARGET_MET" in names and "REVIEW_SCORE" in names
     assert AcceptanceCriterionType.METRIC_TARGET_MET.value == "METRIC_TARGET_MET"
 
 
@@ -108,7 +110,7 @@ def test_metric_target_not_met_producer_is_true_only_for_that_criterion() -> Non
 def _protocol_with_target_back_edge() -> ProtocolDefinition:
     return ProtocolDefinition(
         id="goal-target-loop-v1",
-        version="1.0.0",
+        version=Version("1.0.0"),
         phases=[
             ProtocolPhase(id="plan", strategy=PhaseStrategy.SINGLE_AGENT),
             ProtocolPhase(
@@ -179,7 +181,7 @@ def test_a_protocol_without_declarations_is_unchanged() -> None:
 
     protocol = ProtocolDefinition(
         id="plain-v1",
-        version="1.0.0",
+        version=Version("1.0.0"),
         phases=[
             ProtocolPhase(id="plan", strategy=PhaseStrategy.SINGLE_AGENT),
             ProtocolPhase(

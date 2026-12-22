@@ -46,6 +46,7 @@ WHITELIST = (
     "GET /health",
     "POST /memory/{memory_id}/conflicts/{other_id}/resolve",
     "GET /run-queue",
+    "GET /runs/{run_id}/hypotheses",
 )
 #: EC-03：设计基线里不得再有以通用容器当页面身份的路由。
 SHELL_TESTID = 'testid: "console-main"'
@@ -140,7 +141,7 @@ def _ec01_verdicts(root: Path, toolbox: Any) -> list[Any]:
             "api.<key> 转发必须算调用点（否则 100+ 条已接线路由被判死）",
         ),
         toolbox.verdict(
-            "whitelist-is-down-to-three",
+            "whitelist-is-down-to-four",
             rows == list(WHITELIST),
             f"白名单实际 {rows}（应为 {list(WHITELIST)}）",
         ),

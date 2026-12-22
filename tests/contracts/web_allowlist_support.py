@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from typing import Any
 
 import httpx
@@ -72,7 +73,7 @@ def _put_args(store: FakeArtifactStore, call: ToolCallRecord, args: dict[str, ob
 
 
 class Transport:
-    def __init__(self, responder) -> None:
+    def __init__(self, responder: Callable[[httpx.Request], httpx.Response]) -> None:
         self.requests: list[httpx.Request] = []
         self._responder = responder
 
@@ -110,4 +111,5 @@ def _payload(store: FakeArtifactStore, result: Any) -> dict[str, Any]:
 
     raw = fetch_spilled_result(store, result)
     assert raw is not None
-    return json.loads(raw.decode("utf-8"))
+    data: dict[str, Any] = json.loads(raw.decode("utf-8"))
+    return data

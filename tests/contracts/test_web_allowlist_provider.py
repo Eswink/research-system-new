@@ -185,7 +185,12 @@ class TestSearch:
     def test_empty_query_and_bad_retmax_are_permanent(self) -> None:
         transport = Transport(lambda request: httpx.Response(200, content=_SEARCH_HTML))
         provider, store = _provider(transport)
-        for args in ({"query": ""}, {"query": "q", "retmax": 0}, {"query": "q", "retmax": 999}):
+        cases: tuple[dict[str, object], ...] = (
+            {"query": ""},
+            {"query": "q", "retmax": 0},
+            {"query": "q", "retmax": 999},
+        )
+        for args in cases:
             call = _call("web_search", args)
             _put_args(store, call, args)
             with pytest.raises(PermanentPortError):

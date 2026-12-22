@@ -257,6 +257,15 @@ ZERO_HIT_ROUTES: tuple[ReadRouteRule, ...] = (
         ZERO_HIT,
         "`RunQueueViewDto` 只给 depth/in_flight/execution_slots 三个计数（不含内容）",
     ),
+    # GOAL-20261220-131 EC-03：假设集读面。
+    # **一等边界**：`statement` / `rationale` 是模型撰写的候选正文；本轮金丝雀夹具不建
+    # HypothesisSet（无对象 ⇒ 空响应，内容面未观测）⇒ 按零命中登记并点名该边界。
+    ReadRouteRule(
+        "/runs/{run_id}/hypotheses",
+        ZERO_HIT,
+        "`HypothesisSetDto` 候选/排序/理由/证据链接；`statement`/`rationale` 是模型正文"
+        "（业务真相载体），但" + _VACUOUS + "本轮夹具未建假设集（空列表）",
+    ),
     ReadRouteRule(
         "/runs/{run_id}/tasks",
         ZERO_HIT,

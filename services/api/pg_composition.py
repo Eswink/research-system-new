@@ -295,7 +295,7 @@ def _build_pg_orchestration(
             review_material=review_material_builder(c),
             # GOAL-20261022-093：上一轮评审结论 → 下一轮提示词（与 SQLite 根同侧）。
             review_outcome=review_outcome_builder(c),
-            environment_reader=_environment_reader(),
+            environment_reader=_environment_reader(config.effective.environment_probe_network),
             project_direction=project_direction_builder(project_store=c["project_store"]),
             telemetry=config.telemetry,
             pricing=_load_pricing(),

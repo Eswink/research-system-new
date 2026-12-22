@@ -53,6 +53,14 @@ _REASON_AUTHORED_SCRIPT = (
     "authored 实验脚本落盘到本次 run 的沙箱工作区:仅在显式 accept_authored_experiments + "
     "具名 profile 下发生,写入的是模型本轮刚产出的脚本文本"
 )
+_REASON_TEX_TMP = (
+    "GOAL-20261220-131 EC-09:.tex 导出把源码与图像写入临时目录供 TeX 引擎编译,"
+    "属可选导出路径;默认控制面路径不调用(无导出请求即零写入)"
+)
+_REASON_SELECTION_GATE = (
+    "GOAL-20261220-131 EC-03:选择门裁决 helper 的 ApiError 与 routers/approvals.py 同类"
+    "(只由路由层调用,默认失败载荷与既有路由器相同)"
+)
 _REASON_VOCABULARY = "观测词汇层定义点(operation / metric API 自身):定义发射 API,不是内容发射点"
 
 #: 受判出口(EC-02 逐面扫描;**观测方式**必须写明,否则本文件自身的判据判红)。
@@ -281,6 +289,12 @@ EXEMPT_PRODUCERS: tuple[ExemptProducer, ...] = (
         "services/api/authored_experiment_support.py",
         EmitterKind.disk_write,
         _REASON_AUTHORED_SCRIPT,
+    ),
+    ExemptProducer("adapters/export/tex_toolchain.py", EmitterKind.disk_write, _REASON_TEX_TMP),
+    ExemptProducer(
+        "services/api/selection_gate_decision.py",
+        EmitterKind.failure_payload,
+        _REASON_SELECTION_GATE,
     ),
     ExemptProducer("services/worker/loop.py", EmitterKind.otlp_metric, _REASON_WORKER_PROCESS),
     ExemptProducer("services/worker/loop.py", EmitterKind.stdout, _REASON_WORKER_PROCESS),

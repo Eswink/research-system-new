@@ -8,6 +8,7 @@ false`）；辅助：`_Transport` 计数宿主、`_call` / `_put_args` 参数制
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 
 import httpx
 
@@ -100,7 +101,7 @@ def put_args(store: FakeArtifactStore, call: ToolCallRecord, args: dict[str, obj
 
 
 class Transport:
-    def __init__(self, responder) -> None:
+    def __init__(self, responder: Callable[[httpx.Request], httpx.Response]) -> None:
         self.requests: list[httpx.Request] = []
         self._responder = responder
 

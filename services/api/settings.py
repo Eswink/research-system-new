@@ -80,6 +80,7 @@ class ApiSettings:
         experiment_design_source: str | None = None,
         workflow_lease_ttl_seconds: int = 300,
         otel: OtelSettings | None = None,
+        environment_probe_network: bool = False,
     ) -> None:
         if not db_path:
             raise ValueError("db_path must not be empty")
@@ -100,6 +101,10 @@ class ApiSettings:
         # GOAL-097 EC-02：任务租约 TTL（秒；缺省 300 与既有装配逐字一致）。同步路径在会话前
         # 只心跳一次 ⇒ 真实会话常超 300 秒而租约过期（组合根可按会话预算调大）。
         self.workflow_lease_ttl_seconds = _lease_ttl(workflow_lease_ttl_seconds)
+        # GOAL-20261220-131 EC-04：环境自检的网络可达性探测**显式开关**（默认关）：
+        # 探测会向声明主机发起 TCP 连接，属出网行为 ⇒ 缺省保持默认 deny 姿态；runtime
+        # 组合根（from_env）默认打开以便自动自检，测试/离线装配用显式构造得到关闭态。
+        self.environment_probe_network = environment_probe_network
         # M14: PostgreSQL DSN (optional) — explicit construct or env
         self.database_url = database_url
         if self.database_url is not None and not self.database_url.strip():
@@ -176,4 +181,8 @@ class ApiSettings:
                 os.environ.get("RESEARCHOS_WORKFLOW_LEASE_TTL_SECONDS", "300")
             ),
             otel=OtelSettings.from_env(),
+            environment_probe_network=(
+                os.environ.get("RESEARCHOS_ENVIRONMENT_PROBE_NETWORK", "1").strip().lower()
+                in ("1", "true", "yes", "on")
+            ),
         )
