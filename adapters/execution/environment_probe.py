@@ -56,7 +56,9 @@ def _windows_memory() -> tuple[int | None, int | None]:
 
         status = _MemoryStatusEx()
         status.dwLength = ctypes.sizeof(_MemoryStatusEx)
-        if not ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status)):
+        windll = getattr(ctypes, "windll", None)
+        kernel32 = getattr(windll, "kernel32", None) if windll is not None else None
+        if kernel32 is None or not kernel32.GlobalMemoryStatusEx(ctypes.byref(status)):
             return None, None
         return int(status.ullTotalPhys), int(status.ullAvailPhys)
     except Exception:  # noqa: BLE001 - 读不到 ⇒ 缺项，不编造
