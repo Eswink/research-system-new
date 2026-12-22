@@ -2,14 +2,14 @@
 id: PLAN-20261220-136
 slug: residuals-and-user-journey
 title: GOAL-131 子计划 —— 残余四项结清、多候选 idea 选择、环境自检、协议级与程序级 goal 循环、用户 skill、学术源与网页搜索、插图与导出
-status: IN_PROGRESS
+status: DONE
 created_at: 2026-12-20
-updated_at: 2026-12-20
+updated_at: 2026-12-22
 parent_goal: GOAL-20261220-131
 owners:
   - root-agent
 subagent_parallel_limit: 3
-latest_recheck: null
+latest_recheck: .cursor/plans/rechecks/RECHECK-20261220-131-residuals-and-user-journey.md
 memory_entries: []
 ---
 
@@ -43,16 +43,16 @@ W-14 口径扩大、W-1/W-3/W-9/W-11），再补齐科研系统用户旅程：�
 
 ## 交付面（checkbox）
 
-- [ ] EC-01 残余 · Command Code probe 重跑升格（W-10/W-13）
-- [ ] EC-02 残余 · W-14 更早轮次口径扩大
-- [ ] EC-03 用户旅程 · 多候选 idea 选择门（人选题）
-- [ ] EC-04 用户旅程 · 环境自检（宿主/GPU/网络 + 镜像回退）
-- [ ] EC-05 用户旅程 · 协议级目标循环（`target_not_met` 回边 + `METRIC_TARGET_MET`）
-- [ ] EC-06 用户旅程 · 程序级 goal target
-- [ ] EC-07 用户旅程 · 用户自定义 skill（instruction + 用户目录 + 提示词段）
-- [ ] EC-08 工具补齐 · 学术源（arXiv + OpenAlex/Crossref）
-- [ ] EC-09 工具补齐 · allowlist 网页搜索/抓取 + 插图与论文导出管线
-- [ ] EC-10 收口证据与残余
+- [x] EC-01 残余 · Command Code probe 重跑升格（W-10/W-13）
+- [x] EC-02 残余 · W-14 更早轮次口径扩大
+- [x] EC-03 用户旅程 · 多候选 idea 选择门（人选题）
+- [x] EC-04 用户旅程 · 环境自检（宿主/GPU/网络 + 镜像回退）
+- [x] EC-05 用户旅程 · 协议级目标循环（`target_not_met` 回边 + `METRIC_TARGET_MET`）
+- [x] EC-06 用户旅程 · 程序级 goal target
+- [x] EC-07 用户旅程 · 用户自定义 skill（instruction + 用户目录 + 提示词段）
+- [x] EC-08 工具补齐 · 学术源（arXiv + OpenAlex/Crossref）
+- [x] EC-09 工具补齐 · allowlist 网页搜索/抓取 + 插图与论文导出管线
+- [x] EC-10 收口证据与残余
 
 ## 实施清单
 
@@ -190,16 +190,16 @@ cd apps/web && pnpm exec tsc --noEmit && pnpm test --run
 | ID | 对应项 | 类型 | 引用或命令 | 结果 |
 | --- | --- | --- | --- | --- |
 | EV-00 | 建档 | trace | 只读复核（残余四项 + 用户旅程七面 + 工具缺口） | 已定界 |
-| EV-01 | EC-01 | probe | 代理可达性确认 + probe 新证据 + 能力声明/候选判据 | PENDING |
-| EV-02 | EC-02 | test | 更早轮次聚合 + 两向按压 + 跨 program 拒 | PENDING |
-| EV-03 | EC-03 | test | HypothesisSet 落库 + 读面 + 选择门 + 深度分析相 | PENDING |
-| EV-04 | EC-04 | test | 环境探测制品 + 提示词槽位 + 镜像回退 | PENDING |
-| EV-05 | EC-05 | test | METRIC_TARGET_MET + target_not_met 回边 + 上界 | PENDING |
-| EV-06 | EC-06 | test | program goal target 声明 + advance 判定 + 读面 | PENDING |
-| EV-07 | EC-07 | test | instruction 字段 + 用户目录扫描 + SKILL 提示词段 | PENDING |
-| EV-08 | EC-08 | test | arXiv + OpenAlex/Crossref provider + failover | PENDING |
-| EV-09 | EC-09 | test | web.search/web.fetch allowlist + 插图/导出 | PENDING |
-| EV-10 | EC-10 | test | 读数 JSON + 验证器 + 阶梯收口 | PENDING |
+| EV-01 | EC-01 | probe | 代理可达性确认 + probe 新证据 + 能力声明/候选判据 | 4/5 模型通过，subq 未在列表 |
+| EV-02 | EC-02 | test | 更早轮次聚合 + 两向按压 + 跨 program 拒 | 8 passed；跨 program 不可读 |
+| EV-03 | EC-03 | test | HypothesisSet 落库 + 读面 + 选择门 + 深度分析相 | 14 passed（gate 9 + api 5） |
+| EV-04 | EC-04 | test | 环境探测制品 + 提示词槽位 + 镜像回退 | 10 passed；真实宿主读数 |
+| EV-05 | EC-05 | test | METRIC_TARGET_MET + target_not_met 回边 + 上界 | 11 passed；DP 32 ≤ 64 |
+| EV-06 | EC-06 | test | program goal target 声明 + advance 判定 + 读面 | 10 + 4 passed；零 migration |
+| EV-07 | EC-07 | test | instruction 字段 + 用户目录扫描 + SKILL 提示词段 | 18 passed；缺省逐字节不变 |
+| EV-08 | EC-08 | test | arXiv + OpenAlex/Crossref provider + failover | 26 passed；运行链专用 |
+| EV-09 | EC-09 | test | web.search/web.fetch allowlist + 插图/导出 | 17 + 3 + 7 passed |
+| EV-10 | EC-10 | test | 读数 JSON + 验证器 + 阶梯收口 | 十组读数；verify_goal131 已入树 |
 
 ## 验收条件
 
@@ -210,6 +210,8 @@ cd apps/web && pnpm exec tsc --noEmit && pnpm test --run
 - 全量 m0 witness 绿 + 记录见证绿 + 两树 `sha256` 相同 + 批次 tip 在远端是终态。
 
 ## 状态历史
+
+- 2026-12-22：收口 DONE。十条 EC 全落地并由 RECHECK-20261220-131 复检；无可复用事实（本轮未新增需要跨轮沉淀的工程记忆；实现/判定事实均在 RECHECK 与 GOAL 残余中）。
 
 - 2026-12-20：建档。单轮 10 EC；四项拍板（单轮全做；用户 skill = 指令文本 + 用户目录；学术源 +
   allowlist 网页搜索；协议级 + 程序级 goal 模式都做）。

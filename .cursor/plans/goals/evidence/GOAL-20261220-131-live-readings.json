@@ -1,0 +1,284 @@
+{
+  "goal": "GOAL-20261220-131",
+  "read_at": "2026-12-22",
+  "summary": {
+    "ec01_commandcode_probe_upgrade": true,
+    "ec02_prior_rounds_scope": true,
+    "ec03_hypothesis_selection_gate": true,
+    "ec04_environment_probe_and_mirror": true,
+    "ec05_metric_target_loop": true,
+    "ec06_program_goal_target": true,
+    "ec07_user_skill_prompt": true,
+    "ec08_arxiv_openalex_providers": true,
+    "ec09_web_allowlist_and_figure_tex_export": true,
+    "ec10_closeout": true
+  },
+  "ec01_commandcode_probe_upgrade": {
+    "probe_evidence": ".cursor/plans/goals/evidence/GOAL-20261220-131-commandcode-probe.json",
+    "reachable": true,
+    "models_probed": 5,
+    "passed_tool_calls_and_json_schema": [
+      "commandcode-plan/stealth/crux-alpha:free",
+      "commandcode-plan/recursive/flint-v1.1:free",
+      "commandcode-plan/reflection/beam-contributor:free",
+      "commandcode-plan/stealth/glyph-cluster:free"
+    ],
+    "skipped": [
+      "commandcode-plan/subquadratic/subq-savant-1.4:free"
+    ],
+    "credential_value_echoed": false,
+    "review_profile_references_commandcode": 0,
+    "authorized_paid_models_unchanged": true,
+    "criteria": [
+      "tests/loaders/test_commandcode_capability_probe.py",
+      "tests/loaders/test_commandcode_fallback_pool.py",
+      "tests/loaders/test_free_model_only_policy.py"
+    ],
+    "reverse_arms": {
+      "declared_capability_without_probe_support_fails": true,
+      "review_profile_referencing_commandcode_fails": true,
+      "unreachable_probe_records_reachable_false_and_skipped": true
+    }
+  },
+  "ec02_prior_rounds_scope": {
+    "reader": "packages/application/run_orchestration/prior_rounds.py",
+    "scope": "same program, program_index < current (all earlier rounds; ascending; deduped)",
+    "cross_program_unreadable": true,
+    "no_earlier_rounds_not_applicable_with_reason": true,
+    "criteria": [
+      "tests/application/run_orchestration/test_prior_rounds_scope.py"
+    ],
+    "reverse_arms": {
+      "changing_earlier_round_artifact_changes_verdict": true,
+      "changing_earlier_review_finding_changes_verdict": true,
+      "cross_program_remains_unreadable": true
+    }
+  },
+  "ec03_hypothesis_selection_gate": {
+    "protocol": "examples/protocols/hypothesis_ideation_v1.yaml",
+    "phases_include_deep_analysis": true,
+    "hypothesis_store_wired": true,
+    "read_face": "GET /runs/{id}/hypotheses",
+    "unknown_candidate_id_status": 422,
+    "missing_store_status": 503,
+    "default_approve_deny_semantics_unchanged": true,
+    "criteria": [
+      "tests/api/test_hypothesis_selection_api.py",
+      "tests/application/run_orchestration/test_hypothesis_selection_gate.py",
+      "tests/contracts/test_hypothesis_ideation_protocol.py"
+    ],
+    "reverse_arms": {
+      "not_persisted_or_not_selected_gate_rejects": true,
+      "unknown_candidate_id_named_422": true,
+      "no_store_named_503": true
+    }
+  },
+  "ec04_environment_probe_and_mirror": {
+    "adapter_reader": "adapters/execution/environment_probe.py::read_environment",
+    "live_reading": {
+      "host": {
+        "platform": "Windows",
+        "python": "3.12.13",
+        "cpu_count": 20,
+        "memory_total_bytes": 16894947328,
+        "memory_available_bytes": 8852959232,
+        "disk_total_bytes": 754691604480,
+        "disk_available_bytes": 432204607488
+      },
+      "gpu": {
+        "status": "PRESENT",
+        "model": "NVIDIA GeForce RTX 4060 Laptop GPU",
+        "memory_total_bytes": 8585740288
+      },
+      "network": [
+        {
+          "host": "arxiv.org",
+          "reachable": true
+        },
+        {
+          "host": "export.arxiv.org",
+          "reachable": true
+        },
+        {
+          "host": "api.openalex.org",
+          "reachable": true
+        },
+        {
+          "host": "html.duckduckgo.com",
+          "reachable": true
+        }
+      ]
+    },
+    "artifact": "{run_id}:environment_probe",
+    "prompt_slot": "HOST ENVIRONMENT (fresh self-check snapshot for this run)",
+    "mirror_fallback": {
+      "statuses": [
+        "mirror",
+        "unreachable",
+        "online"
+      ],
+      "offline_with_mirror_uses_declared_mirror": true,
+      "offline_without_mirror_named_unreachable": true
+    },
+    "criteria": [
+      "tests/application/run_orchestration/test_environment_probe.py"
+    ],
+    "reverse_arms": {
+      "values_not_hardcoded": true,
+      "no_gpu_reports_not_applicable_with_reason": true,
+      "mirror_outside_declared_hosts_not_used": true
+    }
+  },
+  "ec05_metric_target_loop": {
+    "criterion_type": "METRIC_TARGET_MET",
+    "back_edge_when": "target_not_met",
+    "max_iterations_bounded": true,
+    "flagship_worst_case_phases": 32,
+    "ceiling": 64,
+    "reentry_must_change_one_side": true,
+    "criteria": [
+      "tests/application/run_orchestration/test_metric_target_loop.py"
+    ],
+    "reverse_arms": {
+      "not_met_must_reenter": true,
+      "met_must_not_reenter": true,
+      "over_max_iterations_terminal_state_readable": true,
+      "protocol_without_target_unchanged": true
+    }
+  },
+  "ec06_program_goal_target": {
+    "domain_field": "ResearchProgram.goal_target (metric/operator/threshold/max_rounds)",
+    "storage": "inline continue_rule_json key (SQLite + Postgres parity; no migration)",
+    "decisions": [
+      "STOP_RULE",
+      "CONTINUE",
+      "STOP_GUARDRAIL"
+    ],
+    "missing_reading_named": "metric <name>=missing",
+    "api": "POST /projects/{id}/programs accepts goal_target; ProgramDetailDto echoes it",
+    "criteria": [
+      "tests/application/run_orchestration/test_program_goal_target.py",
+      "tests/e2e/test_program_goal_target_on_the_run_path.py"
+    ],
+    "reverse_arms": {
+      "goal_met_stops_citing_reading": true,
+      "goal_not_met_continues": true,
+      "max_rounds_exceeded_guardrail_named": true,
+      "no_goal_target_zero_regression": true
+    }
+  },
+  "ec07_user_skill_prompt": {
+    "skill_spec_instruction": "SkillSpec.instruction (bounded, optional)",
+    "user_skills_adapter": "adapters/contracts/user_skills.py::scan_user_skills",
+    "user_skills_dir_env": "RESEARCHOS_USER_SKILLS_DIR",
+    "allowed_suffixes": [
+      ".md",
+      ".yaml"
+    ],
+    "prompt_section_title": "SKILL INSTRUCTIONS (method guidance for this task; declares capabilities only)",
+    "max_skill_prompt_chars": 4000,
+    "max_skill_instruction_chars": 2000,
+    "capability_declaration_only": true,
+    "criteria": [
+      "tests/application/run_orchestration/test_user_skill_prompt.py"
+    ],
+    "reverse_arms": {
+      "custom_skill_file_present_prompt_shows_and_truncation_visible": true,
+      "deleted_skill_absent_and_named": true,
+      "privilege_escalating_capability_rejected_by_preflight": true,
+      "no_instruction_prompt_byte_identical": true
+    }
+  },
+  "ec08_arxiv_openalex_providers": {
+    "providers": [
+      "arxiv",
+      "openalex"
+    ],
+    "session_exposed": false,
+    "domains": {
+      "arxiv": [
+        "export.arxiv.org",
+        "arxiv.org"
+      ],
+      "openalex": [
+        "api.openalex.org"
+      ]
+    },
+    "failover_order": [
+      "ncbi_eutils",
+      "arxiv"
+    ],
+    "egress_shared_guard": "adapters/network/egress.py",
+    "offline_mock_tests": [
+      "tests/contracts/test_arxiv_and_openalex_providers.py"
+    ],
+    "reachable_smoke": {
+      "export.arxiv.org": true,
+      "api.openalex.org": true
+    },
+    "reverse_arms": {
+      "domain_not_in_allowlist_zero_requests": true,
+      "offline_mock_failover_order_decidable": true,
+      "unreachable_named_skip": true
+    }
+  },
+  "ec09_web_allowlist_and_figure_tex_export": {
+    "capabilities": [
+      "web.search",
+      "web.fetch"
+    ],
+    "policy_scope": "approved_domains",
+    "network_public_still_denied": true,
+    "provider": "adapters/research_tools/web_allowlist.py",
+    "session_exposed": false,
+    "http_https_only": true,
+    "redirect_out_of_allowlist_refused_before_second_hop": true,
+    "figure_pipeline": {
+      "module": "packages/application/run_orchestration/figure_pipeline.py",
+      "canonical_artifact": "{run_id}:figure_1",
+      "classification": "figure",
+      "media_type": "image/png",
+      "manuscript_section": "### Figures (assembler-written; image artifacts from this run)",
+      "no_figure_manuscript_byte_identical": true
+    },
+    "tex_export": {
+      "module": "packages/application/run_orchestration/manuscript_export.py",
+      "adapter": "adapters/export/tex_toolchain.py",
+      "no_tex_engine_tex_only_and_named_dependency": true,
+      "no_fake_pdf": true,
+      "local_engine_detected": "xelatex",
+      "local_tex_pdf_bytes": 14232,
+      "ctex_preamble_for_cjk_tables": true,
+      "miktex_disable_installer": true
+    },
+    "criteria": [
+      "tests/contracts/test_web_allowlist_provider.py",
+      "tests/application/run_orchestration/test_figure_pipeline.py",
+      "tests/application/run_orchestration/test_manuscript_export.py"
+    ],
+    "reverse_arms": {
+      "out_of_allowlist_domain_refused_zero_requests": true,
+      "redirect_outside_allowlist_refused": true,
+      "no_figure_manuscript_byte_identical": true,
+      "no_tex_names_dependency_and_no_pdf_artifact": true,
+      "network_public_still_denied": true
+    }
+  },
+  "ec10_closeout": {
+    "evidence_file": ".cursor/plans/goals/evidence/GOAL-20261220-131-live-readings.json",
+    "verifier": "tools/verify_goal131_closeout.py",
+    "assertions": "tools/goal131_closeout_assertions.py",
+    "ladder_domains": [
+      "检索",
+      "计划",
+      "实验",
+      "复检",
+      "迭代"
+    ],
+    "residuals_continuous_from": "W-1",
+    "residual_count": 22,
+    "targeted_suites": "128 passed (12 EC test files)",
+    "contracts_and_reads": "contracts 767 passed / 72 skipped; api+loaders 905 passed / 6 skipped; architecture/python 279 passed",
+    "self_assertions_run_by_verifier": true
+  }
+}

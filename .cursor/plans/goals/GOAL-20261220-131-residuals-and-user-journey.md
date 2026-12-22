@@ -2,12 +2,12 @@
 id: GOAL-20261220-131
 slug: residuals-and-user-journey
 title: 残余清零与用户旅程闭环 —— 残余四项结清、多候选 idea 选择、环境自检、goal 有界循环、用户 skill、学术源与网页搜索、插图与导出
-status: ACTIVE
+status: ACHIEVED
 created_at: 2026-12-20
-updated_at: 2026-12-20
+updated_at: 2026-12-22
 owners:
   - root-agent
-latest_recheck: null
+latest_recheck: .cursor/plans/rechecks/RECHECK-20261220-131-residuals-and-user-journey.md
 budget:
   max_cycles: 30
   per_cycle_minutes: 180
@@ -181,7 +181,7 @@ exit_criteria:
     verify: >-
       反证：读数缺项 / 阶梯未收本 GOAL ⇒ 收口验证器或阶梯判据红；残余断号 ⇒ 判据红；验证器自身断言集
       按 `tests/tooling/test_closeout_verifiers_run_their_own_assertions.py` 可执行且本树零判负。
-    status: PENDING
+    status: PASS
 fix_policy:
   same_signature_retries: 3
   cycle_fix_retries: 10
@@ -310,20 +310,22 @@ W-1/W-3/W-9/W-11 等承接口径），且用户旅程（多候选 idea 选择、
 | # | 子 PLAN | commits | 本地验证 | CI run/结论 | 修复 | 剩余差距 | 下一轮输入 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | （建档，无子 PLAN） | 见「CI 台账」 | 治理 `validate_bundle.py` 绿；记录面判据绿 | 见「CI 台账」 | — | EC-01…10 全 PENDING | cycle 1 = WP-A Command Code probe 重跑升格（EC-01） |
-| 1 | WP-A（EC-01） | `工具重跑`（本地提交） | probe 可达（`reachable:true`）：crux/flint/beam/glyph 实测通过 `tool_calls` + `json_schema`（`subq-savant-1.4` 不在 `/models` ⇒ skipped）；`models.yaml` 四项补 `TOOL_CALLING_NATIVE`/`STRUCTURED_OUTPUT_NATIVE`；`research_fast_tools` 追加四个通过模型；`test_commandcode_capability_probe.py` / `test_commandcode_fallback_pool.py` / `test_free_model_only_policy.py` 三向反证臂；loaders 69 passed / 2 skipped | 见「CI 台账」 | — | EC-02…10 PENDING | cycle 2 = WP-B W-14 更早轮次口径扩大（EC-02） |
-| 2 | WP-B（EC-02） | `prior_rounds`（本地提交） | `prior_rounds.resolve_earlier_runs` 取同 program `program_index < current` 全部更早 run（升序/去重）；`prior_retrieval` 跨轮聚合去重有界（`prior_run_ids`）；`review_outcome` 跨轮判词聚合；跨 program 仍读不到；无更早带理由；新判据 `test_prior_rounds_scope.py` 8 passed；run_orchestration 605 passed；goal093 断言集回归绿 | 见「CI 台账」 | — | EC-03…10 PENDING | cycle 3 = WP-C 多候选 idea 选择门（EC-03） |
-| 3 | WP-C（EC-03） | `hypothesis_gate` / `hypothesis_selection`（本地提交） | 确定装配 `assemble_hypothesis_set`（三簇制品 → `HypothesisSet`：N≥8、排序排列、恰一 selected、`evidence:` 链接）；`HypothesisStore` 落库；选择门审批 `hypothesis-select:`（context=候选 JSON）；`approval` decide 加 `selected_candidate`（未知 id 422，缺省二值语义不变）；`GET /runs/{id}/hypotheses` 读面（无 store 503 点名）；`deep_analysis` 相（选中候选段）；`loaders` / `run_orchestration` 614 passed；`domain/adapters` 1188 passed；OpenAPI 快照重生成 | 见「CI 台账」 | — | EC-04…10 PENDING | cycle 4 = WP-D 环境自检 + 镜像回退（EC-04） |
-| 4 | WP-D（EC-04） | `environment_probe` / `environment_check`（本地提交） | adapter 读口 `read_environment`（真实内存/磁盘/CPU/GPU/主机）；`EnvironmentView` 快照 + `environment_prompt` 槽位（缺省零回归）；`_record_environment_probe` 一次性写 `{run_id}:environment_probe` 制品；镜像回退 `mirror_decision` 三态 + `mirror_base_url_for`（声明镜像按可达性回退，白名单仍约束）；两组合根注入 `environment_reader`；`test_environment_probe.py` 10 passed；run_orchestration+architecture+contracts 1627 passed / 72 skipped | 见「CI 台账」 | — | EC-05…10 PENDING | cycle 5 = WP-E 协议级目标循环（EC-05） |
-| 5 | WP-E（EC-05） | `metric_target_loop`（本地提交） | `METRIC_TARGET_MET` 枚举+schema+求值器（metric/operator/threshold，fail-closed）；`BackEdgeWhen.TARGET_NOT_MET` 枚举+schema+`classify_rejection`/`rejection_for` 生产者；`metric_target_not_met(gate)` 生产标记并接到 agent/experiment/report 三门；`test_metric_target_loop.py` 11 passed；contracts+architecture+domain 1497 passed / 72 skipped | 见「CI 台账」 | — | EC-06…10 PENDING | cycle 6 = WP-F 程序级 goal target（EC-06） |
-| 6 | WP-F（EC-06） | `program_goal_target`（本地提交 `95646bc0`） | `ResearchGoalTarget`（metric/operator/threshold/max_rounds，Decimal）+ `goal_target_met`；`ResearchProgram.goal_target` 缺省 None 零回归；内联 `continue_rule_json` 键（SQLite + PG 同口径，零 migration）；`goal_target_decision`（达标 STOP_RULE / 未达标 CONTINUE / 超 max_rounds STOP_GUARDRAIL；缺读数 `metric <name>=missing` 点名不伪装）；`goal_reading_for(deps)` 从 `experiment_result.json` metrics 读；`POST /projects/{id}/programs` 接受 `goal_target` + 读面回显；`test_program_goal_target.py` 10 + e2e `test_program_goal_target_on_the_run_path.py` 4 passed；规模门 19 处违规清零（拆 `extra_prompt_sections` / `selection_gate_decision` / `record_environment_probe`，1632 passed）；regression 719 passed / 7 skipped；OpenAPI 重生成 | 见「CI 台账」 | — | EC-07…10 PENDING | cycle 7 = WP-G 用户自定义 skill（EC-07） |
-| 7 | WP-G（EC-07） | `skill_prompt` / `user_skills`（本地提交 `3be2eca5`） | `SkillSpec.instruction`（`MAX_SKILL_INSTRUCTION_CHARS=2000`，digest 随 instruction 变、缺省 None 旧口径逐字不变）；`schemas/skill.schema.json` + loader + `examples/config/skills.yaml` 六条内置指令；用户目录 `adapters/contracts/user_skills.py`（白名单 `*.md` frontmatter / `*.yaml`、带 digest、冲突/格式错/重复点名、缺目录空）；`skill_prompt` 渲染（`MAX_SKILL_PROMPT_CHARS=4000` 截断标注 `[truncated]`、缺 instruction 空串）→ `compose_prompt(skill=...)` SKILL 段 + 唯一标题守卫；`session_prompts.skill_prompt` → `run_session` → `AgentSessionSpec.skill_prompt` → `session_builder`；`_spec_context` 按 role/agent 引用 skill 装配；catalog/merge 合并用户目录；`test_user_skill_prompt.py` 18 passed；越权 capability 仍 `AGENT_PERMISSION_DENIED`；规模门 1635 passed；contracts+architecture+preflight+orchestration 1768 passed / 72 skipped | 见「CI 台账」 | — | EC-08…10 PENDING | cycle 8 = WP-H 学术源 arXiv + OpenAlex/Crossref（EC-08） |
-| 8 | WP-H（EC-08） | `arxiv` / `openalex`（本地提交 `c9458732`） | `adapters/research_tools/arxiv.py` + `arxiv_parsing.py`（Atom search/read；digest 防篡改；触网前共享 egress 白名单；429/5xx transient、超时 PortTimeout、畸形 XML permanent）；`openalex.py` + `openalex_parsing.py`（`citation.inspect` 元数据+引用图计数、`literature.search`）；`ToolProviderSpec.session_exposed`（缺省 true；运行链专用源 false——会话相 compile 过滤、run-chain 相保留）；`tool_providers.yaml` 两条目 + `toolpack_arxiv/openalex.yaml` pin；`retrieval_wiring` 扩到 4 减值、failover `(ncbi_eutils, arxiv)`；pin 源/精确集合判据同轮扩表（写理由）；`test_arxiv_and_openalex_providers.py` 26 passed + `academic_providers_support.py`；contracts+architecture 1002 passed / 72 skipped；api 836 passed；loaders/preflight/coverage 158 passed | 见「CI 台账」 | — | EC-09…10 PENDING | cycle 9 = WP-I allowlist 网页搜索/抓取 + 插图与导出（EC-09） |
-| 9 | WP-I（EC-09） | `web_allowlist` / `figure_pipeline` / `manuscript_export`（本地提交 `7f193feb` + `94725015`） | `web.search`/`web.fetch` 能力 + allowlist provider（声明域白名单、http(s) 限定、越界重定向拒绝、有界截断、不可达点名；`network.public` 仍 deny）；`web_allowlist_parsing.py`；toolpack pin；`test_web_allowlist_provider.py` 17 passed；插图管线 `figure_pipeline.py`（`figure.png` → canonical `{run_id}:figure_1` image/png classification figure，ledger SourceRecord/Evidence/Claim，手稿 Results 后 Figures 段；无图 `figures=()` 手稿逐字不变）；`.tex` 导出 `manuscript_export.py`（确定性 ctex 渲染、`includegraphics` 嵌图、无 TeX 只产 `.tex` + 点名依赖不产假 PDF、注入编译器成功才存 `manuscript.pdf`；`adapters/export/tex_toolchain.py` 检测/argv-only 编译免安装开关；`report_extras` 接导出）；`test_figure_pipeline.py` 3 + `test_manuscript_export.py` 7 passed；contracts+architecture+preflight+orchestration 3485 passed / 72 skipped；规模门 0 违规（`report_task`/`manuscript_assembly` 守 450）；`adapters.export` 登记 `.importlinter.otel` | 见「CI 台账」 | — | EC-10 PENDING | cycle 10 = WP-J 收口证据与验证器（EC-10） |
+| 1 | WP-A（EC-01） | `3877bca8`（probe 重跑与升格） | probe 可达（`reachable:true`）：crux/flint/beam/glyph 实测通过 `tool_calls` + `json_schema`（`subq-savant-1.4` 不在 `/models` ⇒ skipped）；`models.yaml` 四项补 `TOOL_CALLING_NATIVE`/`STRUCTURED_OUTPUT_NATIVE`；`research_fast_tools` 追加四个通过模型；`test_commandcode_capability_probe.py` / `test_commandcode_fallback_pool.py` / `test_free_model_only_policy.py` 三向反证臂；loaders 69 passed / 2 skipped | 见「CI 台账」 | — | EC-02…10 PENDING | cycle 2 = WP-B W-14 更早轮次口径扩大（EC-02） |
+| 2 | WP-B（EC-02） | `8e6b25b9`（更早轮次口径） | `prior_rounds.resolve_earlier_runs` 取同 program `program_index < current` 全部更早 run（升序/去重）；`prior_retrieval` 跨轮聚合去重有界（`prior_run_ids`）；`review_outcome` 跨轮判词聚合；跨 program 仍读不到；无更早带理由；新判据 `test_prior_rounds_scope.py` 8 passed；run_orchestration 605 passed；goal093 断言集回归绿 | 见「CI 台账」 | — | EC-03…10 PENDING | cycle 3 = WP-C 多候选 idea 选择门（EC-03） |
+| 3 | WP-C（EC-03） | `710f0550`（选择门 + deep_analysis） | 确定装配 `assemble_hypothesis_set`（三簇制品 → `HypothesisSet`：N≥8、排序排列、恰一 selected、`evidence:` 链接）；`HypothesisStore` 落库；选择门审批 `hypothesis-select:`（context=候选 JSON）；`approval` decide 加 `selected_candidate`（未知 id 422，缺省二值语义不变）；`GET /runs/{id}/hypotheses` 读面（无 store 503 点名）；`deep_analysis` 相（选中候选段）；`loaders` / `run_orchestration` 614 passed；`domain/adapters` 1188 passed；OpenAPI 快照重生成 | 见「CI 台账」 | — | EC-04…10 PENDING | cycle 4 = WP-D 环境自检 + 镜像回退（EC-04） |
+| 4 | WP-D（EC-04） | `84b6870a`（环境自检 + 镜像回退） | adapter 读口 `read_environment`（真实内存/磁盘/CPU/GPU/主机）；`EnvironmentView` 快照 + `environment_prompt` 槽位（缺省零回归）；`_record_environment_probe` 一次性写 `{run_id}:environment_probe` 制品；镜像回退 `mirror_decision` 三态 + `mirror_base_url_for`（声明镜像按可达性回退，白名单仍约束）；两组合根注入 `environment_reader`；`test_environment_probe.py` 10 passed；run_orchestration+architecture+contracts 1627 passed / 72 skipped | 见「CI 台账」 | — | EC-05…10 PENDING | cycle 5 = WP-E 协议级目标循环（EC-05） |
+| 5 | WP-E（EC-05） | `7387e333`（METRIC_TARGET_MET + target_not_met） | `METRIC_TARGET_MET` 枚举+schema+求值器（metric/operator/threshold，fail-closed）；`BackEdgeWhen.TARGET_NOT_MET` 枚举+schema+`classify_rejection`/`rejection_for` 生产者；`metric_target_not_met(gate)` 生产标记并接到 agent/experiment/report 三门；`test_metric_target_loop.py` 11 passed；contracts+architecture+domain 1497 passed / 72 skipped | 见「CI 台账」 | — | EC-06…10 PENDING | cycle 6 = WP-F 程序级 goal target（EC-06） |
+| 6 | WP-F（EC-06） | `95646bc0`（program goal target） | `ResearchGoalTarget`（metric/operator/threshold/max_rounds，Decimal）+ `goal_target_met`；`ResearchProgram.goal_target` 缺省 None 零回归；内联 `continue_rule_json` 键（SQLite + PG 同口径，零 migration）；`goal_target_decision`（达标 STOP_RULE / 未达标 CONTINUE / 超 max_rounds STOP_GUARDRAIL；缺读数 `metric <name>=missing` 点名不伪装）；`goal_reading_for(deps)` 从 `experiment_result.json` metrics 读；`POST /projects/{id}/programs` 接受 `goal_target` + 读面回显；`test_program_goal_target.py` 10 + e2e `test_program_goal_target_on_the_run_path.py` 4 passed；规模门 19 处违规清零（拆 `extra_prompt_sections` / `selection_gate_decision` / `record_environment_probe`，1632 passed）；regression 719 passed / 7 skipped；OpenAPI 重生成 | 见「CI 台账」 | — | EC-07…10 PENDING | cycle 7 = WP-G 用户自定义 skill（EC-07） |
+| 7 | WP-G（EC-07） | `3be2eca5`（skill 指令 + 用户目录 + SKILL 段） | `SkillSpec.instruction`（`MAX_SKILL_INSTRUCTION_CHARS=2000`，digest 随 instruction 变、缺省 None 旧口径逐字不变）；`schemas/skill.schema.json` + loader + `examples/config/skills.yaml` 六条内置指令；用户目录 `adapters/contracts/user_skills.py`（白名单 `*.md` frontmatter / `*.yaml`、带 digest、冲突/格式错/重复点名、缺目录空）；`skill_prompt` 渲染（`MAX_SKILL_PROMPT_CHARS=4000` 截断标注 `[truncated]`、缺 instruction 空串）→ `compose_prompt(skill=...)` SKILL 段 + 唯一标题守卫；`session_prompts.skill_prompt` → `run_session` → `AgentSessionSpec.skill_prompt` → `session_builder`；`_spec_context` 按 role/agent 引用 skill 装配；catalog/merge 合并用户目录；`test_user_skill_prompt.py` 18 passed；越权 capability 仍 `AGENT_PERMISSION_DENIED`；规模门 1635 passed；contracts+architecture+preflight+orchestration 1768 passed / 72 skipped | 见「CI 台账」 | — | EC-08…10 PENDING | cycle 8 = WP-H 学术源 arXiv + OpenAlex/Crossref（EC-08） |
+| 8 | WP-H（EC-08） | `c9458732`（arXiv + OpenAlex） | `adapters/research_tools/arxiv.py` + `arxiv_parsing.py`（Atom search/read；digest 防篡改；触网前共享 egress 白名单；429/5xx transient、超时 PortTimeout、畸形 XML permanent）；`openalex.py` + `openalex_parsing.py`（`citation.inspect` 元数据+引用图计数、`literature.search`）；`ToolProviderSpec.session_exposed`（缺省 true；运行链专用源 false——会话相 compile 过滤、run-chain 相保留）；`tool_providers.yaml` 两条目 + `toolpack_arxiv/openalex.yaml` pin；`retrieval_wiring` 扩到 4 减值、failover `(ncbi_eutils, arxiv)`；pin 源/精确集合判据同轮扩表（写理由）；`test_arxiv_and_openalex_providers.py` 26 passed + `academic_providers_support.py`；contracts+architecture 1002 passed / 72 skipped；api 836 passed；loaders/preflight/coverage 158 passed | 见「CI 台账」 | — | EC-09…10 PENDING | cycle 9 = WP-I allowlist 网页搜索/抓取 + 插图与导出（EC-09） |
+| 9 | WP-I（EC-09） | `7f193feb`（web allowlist）；`94725015`（插图 + .tex 导出）；`6244230f`（ctex 渲染修复） | `web.search`/`web.fetch` 能力 + allowlist provider（声明域白名单、http(s) 限定、越界重定向拒绝、有界截断、不可达点名；`network.public` 仍 deny）；`web_allowlist_parsing.py`；toolpack pin；`test_web_allowlist_provider.py` 17 passed；插图管线 `figure_pipeline.py`（`figure.png` → canonical `{run_id}:figure_1` image/png classification figure，ledger SourceRecord/Evidence/Claim，手稿 Results 后 Figures 段；无图 `figures=()` 手稿逐字不变）；`.tex` 导出 `manuscript_export.py`（确定性 ctex 渲染、`includegraphics` 嵌图、无 TeX 只产 `.tex` + 点名依赖不产假 PDF、注入编译器成功才存 `manuscript.pdf`；`adapters/export/tex_toolchain.py` 检测/argv-only 编译免安装开关；`report_extras` 接导出）；`test_figure_pipeline.py` 3 + `test_manuscript_export.py` 7 passed；contracts+architecture+preflight+orchestration 3485 passed / 72 skipped；规模门 0 违规（`report_task`/`manuscript_assembly` 守 450）；`adapters.export` 登记 `.importlinter.otel` | 见「CI 台账」 | — | EC-10 PENDING | cycle 10 = WP-J 收口证据与验证器（EC-10） |
+| 10 | WP-J（EC-10） | `2a76e746`（收口验证器 + 断言集）；收口内容见 CI 台账 | 定向门 + 记录面门 + 全量 m0 + 两树复检（见 RECHECK） | 见「CI 台账」 | — | 无 | 收口完成 |
 
 ## 状态历史
 
 - 2026-12-20：建档（序 99）。用户要求先完成上轮引用残余，再让科研系统更好；四项拍板：单轮全做 /
   用户 skill 加指令文本 + 用户目录 / 学术源 + allowlist 网页搜索 / 协议级 + 程序级 goal 模式都做。
+- 2026-12-22：收口 **ACHIEVED**。EC-01…EC-10 全 PASS；验证器 `tools/verify_goal131_closeout.py` + 断言集在树；RECHECK-20261220-131 定稿（`PASS_WITH_WARNINGS`）；待批次 push 与 CI 回填。
 
 ## 残余与未覆盖范围
 
@@ -395,4 +397,15 @@ W-1/W-3/W-9/W-11 等承接口径），且用户旅程（多候选 idea 选择、
 
 | 提交 | run | 结论 | 说明 |
 | --- | --- | --- | --- |
-| （建档提交） | —（未推送；留 GOAL 收口批次） | —（未推送） | GOAL-131 建档 + 子 PLAN + MAINLINE 序 99 |
+| `3877bca8` | —（未推送；留 GOAL 收口批次） | —（未推送） | EC-01 probe 重跑与能力升格 |
+| `8e6b25b9` | —（未推送；留 GOAL 收口批次） | —（未推送） | EC-02 W-14 更早轮次口径 |
+| `710f0550` | —（未推送；留 GOAL 收口批次） | —（未推送） | EC-03 多候选 idea 选择门 |
+| `84b6870a` | —（未推送；留 GOAL 收口批次） | —（未推送） | EC-04 环境自检 + 镜像回退 |
+| `7387e333` | —（未推送；留 GOAL 收口批次） | —（未推送） | EC-05 协议级目标循环 |
+| `95646bc0` | —（未推送；留 GOAL 收口批次） | —（未推送） | EC-06 程序级 goal target |
+| `3be2eca5` | —（未推送；留 GOAL 收口批次） | —（未推送） | EC-07 用户自定义 skill |
+| `c9458732` | —（未推送；留 GOAL 收口批次） | —（未推送） | EC-08 arXiv + OpenAlex 学术源 |
+| `7f193feb` | —（未推送；留 GOAL 收口批次） | —（未推送） | EC-09 allowlist 网页搜索/抓取 |
+| `94725015` | —（未推送；留 GOAL 收口批次） | —（未推送） | EC-09 插图管线 + .tex 导出 |
+| `6244230f` | —（未推送；留 GOAL 收口批次） | —（未推送） | EC-09 ctex/xelatex 渲染修复 |
+| `2a76e746` | —（未推送；留 GOAL 收口批次） | —（未推送） | EC-10 收口验证器 + 断言集 |

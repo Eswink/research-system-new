@@ -75,15 +75,12 @@ def _ladder_basis(root: Path) -> dict[str, str]:
 
 
 def _ec01(root: Path, toolbox: Any) -> list[Any]:
-    """EC-01：probe 重跑 + 能力按实测升格 + 评审不引用。"""
     data = _evidence(root).get("ec01_commandcode_probe_upgrade") or {}
     probe = json.loads(_text(root, PROBE) or "{}")
     models = _text(root, "examples/config/models.yaml")
     tests = _text(root, "tests/loaders/test_commandcode_capability_probe.py")
-    skip_ok = any(
-        item.get("model") == _SKIPPED_MODEL and item.get("status") == "skipped"
-        for item in probe.get("models", [])
-    )
+    items = probe.get("models", [])
+    skip_ok = any(m.get("model") == _SKIPPED_MODEL and m.get("status") == "skipped" for m in items)
     ok1 = probe.get("reachable") is True and probe.get("credential_value_echoed") is False
     n_pass = len(data.get("passed_tool_calls_and_json_schema") or [])
     ok4 = models.count("TOOL_CALLING_NATIVE: *user_declared_supported") >= 9
@@ -409,8 +406,10 @@ def _ec10(root: Path, toolbox: Any) -> list[Any]:
     goal = _text(root, GOAL)
     close = data.get("ec10_closeout") or {}
     ladder_ok = all("GOAL-20261220-131" in basis.get(domain, "") for domain in _LADDER_DOMAINS)
-    ten = all(group in data for group in _GROUPS)
-    ten = ten and all(data.get(group) is True for group in _GROUPS[:9])
+    summary = data.get("summary") or {}
+    ten = all(group in data for group in _GROUPS) and all(
+        summary.get(group) is True for group in _GROUPS[:9]
+    )
     truthful = close.get("verifier") == SELF and close.get("assertions") == ASSERTIONS
     truthful = truthful and close.get("self_assertions_run_by_verifier") is True
     truthful = truthful and close.get("residuals_continuous_from") == "W-1"
