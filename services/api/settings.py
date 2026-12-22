@@ -88,22 +88,15 @@ class ApiSettings:
         self.endpoint_timeout_seconds = endpoint_timeout_seconds
         self.allow_localhost_endpoints = allow_localhost_endpoints
         self.authored_safety_profile = authored_safety_profile
-        # PLAN-20260919-107：取值校验归选择面（此处不做静默归一，避免
-        # 「配错了但看起来正常」）。
+        # PLAN-20260919-107：取值校验归选择面（不做静默归一）。
         self.agent_runtime = agent_runtime
         # EC-03：workspace host shell 的显式开发开关（默认 deny 不变）。
         self.workspace_allow_host_shell = workspace_allow_host_shell
-        # GOAL-20261026-097 EC-01：沙箱实验的**设计来源**（`None` ⇒ 臂来自装配面，
-        # 逐字沿用既有语义；`"plan"` ⇒ 臂从本 run 的计划产物读，机制见
-        # `design_from_plan`）。取值校验归 `experiment_support._arms_for`（那里是
-        # 唯一解释点，此处不复制一份判定）。
+        # GOAL-20261026-097 EC-01：设计来源（None 沿用装配面；plan 从计划产物读）。
         self.experiment_design_source = experiment_design_source
-        # GOAL-097 EC-02：任务租约 TTL（秒；缺省 300 与既有装配逐字一致）。同步路径在会话前
-        # 只心跳一次 ⇒ 真实会话常超 300 秒而租约过期（组合根可按会话预算调大）。
+        # GOAL-097 EC-02：任务租约 TTL（秒）。
         self.workflow_lease_ttl_seconds = _lease_ttl(workflow_lease_ttl_seconds)
-        # GOAL-20261220-131 EC-04：环境自检的网络可达性探测**显式开关**（默认关）：
-        # 探测会向声明主机发起 TCP 连接，属出网行为 ⇒ 缺省保持默认 deny 姿态；runtime
-        # 组合根（from_env）默认打开以便自动自检，测试/离线装配用显式构造得到关闭态。
+        # GOAL-131 EC-04：环境自检网络探测开关（默认关；from_env 打开）。
         self.environment_probe_network = environment_probe_network
         # M14: PostgreSQL DSN (optional) — explicit construct or env
         self.database_url = database_url
@@ -113,7 +106,7 @@ class ApiSettings:
         self.artifact_blob_dir = artifact_blob_dir
         if artifact_blob_dir is not None and not artifact_blob_dir.strip():
             raise ValueError("artifact_blob_dir must not be empty string")
-        # PLAN-058: workspace 快照根（None → 控制面不提供快照枚举面：诚实 503，不猜默认路径）。
+        # PLAN-058: workspace 快照根（None → 诚实时 503）。
         self.workspace_snapshot_root = workspace_snapshot_root
         if workspace_snapshot_root is not None and not workspace_snapshot_root.strip():
             raise ValueError("workspace_snapshot_root must not be empty string")
