@@ -31,6 +31,7 @@ from services.api.preflight_support import (
     build_provider_health,
     runtime_fingerprints,
     runtime_substrate,
+    session_tool_extra_providers,
 )
 from services.api.protocol_source import (
     load_protocol_with_body,
@@ -182,7 +183,7 @@ def _live_preflight(
         implemented_session_tools=implemented_session_tools_for_runtime(
             runtime_substrate=substrate,
             provider_specs=catalog.tool_providers,
-            extra_providers=deps.tool_providers,
+            extra_providers=session_tool_extra_providers(deps),
             session_workspaces=deps.session_workspaces,
         ),
     )

@@ -32,6 +32,7 @@ from packages.application.run_orchestration.fallback_audit_events import (
     publish_fallback_audits,
 )
 from packages.application.run_orchestration.hypothesis_gate import with_selected_hypothesis
+from packages.application.run_orchestration.in_task_retrieval import refresh_task_context
 from packages.application.run_orchestration.outcomes import (
     RunOutcome,
     TaskOutcome,
@@ -412,6 +413,7 @@ def _execute_one_task(deps: PhaseRunnerDeps, tctx: TaskContext) -> PhaseStep:
     capability = execute_run_chain_capabilities(deps.capabilities, task, tctx.spec_context)
     if capability.failure_message is not None:
         return failure_step(deps, tctx, capability.failure_message, capability.system_failure)
+    tctx = refresh_task_context(deps, task, tctx, capability.evidences)
     execution = dispatch_task_execution(deps, tctx)
     publish_fallback_audits(deps, tctx, execution)
     observe_session(deps.on_observation, tctx.spec_context.endpoint, execution.session_result)

@@ -32,6 +32,7 @@ digest 由**拼出来的字节**算）—— 与报告汇编器同一条纪律�
 from __future__ import annotations
 
 import json
+from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import Any, Mapping, cast
 
@@ -90,20 +91,28 @@ class RetrievalContextView:
     reason: str | None = None
 
 
-def build_retrieval_context(
+def build_retrieval_context(  # noqa: PLR0913 - canonical evidence + bounded window + in-task extra
     artifacts: ArtifactStore,
     ledger: EvidenceLedger,
     run_id: str,
     *,
     max_items: int = DEFAULT_MAX_ITEMS,
     max_chars: int = DEFAULT_MAX_CHARS,
+    extra_evidence: Iterable[Evidence] = (),
 ) -> RetrievalContextView:
-    """本 run 的检索证据 → `ContextSnapshot`（只读 canonical；零出网）。"""
+    """本 run 的检索证据 → `ContextSnapshot`（只读 canonical；零出网）。
+
+    `extra_evidence` 只补**同一任务内**「run-chain 刚取回、会话还没开始」的证据：
+    `register_tool_evidence` 已登记证据与 RETRIEVED 来源，但 claim relation 要等会话结果
+    时才挂；不给这一口，`retrieval_report_from_the_run_chain` 相的会话永远看不到自己刚
+    取回的记录（2026-12-23 live run 实测，W-14 判据一上就判负）。这口仍逐条按 run_id /
+    tool-result 前缀 / 来源 RETRIEVED 过滤，不绕开性质判据。
+    """
     if max_items < 1:
         raise ValueError("max_items must be >= 1")
     if max_chars < 1:
         raise ValueError("max_chars must be >= 1")
-    retrieved = _retrieved_evidence(ledger, run_id)
+    retrieved = _with_extra(ledger, run_id, _retrieved_evidence(ledger, run_id), extra_evidence)
     if not retrieved:
         return _empty(run_id)
     entries = tuple(
@@ -229,6 +238,25 @@ def _is_retrieved(ledger: EvidenceLedger, evidence: Evidence) -> bool:
     return ledger.get_source(evidence.source_ref).trust_label is TrustLabel.RETRIEVED
 
 
+def _with_extra(
+    ledger: EvidenceLedger,
+    run_id: str,
+    found: tuple[Evidence, ...],
+    extra_evidence: Iterable[Evidence],
+) -> tuple[Evidence, ...]:
+    """把**同 run / 已登记 / 工具结果 / 来源 RETRIEVED** 的额外证据并进结果（去重、稳定序）。"""
+    merged = {item.id: item for item in found}
+    for item in extra_evidence:
+        if item.id in merged or item.run_id != run_id or not item.artifact_id:
+            continue
+        if not str(item.artifact_id).startswith(_TOOL_RESULT_PREFIX):
+            continue
+        if not _is_retrieved(ledger, item):
+            continue
+        merged[item.id] = item
+    return tuple(sorted(merged.values(), key=lambda item: item.id))
+
+
 def _entries_for(
     artifacts: ArtifactStore, evidence: Evidence, *, max_chars: int
 ) -> tuple[RetrievalEntry, ...]:
@@ -300,7 +328,9 @@ def _json_object(artifacts: ArtifactStore, artifact_id: str) -> Mapping[str, Any
     return parsed if isinstance(parsed, Mapping) else None
 
 
-def with_retrieval_context(deps: Any, task: Any, spec_context: Any) -> Any:
+def with_retrieval_context(
+    deps: Any, task: Any, spec_context: Any, *, extra_evidence: tuple[Evidence, ...] = ()
+) -> Any:
     """把**此刻已取回**的检索内容装进本任务的 spec（GOAL-20261014-078 EC-01）。
 
     未接装配器（`deps.retrieval_context is None`）⇒ **原样返回**（既有语义逐字节不变）。
@@ -328,6 +358,7 @@ def with_retrieval_context(deps: Any, task: Any, spec_context: Any) -> Any:
             cast(EvidenceLedger, ledger),
             str(task.run_id.value),
             max_items=window,
+            extra_evidence=extra_evidence,
         )
     else:
         view = build(str(task.run_id.value))

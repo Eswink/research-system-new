@@ -16,7 +16,9 @@ Root cause（BLOCKER-B3 之一面）：`PreflightContext.endpoint_health` 默认
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
+from typing import Any
 
 from packages.application.model_relay.endpoint_policy import (
     EndpointUrlPolicy,
@@ -49,6 +51,23 @@ def build_policy_evaluator(catalog: CatalogSnapshot) -> PolicyEvaluator | None:
     if catalog.policy is None:
         return None
     return NativePolicyEvaluator(policy=catalog.policy)
+
+
+def session_tool_extra_providers(deps: ApiDeps) -> Mapping[str, Any]:
+    """组合根**真有实例**的会话工具 provider（`deps.tool_providers` + 运行链能力步实例）。
+
+    `sqlite_session_tools` 的注册面读的是组合根手里的 `ports.tool_providers`（经
+    `OrchestrationDependencies.capabilities.providers` 暴露），而预检此前只读
+    `deps.tool_providers` ⇒ 判「会话工具面缺实现」与运行期真注册面分叉。本函数把两处
+    的实例并成一份，供预检的「已实现会话工具」集合与运行注册面同源。
+    """
+    extra: dict[str, Any] = dict(getattr(deps, "tool_providers", None) or {})
+    inner = getattr(getattr(deps, "runs", None), "_deps", None)
+    capabilities = getattr(inner, "capabilities", None)
+    providers = getattr(capabilities, "providers", None)
+    if isinstance(providers, Mapping):
+        extra.update(providers)
+    return extra
 
 
 def runtime_substrate(deps: ApiDeps) -> str | None:
