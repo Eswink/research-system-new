@@ -128,7 +128,7 @@
       },
       {
         "path": "adapters/execution/environment_probe.py",
-        "sha256": "9d12b6eedaa68dc28fe66c7f98a52525f2d66a3d"
+        "sha256": "a03ba7994fa70389d89c9d003456ff4e795318da"
       },
       {
         "path": "adapters/execution/gpu_probe.py",
@@ -15531,7 +15531,7 @@
         "sha256": "497c0cd949de58d74a4ac8b74bc61de56b785001"
       }
     ],
-    "head": "e2e7b7081f87d93535b53cb2f9c814b9f64df845"
+    "head": "4613c9b33521ef749db148c04b1b75a8ce3bd435"
   },
   "fingerprint_before": {
     "files": [
@@ -15661,7 +15661,7 @@
       },
       {
         "path": "adapters/execution/environment_probe.py",
-        "sha256": "9d12b6eedaa68dc28fe66c7f98a52525f2d66a3d"
+        "sha256": "a03ba7994fa70389d89c9d003456ff4e795318da"
       },
       {
         "path": "adapters/execution/gpu_probe.py",
@@ -31064,11 +31064,11 @@
         "sha256": "497c0cd949de58d74a4ac8b74bc61de56b785001"
       }
     ],
-    "head": "e2e7b7081f87d93535b53cb2f9c814b9f64df845"
+    "head": "4613c9b33521ef749db148c04b1b75a8ce3bd435"
   },
   "green": true,
   "note": "见证绑定的是**跑门那一刻**的树。之后任何受判文件改动都会让 tests/tooling/test_m0_witness_matches_the_tree.py 判红（除非重跑本入口）。",
-  "ran_at_head": "e2e7b7081f87d93535b53cb2f9c814b9f64df845",
+  "ran_at_head": "4613c9b33521ef749db148c04b1b75a8ce3bd435",
   "terminal_line": "PASS: profile=m0; 23 deterministic checks",
   "tree_changed_during_the_run": false
 }
