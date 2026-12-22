@@ -393,23 +393,43 @@ W-1/W-3/W-9/W-11 等承接口径），且用户旅程（多候选 idea 选择、
 
 ## CI 台账
 
-（逐提交逐 job。零 run ≠ cancelled；判红也如实登记。结论列不得留空。）
+（逐提交逐 job。零 run ≠ cancelled；判红也如实登记。结论列不得留空。
+
+**本批次的真实读数**：首次推送（tip `4e9c57b6`）的 M0 [51049157745](https://github.com/Eswink/research-system-new/actions/runs/51049157745)
+= **7/8 job success，`quality-ubuntu-latest` failure**（只红 2 条：`python/typecheck` 的
+`adapters/execution/environment_probe.py:59: Module has no attribute "windll"` 在 Linux 上判负，
+连带 `test_tooling_scripts_meet_product_gates.py::test_in_scope_scripts_pass_mypy` 红；Windows 8/8 绿、
+本地 m0 23/23 绿）。修复：`61dc8100`（`getattr(ctypes, "windll", None)` 守卫）→ 批次重推（tip `a71bb2cb`），
+M0 [51061165795](https://github.com/Eswink/research-system-new/actions/runs/51061165795) = **八 job 全 success**；
+Push [51061165800](https://github.com/Eswink/research-system-new/actions/runs/51061165800) = **3/3 success**。）
 
 | 提交 | run | 结论 | 说明 |
 | --- | --- | --- | --- |
-| `3877bca8` | —（未推送；留 GOAL 收口批次） | —（未推送） | EC-01 probe 重跑与能力升格 |
-| `8e6b25b9` | —（未推送；留 GOAL 收口批次） | —（未推送） | EC-02 W-14 更早轮次口径 |
-| `710f0550` | —（未推送；留 GOAL 收口批次） | —（未推送） | EC-03 多候选 idea 选择门 |
-| `84b6870a` | —（未推送；留 GOAL 收口批次） | —（未推送） | EC-04 环境自检 + 镜像回退 |
-| `7387e333` | —（未推送；留 GOAL 收口批次） | —（未推送） | EC-05 协议级目标循环 |
-| `95646bc0` | —（未推送；留 GOAL 收口批次） | —（未推送） | EC-06 程序级 goal target |
-| `3be2eca5` | —（未推送；留 GOAL 收口批次） | —（未推送） | EC-07 用户自定义 skill |
-| `c9458732` | —（未推送；留 GOAL 收口批次） | —（未推送） | EC-08 arXiv + OpenAlex 学术源 |
-| `7f193feb` | —（未推送；留 GOAL 收口批次） | —（未推送） | EC-09 allowlist 网页搜索/抓取 |
-| `94725015` | —（未推送；留 GOAL 收口批次） | —（未推送） | EC-09 插图管线 + .tex 导出 |
-| `6244230f` | —（未推送；留 GOAL 收口批次） | —（未推送） | EC-09 ctex/xelatex 渲染修复 |
-| `2a76e746` | —（未推送；留 GOAL 收口批次） | —（未推送） | EC-10 收口验证器 + 断言集 |
-| `951e51df` | —（未推送；留 GOAL 收口批次） | —（未推送） | 收口记录 + 断言集修正（含 tools 改动 ⇒ 非 record-only） |
-| `de5c772c` | —（未推送；留 GOAL 收口批次） | —（未推送） | m0 门禁修复（lint/mypy/隐私分类/路由白名单/env probe 开关） |
-| `f325b370` | —（未推送；留 GOAL 收口批次） | —（未推送） | ApiSettings.__init__ 50 行门修复 |
-| `61dc8100` | —（未推送；留 GOAL 收口批次） | —（未推送） | CI Linux mypy：ctypes.windll 用 getattr 守卫 |
+| `3877bca8` | 51061165795（covered_by: `a71bb2cb`） | **success**（八 job 全 success，`run_attempt=1`） | EC-01 probe 重跑与能力升格 |
+| `8e6b25b9` | 51061165795（covered_by: `a71bb2cb`） | **success**（八 job 全 success，`run_attempt=1`） | EC-02 W-14 更早轮次口径 |
+| `710f0550` | 51061165795（covered_by: `a71bb2cb`） | **success**（八 job 全 success，`run_attempt=1`） | EC-03 多候选 idea 选择门 |
+| `84b6870a` | 51061165795（covered_by: `a71bb2cb`） | **success**（八 job 全 success，`run_attempt=1`） | EC-04 环境自检 + 镜像回退 |
+| `7387e333` | 51061165795（covered_by: `a71bb2cb`） | **success**（八 job 全 success，`run_attempt=1`） | EC-05 协议级目标循环 |
+| `95646bc0` | 51061165795（covered_by: `a71bb2cb`） | **success**（八 job 全 success，`run_attempt=1`） | EC-06 程序级 goal target |
+| `3be2eca5` | 51061165795（covered_by: `a71bb2cb`） | **success**（八 job 全 success，`run_attempt=1`） | EC-07 用户自定义 skill |
+| `c9458732` | 51061165795（covered_by: `a71bb2cb`） | **success**（八 job 全 success，`run_attempt=1`） | EC-08 arXiv + OpenAlex 学术源 |
+| `7f193feb` | 51061165795（covered_by: `a71bb2cb`） | **success**（八 job 全 success，`run_attempt=1`） | EC-09 allowlist 网页搜索/抓取 |
+| `94725015` | 51061165795（covered_by: `a71bb2cb`） | **success**（八 job 全 success，`run_attempt=1`） | EC-09 插图管线 + .tex 导出 |
+| `6244230f` | 51061165795（covered_by: `a71bb2cb`） | **success**（八 job 全 success，`run_attempt=1`） | EC-09 ctex/xelatex 渲染修复 |
+| `2a76e746` | 51061165795（covered_by: `a71bb2cb`） | **success**（八 job 全 success，`run_attempt=1`） | EC-10 收口验证器 + 断言集 |
+| `951e51df` | 51061165795（covered_by: `a71bb2cb`） | **success**（八 job 全 success，`run_attempt=1`） | 收口记录 + 断言集修正（含 tools 改动 ⇒ 非 record-only） |
+| `de5c772c` | 51061165795（covered_by: `a71bb2cb`） | **success**（八 job 全 success，`run_attempt=1`） | m0 门禁修复（lint/mypy/隐私分类/路由白名单/env probe 开关） |
+| `f325b370` | 51061165795（covered_by: `a71bb2cb`） | **success**（八 job 全 success，`run_attempt=1`） | ApiSettings.__init__ 50 行门修复 |
+| `61dc8100` | 51061165795（covered_by: `a71bb2cb`） | **success**（八 job 全 success，`run_attempt=1`） | CI Linux mypy：ctypes.windll 用 getattr 守卫 |
+
+批次读数（2026-12-22 首次推送，tip `4e9c57b6`）：M0 [51049157745](https://github.com/Eswink/research-system-new/actions/runs/51049157745)
+= **7/8 job success，`quality-ubuntu-latest` failure**（`adapters/execution/environment_probe.py:59: Module has no
+attribute "windll"`；Windows 8/8 绿、本地 m0 23/23 绿）；Push [51049153562](https://github.com/Eswink/research-system-new/actions/runs/51049153562)
+= 3/3 success。
+批次读数（2026-12-22 Linux mypy 修复后重推，tip `a71bb2cb`）：M0 [51061165795](https://github.com/Eswink/research-system-new/actions/runs/51061165795)
+= **八 job 全 success**（`run_attempt=1`）；Push [51061165800](https://github.com/Eswink/research-system-new/actions/runs/51061165800)
+= **3/3 success**。
+
+**自我指涉边界的显式封闭**：本台账停在 tip `a71bb2cb`；此后只追加 record-only 的记录回填与见证重封
+（主题不带 `goal131`，按 `tools/goal_commit_chain.py` 的 `is_record_only` 不进台账义务），
+不再为「登记台账自己的行」追加内容提交。
