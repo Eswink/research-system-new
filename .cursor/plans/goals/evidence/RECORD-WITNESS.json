@@ -1454,7 +1454,7 @@
       },
       {
         "path": ".cursor/plans/ALL_PLAN.md",
-        "sha256": "5271966e9729b8ae4831bffbf376e5090ed29dc0"
+        "sha256": "58d7bc9b10a894e18610f499ce805c1196fd0475"
       },
       {
         "path": ".cursor/plans/archive/PLAN-20260810-001-cursor-governance-bootstrap.md",
@@ -2013,8 +2013,12 @@
         "sha256": "5027369c63936ceaf3be48a740f085d3b71c37f8"
       },
       {
+        "path": ".cursor/plans/goals/GOAL-20261222-132-citation-closure-and-live-readout.md",
+        "sha256": "6b44f4abf41a64a9d1fc7bcc5ea30cc07ae2aeff"
+      },
+      {
         "path": ".cursor/plans/goals/MAINLINE.md",
-        "sha256": "cdb28d8d31e3c3ace9db54811c4926e3c6778895"
+        "sha256": "4c96077563643bb82abc497a13064676c706aacd"
       },
       {
         "path": ".cursor/plans/goals/README.md",
@@ -2311,6 +2315,14 @@
       {
         "path": ".cursor/plans/goals/archive/MAINLINE-2026-12-01-progress-116-115.md",
         "sha256": "824764d18bce983ecb862c2943fa7f6ac9da68e8"
+      },
+      {
+        "path": ".cursor/plans/goals/archive/MAINLINE-2026-12-23-progress-118-through-128.md",
+        "sha256": "cae1449180c3b0777b230be759e879d6c969005d"
+      },
+      {
+        "path": ".cursor/plans/goals/archive/MAINLINE-2026-12-23-revisions-83-through-99.md",
+        "sha256": "574079acb7a622e94a93d367fbe6d89856d6cd06"
       },
       {
         "path": ".cursor/plans/goals/archive/SHORT-REVISION-ROWS.md",
@@ -3371,6 +3383,30 @@
       {
         "path": ".cursor/plans/goals/evidence/GOAL-20261220-131-verdict-current.txt",
         "sha256": "565b2f988ebea4f197210c2a5b834b0133bc43f7"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261222-132-live-readings.json",
+        "sha256": "e96620134ac57713bb97d255436441b7d84c0e0f"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261222-132-live-run/manuscript.md",
+        "sha256": "cbac0d1e7a4ea0c084c9ce638d2d9b5bb2efbfe1"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261222-132-live-run/readings.json",
+        "sha256": "4474d3e1e31a644e8810ba404fd03b35c24c8b56"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261222-132-live-run/research_report.md",
+        "sha256": "02a2dd59e479735e61e216a879e38be499e5490d"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261222-132-verdict-clean.txt",
+        "sha256": "2dc2805e6edeef0625439cbeee2d79bb9e8c5ff9"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261222-132-verdict-current.txt",
+        "sha256": "2dc2805e6edeef0625439cbeee2d79bb9e8c5ff9"
       },
       {
         "path": ".cursor/plans/m12-r1_remediation_plan_aaca9616.plan.md",
@@ -4985,6 +5021,10 @@
         "sha256": "896dd59b34f540c918ae0e5345c68377b4de69f4"
       },
       {
+        "path": ".cursor/plans/rechecks/RECHECK-20261222-132-citation-closure-and-live-readout.md",
+        "sha256": "05ae5af46451b7d6d51bf36729dce450aad7eae2"
+      },
+      {
         "path": ".cursor/plans/research_console_全站重建_9c821507.plan.md",
         "sha256": "19ad4a08c9b0062e24bf71781b2edd7591062bd7"
       },
@@ -6529,6 +6569,10 @@
         "sha256": "e9ffa7cd54434a7ef97117777bfdaa4658118d9a"
       },
       {
+        "path": ".cursor/plans/tasks/PLAN-20261222-137-citation-closure-and-live-readout.md",
+        "sha256": "77e06315851c111ae4e27e43eca36a4a777d7d25"
+      },
+      {
         "path": ".cursor/plans/控制台高保真重建_9be64bbc.plan.md",
         "sha256": "6e8c5c37a700f6a659d5844060ab0ccb10138101"
       },
@@ -6789,7 +6833,7 @@
         "sha256": "48b212666b37e584a8a84b2f4970c552c3d745b2"
       }
     ],
-    "head": "9d218cfb8e3146f277f21e4d89b21e4e61e9857f"
+    "head": "d4429709c5c10c530c4ee06e87cbeb984609d795"
   },
   "fingerprint_before": {
     "files": [
@@ -8207,7 +8251,7 @@
       },
       {
         "path": ".cursor/plans/ALL_PLAN.md",
-        "sha256": "5271966e9729b8ae4831bffbf376e5090ed29dc0"
+        "sha256": "58d7bc9b10a894e18610f499ce805c1196fd0475"
       },
       {
         "path": ".cursor/plans/archive/PLAN-20260810-001-cursor-governance-bootstrap.md",
@@ -8766,8 +8810,12 @@
         "sha256": "5027369c63936ceaf3be48a740f085d3b71c37f8"
       },
       {
+        "path": ".cursor/plans/goals/GOAL-20261222-132-citation-closure-and-live-readout.md",
+        "sha256": "6b44f4abf41a64a9d1fc7bcc5ea30cc07ae2aeff"
+      },
+      {
         "path": ".cursor/plans/goals/MAINLINE.md",
-        "sha256": "cdb28d8d31e3c3ace9db54811c4926e3c6778895"
+        "sha256": "4c96077563643bb82abc497a13064676c706aacd"
       },
       {
         "path": ".cursor/plans/goals/README.md",
@@ -9064,6 +9112,14 @@
       {
         "path": ".cursor/plans/goals/archive/MAINLINE-2026-12-01-progress-116-115.md",
         "sha256": "824764d18bce983ecb862c2943fa7f6ac9da68e8"
+      },
+      {
+        "path": ".cursor/plans/goals/archive/MAINLINE-2026-12-23-progress-118-through-128.md",
+        "sha256": "cae1449180c3b0777b230be759e879d6c969005d"
+      },
+      {
+        "path": ".cursor/plans/goals/archive/MAINLINE-2026-12-23-revisions-83-through-99.md",
+        "sha256": "574079acb7a622e94a93d367fbe6d89856d6cd06"
       },
       {
         "path": ".cursor/plans/goals/archive/SHORT-REVISION-ROWS.md",
@@ -10124,6 +10180,30 @@
       {
         "path": ".cursor/plans/goals/evidence/GOAL-20261220-131-verdict-current.txt",
         "sha256": "565b2f988ebea4f197210c2a5b834b0133bc43f7"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261222-132-live-readings.json",
+        "sha256": "e96620134ac57713bb97d255436441b7d84c0e0f"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261222-132-live-run/manuscript.md",
+        "sha256": "cbac0d1e7a4ea0c084c9ce638d2d9b5bb2efbfe1"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261222-132-live-run/readings.json",
+        "sha256": "4474d3e1e31a644e8810ba404fd03b35c24c8b56"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261222-132-live-run/research_report.md",
+        "sha256": "02a2dd59e479735e61e216a879e38be499e5490d"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261222-132-verdict-clean.txt",
+        "sha256": "2dc2805e6edeef0625439cbeee2d79bb9e8c5ff9"
+      },
+      {
+        "path": ".cursor/plans/goals/evidence/GOAL-20261222-132-verdict-current.txt",
+        "sha256": "2dc2805e6edeef0625439cbeee2d79bb9e8c5ff9"
       },
       {
         "path": ".cursor/plans/m12-r1_remediation_plan_aaca9616.plan.md",
@@ -11738,6 +11818,10 @@
         "sha256": "896dd59b34f540c918ae0e5345c68377b4de69f4"
       },
       {
+        "path": ".cursor/plans/rechecks/RECHECK-20261222-132-citation-closure-and-live-readout.md",
+        "sha256": "05ae5af46451b7d6d51bf36729dce450aad7eae2"
+      },
+      {
         "path": ".cursor/plans/research_console_全站重建_9c821507.plan.md",
         "sha256": "19ad4a08c9b0062e24bf71781b2edd7591062bd7"
       },
@@ -13282,6 +13366,10 @@
         "sha256": "e9ffa7cd54434a7ef97117777bfdaa4658118d9a"
       },
       {
+        "path": ".cursor/plans/tasks/PLAN-20261222-137-citation-closure-and-live-readout.md",
+        "sha256": "77e06315851c111ae4e27e43eca36a4a777d7d25"
+      },
+      {
         "path": ".cursor/plans/控制台高保真重建_9be64bbc.plan.md",
         "sha256": "6e8c5c37a700f6a659d5844060ab0ccb10138101"
       },
@@ -13542,11 +13630,11 @@
         "sha256": "48b212666b37e584a8a84b2f4970c552c3d745b2"
       }
     ],
-    "head": "9d218cfb8e3146f277f21e4d89b21e4e61e9857f"
+    "head": "d4429709c5c10c530c4ee06e87cbeb984609d795"
   },
   "green": true,
   "note": "记录面见证：受判面 = .cursor/（两枚见证自身在自我指涉边界外）。它与 M0-WITNESS.json 互不顶替：产品面改动不该让本见证失效，记录面改动不该让 m0 见证失效。",
-  "ran_at_head": "9d218cfb8e3146f277f21e4d89b21e4e61e9857f",
+  "ran_at_head": "d4429709c5c10c530c4ee06e87cbeb984609d795",
   "terminal_line": "PASS: record-witness; 5 checks",
   "tree_changed_during_the_run": false
 }
