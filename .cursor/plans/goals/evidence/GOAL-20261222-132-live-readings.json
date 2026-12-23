@@ -1,0 +1,217 @@
+{
+  "ec01_w12_cited_only_references": {
+    "criteria": [
+      "tests/application/test_manuscript_assembler.py",
+      "tests/application/test_manuscript_assembly.py",
+      "tests/application/test_manuscript_reference_order.py",
+      "tests/application/test_manuscript_quality.py"
+    ],
+    "footnote": "Uncited retrieved records (reading, not a judgement) line when uncited non-empty",
+    "references": "render_references(table, cited=...) keeps original numbers; only cited entries listed",
+    "reverse_arms": {
+      "out_of_range_refused": true,
+      "partial_citations_keep_original_numbers": true,
+      "zero_citation_refused": true
+    },
+    "validate_manuscript": "no longer rejects uncited reference entries; still rejects index < 1 or > total"
+  },
+  "ec02_quality_failure_attribution": {
+    "criteria": [
+      "tests/application/deliverable/test_revision_rejection_is_named.py",
+      "tests/application/test_manuscript_assembly.py"
+    ],
+    "report_task": "ManuscriptQualityError -> VALIDATION_FAILURE document=manuscript",
+    "reverse_arms": {
+      "revision_quality_failure_names_revision": true
+    },
+    "revision": "_assemble_v2 wraps quality error into RevisionError document=revision"
+  },
+  "ec03_zero_and_placeholder": {
+    "criteria": [
+      "tests/application/test_manuscript_assembler.py",
+      "tests/application/test_author_response.py"
+    ],
+    "placeholder_weakest_links": [
+      "-",
+      "—",
+      "n/a",
+      "none",
+      "null",
+      "tbd"
+    ],
+    "reverse_arms": {
+      "placeholder_adds_nothing": true,
+      "real_weakest_link_kept": true
+    },
+    "zero_citation": "index < 1 refused as dangling reference"
+  },
+  "ec04_citation_requirement": {
+    "contracts": [
+      "retrieval_report_from_the_run_chain",
+      "research_report_plan"
+    ],
+    "criteria": [
+      "tests/application/run_orchestration/test_citation_requirement.py"
+    ],
+    "criterion": "RETRIEVED_IDENTIFIER_CITED",
+    "reverse_arms": {
+      "empty_cited_ids_named": true,
+      "no_tool_evidence_not_applicable": true,
+      "unrelated_contract_gate_unchanged": true
+    },
+    "step": "packages/application/run_orchestration/citation_requirement_step.py",
+    "wired_in": "task_phase_helpers.evaluate_gate"
+  },
+  "ec05_arxiv_metadata": {
+    "criteria": [
+      "tests/application/test_manuscript_arxiv_references.py"
+    ],
+    "identifier_order": [
+      "pmid",
+      "doi",
+      "arxiv_id"
+    ],
+    "journal_fallback": "journal_ref",
+    "reverse_arms": {
+      "missing_journal_ref_named": true
+    },
+    "string_authors": true,
+    "year_fallback": "published[:4]"
+  },
+  "ec06_docs_and_ladder": {
+    "citation_thresholds_none": true,
+    "docs": [
+      "docs/product/PRD.md",
+      "docs/architecture/MANUSCRIPT_QUALITY.md",
+      "docs/architecture/NESTED_LOOPS.md",
+      "docs/architecture/TASK_HANDOFF.md"
+    ],
+    "mainline_ladder": [
+      "检索",
+      "报告"
+    ],
+    "not_judged_unchanged": true
+  },
+  "ec07_live_run_archive": {
+    "citation_reading": {
+      "body_marks": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20
+      ],
+      "manuscript_present": true,
+      "reference_count": 20,
+      "reference_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20
+      ],
+      "uncited_reading_line": null
+    },
+    "earlier_attempts": [
+      {
+        "attempt": 1,
+        "cause": "preflight implemented_session_tools did not see orchestration provider instances",
+        "fixed_by": "15cc0623",
+        "outcome": "preflight failed (TOOL_UNAVAILABLE)"
+      },
+      {
+        "attempt": 2,
+        "cause": "in-task retrieval context was empty; run-chain evidence attached only after session",
+        "fixed_by": "15cc0623",
+        "outcome": "retrieval phase FAILED (W-14 cited_ids empty)"
+      },
+      {
+        "attempt": 3,
+        "cause": "muse-spark-1.3-contributor deprecated (410)",
+        "fixed_by": "08540b97",
+        "outcome": "novelty phase FAILED"
+      },
+      {
+        "attempt": 4,
+        "cause": "multi_role_review purpose was a meta-description; reviewer globbed container",
+        "fixed_by": "156c34af",
+        "outcome": "review phase stalled; terminated after lease expiry"
+      }
+    ],
+    "elapsed_seconds": 454.0,
+    "evidence_dir": ".cursor/plans/goals/evidence/GOAL-20261222-132-live-run",
+    "manuscript_sha256": "a5b41dfcd2cbac20285f4aa3d21c7647c3081d2afac34d220672eb8be929842e",
+    "phase_states": {
+      "audit": "SUCCEEDED",
+      "editorial": "SUCCEEDED",
+      "experiment": "SUCCEEDED",
+      "manuscript": "SUCCEEDED",
+      "novelty": "SUCCEEDED",
+      "plan": "SUCCEEDED",
+      "question": "SUCCEEDED",
+      "report": "SUCCEEDED",
+      "retrieval": "SUCCEEDED",
+      "review": "SUCCEEDED",
+      "revision": "SUCCEEDED",
+      "submission": "SUCCEEDED"
+    },
+    "report_sha256": "21610e42decf97afebd77e8112d3c5f6ebf4b2591ef7795bdc0e3ecf1207c6e9",
+    "run_id": "bd005465-61cd-413e-9de7-f41542a69fac",
+    "state": "SUCCEEDED",
+    "truthful_failure": false
+  },
+  "ec08_closeout": {
+    "assertions": "tools/goal132_closeout_assertions.py",
+    "ladder_domains": [
+      "检索",
+      "报告"
+    ],
+    "residual_count": 6,
+    "residuals_continuous_from": "W-1",
+    "self_assertions_run_by_verifier": true,
+    "two_tree_verdict_sha256": null,
+    "verifier": "tools/verify_goal132_closeout.py"
+  },
+  "goal": "GOAL-20261222-132",
+  "read_at": "2026-12-23",
+  "summary": {
+    "ec01_w12_cited_only_references": true,
+    "ec02_quality_failure_attribution": true,
+    "ec03_zero_and_placeholder": true,
+    "ec04_citation_requirement": true,
+    "ec05_arxiv_metadata": true,
+    "ec06_docs_and_ladder": true,
+    "ec07_live_run_archive": true,
+    "ec08_closeout": true
+  }
+}

@@ -2,12 +2,12 @@
 id: GOAL-20261222-132
 slug: citation-closure-and-live-readout
 title: 引用闭环与实跑读数 —— W-12 只列被引用文献、W-14 真实检索引用验收、相关引用缺陷清理、旗舰链单次真实 live run
-status: ACTIVE
+status: ACHIEVED
 created_at: 2026-12-23
 updated_at: 2026-12-23
 owners:
   - root-agent
-latest_recheck: null
+latest_recheck: .cursor/plans/rechecks/RECHECK-20261222-132-citation-closure-and-live-readout.md
 budget:
   max_cycles: 30
   per_cycle_minutes: 180
@@ -45,7 +45,7 @@ exit_criteria:
       反证：正文只引部分条目 ⇒ References 只含被引条目且编号与正文一致；未引条目列在脚注
       uncited reading；越界引用或 `[0]` ⇒ 点名 `ManuscriptError`；全部引用且无留白 ⇒ 手稿
       与旧行为逐字节相同（除新读数行外）。
-    status: PENDING
+    status: PASS
   - id: EC-02
     criterion: >-
       **引用质量失败归因**：`ManuscriptQualityError` 在报告任务中归为 `VALIDATION_FAILURE`
@@ -56,7 +56,7 @@ exit_criteria:
       反证：构造 `shares no content word` 的质量失败 ⇒ 报告任务结果 `failure_category ==
       VALIDATION_FAILURE` 且 `document == "manuscript"`；改稿质量失败 ⇒ `document ==
       "revision"`；正常手稿/改稿不被误判。
-    status: PENDING
+    status: PASS
   - id: EC-03
     criterion: >-
       **`[0]` 引用与占位评审点**：结构化校验把 `index < 1` 与 `index > total` 一并判为
@@ -67,7 +67,7 @@ exit_criteria:
     verify: >-
       反证：正文写 `[0]` ⇒ 点名拒绝；`weakest_link: "-"` ⇒ 不产生评审点；
       `weakest_link: "no baseline"` 仍产生点；`findings[]` 照常收录；无实词正文仍要点名。
-    status: PENDING
+    status: PASS
   - id: EC-04
     criterion: >-
       **W-14 真实检索引用验收**：新增编排层验收步（复用 `novelty_claim_step` 先例，不改
@@ -79,7 +79,7 @@ exit_criteria:
     verify: >-
       反证：有真实标识但 `cited_ids` 空 / 全不匹配 ⇒ 门判负并点名；计划正文零标识 ⇒ 判负；
       命中一条 ⇒ 通过；无检索标识 ⇒ 不适用带理由；其它合约（如立题）不触发、既有判词逐字不变。
-    status: PENDING
+    status: PASS
   - id: EC-05
     criterion: >-
       **arXiv 标识与元数据进参考文献**：`references` 的标识提取支持 `arxiv_id`（并统一
@@ -89,7 +89,7 @@ exit_criteria:
     verify: >-
       反证：arXiv 记录走 `reference_table` 得到非空标识与元数据；缺 `journal_ref` ⇒
       `problems` 点名；删除 `arxiv_id` 分支 ⇒ 判据红；既有两类夹具结果不变。
-    status: PENDING
+    status: PASS
   - id: EC-06
     criterion: >-
       **文档与阶梯同步**：更新 `MAINLINE.md` 阶梯（收录 GOAL-20261222-132、改写检索/报告
@@ -100,7 +100,7 @@ exit_criteria:
     verify: >-
       反证：阶梯判据、记录面判据、`validate_bundle.py` 与治理 `validate.py` 全绿；
       `NOT_JUDGED` 五项与三个阈值常量仍原样。
-    status: PENDING
+    status: PASS
   - id: EC-07
     criterion: >-
       **旗舰链单次真实 live run 与归档**：实现 `tools/goal132_live_run.py`（产品组合根
@@ -114,7 +114,7 @@ exit_criteria:
       反证：证据目录在场且 `readings.json` 的 run_id 与手稿字节可复核；`manuscript.md` 的
       References 编号与正文引用集合一致、uncited 读数在场；失败时证据如实写失败原因且
       `reached_report=false`。
-    status: PENDING
+    status: PASS
   - id: EC-08
     criterion: >-
       **收口**：`tools/verify_goal132_closeout.py` + `tools/goal132_closeout_assertions.py`
@@ -125,7 +125,7 @@ exit_criteria:
     verify: >-
       反证：收口验证器 `--verdict-only` 0 FAIL 且两树判词 sha256 相同；两枚见证
       `--verify-only` 覆盖成立；残余 `W-1…` 连续；台账无未回填行。
-    status: PENDING
+    status: PASS
 fix_policy:
   same_signature_retries: 3
   cycle_fix_retries: 10
@@ -242,12 +242,18 @@ EC 表见 frontmatter。前情：GOAL-20261130-119 已把提示词与参考表�
 | # | 子 PLAN | commits | 本地验证 | CI run/结论 | 修复 | 剩余差距 | 下一轮输入 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | （建档，无子 PLAN） | 见「CI 台账」 | 治理 `validate_bundle.py` 绿；记录面判据绿 | 见「CI 台账」 | — | EC-01…EC-08 全 PENDING | cycle 1 = WP-A W-12 只列被引用文献（EC-01） |
+| 1 | WP-A…WP-G（EC-01…EC-05、EC-07 工具） | `0052f483`（只列被引条目 + W-14 验收步 + 引用质量归因 + arXiv 元数据 + live 工具） | 定向 166 passed（manuscript/assembly/reference_order/quality/references/arxiv/author_response/citation_requirement/in_task_retrieval/deliverable_reask/prior_retrieval/e2e 支持件）；`[0]` 与越界仍拒；uncited 读数在场；W-14 正反证/不适用/零回归；arXiv 两臂；ruff/format/mypy/规模门绿 | 见「CI 台账」 | — | EC-06…EC-08 待办 | cycle 2 = EC-06 文档同步 + EC-07 旗舰链 live run |
+| 2 | WP-F（EC-06）+ EC-07 live run | `15cc0623`（预检会话工具同源 + 同任务检索上下文刷新）；`08540b97`（废弃模型换 muse-ember + 文档/阶梯同步）；`156c34af`（评审合约 purpose 改真评审任务） | live 前 4 次失败尝试各有归因与修复（`TOOL_UNAVAILABLE` / `cited_ids` 空 / 410 ModelDeprecated / reviewer 死循环）；第 5 次旗舰链 `direction_to_manuscript_v1` 真实 live run `bd005465-61cd-413e-9de7-f41542a69fac` `SUCCEEDED`：12 相全绿、65 制品、454.0s、手稿 20 引用闭合（body 1…20 == References 1…20、无 uncited 行）；证据归档 `GOAL-20261222-132-live-run/` | 见「CI 台账」 | 预检工具覆盖 / 同任务检索上下文 / 模型下架 / 评审 purpose 四缺陷 | EC-08 收口 | cycle 3 = EC-08 收口资产与记录 |
+| 3 | WP-H（EC-08 收口资产） | `4934f3a8`（验证器 + 断言集 + 注册 + 历史断言集事实同步） | `test_closeout_verifiers_run_their_own_assertions.py` / `test_tooling_scripts_meet_product_gates.py` / 规模门通过；验证器 0 FAIL（记录定稿后） | 见「CI 台账」 | — | 收口记录（RECHECK / GOAL 翻终态 / PLAN / ALL_PLAN / MAINLINE） | 收口批次 |
+| 4 | 收口记录（本提交，record-only） | 见「CI 台账」 | RECHECK 定稿；`verify_goal132_closeout.py --verdict-only` 0 FAIL；两树判词 sha256 相同；两枚见证覆盖当前树；全量 m0 23/23 | 见「CI 台账」 | — | 批次推送与 CI 回填 | 收口完成 |
 
 ## 状态历史
 
 - 2026-12-23：建档（序 100）。用户 2026-12-22 指定：解决相关引用问题 W-12/W-14，修复后
   旗舰链单次真实 live run 并归档，给出 ≤4000 字符 goal 提示词；两项拍板：W-12 只列被引用
   文献并保留原编号 / 端到端 = 旗舰链单次 live run。
+- 2026-12-23：收口 **ACHIEVED**。EC-01…EC-08 全 PASS；验证器 `tools/verify_goal132_closeout.py` +
+  断言集在树；RECHECK-20261222-132 定稿（`PASS_WITH_WARNINGS`）；批次推送与 CI 台账回填。
 
 ## 残余与未覆盖范围
 
@@ -285,3 +291,11 @@ EC 表见 frontmatter。前情：GOAL-20261130-119 已把提示词与参考表�
 
 （逐提交逐 job。零 run ≠ cancelled；判红也如实登记。结论列不得留空。
 未推送时写 `—（未推送；批次收口统一推送）`。）
+
+| 提交 | run | 结论 | 说明 |
+| --- | --- | --- | --- |
+| `0052f483` | —（未推送；批次收口统一推送） | —（未推送；批次收口统一推送） | EC-01…EC-05 语义与验收 + live 工具 |
+| `15cc0623` | —（未推送；批次收口统一推送） | —（未推送；批次收口统一推送） | 预检会话工具同源 + 同任务检索上下文刷新 |
+| `08540b97` | —（未推送；批次收口统一推送） | —（未推送；批次收口统一推送） | 废弃模型替换 + EC-06 文档/阶梯同步 |
+| `4934f3a8` | —（未推送；批次收口统一推送） | —（未推送；批次收口统一推送） | EC-08 收口验证器 + 断言集 + 注册 |
+| `156c34af` | —（未推送；批次收口统一推送） | —（未推送；批次收口统一推送） | 评审合约 purpose 改写为真评审任务 |

@@ -1,0 +1,124 @@
+{
+  "artifact_count": 65,
+  "citation_reading": {
+    "body_marks": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20
+    ],
+    "manuscript_present": true,
+    "reference_count": 20,
+    "reference_numbers": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20
+    ],
+    "uncited_reading_line": null
+  },
+  "criterion": "EC-07",
+  "db_path": "data\\goal132-live\\run-1798011265.db",
+  "direction": "retrieval augmentation for scientific hypothesis generation",
+  "direction_status": 200,
+  "elapsed_seconds": 454.0,
+  "failure_events": [],
+  "finished_at": "2026-12-23T15:34:25",
+  "gate": "open",
+  "goal": "GOAL-20261222-132",
+  "http_body": "{\"id\":\"bd005465-61cd-413e-9de7-f41542a69fac\",\"project_id\":\"example-project\",\"protocol_id\":\"direction_to_manuscript_v1_0_0\",\"state\":\"SUCCEEDED\",\"manifest_digest\":\"sha256:e2e5f89886e653080706b4a5e8df5e40b3e1f3924e188e30326d7a4bed9b114f\",\"manifest_semantic_digest\":\"sha256:afc6d915817d9d8d96cd8f0dacda5d87defe78f7fa482aef6e4ece12d914c636\",\"protocol_body_digest\":\"sha256:93b1c448fd9493b73ec46d051eb2da86ef1c5afe80d01e2926d0e28eda51dc65\",\"paused_dispatch\":null,\"dispatch\":{\"kind\":\"NONE\",\"retry\":{\"scheduled\":0,\"due\":0,\"next_retry_at\":null},\"holders\":[]},\"rebuild\":{\"status\":\"SELF_CONTAINED\",\"missing\":[]},\"execution\":{\"execution_backend\":null,\"runtime_fingerprint\":{\"status\":\"NOT_VERIFIED\",\"substrate\":null,\"reason\":\"missing fingerprint fields: returned_model_identifier\",\"source\":\"RUN_OBSERVATION\",\"endpo",
+  "http_status": 200,
+  "iterations": {
+    "audit": [
+      1
+    ],
+    "editorial": [
+      1
+    ],
+    "experiment": [
+      1
+    ],
+    "manuscript": [
+      1
+    ],
+    "novelty": [
+      1
+    ],
+    "plan": [
+      1
+    ],
+    "question": [
+      1
+    ],
+    "report": [
+      1
+    ],
+    "retrieval": [
+      1
+    ],
+    "review": [
+      1
+    ],
+    "revision": [
+      1
+    ],
+    "submission": [
+      1
+    ]
+  },
+  "manuscript_sha256": "a5b41dfcd2cbac20285f4aa3d21c7647c3081d2afac34d220672eb8be929842e",
+  "phase_states": {
+    "audit": "SUCCEEDED",
+    "editorial": "SUCCEEDED",
+    "experiment": "SUCCEEDED",
+    "manuscript": "SUCCEEDED",
+    "novelty": "SUCCEEDED",
+    "plan": "SUCCEEDED",
+    "question": "SUCCEEDED",
+    "report": "SUCCEEDED",
+    "retrieval": "SUCCEEDED",
+    "review": "SUCCEEDED",
+    "revision": "SUCCEEDED",
+    "submission": "SUCCEEDED"
+  },
+  "protocol": "direction_to_manuscript_v1.yaml",
+  "protocol_id": "direction_to_manuscript_v1_0_0",
+  "reached_report": true,
+  "report_sha256": "21610e42decf97afebd77e8112d3c5f6ebf4b2591ef7795bdc0e3ecf1207c6e9",
+  "retmax": "20",
+  "run_id": "bd005465-61cd-413e-9de7-f41542a69fac",
+  "started_at": "2026-12-23T15:26:51",
+  "state": "SUCCEEDED"
+}

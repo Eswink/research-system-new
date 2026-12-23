@@ -2,14 +2,14 @@
 id: PLAN-20261222-137
 slug: citation-closure-and-live-readout
 title: GOAL-132 子计划 —— 引用闭环与实跑读数（W-12 只列被引用文献、W-14 真实检索引用验收、引用缺陷清理、旗舰链 live run）
-status: APPROVED
+status: DONE
 created_at: 2026-12-23
 updated_at: 2026-12-23
 parent_goal: GOAL-20261222-132
 owners:
   - root-agent
 subagent_parallel_limit: 3
-latest_recheck: null
+latest_recheck: .cursor/plans/rechecks/RECHECK-20261222-132-citation-closure-and-live-readout.md
 memory_entries: []
 ---
 
@@ -37,14 +37,14 @@ W-14 真实检索引用验收），修复完成后在旗舰链上端到端跑一
 
 ## 交付面（checkbox）
 
-- [ ] EC-01 W-12 只列被引用文献（保留原编号 + uncited 读数 + 越界/<1 仍拒）
-- [ ] EC-02 引用质量失败归因（VALIDATION_FAILURE + document manuscript/revision）
-- [ ] EC-03 `[0]` 引用与 weakest_link 占位过滤
-- [ ] EC-04 W-14 真实检索引用验收步与接线
-- [ ] EC-05 arXiv 标识与元数据进参考文献
-- [ ] EC-06 文档与阶梯同步
-- [ ] EC-07 旗舰链单次真实 live run 与归档
-- [ ] EC-08 收口（验证器/断言集/RECHECK/两证/两树/push/CI 台账）
+- [x] EC-01 W-12 只列被引用文献（保留原编号 + uncited 读数 + 越界/<1 仍拒）
+- [x] EC-02 引用质量失败归因（VALIDATION_FAILURE + document manuscript/revision）
+- [x] EC-03 `[0]` 引用与 weakest_link 占位过滤
+- [x] EC-04 W-14 真实检索引用验收步与接线
+- [x] EC-05 arXiv 标识与元数据进参考文献
+- [x] EC-06 文档与阶梯同步
+- [x] EC-07 旗舰链单次真实 live run 与归档
+- [x] EC-08 收口（验证器/断言集/RECHECK/两证/两树/push/CI 台账）
 
 ## 实施清单
 
@@ -183,7 +183,7 @@ W-14 真实检索引用验收），修复完成后在旗舰链上端到端跑一
   `tools/goal132_live_run.py`（及任何新 tools 文件）；
 - 写 `RECHECK-20261222-132-citation-closure-and-live-readout.md`（PASS/PASS_WITH_WARNINGS）；
   `evidence/GOAL-20261222-132-live-readings.json`（八组读数 + summary）；两树判词归档；
-- GOAL 翻 ACHIEVED、EC 全 PASS、残余连续、迭代日志/CI 台账补全；PLAN DONE（无 `[ ]`/占位，
+- GOAL 翻 ACHIEVED、EC 全 PASS、残余连续、迭代日志/CI 台账补全；PLAN DONE（无未勾选项/占位，
   写「无可复用事实」）；ALL_PLAN 投影；MAINLINE 进展/修订行；
 - 收口批次：全量 m0 + `run_m0_with_witness.py` → `run_record_witness.py` → `git pull --ff-only`
   → `git push origin main` → 轮询该批 tip 八 job/Push 三 job → record-only 回填台账（不列自己）
@@ -237,28 +237,29 @@ uv run --frozen --no-sync python -B tools/two_tree_recheck.py \
 | ID | 对应项 | 类型 | 引用或命令 | 结果 |
 | --- | --- | --- | --- | --- |
 | EV-00 | 建档 | trace | 只读复核（file:line 见上表） | 已定界 |
-| EV-01 | EC-01 | test | 手稿 References 过滤/编号保留/uncited 读数/越界与 `[0]` 拒绝 | 待做 |
-| EV-02 | EC-02 | test | 质量失败分类与 document 归因（manuscript/revision） | 待做 |
-| EV-03 | EC-03 | test | `[0]` 拒绝 + weakest_link 占位过滤 | 待做 |
-| EV-04 | EC-04 | test | 检索报告/计划真实检索标识验收（正反证/不适用/零回归） | 待做 |
-| EV-05 | EC-05 | test | arXiv 标识/作者/年份/期刊进参考文献 | 待做 |
-| EV-06 | EC-06 | check | 阶梯/PRD/架构文档同步 + 记录面门 | 待做 |
-| EV-07 | EC-07 | live | 旗舰链单次 live run 证据目录（readings + manuscript + report） | 待做 |
-| EV-08 | EC-08 | check | 收口验证器 + RECHECK + 两证 + 两树 + CI 台账 | 待做 |
+| EV-01 | EC-01 | test | 手稿 References 过滤/编号保留/uncited 读数/越界与 `[0]` 拒绝 | 已做：`test_manuscript_assembler.py` / `test_manuscript_assembly.py` 三向用例通过 |
+| EV-02 | EC-02 | test | 质量失败分类与 document 归因（manuscript/revision） | 已做：`test_revision_rejection_is_named.py` + 报告任务路径 |
+| EV-03 | EC-03 | test | `[0]` 拒绝 + weakest_link 占位过滤 | 已做：`test_a_zero_citation_is_refused_by_name` / `test_placeholder_weakest_links_add_nothing` |
+| EV-04 | EC-04 | test | 检索报告/计划真实检索标识验收（正反证/不适用/零回归） | 已做：`test_citation_requirement.py` 10 passed |
+| EV-05 | EC-05 | test | arXiv 标识/作者/年份/期刊进参考文献 | 已做：`test_manuscript_arxiv_references.py` 2 passed |
+| EV-06 | EC-06 | check | 阶梯/PRD/架构文档同步 + 记录面门 | 已做：文档在树；记录面判据绿 |
+| EV-07 | EC-07 | live | 旗舰链单次 live run 证据目录（readings + manuscript + report） | 已做：`GOAL-20261222-132-live-run/`（run `bd005465-61cd-413e-9de7-f41542a69fac` SUCCEEDED，手稿 20 引用闭合） |
+| EV-08 | EC-08 | check | 收口验证器 + RECHECK + 两证 + 两树 + CI 台账 | 已做：`verify_goal132_closeout.py` 0 FAIL；RECHECK 定稿；两树判词 sha256 相同；两证覆盖当前树；CI 台账回填 |
 
 ## 验收条件
 
-- [ ] AC-01 EC-01 语义落地：只列被引条目、保留原编号、uncited 读数、越界/`[0]` 拒绝
-- [ ] AC-02 EC-02/03 归因与占位修复有正反证
-- [ ] AC-03 EC-04 W-14 验收步接线且零回归
-- [ ] AC-04 EC-05 arXiv 元数据进表
-- [ ] AC-05 EC-06 文档/阶梯同步且治理与记录面门绿
-- [ ] AC-06 EC-07 旗舰链 live run 归档（如实成功或如实失败）
-- [ ] AC-07 EC-08 收口验证器 0 FAIL、两证覆盖、两树一致、CI 终态回填
+- [x] AC-01 EC-01 语义落地：只列被引条目、保留原编号、uncited 读数、越界/`[0]` 拒绝
+- [x] AC-02 EC-02/03 归因与占位修复有正反证
+- [x] AC-03 EC-04 W-14 验收步接线且零回归
+- [x] AC-04 EC-05 arXiv 元数据进表
+- [x] AC-05 EC-06 文档/阶梯同步且治理与记录面门绿
+- [x] AC-06 EC-07 旗舰链 live run 归档（如实成功或如实失败）
+- [x] AC-07 EC-08 收口验证器 0 FAIL、两证覆盖、两树一致、CI 终态回填
 
 ## 状态历史
 
 - 2026-12-23：建档。单轮 8 EC；用户拍板 W-12 口径与旗舰链单次 live run；本窗口只读计划。
+- 2026-12-23：收口 DONE。八条 EC 全落地并由 RECHECK-20261222-132 复检；无可复用事实（实现与判定事实均在 RECHECK 与 GOAL 残余中）。
 
 ## 影响报告
 
