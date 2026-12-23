@@ -240,8 +240,8 @@ def _structure_verdicts(root: Path, toolbox: Any) -> list[Any]:
         ),
         toolbox.verdict(
             "manuscript-refuses-out-of-range-and-orphan-citations",
-            "out_of_range" in manuscript and "orphans" in manuscript,
-            "引用必须双向闭合（越界 / 孤儿各点名）",
+            "out_of_range" in manuscript and "uncited_reference_indices" in manuscript,
+            "引用须拒越界（含 <1）并单列被引/未引条目（GOAL-132 起孤儿不再拒绝）",
         ),
         toolbox.verdict(
             "manuscript-dataset-columns-are-the-existing-four",

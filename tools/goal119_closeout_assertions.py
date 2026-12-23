@@ -329,7 +329,10 @@ def _ec07(root: Path, documents: list[dict[str, Any]], toolbox: Any) -> list[Any
     # EC-07 的原文断言 `hungerg-free` 保持允许；**2026-12-01 上游把它下线**（410）⇒ 用户拍板
     # 解禁 deepseek/muse。判据改为「四个允许目标恰是当前 tier」+ 旧两模型**不得**回流
     # （回流意味着配置又指向已下线模型）。偏离登记在 GOAL 的 `W-17` 与 RECHECK。
-    authorized = {"deepseek-v4.1-flash", "muse-spark-1.3-contributor"}
+    # 2026-12-23：`muse-spark-1.3-contributor` 410 下架，用户允许的替代为 `muse-ember-1.1`。
+    authorized = {"deepseek-v4.1-flash", "muse-ember-1.1"}
+    # 历史读数（GOAL-119 的三份证据 JSON）记录的是当时的授权集合，不改写历史。
+    historical_authorized = {"deepseek-v4.1-flash", "muse-spark-1.3-contributor"}
     return [
         toolbox.verdict(
             "ec07-authorized-tier-is-allowed",
@@ -345,7 +348,8 @@ def _ec07(root: Path, documents: list[dict[str, Any]], toolbox: Any) -> list[Any
         ),
         toolbox.verdict(
             "ec07-tier-records-the-authorized-pair",
-            len(tiers) == 2 and all(authorized <= set(tier or ()) for tier in tiers),
+            len(tiers) == 2
+            and all(historical_authorized <= set(tier or ()) for tier in tiers),
             str(tiers),
         ),
         toolbox.verdict(

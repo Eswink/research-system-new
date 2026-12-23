@@ -134,7 +134,7 @@ def _station_verdicts(root: Path, toolbox: Any) -> list[Any]:
 #: 授权：上游下线 hy4/hungerg 后零价集合不够四个独立角色）。判法仍是「零价 ∪ 授权」。
 AUTHORIZED_PAID_MODELS: frozenset[str] = frozenset({
     "deepseek-v4.1-flash",
-    "muse-spark-1.3-contributor",
+    "muse-ember-1.1",
 })
 
 

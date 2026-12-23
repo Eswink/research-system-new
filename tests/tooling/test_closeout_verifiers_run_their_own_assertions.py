@@ -144,8 +144,7 @@ _VERIFIERS: tuple[str, ...] = (
     # 它判**换站 / 四模型分工 / 四件可靠性 / 两页文档**，并判 EC-08 的读数文件在树
     # （真跑读数**成功或失败都算达成** —— 那一节判的是「有没有如实记录」，不是成功）。
     "tools/verify_goal108_closeout.py",
-    # GOAL-20261111-109 EC-07：收口验证器（断言集 `goal109_closeout_assertions.py`）：
-    # 配对消融四件交付 + 阶梯试点射程（「计划」行带新 bar；其余三格不得被越级推广）。
+    # GOAL-20261111-109 EC-07：收口验证器（断言集 `goal109_closeout_assertions.py`）。
     "tools/verify_goal109_closeout.py",
     # GOAL-20261111-110 EC-05：收口验证器（断言集 `goal110_closeout_assertions.py`）。
     # 它判**仲裁闭集 / 消解路由 / 判据形态 / 阶梯射程**（缺省 REQUIRE_HUMAN 在断言集里重放）。
@@ -173,6 +172,7 @@ _VERIFIERS: tuple[str, ...] = (
     "tools/verify_goal129_closeout.py",
     "tools/verify_goal130_closeout.py",
     "tools/verify_goal131_closeout.py",
+    "tools/verify_goal132_closeout.py",
 )
 LEGACY_INLINE: tuple[tuple[str, str], ...] = (  # 旧一代内联断言（逐条登记 + 理由非空）
     ("tools/verify_goal015_closeout.py", "旧一代：断言内联，无外部断言集（该形态尚未引入）"),

@@ -87,8 +87,8 @@ def _ec01_verdicts(root: Path, toolbox: Any) -> list[Any]:
         ),
         toolbox.verdict(
             "ec01-authorized-paid-models-unchanged",
-            '"deepseek-v4.1-flash",\n    "muse-spark-1.3-contributor",' in judge,
-            "AUTHORIZED_PAID_MODELS 必须仍是两个授权计价模型",
+            '"deepseek-v4.1-flash",' in judge and '"muse-ember-1.1",' in judge,
+            "AUTHORIZED_PAID_MODELS 仍是两个授权计价模型（2026-12-23 替代下架的 muse-spark）",
         ),
         toolbox.verdict(
             "ec01-criterion-is-in-tree",

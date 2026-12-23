@@ -264,7 +264,7 @@ def _drive(deps: Any, direction: str, out_dir: Path, timeout_seconds: int) -> di
     return reading
 
 
-def main(argv: list[str] | None = None) -> int:
+def _parse_args(argv: list[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="GOAL-132 flagship live run")
     parser.add_argument(
         "--out-dir",
@@ -273,7 +273,60 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--direction", default=DEFAULT_DIRECTION)
     parser.add_argument("--timeout-seconds", type=int, default=3300)
     parser.add_argument("--db-path", default="")
-    args = parser.parse_args(argv)
+    return parser.parse_args(argv)
+
+
+def _db_path_for(raw: str) -> Path:
+    if raw:
+        db_path = Path(raw)
+    else:
+        db_path = ROOT / "data/goal132-live" / f"run-{int(time.time())}.db"
+    if not db_path.is_absolute():
+        db_path = ROOT / db_path
+    db_path.parent.mkdir(parents=True, exist_ok=True)
+    return db_path
+
+
+def _run_once(args: argparse.Namespace, out_dir: Path) -> dict[str, Any]:
+    db_path = _db_path_for(args.db_path)
+    deps = None
+    try:
+        deps = _assemble(db_path)
+        return _drive(deps, args.direction, out_dir, args.timeout_seconds)
+    except Exception:  # noqa: BLE001 - 失败也如实落盘
+        return {
+            "goal": "GOAL-20261222-132",
+            "criterion": "EC-07",
+            "gate": "open",
+            "error": traceback.format_exc(limit=8),
+            "reached_report": False,
+            "db_path": _rel(db_path),
+        }
+    finally:
+        if deps is not None:
+            try:
+                deps.close()
+            except Exception:  # noqa: BLE001
+                pass
+
+
+def _print_summary(reading: dict[str, Any]) -> None:
+    print(
+        json.dumps(
+            {
+                "run_id": reading.get("run_id"),
+                "state": reading.get("state"),
+                "reached_report": reading.get("reached_report"),
+                "citation_reading": reading.get("citation_reading"),
+                "failure_events": reading.get("failure_events"),
+            },
+            ensure_ascii=False,
+        )
+    )
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = _parse_args(argv)
     out_dir = Path(args.out_dir)
     if not out_dir.is_absolute():
         out_dir = ROOT / out_dir
@@ -291,46 +344,10 @@ def main(argv: list[str] | None = None) -> int:
         )
         print(f"gate closed: {detail}")
         return 3
-    if args.db_path:
-        db_path = Path(args.db_path)
-    else:
-        db_path = ROOT / "data/goal132-live" / f"run-{int(time.time())}.db"
-    if not db_path.is_absolute():
-        db_path = ROOT / db_path
-    db_path.parent.mkdir(parents=True, exist_ok=True)
-    deps = None
-    try:
-        deps = _assemble(db_path)
-        reading = _drive(deps, args.direction, out_dir, args.timeout_seconds)
-    except Exception:  # noqa: BLE001 - 失败也如实落盘
-        reading = {
-            "goal": "GOAL-20261222-132",
-            "criterion": "EC-07",
-            "gate": "open",
-            "error": traceback.format_exc(limit=8),
-            "reached_report": False,
-            "db_path": _rel(db_path),
-        }
-    finally:
-        if deps is not None:
-            try:
-                deps.close()
-            except Exception:  # noqa: BLE001
-                pass
-    reading["db_path"] = _rel(db_path)
+    reading = _run_once(args, out_dir)
+    reading["db_path"] = reading.get("db_path") or _rel(_db_path_for(args.db_path))
     _write(out_dir, reading)
-    print(
-        json.dumps(
-            {
-                "run_id": reading.get("run_id"),
-                "state": reading.get("state"),
-                "reached_report": reading.get("reached_report"),
-                "citation_reading": reading.get("citation_reading"),
-                "failure_events": reading.get("failure_events"),
-            },
-            ensure_ascii=False,
-        )
-    )
+    _print_summary(reading)
     return 0 if reading.get("state") == "SUCCEEDED" else 1
 
 

@@ -43,9 +43,12 @@ CONTRACTS = "examples/contracts/task_contracts.yaml"
 #: **2026-12-17 实查（GOAL-128 EC-01）**：`muse-ember-1.1-free` 也下架；零价集合现为
 #: `beam-contributor` / `iceman-contributor-free` / `subq-savant-1.4-free`。仍按实查读数
 #: 更新本清单（判法不变：配置面逐字命中本元组；上游目录演进，不是放宽断言）。
+#: **2026-12-23 实查（GOAL-132 EC-07）**：`muse-spark-1.3-contributor` 返回 410
+#: ModelDeprecated，上游指定替代 `muse-ember-1.1` ⇒ 授权计价集合随之改为
+#: `deepseek-v4.1-flash` + `muse-ember-1.1`（判法不变）。
 FREE_MODELS: tuple[str, ...] = (
     "deepseek-v4.1-flash",
-    "muse-spark-1.3-contributor",
+    "muse-ember-1.1",
     "beam-contributor",
     "iceman-contributor-free",
     "subq-savant-1.4-free",

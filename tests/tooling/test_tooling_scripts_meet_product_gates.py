@@ -297,6 +297,10 @@ IN_SCOPE: tuple[str, ...] = (
     # GOAL-131 收口资产（十 EC 断言集 + 收口验证器）。
     "tools/goal131_closeout_assertions.py",
     "tools/verify_goal131_closeout.py",
+    # GOAL-132 收口资产（八 EC 断言集 + 收口验证器）与 live run 工具。
+    "tools/goal132_closeout_assertions.py",
+    "tools/verify_goal132_closeout.py",
+    "tools/goal132_live_run.py",
     # GOAL-130 EC-06：Command Code 五模型只读能力 probe 入口。
     "tools/probe_commandcode_capabilities.py",
 )
