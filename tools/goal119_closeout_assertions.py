@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """GOAL-20261130-119 的**读数面断言集**：九条 EC 逐条核对（不重跑 live、不出网）。
 
-由 `tools/verify_goal119_closeout.py` 按路径加载；只读树与两份 A/B 证据文件。
-公共面（受保护判据 / 规模门 / 产品根 / m0 条数 / 两树入口 / 规范页 / 记录自洽）**不在
-本文件** —— 那是 `tools/closeout_recheck_assertions.standard_verdicts` 的职责。
+由 `tools/verify_goal119_closeout.py` 按路径加载；只读树与两份 A/B 证据文件；公共面由
+`tools/closeout_recheck_assertions.standard_verdicts` 承担。
 """
 
 from __future__ import annotations
@@ -321,17 +320,15 @@ def _ec06(documents: list[dict[str, Any]], toolbox: Any) -> list[Any]:
 
 def _ec07(root: Path, documents: list[dict[str, Any]], toolbox: Any) -> list[Any]:
     endpoints = yaml.safe_load(_read(root, "examples/config/llm_endpoints.yaml")) or {}
-    allow = ((endpoints.get("llm_endpoints") or {}).get("main") or {}).get("discovery", {}).get(
-        "allow_models"
-    ) or []
+    main = (endpoints.get("llm_endpoints") or {}).get("main") or {}
+    allow = (main.get("discovery") or {}).get("allow_models") or []
     live = _read(root, LIVE_TEST)
     tiers = [(item.get("model_tier") or {}).get("allow_models") for item in documents]
     # EC-07 的原文断言 `hungerg-free` 保持允许；**2026-12-01 上游把它下线**（410）⇒ 用户拍板
     # 解禁 deepseek/muse。判据改为「四个允许目标恰是当前 tier」+ 旧两模型**不得**回流
     # （回流意味着配置又指向已下线模型）。偏离登记在 GOAL 的 `W-17` 与 RECHECK。
-    # 2026-12-23：`muse-spark-1.3-contributor` 410 下架，用户允许的替代为 `muse-ember-1.1`。
+    # 2026-12-23：muse-spark 410 下架，替代为 muse-ember-1.1；历史读数不改写。
     authorized = {"deepseek-v4.1-flash", "muse-ember-1.1"}
-    # 历史读数（GOAL-119 的三份证据 JSON）记录的是当时的授权集合，不改写历史。
     historical_authorized = {"deepseek-v4.1-flash", "muse-spark-1.3-contributor"}
     return [
         toolbox.verdict(
@@ -348,8 +345,7 @@ def _ec07(root: Path, documents: list[dict[str, Any]], toolbox: Any) -> list[Any
         ),
         toolbox.verdict(
             "ec07-tier-records-the-authorized-pair",
-            len(tiers) == 2
-            and all(historical_authorized <= set(tier or ()) for tier in tiers),
+            len(tiers) == 2 and all(historical_authorized <= set(tier or ()) for tier in tiers),
             str(tiers),
         ),
         toolbox.verdict(

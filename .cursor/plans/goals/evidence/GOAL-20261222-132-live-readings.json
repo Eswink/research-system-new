@@ -199,7 +199,7 @@
     "residual_count": 6,
     "residuals_continuous_from": "W-1",
     "self_assertions_run_by_verifier": true,
-    "two_tree_verdict_sha256": null,
+    "two_tree_verdict_sha256": "751f0ae508d684739ba5322168128c344af3a144bb8e4b45df9a38c16f34f53a",
     "verifier": "tools/verify_goal132_closeout.py"
   },
   "goal": "GOAL-20261222-132",
