@@ -292,11 +292,19 @@ EC 表见 frontmatter。前情：GOAL-20261130-119 已把提示词与参考表�
 （逐提交逐 job。零 run ≠ cancelled；判红也如实登记。结论列不得留空。
 未推送时写 `—（未推送；批次收口统一推送）`。）
 
+**本批次的真实读数**：批次 tip `6d99bd4f` 的 M0 [51304148833](https://github.com/Eswink/research-system-new/actions/runs/51304148833)
+= **八 job 全 success（`run_attempt=1`）**；Push [51304148545](https://github.com/Eswink/research-system-new/actions/runs/51304148545)
+= **3/3 success**（本地 m0 23/23、记录见证 5/5、两树判词 sha256 `751f0ae5…` 相同）。
+
 | 提交 | run | 结论 | 说明 |
 | --- | --- | --- | --- |
-| `0052f483` | —（未推送；批次收口统一推送） | —（未推送；批次收口统一推送） | EC-01…EC-05 语义与验收 + live 工具 |
-| `15cc0623` | —（未推送；批次收口统一推送） | —（未推送；批次收口统一推送） | 预检会话工具同源 + 同任务检索上下文刷新 |
-| `08540b97` | —（未推送；批次收口统一推送） | —（未推送；批次收口统一推送） | 废弃模型替换 + EC-06 文档/阶梯同步 |
-| `4934f3a8` | —（未推送；批次收口统一推送） | —（未推送；批次收口统一推送） | EC-08 收口验证器 + 断言集 + 注册 |
-| `156c34af` | —（未推送；批次收口统一推送） | —（未推送；批次收口统一推送） | 评审合约 purpose 改写为真评审任务 |
-| `f4ef4aae` | —（未推送；批次收口统一推送） | —（未推送；批次收口统一推送） | m0 五红修复（goal119 断言集 454→450 + format；检索阶梯锚点更新） |
+| `0052f483` | 51304148833（covered_by: `6d99bd4f`） | **success**（八 job 全 success，`run_attempt=1`） | EC-01…EC-05 语义与验收 + live 工具 |
+| `15cc0623` | 51304148833（covered_by: `6d99bd4f`） | **success**（八 job 全 success，`run_attempt=1`） | 预检会话工具同源 + 同任务检索上下文刷新 |
+| `08540b97` | 51304148833（covered_by: `6d99bd4f`） | **success**（八 job 全 success，`run_attempt=1`） | 废弃模型替换 + EC-06 文档/阶梯同步 |
+| `4934f3a8` | 51304148833（covered_by: `6d99bd4f`） | **success**（八 job 全 success，`run_attempt=1`） | EC-08 收口验证器 + 断言集 + 注册 |
+| `156c34af` | 51304148833（covered_by: `6d99bd4f`） | **success**（八 job 全 success，`run_attempt=1`） | 评审合约 purpose 改写为真评审任务 |
+| `f4ef4aae` | 51304148833（covered_by: `6d99bd4f`） | **success**（八 job 全 success，`run_attempt=1`） | m0 五红修复（goal119 断言集 454→450 + format；检索阶梯锚点更新） |
+
+**自我指涉边界的显式封闭**：本台账停在批次 tip `6d99bd4f`；此后只追加 record-only 的记录回填与见证重封
+（主题不带 `goal132`，按 `tests/tooling/goal_commit_chain.py` 的 `is_record_only` 不进台账义务），
+不再为「登记台账自己的行」追加内容提交。
