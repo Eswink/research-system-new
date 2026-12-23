@@ -164,7 +164,7 @@ def _content_for(prompt: str) -> str:
         return "Retrieved the material for the question above."
     if "write the research plan for this study" in prompt:
         return plan_reply(pmid_of_prompt(prompt))
-    if "独立复核" in prompt:
+    if "独立复核" in prompt or "independently review the material" in prompt:
         return review_reply()
     return "Done."
 

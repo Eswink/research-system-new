@@ -159,7 +159,7 @@ class ManuscriptRelayHandler(BaseHTTPRequestHandler):
             return novelty_reply(ManuscriptRelayHandler.pmid_of_run)
         if "write the research plan for this study" in prompt:
             return plan_reply(ManuscriptRelayHandler.pmid_of_run)
-        if "独立复核" in prompt:
+        if "独立复核" in prompt or "independently review the material" in prompt:
             return review_reply()
         if "write the body of a submission-shaped research manuscript" in prompt:
             return manuscript_reply()
