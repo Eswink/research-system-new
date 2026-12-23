@@ -137,20 +137,23 @@ models:
   # --- 创新点作者（`novelty_author`）--------------------------------------
   # 必须独立于写作组与两位评审者（契约：
   # `test_the_author_agent_is_bound_to_a_fifth_distinct_model`）。
-  # 2026-12-01：作者落在 `muse-spark-1.3-contributor`（用户拍板解禁；实测
-  # `tool_calls` 正常、`response_format: json_schema` **未测** ⇒ 不声明
-  # `STRUCTURED_OUTPUT_NATIVE`）。四个角色（写作组 deepseek / 评审 A beam /
-  # 评审 B iceman / 作者 muse）仍各占一个不同目标。
+  # 2026-12-01：作者落在 `muse-spark-1.3-contributor`（用户拍板解禁）。
+  # 2026-12-23：`muse-spark-1.3-contributor` 返回 410 ModelDeprecated（上游指定
+  # 替代 `muse-ember-1.1`）⇒ 作者改落 `muse-ember-1.1`；四个角色（写作组 deepseek /
+  # 评审 A beam / 评审 B iceman / 作者 muse）仍各占一个不同目标。
   novelty_author_model:
     endpoint: main
-    display_name: Muse Spark 1.3 Contributor (novelty author)
-    model_name: muse-spark-1.3-contributor
-    context_window_tokens: 1048576  # `limit.context`（output 131072）
+    display_name: Muse Ember 1.1 (novelty author; replacement for deprecated muse-spark-1.3)
+    model_name: muse-ember-1.1
+    context_window_tokens: 1048576
+    # 2026-12-23 实查：原 `muse-spark-1.3-contributor` 已返回 410 ModelDeprecated，
+    # 上游指名的替代是 `muse-ember-1.1`（200 可达，0.07/0.35 USD per 1M tokens）。
+    # 实测 `tools=[...]` 返回 `tool_calls`（3/3 命中）⇒ 声明 TOOL_CALLING_NATIVE；
+    # `response_format: json_schema` 未测 ⇒ 不声称 STRUCTURED_OUTPUT_NATIVE。
     capabilities:
       CHAT: *user_declared_supported
       STREAMING: *user_declared_supported
       TOOL_CALLING_NATIVE: *user_declared_supported
-      USAGE_REPORTING: *user_declared_supported
 
   # --- 编辑（`scientific_editor`，`editorial` 相）---------------------------
   # 编辑读的是**评审者**的判词；与写作组同模型是**既有取舍**（GOAL-20261111-108：

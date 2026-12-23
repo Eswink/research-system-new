@@ -100,6 +100,12 @@ retrieved source count、review score、policy decision、human approval）；SC
 jsonschema 校验 `output_schema`，未注入校验器时 fail-closed。CUSTOM_EVALUATOR 必须由
 编排层执行，不自动通过。
 
+**GOAL-20261222-132（W-14）**：验收门另有一条编排层附加判据 `RETRIEVED_IDENTIFIER_CITED`
+（与 `novelty_claim_step` 同形，不改 `AcceptanceCriterionType` 词表）：`retrieval_report_from_the_run_chain`
+要求 `retrieval_report` 块 `cited_ids` 非空且至少一条命中本 run canonical tool evidence 的真实检索
+标识；`research_report_plan` 要求 `research_plan` 正文至少出现一条本 run 真实检索标识；无检索证据
+⇒ 不适用（带理由）；不通过 ⇒ 追加 `CUSTOM_EVALUATOR` 判据并点名判负。
+
 ## 4. HandoffBundle
 
 只传结构化、可引用的信息（实现 `packages/domain/tasks.py::HandoffBundle`）：

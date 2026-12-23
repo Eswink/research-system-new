@@ -40,7 +40,7 @@ llm_endpoints:
       # 三个（夹具同轮按实查重写；判据退役表逐个点名下架名）。
       allow_models:
         - deepseek-v4.1-flash
-        - muse-spark-1.3-contributor
+        - muse-ember-1.1
         - beam-contributor
         - iceman-contributor-free
         - subq-savant-1.4-free

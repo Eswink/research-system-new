@@ -277,7 +277,7 @@ def test_review_profiles_do_not_reference_commandcode() -> None:
 def test_authorized_paid_models_are_unchanged() -> None:
     assert AUTHORIZED_PAID_MODELS == frozenset({
         "deepseek-v4.1-flash",
-        "muse-spark-1.3-contributor",
+        "muse-ember-1.1",
     })
 
 

@@ -31,7 +31,7 @@ def test_the_shipped_pricing_yaml_prices_the_current_tier() -> None:
         "research_alpha": (15, 60),
         "coding_beta": (15, 60),
         "scientific_editor_model": (15, 60),
-        "novelty_author_model": (10, 20),
+        "novelty_author_model": (7, 35),
         "reviewer_independent": (0, 0),
         "novelty_review_model": (0, 0),
         "reviewer_gamma": (0, 0),

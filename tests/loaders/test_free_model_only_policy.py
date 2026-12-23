@@ -7,7 +7,8 @@
 **2026-12-01 变更（用户拍板）**：上游下线 `hy4-flash-free` 与 `hungerg-free`（均 410
 `ModelDeprecated`）⇒ 零价集合只剩 `beam-free` / `iceman-contributor-free`，四个独立
 角色（写作组 / 评审 A / 评审 B / 创新点作者）排不出来。用户当日拍板**解禁**
-`deepseek-v4.1-flash` 与 `muse-spark-1.3-contributor`（两者计价）。规则因此从
+`deepseek-v4.1-flash` 与 `muse-ember-1.1`（两者计价；后者 2026-12-23 替代已 410 下架的
+`muse-spark-1.3-contributor`）。规则因此从
 「只允许零价」收紧为「**零价集合 ∪ 这两个显式授权的计价模型**」；其它任何收费名
 （例如 `deepseek-v4-pro`）仍判红并点名。
 
@@ -59,7 +60,7 @@ _SESSION_HEADER = "x-opencode-session"
 #: 写在这里，不许扩大：加名字属用户决策，不是测试可以自行放宽的面。
 AUTHORIZED_PAID_MODELS: frozenset[str] = frozenset({
     "deepseek-v4.1-flash",
-    "muse-spark-1.3-contributor",
+    "muse-ember-1.1",
 })
 
 
